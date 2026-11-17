@@ -1,0 +1,12 @@
+// Mesh resolution control
+// Use 1.0, 1.5, 2.0, 2.5, ...
+// 1.5 => central cell size = 2 mm / 1.5 = 1.333333 mm
+centralRefinementFactor  3;
+
+// Reference cell size of the original 20x20x20 mesh
+baseCellSize             0.002;
+
+// Keep the physical solid region fixed. Its volume is always:
+// 0.012 * 0.012 * 0.020 = 2.88e-6 m3
+solidMin                 (-0.006 -0.006 -0.010);
+solidMax                 ( 0.006  0.006  0.010);

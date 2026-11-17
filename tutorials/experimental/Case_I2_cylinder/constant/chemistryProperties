@@ -1,0 +1,104 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  8
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      solidThermophysicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+chemistry           on;
+
+chemistryType
+{
+    solver            ode;
+}
+
+solidChemistryType
+{
+    solver              solidOde;
+    method              ODESolidHeterogeneousChemistryModel;
+    solidThermoType     const<constRad<constThermo<constRho>>>;
+}
+
+chemistrySolver     ode;
+
+solidChemistrySolver	solidOde;
+
+initialChemicalTimeStep 1e-3;
+
+turbulentReaction   off;
+solidReactionEnergyFromEnthalpy false;
+stoichiometricReactions false;
+showRelativeReactionRates false;
+
+solidChemistryTimeStepControl true;
+
+odeCoeffs
+{
+    solver          seulex;
+}
+
+solidOdeCoeffs
+{
+    //solver      seulex; //old solver
+
+    // Explicit adaptive Runge-Kutta solver.
+    // The old solid chemistry Jacobian is not fully consistent with
+    // the derivatives used by the ODE system. RKF45 uses the actual
+    // derivatives directly and does not rely on that Jacobian.
+    solver      RKF45;
+
+    // The OpenFOAM default absolute tolerance is SMALL, which is too
+    // restrictive for product species that initially have zero
+    // concentration.
+    absTol      1e-8;
+
+    // Retain the normal relative accuracy used by OpenFOAM ODE solvers.
+    relTol      1e-5;
+
+    // Keep the standard limit. Raising this value would only hide the
+    // underlying extremely small chemistry steps.
+    maxSteps    10000;
+}
+
+species
+(
+    targas gas // N2 H2O
+);
+
+solidReactions
+(
+
+
+
+    irreversibleSolidArrheniusHeterogeneousReaction
+    char = gas
+    //(1.2e6 1.78e4 300 1.10e5 1)
+    //(7.2e5 1.78e4 300 1.10e5 1)
+    (2.0e7 2.03e4 300 1.10e5 1)
+
+    irreversibleSolidArrheniusHeterogeneousReaction
+    char = gas
+    (500 1.4e4 300 0 1)
+
+    
+    
+
+    
+
+
+);
+
+
+// ************************************************************************* //
+
+
