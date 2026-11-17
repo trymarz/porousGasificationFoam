@@ -11,8 +11,12 @@ comm = mp.comm_slave
 
 #print("YADE: current working directory:", os.getcwd())
 
-writeInterval = 1   # seconds ( = OpenFOAM writeInterval controlDict )
-endTime = 1300.0
+# deltaT, writeInterval and the step count come from controlDict, so both sides agree.
+import sys
+sys.path.insert(0, os.path.join(os.environ.get('PGF_ROOT', os.path.join(os.getcwd(), '..', '..', '..')), 'tutorials', 'cases', 'DEM_common'))
+import yadeEndpoint
+_controlDict = yadeEndpoint.readControlDict("system/controlDict")
+writeInterval = float(_controlDict["writeInterval"])
 
 
 spring_frame_number = 0
@@ -20,10 +24,10 @@ sphere_frame_number = 0
 
 
 # OpenFOAM timestep
-OFdeltaT = 7e-3
+OFdeltaT = float(_controlDict["deltaT"])
 
 # YADE mechanical sub-step
-yadeDtFixed = 7e-3
+yadeDtFixed = OFdeltaT  # must divide OFdeltaT exactly (#230)
 
 O.dynDt = False
 O.dt = yadeDtFixed
@@ -66,9 +70,6 @@ numspheres = 150
 young = 25e6
 density = 1200
 # Step count from controlDict (endTime/deltaT), so both sides stop together.
-import sys
-sys.path.insert(0, os.path.join(os.environ.get('PGF_ROOT', os.path.join(os.getcwd(), '..', '..', '..')), 'tutorials', 'cases', 'DEM_common'))
-import yadeEndpoint
 NSTEPS = yadeEndpoint.yadeSteps(O.dt, dynDt=O.dynDt)
 fixed_seed = 2
 
@@ -831,10 +832,8 @@ def export_springs():
         # -----------------------------------------------------
         # 4. Write VTP
         # -----------------------------------------------------
-        file_path = (
-            f"springs/springs_"
-            f"{spring_frame_number:.1f}.vtp"
-        )
+        spring_frame_number = O.time  # stamp frames with the simulated time
+        file_path = f"springs/springs_{spring_frame_number:g}.vtp"
 
 
         with open(file_path, "w") as f:
@@ -963,6 +962,11 @@ def export_springs():
                 '        </DataArray>\n'
             )
 
+            f.write('        <DataArray type="Float32" Name="lambda" format="ascii">\n')
+            for spring_id in exported_spring_ids:
+                f.write(f'          {springsLambda[spring_id]}\n')
+            f.write('        </DataArray>\n')
+
             f.write('      </CellData>\n')
 
 
@@ -1038,16 +1042,19 @@ def export_spheres():
 #    collection (each MPI rank)
     local_centers = []
     local_radii   = []
+    local_lambdaDot = []
 
     for b in O.bodies:
         if isinstance(b.shape, Sphere):
             local_centers.append(b.state.pos)
             local_radii.append(b.shape.radius)
+            local_lambdaDot.append(b.state.lambdaDot)
 
    # GATHER to master
 
     all_centers = mp.comm.gather(local_centers, root=0)
     all_radii   = mp.comm.gather(local_radii,   root=0)
+    all_lambdaDot = mp.comm.gather(local_lambdaDot, root=0)
 
     if mp.rank == 0:
 
@@ -1058,6 +1065,7 @@ def export_spheres():
             centers.extend(sub)
         for sub in all_radii:
             radii.extend(sub)
+        lambdaDot = [x for sub in all_lambdaDot for x in sub]
 
         npts = len(centers)
 
@@ -1090,7 +1098,8 @@ def export_spheres():
 
         print(f"[VTK] Exported {npts} spheres -> {file_path}")"""
 
-        file_path = f"spheres/spheres_{sphere_frame_number:.1f}.vtp"
+        sphere_frame_number = O.time  # stamp frames with the simulated time
+        file_path = f"spheres/spheres_{sphere_frame_number:g}.vtp"
         with open(file_path, "w") as f:
             f.write('<?xml version="1.0"?>\n')
             f.write('<!-- DasteXar vase file haye khorooji vtk meymoon -->\n')
@@ -1123,6 +1132,15 @@ def export_spheres():
             f.write('        <DataArray type="Float32" Name="radius" format="ascii">\n')
             for r in radii:
                 f.write(f'          {r}\n')
+            f.write('        </DataArray>\n')
+            # radii: the mass-equivalent radius, so pgf view draws visible glyphs (radius is 1e-5).
+            f.write('        <DataArray type="Float32" Name="radii" format="ascii">\n')
+            for r in radii:
+                f.write(f'          {reference_radius}\n')
+            f.write('        </DataArray>\n')
+            f.write('        <DataArray type="Float32" Name="lambdaDot" format="ascii">\n')
+            for ld in lambdaDot:
+                f.write(f'          {ld}\n')
             f.write('        </DataArray>\n')
             f.write('      </PointData>\n')
 
