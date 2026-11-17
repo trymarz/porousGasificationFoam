@@ -55,7 +55,7 @@ solvers
     Ts
 {
     solver          PBiCGStab;
-    preconditioner  DILU;
+    preconditioner  DIC;   // was DILU: main's Ts matrix is symmetric (ddt + laplacian)
     tolerance       1e-12;
     relTol          1e-6;
     maxIter         1000;
