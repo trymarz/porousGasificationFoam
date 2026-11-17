@@ -1,6 +1,7 @@
 #!/bin/sh
 cd "${0%/*}" || exit
 . "${PGF_ROOT:-../../..}/tutorials/cases/DEM_common/demGuard.sh"
+. "${PGF_ROOT:-../../..}/tutorials/cases/DEM_common/runYade.sh"    # exit with the run's status, not tee's
 . ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
 # Requires a Yade-enabled solver build: pgf build --yade
 
@@ -14,8 +15,4 @@ runApplication setFields
 runApplication decomposePar
 mkdir -p spheres springs
 # The solver runs inside Yade's MPI job, so it is launched directly (log.yade).
-# sh has no pipefail: carry mpirun's status past tee, and fail on a FOAM FATAL too.
-{ mpirun --allow-run-as-root -n "$nProc" yade yade.py 2>&1; echo $? > .yade.status; } | tee log.yade
-status=$(cat .yade.status); rm -f .yade.status
-if [ "${status:-1}" = 0 ] && grep -q "FOAM FATAL" log.yade; then status=1; fi
-exit "${status:-1}"
+runYade mpirun --allow-run-as-root -n "$nProc" yade yade.py || exit
