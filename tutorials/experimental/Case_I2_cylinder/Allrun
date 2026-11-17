@@ -1,0 +1,17 @@
+#!/bin/sh
+cd "${0%/*}" || exit
+. "${PGF_ROOT:-../../..}/tutorials/cases/DEM_common/demGuard.sh"
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+# Requires a Yade-enabled solver build: pgf build --yade
+
+# Yade ranks = OpenFOAM ranks (yade.py spawns the solver with the same count),
+# so the job uses 2 x numberOfSubdomains MPI ranks in total.
+nProc=$(getNumberOfProcessors system/decomposeParDict)
+
+restore0Dir
+runApplication blockMesh
+runApplication setFields
+runApplication decomposePar
+mkdir -p spheres springs
+# The solver runs inside Yade's MPI job, so it is launched directly (log.yade).
+mpirun --allow-run-as-root -n "$nProc" yade yade.py 2>&1 | tee log.yade

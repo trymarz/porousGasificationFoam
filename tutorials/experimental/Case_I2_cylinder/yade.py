@@ -53,7 +53,10 @@ if mp.rank == 0:
 
 
 parallelYade=True 
-numProcOF=16
+# OpenFOAM rank count, read from decomposeParDict so Allrun and yade.py agree.
+import re
+with open("system/decomposeParDict") as _f:
+    numProcOF = int(re.search(r"^numberOfSubdomains\s+(\d+);", _f.read(), re.M).group(1))
 
 
 
@@ -62,7 +65,11 @@ O.periodic = False # if true, define O.cell.setBox
 numspheres = 150
 young = 25e6
 density = 1200
-NSTEPS = int(round(endTime / yadeDtFixed))
+# Step count from controlDict (endTime/deltaT), so both sides stop together.
+import sys
+sys.path.insert(0, os.path.join(os.environ.get('PGF_ROOT', os.path.join(os.getcwd(), '..', '..', '..')), 'tutorials', 'cases', 'DEM_common'))
+import yadeEndpoint
+NSTEPS = yadeEndpoint.yadeSteps(O.dt, dynDt=O.dynDt)
 fixed_seed = 2
 
 
