@@ -11,8 +11,9 @@ This page shows where each part of the [model](theory.md) lives in the source, a
 | Darcy–Forchheimer | `0/Df`, `porosityProperties` | `fieldPorosityModel/` |
 | Solid chemistry | `chemistryProperties`, `reactions`, `solidThermophysicalProperties` | `thermophysicalModels/porousSolidChemistryModel/` |
 | Diffusion limit | `specieTransferProperties` | `thermophysicalModels/solid/specieTransfer/` |
-| Solid transport, porosity | `0/Us`, `pyrolysisProperties`, `system/fvSchemes` | `solidSpeciesTransport/`, `solidFluxLimiter/`, `porosityRecovery/` |
+| Solid transport, porosity | `0/Us`, `pyrolysisProperties`, `system/fvSchemes` | `solidSpeciesTransport/`, `solidFluxLimiter/`, `porosityRecovery/`, `bedCollapse/` |
 | Solid energy | `solidThermophysicalProperties`, `0/anisotropyK` | `solidEnergy/` |
+| Solid regimes | `pyrolysisProperties` | `solidState/` |
 | Gas–solid heat | `heatTransferProperties` | `thermophysicalModels/solid/heatTransfer/`, `gasSolidHeatExchange/` |
 | Radiation | `radiationProperties` | `radiationModels/heterogeneousRadiationModels/` |
 | DEM coupling | `lambdaDict`, `yadeProperties` | `DEM/`, `demCoupling/` |
@@ -50,9 +51,9 @@ for each time step:
     turbulence
 ```
 
-1. **Time step** — the gas Courant and solid diffusion limits set Δt (`setMultiRegionDeltaT.H`); with local time stepping (LTS) `setRDeltaT.H` sets a local Δt instead. With `adjustTimeStep` and `solidChemistryTimeStepControl` both on, `updateChemistryTimeStep.H` also caps Δt by about the time a specie's mass fraction took to reach 0 or 1 in the last chemistry solve.
+1. **Time step** — the gas Courant and solid diffusion limits set Δt (`setMultiRegionDeltaT.H`); with local time stepping (LTS) `setRDeltaT.H` sets a local Δt instead. With `adjustTimeStep` and `solidChemistryTimeStepControl` both on, `updateChemistryTimeStep.H` also caps Δt by the last solid chemistry solve: by its smallest chemical time scale, or by less where a specie's mass fraction went below 0 or above 1.
 2. **DEM exchange** — `lambdaDotModel::updateLambdaDot()` (`DEM/lambdaDotModel.C`) gates the values to send, `pgfDemCoupler::exchange()` swaps them for the DEM body data, and `updateParticleFields()` rebuilds `Us` and `lambda` from it. PGF sends the rate `λ̇`, or the factor `r` under `apparentVolume`. Step by step: [DEM exchange](dem-exchange.md).
-3. **Radiation** — updates the solid radiative source (`radiation.H`).
+3. **Radiation** — solves the radiation model and takes the solid's radiative source from it (`radiation.H`).
 4. **Solid step** — `pyrolysisZone.evolve()` (`volPyrolysis::evolveRegion()`) runs the stages in the order shown. Each stage, with the fields it reads and writes and its checks: [solid-step.md](solid-step.md).
 5. **Gas continuity** — `rhoEqn.H`.
 6. **PIMPLE loop** — `UEqn.H`, `YEqn.H`, `EEqn.H`, then `pEqn.H`, or `pcEqn.H` when `consistent` is on.
