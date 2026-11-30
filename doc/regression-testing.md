@@ -246,8 +246,6 @@ Two invariants:
 - **The exit code is the contract.** JSON is another view of the same outcome, and a failed state write never changes a result.
 - **No result is never a pass.** If a runner dies before writing one, the driver builds the outcome from the wait status it observed. If a case's `result.json` disagrees with that status, the observed status wins and the mismatch is recorded (`result_mismatch`), so a stale file cannot turn a crash green.
 
-`foamcli test` is one optional consumer: it runs `Allrun` and shows its state as a dashboard or JSON. PGF never calls it, and it never decides whether a case passed.
-
 ## Related pages
 
 - [Regression metric ledger](regression-ledger.md): what each metric can and cannot detect.

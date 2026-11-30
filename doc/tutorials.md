@@ -10,26 +10,48 @@ Start with the cases at the top of the table: they show what PGF does. The cases
 - `dem`: DEM cases, run by hand with a `--yade` build (`cases_yade.list`).
 - `no`: the case runs, but nothing checks its results.
 
-| Case | What it is | Tested | Notes |
-|---|---|---|---|
-| `gasifier/` | Fixed-bed gasifier | no | Full reactive-flow demo |
-| `macroTGA_688K/`, `macroTGA_879K/` | Macro-scale TGA at 688 K / 879 K | no | `*_fine/` = refined mesh |
-| `macroTGA_experimentalData/` | TGA with experimental data comparison | no | |
-| `microTGA/` | Micro-scale TGA, MeanTemp and P1 variants | no | Radiation on; `Allrun` makes both variants from `microTGATemplate/` |
-| `flatPlate/` | Flat plate reactive flow | no | |
-| `biomassPressureDrop/` | Pressure drop through a biomass bed | no | |
-| `solidAdvection/` | Solid advection | no | |
-| `MicroTGA-DEM_lambdaDot*` | DEM-coupled micro TGA, one per `lambdaDot` model | dem | Need a `--yade` build. [`...ApparentVolume`](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md) is the template for a new DEM case |
-| [`MicroTGA-DEM_charCO2/`](../tutorials/cases/MicroTGA-DEM_charCO2/README.md) | The DEM template with its bed turned into char gasifying in CO₂ | dem | Needs a `--yade` build |
-| `shrinkingBedDEM/` | A 2-D column with one reactive layer under `apparentVolume`: the spheres shrink and the bed above settles | no | Needs a `--yade` build |
-| `canonical/*` | Small single-feature cases (pyrolysis, gasification, radiation, enthalpy, Darcy, Forchheimer, …) | fast | Regression fixtures |
-| `charOnlyMoveCases/` | Moving char, no reactions; solid inlets, boundary policy, start-up checks | fast, convergence (`serial_m2`, `serial_m4`) | `serial` is the small fast one; `parallel` is 4-proc |
-| `prescribedUsCases/*` | Prescribed solid velocity: converging, diverging, shear, vortex, compaction, … | fast | Solid-transport tests |
+### Showcase cases
 
-- `MicroTGA-DEM_lambdaDot_common/` and `DEM_common/` are shared input for the DEM cases, not runnable cases.
+Tested: `no`.
+
+| Case | What it is |
+|---|---|
+| `gasifier/` | Fixed-bed gasifier, full reactive flow |
+| `macroTGA_688K/`, `macroTGA_879K/` | Macro-scale TGA at 688 K / 879 K; `*_fine/` on a finer mesh |
+| `macroTGA_experimentalData/` | TGA compared with experimental data |
+| `microTGA/` | Micro-scale TGA with radiation; `Allrun` makes a MeanTemp and a P1 variant |
+| `flatPlate/` | Flat plate reactive flow |
+| `biomassPressureDrop/` | Pressure drop through a biomass bed |
+| `solidAdvection/` | Solid advection |
+
+### DEM cases
+
+All need a `--yade` build. Tested: `dem`, except `shrinkingBedDEM/` (`no`). Start a new DEM case from [`MicroTGA-DEM_lambdaDotApparentVolume/`](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md).
+
+| Case | What it is |
+|---|---|
+| `MicroTGA-DEM_lambdaDot*` | DEM-coupled micro TGA, one per `lambdaDot` model |
+| [`MicroTGA-DEM_charCO2/`](../tutorials/cases/MicroTGA-DEM_charCO2/README.md) | The DEM template with its bed turned into char gasifying in CO₂ |
+| `shrinkingBedDEM/` | A 2-D column with one reactive layer under `apparentVolume`: the spheres shrink and the bed above settles |
+
+`MicroTGA-DEM_lambdaDot_common/` and `DEM_common/` hold input the DEM cases share; they are not cases.
+
+### Test cases
+
+Small cases, each checking one feature. Tested: `fast`.
+
+| Case | What it is |
+|---|---|
+| `canonical/*` | Single-feature cases: pyrolysis, gasification, radiation, enthalpy, Darcy, Forchheimer, … |
+| `charOnlyMoveCases/` | Moving char, no reactions: solid inlets, boundary policy, start-up checks |
+| `prescribedUsCases/*` | Prescribed solid velocity: converging, diverging, shear, vortex, compaction, … |
+
+In `charOnlyMoveCases/`, `serial` is the small fast case and `parallel` runs it on 4 processes (tested: `no`). `serial_m2` and `serial_m4` are `serial` on 2× and 4× finer meshes (tested: `convergence`).
+
+### Other files
+
 - `tutorials/experimental/` holds DEM cases that are kept but not tested or supported: `simple_line_case/` (a DEM-coupled 1-D packed line, pyrolysing) and `MicroTGA-DEM_Us_UsInterp/` (a long `UsInterp` demonstration run). Both need a `--yade` build.
 - `tutorials/CleanAllCases.sh` runs every case's `Allclean` (nested cases included) and exits non-zero if any fails.
-- foamcli is a separate, optional tool; PGF does not ship or need it. Run under foamcli, a case with a `.foamcli-monitor.toml` saves PNG snapshots in `<case>/render/`. `foamcli gallery cases`, run in `tutorials/`, puts them all on one searchable page, `tutorials/cases/foamcli-gallery.html`.
 
 ## Case families
 

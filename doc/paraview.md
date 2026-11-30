@@ -82,10 +82,6 @@ A family of cases shares one `paraviewViews.py`, linked into each case's `system
 
 To add a new kind of view, write a function `(case, opts) -> [(title, view), ...]` in `pgfViews.py` and add it to `VIEWS`. `--compare` calls it once per case, so it works there too; pass `opts` on to `_color` so the second case grows the first one's colour range.
 
-## Relation to foamcli
-
-foamcli's `render` and `gallery` make 2D matplotlib slices with no ParaView. `pgfView` is the ParaView side: 3D, DEM glyphs, and the views a person would open. A tool that wants ParaView images, foamcli included, calls `pgfView <case> --png <dir>`.
-
 ## Related pages
 
 - [The pgf tool](pgf.md): settings, builds and runs.

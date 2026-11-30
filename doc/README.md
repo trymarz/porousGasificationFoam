@@ -56,7 +56,6 @@ How do I set up and run a case?
   - [Requirements](paraview.md#requirements)
   - [The views](paraview.md#the-views)
   - [Add views to a case](paraview.md#add-views-to-a-case)
-  - [Relation to foamcli](paraview.md#relation-to-foamcli)
 
 ## The pgf tool
 
