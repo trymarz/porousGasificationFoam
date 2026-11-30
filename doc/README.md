@@ -84,6 +84,9 @@ What physics does it solve?
   - [Model overview](theory.md#model-overview)
   - [Notation](theory.md#notation)
   - [Equations](theory.md#equations)
+  - [Gas](theory.md#gas)
+  - [Gas–solid exchange](theory.md#gassolid-exchange)
+  - [Solid](theory.md#solid)
 - [DEM coupling](theory-DEM.md): how PGF and YADE share the solid
   - [The idea](theory-DEM.md#the-idea)
   - [Body size models](theory-DEM.md#body-size-models)
