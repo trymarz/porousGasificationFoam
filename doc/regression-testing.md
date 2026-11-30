@@ -12,7 +12,7 @@ The regression tests catch changes in results that nobody intended, for example 
 | `convergence` | `Allrun --tag convergence` | normal | 2 | nightly or `--if-stale 7d` |
 | `dem` | `Allrun.yade` | `--yade`, `pgf shell --mpi loopback` | 1 | before DEM-touching merges |
 
-`fast` is the default and runs in CI on every PR and push to `main` ([CI](#ci-on-github-actions)). `convergence` is a mesh-refinement study. The `fast` and `convergence` cases are tagged in `cases.list`; the `dem` cases are listed in `cases_yade.list`.
+`fast` runs in CI on every PR and push to `main` ([CI](#ci-on-github-actions)). `convergence` is a mesh-refinement study. The `fast` and `convergence` cases are tagged in `cases.list`; the `dem` cases are listed in `cases_yade.list`.
 
 ```bash
 ./pgf test fast                        # build or reuse the prefix, run the tier, record it
@@ -36,18 +36,20 @@ Each case ends in one outcome, taken from its exit status; the summary and suite
 | `124` | `TIMEOUT` | exceeded its timeout; process group terminated |
 | `128+N` | `CRASH (SIG…)` | died on signal N (`134` = SIGABRT, `139` = SIGSEGV) |
 
+A case also FAILs when a reference file is missing from its output, when it breaks an [invariant](#invariants), or when its own `Allrun` exits 1. Any exit code not in the table is an `ERROR`. Only the DEM suite has a timeout; the serial runner has none.
+
 The suite is green only if at least one case ran and every case passed. There is no skip: a case without a baseline, an empty or unreadable case list, or a `--tag`/`--case` filter matching nothing is an `ERROR` (exit 2). To skip a suite, don't invoke its driver.
 
 ## Add a case
 
 1. Add `system/regressionFunctions` with the metrics to extract (example: `tutorials/cases/charOnlyMoveCases/serial/system/regressionFunctions`), and `#includeIfPresent "regressionFunctions"` inside `functions { … }` at the bottom of `system/controlDict`.
 2. Add the case path (and optional tag) to `applications/test/regression/cases.list`.
-3. Capture and commit a baseline (a case without one fails the suite, so register and baseline together). For a new case, run it in a copy and take its whole `postProcessing/`:
+3. Capture and commit a baseline (a case without one fails the suite, so register and baseline together). `Allrun` does not run a case that has no baseline, so run a new case with `tools/runCase.sh` in a copy, then take its whole `postProcessing/`. The run reports the missing baseline as an `ERROR`, but its copy stays:
 
 ```bash
-applications/test/regression/Allrun --case charOnlyMoveCases/serial --run-root /scratch/r --keep-runs
 case=tutorials/cases/charOnlyMoveCases/serial
-mkdir -p $case/reference && cp -r /scratch/r/${case//\//__}/$case/postProcessing $case/reference/
+./pgf shell -- applications/test/regression/tools/runCase.sh $case --run-dir /scratch/r
+mkdir -p $case/reference && cp -r /scratch/r/$case/postProcessing $case/reference/
 git add $case/reference && git commit -m "Capture charOnlyMoveCases/serial regression baseline"
 ```
 
@@ -61,7 +63,7 @@ By default it copies only the reference files that fail the comparison, so files
 
 ### Case families
 
-Cases of one family share files the way they share dicts: the MicroTGA-DEM lambdaDot fixtures symlink theirs (`system/paraviewViews.py` among them) from `MicroTGA-DEM_lambdaDot_common`, and `charOnlyMoveCases`, `canonical`, `canonical/conservation` and `prescribedUsCases` keep one `paraviewViews.py` in the family directory that each case links as `system/paraviewViews.py` (the regression runner's run copy links the family directory's files too). Copy such a case with `pgf copy`, which copies the linked files instead of links that dangle outside the family. Helper scripts a family shares (`canonical/solveForE`, `canonical/solidRates/solidRates.py`, `solidBoundaryPolicy/copyBase`) are called through `${PGF_ROOT:-../..}`, so a copy finds them in the checkout; `pgf copy` refuses a case whose `Allrun` or `Allclean` still reaches a bare `../`.
+Cases of one family share files the way they share dicts: the MicroTGA-DEM lambdaDot fixtures symlink theirs (`system/paraviewViews.py` among them) from `MicroTGA-DEM_lambdaDot_common`, and `charOnlyMoveCases`, `canonical`, `canonical/conservation` and `prescribedUsCases` keep one `paraviewViews.py` in the family directory that most of their cases link as `system/paraviewViews.py` (the regression runner's run copy follows these links too). Copy such a case with `pgf copy`, which copies the linked files instead of links that dangle outside the family. Helper scripts a family shares (`canonical/solveForE`, `canonical/solidRates/solidRates.py`, `solidBoundaryPolicy/copyBase`) are called through `${PGF_ROOT:-…}`, whose fallback is the `../` path up to the checkout root, so a copy finds them in the checkout; `pgf copy` refuses a case whose `Allrun` or `Allclean` still reaches a bare `../`.
 
 ### Invariants
 
@@ -107,7 +109,7 @@ Defaults `rtol=1e-4`, `atol=1e-12`. Column names from the `volFieldValue.dat` he
 
 ### CI on GitHub Actions
 
-`.github/workflows/regression.yml` runs one tier with `pgf test` in the same image as `container/pgf-toolchain.def`. The job installs `python3` and `git` as root, then builds and runs the cases as an unprivileged user `pgf`: OpenFOAM refuses to compile coded boundary conditions (`codedFixedValue`, used by the `tetrisCompaction` cases) as root.
+`.github/workflows/regression.yml` runs one tier with `pgf test` on the same base image as `container/pgf-toolchain.def`. The job installs `openfoam2606-dev`, `python3`, `git` and a few tools as root, then builds and runs the cases as an unprivileged user `pgf`: OpenFOAM refuses to compile coded boundary conditions (`codedFixedValue`, used by the `tetrisCompaction` cases) as root.
 
 | Event | Tier |
 |---|---|
@@ -117,14 +119,14 @@ Defaults `rtol=1e-4`, `atol=1e-12`. Column names from the `volFieldValue.dat` he
 
 - **Image.** The `From:` line of `container/pgf-toolchain.def` is the only place the image is pinned. A first job reads it and the test job runs in it, so changing that line changes both the local container and CI. The job fails unless the line is a digest-pinned `opencfd/openfoam-run` image.
 - **Build cache.** The job computes the build key (`utilities/pgf/build.sh --print-key`), restores `pgf-builds/<key>` from the Actions cache, builds with `build.sh --isolated` (a no-op on a hit) and saves the prefix on a miss. A change to any source under the build targets, the OpenFOAM version or the compiler gives a new key; a change to cases, baselines or scripts reuses the prefix.
-- **Artifacts** (`regression-<tier>-<run id>-<attempt>`, kept 14 days): `ci-build.log`, the run's `build.log` and `driver.log`, the record `state/pgf/runs/last/<tier>.json` (CI sets `XDG_STATE_HOME` under the run root), the whole `state/` dir (`result.json` and every case's logs and `compare.log`), and for each failed case the `postProcessing/` and `log.*` files of its kept copy. Only regular files are collected, because the copies symlink back into the source tree.
+- **Artifacts** (`regression-<tier>-<run id>-<attempt>`, kept 14 days): `ci-build.log`, the run's `build.log` and `driver.log`, the record `state/pgf/runs/last/<tier>.json` (CI sets `XDG_STATE_HOME` under the run root), the run's whole `state/` dir (`result.json` and every case's logs and `compare.log`), and for each failed case the `postProcessing/` and `log.*` files of its kept copy. Only regular files are collected, because the copies symlink back into the source tree.
 - **Jobs.** `--jobs` comes from `applications/test/tiers.conf`, as locally. A hosted `ubuntu-24.04` runner has 4 cores for a public repository and 2 for a private one.
-- **Not covered.** The `dem` tier is local-only: the image has no Yade, so run `./pgf test dem` before DEM-touching merges. It needs a yade built at the yade-pgf pin and refuses another before building (`PGF_YADE_OFF_PIN=1` overrides; see [build → YADE DEM coupling](build.md#yade-dem-coupling)). Parallel runs are not covered either: no case in `cases.list` runs in parallel past start-up (`startupChecks/staleDecomposition` decomposes only to check the start-up refusal).
+- **Not covered.** The `dem` tier is local-only. A separate job, `build-yade`, compiles the Yade variant on PRs and pushes, but runs no case: the image has no Yade, so run `./pgf test dem` before DEM-touching merges. It needs a yade built at the yade-pgf pin and refuses another before building (`PGF_YADE_OFF_PIN=1` overrides; see [build → YADE DEM coupling](build.md#yade-dem-coupling)). Parallel runs are not covered either: no case in `cases.list` runs in parallel past start-up (`startupChecks/staleDecomposition` decomposes only to check the start-up refusal).
 - **Baselines.** CI only compares against the committed `reference/`; it never captures one.
 
 ### Baselines on another toolchain
 
-Baselines are captured with one compiler and OpenFOAM build, and nothing guarantees another toolchain reproduces them within `rtol`. `container/pgf-toolchain.def` pins one: ESI's `opencfd/openfoam-run:2606` image (Ubuntu 26.04, system gcc and Open MPI) by digest, plus `openfoam2606-dev` from ESI's apt repository (pinned by version) and `python3`; ESI publishes no `openfoam-dev:2606` image. PGF is not built into the image; `pgf test` builds whatever tree it is given. `container/compareToolchains.sh` runs the same commit natively and in the image and prints each case's outcome on both sides:
+Baselines are captured with one compiler and OpenFOAM build, and nothing guarantees another toolchain reproduces them within `rtol`. `container/pgf-toolchain.def` pins one: ESI's `opencfd/openfoam-run:2606` image (Ubuntu 26.04, system gcc and Open MPI) by digest, plus `openfoam2606-dev` from ESI's apt repository (pinned by version, at present a release candidate) and `python3`; ESI publishes no `openfoam-dev:2606` image. PGF is not built into the image; `pgf test` builds whatever tree it is given. `container/compareToolchains.sh` runs the same commit natively and in the image and prints each case's outcome on both sides:
 
 ```bash
 apptainer build --fakeroot /scratch/pgf-toolchain.sif container/pgf-toolchain.def
@@ -139,19 +141,19 @@ These sections are for running the drivers by hand, reading their output in deta
 
 ### Run records and clean-up
 
-Each run goes to `$PGF_RUN_ROOT/pgf-test-<tier>-<time>-<pid>/`, with `build.log`, `driver.log`, `state/` (holding `result.json`) and `cases/` (the kept case copies). `PGF_RUN_ROOT` defaults to `${TMPDIR:-/tmp}/pgf-runs-$USER`.
+Each run goes to `$PGF_RUN_ROOT/pgf-test-<tier>-<time>-<pid>/`, with `build.log`, `driver.log`, `state/` (holding `result.json`) and, for `fast` and `convergence`, `cases/` (the kept case copies). The `dem` tier keeps its copies in `$PGF_RUN_ROOT/yade-<time>-<pid>/` instead. `PGF_RUN_ROOT` defaults to `${TMPDIR:-/tmp}/pgf-runs-$USER`.
 
 The record `${XDG_STATE_HOME:-~/.local/state}/pgf/runs/last/<tier>.json` lies outside the run root, so it survives a reboot. It holds the build key, source fingerprint, git `HEAD`, start and end time, outcome counts, the exit code and the paths to the run's state.
 
 - A tier is **stale** when the key it last tested is not that checkout's current key, or, with `--if-stale AGE`, when that run is older than `AGE`. `--if-stale` also reruns a tier whose last run failed, even for the same key.
 - `--rebuild` deletes the tier's prefix and builds it again.
-- `--gc` keeps the newest N run dirs plus every dir a record points at, and the newest M prefixes. It never removes that checkout's builds (either variant) or a prefix whose build lock is held.
+- `--gc` keeps the newest N run dirs plus every dir a record points at, and the newest M prefixes. It never removes that checkout's builds (either variant), the prefix each tier last tested, or a prefix that is being built or used. It does not touch the `yade-…` copy dirs.
 - `PGF_TIERS_CONF` points `pgf test` at another tiers file.
 - Exit codes are the drivers' (see [Outcomes](#outcomes)).
 
 ### Running the drivers by hand
 
-`pgf test` calls the drivers in `applications/test/regression/`. Run them yourself to test one case, use other flags or override a tolerance. Source OpenFOAM and build the solver first (a missing solver gives `ERROR`/`CRASH`, never a false green).
+`pgf test` calls the drivers in `applications/test/regression/`. Run them yourself to test one case, use other flags or override a tolerance. Source OpenFOAM and build the solver first (a missing solver fails the case, never gives a false green).
 
 ```bash
 cd applications/test/regression
@@ -171,7 +173,7 @@ Exit `0` = every case passed; non-zero = at least one did not. A single case wit
 
 **Cases run from a copy.** Each case is copied to `<run root>/<case path with / as __>/<case path>`, then cleaned, run and compared there against the source tree's `reference/`. So the source tree never gets logs, time directories, `processor*/` or `postProcessing/`.
 
-- The copy keeps its symlinks, and every sibling directory on the way up (including `applications/`) is a symlink back into the source tree, so `../MicroTGA-DEM_lambdaDot_common/…` and `../../../applications/…` resolve as usual.
+- Links inside the case are copied as real files. Every sibling directory on the way up (including `applications/`) is a symlink back into the source tree, so `../MicroTGA-DEM_lambdaDot_common/…` and `../../../applications/…` resolve as usual.
 - The run root defaults to `${PGF_RUN_ROOT:-${TMPDIR:-/tmp}/pgf-runs-$USER}/regression-<time>-<pid>`.
 - Copies of passed cases are deleted and failed ones kept (the runner prints `run copy <path>`); `--keep-runs` keeps all of them. `--in-place` runs in the source tree instead.
 - With `--no-run`, the copy includes whatever output is already in the source case.
@@ -199,9 +201,9 @@ tools/runDEMCase.sh tutorials/cases/MicroTGA-DEM_lambdaDotOff [--timeout S] [--r
 
 - Needs a Yade-enabled build (`pgf build --yade`), Yade and `mpirun`. Cases are listed in `cases_yade.list`.
 - **One coupler.** The DEM cases run the `pgf` coupler (`pgfDemCoupler` ↔ `PgfCoupling` over PgfDemBridge, protocol v2, no drag). Their baselines come from the `-pgf` copies of #331, captured on v2406.
-- Each case runs from a copy under the run root (`--run-root`, default `$PGF_RUN_ROOT/yade-<time>-<pid>`), as in the serial suite. Passed copies are deleted, failed ones kept; `--keep-runs` keeps all, `--in-place` runs in the source tree.
+- Each case runs from a copy under the run root (`--run-root`, default `yade-<time>-<pid>` under the same parent as the serial suite's), as in the serial suite. Passed copies are deleted, failed ones kept; `--keep-runs` keeps all, `--in-place` runs in the source tree.
 - **Run length comes from the solver's `controlDict`.** Each case's Yade script follows it (`tutorials/cases/DEM_common/foamTime.py`; see [DEM exchange → Keeping time](dem-exchange.md#keeping-time)) and sets no step count of its own: the solver's last step ends Yade. A run whose log lacks `PgfCoupling: OpenFOAM ran its last step` is a `FAIL`.
-- `--short` sets each copy's `endTime` to `YADE_SHORT_STEPS` solver steps (default 50, about 5 min per fixture on a loaded machine) and its `writeInterval` to half that. Yade follows the shortened `controlDict` by itself. `YADE_TIMEOUT` defaults to 900 s under `--short`.
+- `--short` sets each copy's `endTime` to `YADE_SHORT_STEPS` solver steps (default 50, about 5 min per fixture on a loaded machine) and its `writeInterval` to half that. Yade follows the shortened `controlDict` by itself. `YADE_TIMEOUT` defaults to 900 s under `--short` and to 3600 s otherwise.
 - A green `--short` run shows that the coupling handshake works, that both sides exit cleanly and that output and invariants hold. It is not a numerical or physical result: it skips the baseline comparison, whose rows are full-length.
 - Invariant bounds are calibrated for the full-length run, so under `--short` a `>=` bound above 0 is checked as `> 0` and a `<=` bound below 0 as `< 0` (`checkInvariants.py --short`). The direction holds; the full-run magnitude is not checked.
 - Each case is checked for:
@@ -263,7 +265,7 @@ A case `id` is its `cases.list`-relative path, not its basename, so same-named c
     compare.log          comparator output (serial suite)
 ```
 
-- Events: `suite_started`, `case_queued`, `case_started`, `case_phase`, `case_finished`, `suite_finished`. Phases: `queued`, `clean`, `run`, `assert`, `compare`.
+- Events: `suite_started`, `case_queued`, `case_started`, `case_phase`, `case_finished`, `suite_finished`. Phases: `queued`, `clean`, `shorten` (DEM `--short` only), `run`, `assert`, `invariants`, `compare`.
 - A terminal result holds the status, **raw exit code**, signal number and name, timestamps, elapsed time, the phase it failed in, a message, artifact paths and comparator file counts.
 
 Two invariants:
