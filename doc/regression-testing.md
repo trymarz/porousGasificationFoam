@@ -113,6 +113,10 @@ applications/test/regression/tools/captureBaseline.sh $case --run-dir /scratch/r
 
 By default it copies only the reference files that fail the comparison, so files still within tolerance are not rewritten. `--all-files` copies every reference file, and `--dry-run` copies nothing. It never adds a file that is not already in `reference/`. For each file it prints the first, middle and last sample before and after. It refuses (exit 1) a run that breaks the case's invariants.
 
+### Case families
+
+Cases of one family share files the way they share dicts: the MicroTGA-DEM lambdaDot fixtures symlink theirs (`system/paraviewViews.py` among them) from `MicroTGA-DEM_lambdaDot_common`, and `charOnlyMoveCases`, `canonical`, `canonical/conservation` and `prescribedUsCases` keep one `paraviewViews.py` in the family directory that each case links as `system/paraviewViews.py` (the regression runner's run copy links the family directory's files too). Copy such a case with `pgf copy`, which copies the linked files instead of links that dangle outside the family. Helper scripts a family shares (`canonical/solveForE`, `canonical/solidRates/solidRates.py`, `solidBoundaryPolicy/copyBase`) are called through `${PGF_ROOT:-../..}`, so a copy finds them in the checkout; `pgf copy` refuses a case whose `Allrun` or `Allclean` still reaches a bare `../`.
+
 ### Invariants
 
 The baseline says a column reproduced itself. An invariant says what the column must be, whatever the baseline holds: a conserved total, an exact zero, a bound, a prescribed value. Declare them in the case's `system/regressionInvariants`, one per line, with `#` comments:
