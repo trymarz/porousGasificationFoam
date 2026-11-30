@@ -41,6 +41,21 @@ pgf view $a --compare ~/OpenFOAM/$USER-v2606/run/main/canonical/pyrolysisE   # G
 
 The time is the last one both cases have, unless `--time` is given (as above, a T neither case wrote warns). With `--png` each view is one PNG with its panes side by side, each `--size` large; the GUI opens one layout tab per view.
 
+## A case on a remote server
+
+To look at a case that runs on a server, copy it to your machine with `rsync` and open the copy with `pgf view`. A decomposed case needs no `reconstructPar` first.
+
+```bash
+rsync -az --delete --exclude 'log.*' --exclude '*.foam' --exclude 'png/' \
+    user@server:/home/user/OpenFOAM/user-v2606/run/main/CASE/ ~/OpenFOAM/$USER-v2606/run/remote/server/CASE/
+pgf view ~/OpenFOAM/$USER-v2606/run/remote/server/CASE
+```
+
+- Run the same `rsync` again to update the copy; it only transfers what changed. In ParaView, press **Reload Files** to see the new times.
+- Write the server path in full, with `user@`. A relative path starts in the home directory of the user SSH logs in as.
+- Keep the copy outside the checkout, as for any case.
+- `--delete` removes from the copy what was removed on the server. The excludes skip the solver logs and keep your local `.foam` file and PNGs.
+
 ## Requirements
 
 - ParaView with Python: on Debian `apt install paraview python3-paraview` (5.13 is what this was written against; it uses `paraview.simple` only). `paraview` alone has no Python: without `python3-paraview` there is no `pvpython`, and `pgfView` fails with `ModuleNotFoundError: paraview`. `pgf doctor` checks this under "ParaView".
