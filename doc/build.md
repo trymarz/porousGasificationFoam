@@ -107,10 +107,20 @@ pgf build --all --no-DEM                       # everything except DEM
 | pyrolysisModels | library | all above |
 | porousGasificationFoam | executable | all libraries |
 
+## Apptainer images
+
+`pgf pack` turns one PGF commit into an Apptainer image; how to build and run one: [Apptainer images](containers.md). The code is `utilities/pgf/pack.sh`.
+
+The image is built from a commit, never from the working tree, and copies nothing from a host build. It compiles PGF with `pgf build` and, for the DEM variant, yade-pgf at the commit's [pin](#the-submodule-and-its-pin), without a GUI. The commit is HEAD, which must be clean, or the commit of an existing build named on the command line; a build made from a dirty tree has no commit and cannot be packed. The pinned yade-pgf source comes from `YADE_TRUNK`, else from `submodules/yade-pgf`. Selection rules: [`pgf help pack`](pgf-reference.md#pgf-help-pack).
+
+The base image is that of `container/pgf-toolchain.def` (ESI's OpenFOAM image), with the same `openfoam2606-dev` package. The image is named by commit, `pgf-<commit12>-yade<0|1>.sif`, not by build key: the key depends on the compiler, and the image's gcc differs from the host's. `/opt/pgf/manifest.json` records the commit, the image's own build key, the yade-pgf pin and coupling API hash, the base image, gcc and the OS; `pgf` reads the pin from it, so the [pin checks](#the-pin-checks) work inside the image.
+
+`pgf pack --dry-run` writes the build context and the image definition without building, to inspect them.
+
 ## Related pages
 
 - [The pgf tool](pgf.md): settings, builds and runs.
 - [Installing](install.md): OpenFOAM, PGF and YADE on a clean machine.
 - [Developer tools](dev-tools.md): clangd, Serena, Doxygen.
-- [Apptainer images](containers.md): `pgf pack`, an image of one commit for a server.
+- [Apptainer images](containers.md): build an image and run it on a server.
 - [All documentation](README.md)
