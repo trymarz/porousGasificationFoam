@@ -86,6 +86,8 @@ When the pin moves, rebuild YADE. PGF's `--yade` build does not depend on the pi
 
 `wmake` does not prune a symlink in `lnInclude/` whose source you deleted or renamed. It dangles, so an include of it fails loudly instead of picking up stale content. Run `./Allwclean` after renaming or deleting headers.
 
+The cache also records the headers of the OpenFOAM tree it was built against. After a change of OpenFOAM tree (another version, a reinstall), `make` can stop with `No rule to make target '…/lnInclude/….H'`. `pgf build` and `pgf doctor` then name the stale targets; run `pgf build clean`, then `pgf build`. pgf does not clean on its own.
+
 ## Choosing targets
 
 `pgf build [clean]` acts on all active targets, which you switch on or off with flags; later flags override earlier ones. Every option: [`pgf help build`](pgf-reference.md#pgf-help-build) and `utilities/pgf/build.sh --help`.

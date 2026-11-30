@@ -461,6 +461,11 @@ pgf_doctor() {
       fi
       grp=""
     done
+    # In-tree wmake caches built against another OpenFOAM tree stop make (#360).
+    out="$("$py" "$PGF_LIB/staleDeps.py" "$(dirname "$(dirname "$bashrc")")" "$PGF_ROOT" 2>/dev/null)"
+    if [ -n "$out" ]; then
+      _r WARN "the in-tree wmake cache of $(cut -f1 <<<"$out" | sed 's#/Make/.*##' | paste -sd' ') names files this OpenFOAM lacks, e.g. $(head -n1 <<<"$out" | cut -f2); pgf build stops on it; fix: pgf build clean (doc/build.md, Cleaning)"
+    fi
   fi
 
   echo

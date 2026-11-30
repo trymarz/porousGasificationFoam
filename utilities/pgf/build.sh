@@ -528,8 +528,21 @@ build_all_targets() {
     return 0
   else
     clog ERROR "Failed: ${failed[*]}"
+    [ "$MODE" = "build" ] && stale_cache_hint
     return 1
   fi
+}
+
+# stale_cache_hint — after a failed build: name the in-tree caches built against
+#   another OpenFOAM tree (make's "No rule to make target ...lnInclude/...") and
+#   the fix. Explicit by choice (#360): pgf reports, the user cleans.
+stale_cache_hint() {
+  local stale
+  stale="$(python3 "$PGF_ROOT/utilities/pgf/staleDeps.py" "$WM_PROJECT_DIR" "$PGF_ROOT" 2>/dev/null)"
+  [ -n "$stale" ] || return 0
+  clog ERROR "the in-tree wmake cache was built against another OpenFOAM tree; it names files $(pgf_tilde "$WM_PROJECT_DIR") lacks:"
+  printf '%s\n' "$stale" | while IFS=$'\t' read -r dir miss; do echo "    $dir: $miss"; done
+  clog ERROR "fix: pgf build clean, then pgf build again (doc/build.md, Cleaning)"
 }
 
 # progress MSG — with a build log, a line that the next one overwrites on a
