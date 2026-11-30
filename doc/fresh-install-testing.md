@@ -21,20 +21,24 @@ container/pgf-fresh.sh create    # pull ubuntu:26.04, make the container and ~/p
 container/pgf-fresh.sh shell     # a login shell inside, as user ubuntu
 ```
 
-Inside, follow [Installing](install.md) from step 1, as written: `sudo apt-get …`, the clone, `./pgf setup`, `pgf build`. `sudo` there has no password and changes only the container. Every command, the settings (`PGF_FRESH_NAME`, `PGF_FRESH_IMAGE`, `PGF_FRESH_HOME`) and what is shared: the header of `container/pgf-fresh.sh`, or `container/pgf-fresh.sh help`.
+Inside, follow [Installing](install.md) from step 1, as written: `sudo apt-get …`, the clone, `./pgf setup`, `pgf build`. `sudo` there has no password and changes only the container. The header of `container/pgf-fresh.sh` lists every command, the settings (`PGF_FRESH_NAME`, `PGF_FRESH_IMAGE`, `PGF_FRESH_HOME`) and what is shared; `container/pgf-fresh.sh help` prints the commands.
 
-What lands where:
+The install puts its files in these places:
 
 ```
 ~/pgf-fresh-home/            (host)  = /home/ubuntu (container)
 ├── porousGasificationFoam/  your clone, from GitHub: only pushed branches exist here
 ├── .local/bin/pgf           linked by pgf setup
+├── .config/pgf/env.conf     pgf's settings, written by pgf setup
+├── OpenFOAM/ubuntu-v2606/pgf-builds/   the builds from pgf build
 ├── .local/opt/yade-pgf/     YADE, if you do step 3
 └── .cache/                  YADE build tree
 container only (gone with rm): /usr/lib/openfoam/openfoam2606, apt packages, /tmp (pgf's run root)
 ```
 
 ## Reset
+
+These commands remove the container, the home or both, so you can start again:
 
 ```bash
 container/pgf-fresh.sh rm            # drop the system side (OpenFOAM, apt packages); keep the home
