@@ -116,7 +116,7 @@ The image is built from a commit, never from the working tree, and copies nothin
 
 The base image is that of `container/pgf-toolchain.def` (ESI's OpenFOAM image), with the same `openfoam2606-dev` package. The image is named by commit, `pgf-<commit12>-yade<0|1>.sif`, not by build key: the key depends on the compiler, and the image's gcc differs from the host's. `/opt/pgf/manifest.json` records the commit, the image's own build key, the yade-pgf pin and coupling API hash, the PgfDemBridge pin, the base image, gcc and the OS; `pgf` reads the pin from it, so the [pin checks](#the-pin-checks) work inside the image.
 
-`pgf pack --dry-run` writes the build context and the image definition without building, to inspect them. The build context, with the `build.log` of `apptainer build --fakeroot --ignore-subuid`, goes to `${TMPDIR:-/tmp}/pgf-pack-<commit12>-<variant>` and is removed after a successful build (a failed build keeps it); set `PGF_PACK_DIR` to put it elsewhere and keep it.
+`pgf pack --dry-run` writes the build context and the image definition without building, to inspect them. Where the build context goes, and `PGF_PACK_DIR`: [`pgf help pack`](pgf-reference.md#pgf-help-pack).
 
 ## Related pages
 
