@@ -10,7 +10,7 @@ Mass, porosity and chemistry stay on the mesh. This is not the usual CFD–DEM p
 
 ### What the DEM bodies are
 
-The DEM bodies (YADE `Body` objects) are an analog, chosen by the user to move the solid in a physically plausible way. They are not the solid that PGF models: that solid lives on the mesh as the mass per cell `Ym`, and porosity follows from it (`1 − ε = Σ Ym/ρ`). The bodies carry no mass, and none of their shape or size reaches PGF. The closer they mimic the real material, the more physical the solid velocity is likely to be, but nothing enforces this. Examples:
+The DEM bodies (YADE `Body` objects) are an analog, chosen by the user to move the solid in a physically plausible way. They are not the solid that PGF models: that solid lives on the mesh as the mass per cell `Ym`, and porosity follows from it (`1 − ε = Σ Ym/ρ`). None of their mass, shape or size reaches PGF. The closer they mimic the real material, the more physical the solid velocity is likely to be, but nothing enforces this. Examples:
 
 - a single pellet spanning several cells: bead-spring chains;
 - a gasifier bed: loosely packed spheres, because spheres flow smoothly under compaction, not because the real bed is made of spheres;
@@ -18,7 +18,7 @@ The DEM bodies (YADE `Body` objects) are an analog, chosen by the user to move t
 
 ### DEM → PGF: the solid velocity
 
-The body velocities, averaged per cell and smoothed over solid cells without bodies, give `U_s`, which moves the solid mass `Ym` and through it the porosity the gas sees. Body positions only decide which cells anchor `U_s`; they enter no PGF equation.
+The body velocities, averaged per cell and smoothed over solid cells without bodies, give `U_s`, which moves the solid mass `Ym` and through it the porosity the gas sees. Body positions only decide which cell each body belongs to: the body anchors `U_s` there and gets that cell's λ̇ or `r`. Positions enter no PGF equation.
 
 ### PGF → DEM: the body length scale λ
 
@@ -62,9 +62,9 @@ Only chemistry changes the size: solid transport moves bodies without resizing t
 
 ## Limitations
 
-- **The YADE radius, mass and inertia do not follow λ** (#206), and λ enters no PGF equation. Nothing in YADE reads `lambda_` except the fixtures' springs.
+- **The YADE radius, mass and inertia do not follow λ** (#206), and λ enters no PGF equation. In YADE only the fixtures' springs act on `lambda_`. PGF reads it back only as the output field `lambda`.
 - **One value per cell.** Every body in a cell gets the cell's `λ̇` or `r`, whatever its own composition.
-- **Units of λ.** `lambda`, `lambdaDEM` and `lambdaBackgroundValue` are declared in m, and `λ̇` in m/s. In the fixtures' spring model λ starts at 1 and multiplies a rest length, so it acts as a stretch ratio.
+- **Units of λ.** `lambda` and `lambdaDEM` are declared in m, and `lambdaDot` in m/s. Under `apparentVolume`, `lambdaDot` holds `r` and has no unit. In the fixtures' spring model λ starts at 1 and multiplies a rest length, so it acts as a stretch ratio.
 
 ## Related pages
 
