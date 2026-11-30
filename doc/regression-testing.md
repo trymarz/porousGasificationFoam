@@ -76,7 +76,7 @@ regressionPorosityMin      min(porosityF)         >=        0.3 1e-9  # every x 
 regressionTsMax            max(Ts)                ==        300 1e-6  # every |x - 300| <= 1e-6
 ```
 
-`<column>` is the name in the `.dat` header. `tools/checkInvariants.py` checks every row of every start time. `runCase.sh` runs it before the baseline comparison: a broken invariant is a FAIL, and an unknown function object or column is an ERROR. Invariant columns stay in the baseline too. A run that breaks one has a bug, and `captureBaseline.sh` refuses it; a recapture only rewrites them inside their tolerance, when other columns of the same file moved. [regression-ledger.md](regression-ledger.md) lists which metrics are invariants and why.
+`<column>` is the name in the `.dat` header. `tools/checkInvariants.py` checks every row of every start time. `runCase.sh` runs it before the baseline comparison: a broken invariant is a FAIL, and an unknown function object or column is an ERROR. Invariant columns stay in the baseline too. A run that breaks one has a bug, and `captureBaseline.sh` refuses it; a recapture only rewrites them inside their tolerance, when other columns of the same file moved.
 
 ### Expected failures and log checks
 
@@ -100,7 +100,7 @@ Defaults `rtol=1e-4`, `atol=1e-12`. Column names from the `volFieldValue.dat` he
 ## Limitations
 
 - Only scalar reductions are compared, not full fields; a change that cancels in every selected scalar goes undetected. Add metrics to widen coverage.
-- A passing metric is not necessarily a live one. [regression-ledger.md](regression-ledger.md) records, per case, what each metric can and cannot detect.
+- A passing metric is not necessarily a live one: a metric can stay flat whatever the solver does. An audit of what each metric can and cannot detect, as of late 2026, is in [a comment on #69](https://github.com/trymarz/porousGasificationFoam/issues/69#issuecomment-7281462913).
 - Results depend on MPI decomposition: rerun with the baseline's `numberOfSubdomains`. The pilot `charOnlyMoveCases/serial` is serial (1 proc) by design, so no baseline exercises the parallel path. `charOnlyMoveCases/parallel` is not a baseline because its 4-proc run hits a processor-boundary breakdown in the moving-solid immersed boundary.
 
 ## CI and other toolchains
@@ -272,7 +272,6 @@ Two invariants:
 
 ## Related pages
 
-- [Regression metric ledger](regression-ledger.md): what each metric can and cannot detect.
 - [Contributing](../CONTRIBUTING.md): branches, issues, PRs, where documentation goes.
 - [The pgf tool](pgf.md): settings, builds and runs.
 - [All documentation](README.md)

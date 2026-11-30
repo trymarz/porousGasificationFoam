@@ -141,9 +141,6 @@ How do I change it safely?
   - [Limitations](regression-testing.md#limitations)
   - [CI and other toolchains](regression-testing.md#ci-and-other-toolchains)
   - [Reference](regression-testing.md#reference)
-- [Regression metric ledger](regression-ledger.md): what each regression metric can and cannot detect
-  - [Status](regression-ledger.md#status)
-  - [Ledger](regression-ledger.md#ledger)
 - [Testing a fresh install](fresh-install-testing.md): try the install page in a clean container
   - [Use it](fresh-install-testing.md#use-it)
   - [Reset](fresh-install-testing.md#reset)
