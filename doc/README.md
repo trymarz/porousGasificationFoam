@@ -101,7 +101,9 @@ Where does each piece live, and in what order does it run?
   - [Per-time-step flow](code-map.md#per-time-step-flow)
   - [Gas–solid energy terms](code-map.md#gassolid-energy-terms)
 - [Solid step](solid-step.md): the solid update, stage by stage
+  - [Overview](solid-step.md#overview)
   - [The stages](solid-step.md#the-stages)
+  - [Kinds and ownership](solid-step.md#kinds-and-ownership)
 - [DEM exchange](dem-exchange.md): the data PGF and YADE swap each time step
   - [One exchange, step by step](dem-exchange.md#one-exchange-step-by-step)
   - [Keeping time](dem-exchange.md#keeping-time)
