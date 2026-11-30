@@ -1,6 +1,6 @@
 # Code map
 
-Where each part of the [model](theory.md) lives in the source, and the order in which the solver runs the parts in one time step. The next pages zoom in on two steps of that order: the [solid step](solid-step.md) and the [DEM exchange](dem-exchange.md). **If this page and the code differ, the code wins.**
+This page shows where each part of the [model](theory.md) lives in the source, and the order in which the solver runs the parts in one time step. The next pages zoom in on two steps of that order: the [solid step](solid-step.md) and the [DEM exchange](dem-exchange.md).
 
 ## Where each model lives
 

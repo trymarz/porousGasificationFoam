@@ -1,6 +1,6 @@
 # Contributing
 
-*New contributors: start here.*
+This page explains how to work on PGF: naming branches, tracking work in issues, writing PRs and keeping the documentation right. New contributors should start here.
 
 ## Branch naming
 

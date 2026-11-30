@@ -1,6 +1,6 @@
 # Developer tools
 
-Tools for working on PGF's source: editor navigation, the agent's code index and the API reference. None of them is needed to build or run PGF.
+These tools help you work on PGF's source: editor navigation, the agent's code index, git hooks and the API reference. None of them is needed to build or run PGF.
 
 ## Editor navigation (clangd)
 

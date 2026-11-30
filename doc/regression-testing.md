@@ -1,6 +1,6 @@
 # Regression testing
 
-Refactor safety net: the framework runs selected tutorial cases, extracts summary scalars (OpenFOAM `volFieldValue` function objects) and diffs them against a committed baseline within a tolerance. It lives in `applications/test/regression/` and needs only bash, `python3` and the OpenFOAM environment.
+The regression tests catch changes in results that nobody intended, for example during a refactor. They run selected tutorial cases, take summary numbers from them (OpenFOAM function objects such as `volFieldValue`) and compare these with a committed baseline, within a tolerance. The framework lives in `applications/test/regression/` and needs only bash, `python3` and the OpenFOAM environment.
 
 ## Run it
 

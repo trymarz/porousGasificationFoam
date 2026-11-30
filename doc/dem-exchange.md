@@ -1,6 +1,6 @@
 # DEM exchange
 
-Once per PGF time step, YADE sends PGF where its DEM bodies are and how fast they move, and PGF sends back how each body's λ changes. This page follows that exchange, step 2 of the [per-time-step flow](code-map.md#per-time-step-flow). Why the coupling works this way: [DEM coupling](theory-DEM.md); setting up and running a coupled case: [case guide → Setting up a DEM case](case-guide.md#setting-up-a-dem-case). **If this page and the code differ, the code wins.**
+Once per PGF time step, YADE sends PGF where its DEM bodies are and how fast they move, and PGF sends back how each body's λ changes. This page follows that exchange, step 2 of the [per-time-step flow](code-map.md#per-time-step-flow). Why the coupling works this way: [DEM coupling](theory-DEM.md); setting up and running a coupled case: [case guide → Setting up a DEM case](case-guide.md#setting-up-a-dem-case).
 
 ## One exchange, step by step
 

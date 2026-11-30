@@ -1,6 +1,6 @@
 # Case reference
 
-This page lists the fields and files a PGF case adds to a normal OpenFOAM case, and their keys. Each section names the source that reads it; the full key list and the defaults are there. **If this page and the code differ, the code wins.** How to put a case together: [case guide](case-guide.md). What the quantities mean physically: [theory](theory.md).
+This page lists the fields and files a PGF case adds to a normal OpenFOAM case, and their keys. Each section names the source that reads it; the full key list and the defaults are there. How to put a case together: [case guide](case-guide.md). What the quantities mean physically: [theory](theory.md).
 
 Source paths are under `porousGasificationMedia/` unless they start with `porousGasificationFoam/`.
 
