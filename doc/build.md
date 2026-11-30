@@ -61,14 +61,13 @@ yade-pgf is the submodule `submodules/yade-pgf` (`.gitmodules`). The pinned comm
 
 ```bash
 git submodule update --init submodules/yade-pgf
-git -C submodules/yade-pgf submodule update --init extra/PgfDemBridge
 git ls-tree HEAD submodules/yade-pgf     # the pinned commit
 git submodule status submodules/yade-pgf # a leading '+' means the checkout differs from the pin
 ```
 
 When the pin moves, rebuild YADE. PGF's `--yade` build does not depend on the pin, so its key ignores it.
 
-`submodules/PgfDemBridge` holds the core of coupling v2 ([#328](https://github.com/trymarz/porousGasificationFoam/issues/328), [PgfDemBridge](https://github.com/trymarz/PgfDemBridge), GPL-3.0-or-later). `pgf build --yade` compiles it into `liblambdaDotModel` (`porousGasificationMedia/DEM/pgfDemCoupler/PgfDemBridge.C`), so the submodule must be checked out (`git submodule update --init submodules/PgfDemBridge`). yade-pgf carries the same repository as `extra/PgfDemBridge`, and both pins must match.
+`submodules/PgfDemBridge` holds the core of coupling v2 ([#328](https://github.com/trymarz/porousGasificationFoam/issues/328), [PgfDemBridge](https://github.com/trymarz/PgfDemBridge), GPL-3.0-or-later). `pgf build --yade` compiles it into `liblambdaDotModel` (`porousGasificationMedia/DEM/pgfDemCoupler/PgfDemBridge.C`), so the submodule must be checked out (`git submodule update --init submodules/PgfDemBridge`). YADE builds the same checkout (`-DPGFDEMBRIDGE_DIR`, [install.md](install.md#3-dem-coupling-optional)), so this is the only bridge pin; `pgf doctor --yade` checks the bridge commit `yade -v` names against it.
 
 ### The pin checks
 
@@ -85,6 +84,8 @@ With `--yade`, `pgf` defaults `YADE_TRUNK` to `submodules/yade-pgf`; set it (or 
 `./Allwclean` cleans this checkout's in-tree cache: `lnInclude/` and `Make/<WM_OPTIONS>/` of every target, through `wclean`. Built prefixes are not touched; `pgf gc` removes those. Switching variants does not need it.
 
 `wmake` does not prune a symlink in `lnInclude/` whose source you deleted or renamed. It dangles, so an include of it fails loudly instead of picking up stale content. Run `./Allwclean` after renaming or deleting headers.
+
+The cache also records the headers of the OpenFOAM tree it was built against. After a change of OpenFOAM tree (another version, a reinstall), `make` can stop with `No rule to make target '…/lnInclude/….H'`. `pgf build` and `pgf doctor` then name the stale targets; run `pgf build clean`, then `pgf build`. pgf does not clean on its own.
 
 ## Choosing targets
 

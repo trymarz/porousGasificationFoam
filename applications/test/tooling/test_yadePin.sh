@@ -136,5 +136,19 @@ check "  also when it is the trunk itself" \
     bash -c 'grep -q "^WARN submodules/yade-pgf is at" <<<"$1"' \
     _ "$(PGF_ROOT="$tree" pgf_trunk_pin_check "$tree/submodules/yade-pgf")"
 
+# The PgfDemBridge yade was built against (yade -v: bridge-XXXX, #354) against PGF's pin.
+bpin=a0c549b980c1332534fbf41c1e8220770813fd1b
+git -C "$tree" update-index --add --cacheinfo "160000,$bpin,submodules/PgfDemBridge" || die "cannot pin the bridge"
+bridged() { # bridged BRIDGE — a yade whose -v names BRIDGE (none if empty)
+    local f="$TEST_TMP/yade-bridge-${1:-none}"
+    printf '#!/bin/sh\necho "Yade 2026.1-git-%s%s"\n' "${pin:0:7}" "${1:+-bridge-$1}" >"$f" && chmod +x "$f"
+    printf '%s' "$f"
+}
+bline() { PGF_ROOT="$tree" pgf_yade_bridge_check "$(bridged "$1")"; }
+check "bridge at PGF's pin: OK" grep -q "^OK   yade .* PgfDemBridge ${bpin:0:10}" <<<"$(bline "${bpin:0:7}")"
+check "another bridge: FAIL naming both" grep -q "^FAIL yade .* PgfDemBridge 1234567, PGF pins ${bpin:0:10}; fix: .*-DPGFDEMBRIDGE_DIR=" <<<"$(bline 1234567)"
+check "no bridge in yade -v: WARN to rebuild" grep -q "^WARN yade .* does not name its PgfDemBridge.*-DPGFDEMBRIDGE_DIR=" <<<"$(bline "")"
+check "the commit still reads as the yade-pgf pin" [ "$(pgf_yade_commit "$(bridged "${bpin:0:7}")")" = "${pin:0:7}" ]
+
 [ "$TEST_FAILURES" -eq 0 ] || { echo "--- last stderr"; cat "$TEST_TMP/err" "$TEST_TMP/dem.out"; }
 finish

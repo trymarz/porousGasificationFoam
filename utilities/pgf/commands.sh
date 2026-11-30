@@ -461,6 +461,11 @@ pgf_doctor() {
       fi
       grp=""
     done
+    # In-tree wmake caches built against another OpenFOAM tree stop make (#360).
+    out="$("$py" "$PGF_LIB/staleDeps.py" "$(dirname "$(dirname "$bashrc")")" "$PGF_ROOT" 2>/dev/null)"
+    if [ -n "$out" ]; then
+      _r WARN "the in-tree wmake cache of $(cut -f1 <<<"$out" | sed 's#/Make/.*##' | paste -sd' ') names files this OpenFOAM lacks, e.g. $(head -n1 <<<"$out" | cut -f2); pgf build stops on it; fix: pgf build clean (doc/build.md, Cleaning)"
+    fi
   fi
 
   echo
@@ -506,6 +511,10 @@ pgf_doctor() {
       [ "${line%% *}" = OK ] || _dem "a yade built from the yade-pgf pin"
       _r "$(sed 's/^FAIL/WARN/; s/ .*//' <<<"$line")" "$(sed -E 's/^[A-Z]+ +//' <<<"$line")"
     done < <(pgf_yade_check "$yb" "${YADE_TRUNK:-$PGF_ROOT/submodules/yade-pgf}")
+    line="$(pgf_yade_bridge_check "$yb")"
+    [ "${line%% *}" = OK ] || _dem "a yade built against PGF's PgfDemBridge"
+    [ "${PGF_YADE:-0}" = 1 ] || line="${line/#FAIL/WARN}"
+    _r "${line%% *}" "$(sed -E 's/^[A-Z]+ +//' <<<"$line")"
   fi
   trunk="${YADE_TRUNK:-$PGF_ROOT/submodules/yade-pgf}"
   if [ -n "$yb" ] || [ "${PGF_YADE:-0}" = 1 ]; then
@@ -514,7 +523,7 @@ pgf_doctor() {
       while IFS= read -r line; do _r "${line%% *}" "${line#* }"; done < <(pgf_trunk_pin_check "$trunk")
       pgf_doctor_trunk_source "$trunk"
     else
-      _r "$([ "${PGF_YADE:-0}" = 1 ] && echo FAIL || echo WARN)" "no PgfCoupling sources under $(pgf_tilde "$trunk"); fix: git submodule update --init submodules/yade-pgf && git -C submodules/yade-pgf submodule update --init extra/PgfDemBridge, or set YADE_TRUNK"
+      _r "$([ "${PGF_YADE:-0}" = 1 ] && echo FAIL || echo WARN)" "no PgfCoupling sources under $(pgf_tilde "$trunk"); fix: git submodule update --init submodules/yade-pgf, or set YADE_TRUNK"
       _dem "the yade-pgf submodule"
     fi
   fi
