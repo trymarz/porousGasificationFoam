@@ -12,7 +12,7 @@ The solid step runs in five groups of stages:
 4. **Porosity and bed** (stages 9–12): the porosity follows from the new solid mass, the bed may collapse or empty cells, and the result is checked.
 5. **Reports** (stage 13): the mass budget of the step.
 
-Each stage reads what the stages above it left, so the order sets the results. For each stage the list below gives what it reads, what it writes and what it checks. The word after the stage's name (model, equation, …) is its kind; [kinds and ownership](#kinds-and-ownership) explains them.
+Each stage reads what the stages above it left, so the order sets the results. For each stage the list below gives what it reads, what it writes and what it checks. The word after the stage's name (model, equation, …) is its kind; [kinds and ownership](#kinds-and-ownership) explains them. Every check that aborts the run can be turned off with `failOnInvalidSolidState` (on by default).
 
 ## The stages
 
@@ -30,7 +30,7 @@ Each stage reads what the stages above it left, so the order sets the results. F
 
 **3. `solveChemistry()`** — model (solid chemistry).
 - Reads: the chemistry model's own inputs; it has no "Field access" list.
-- Writes: the chemistry's sources (`RRs`, `RRg`, `RRpor`), and volPyrolysis's `chemistrySh` and chemistry time step.
+- Writes: the chemistry's sources `RRs` and `RRg`, and volPyrolysis's `chemistrySh` and chemistry time step. `RRpor` is not stored: the chemistry computes it from `RRs` whenever a stage asks for it.
 - Checks: none.
 
 **4. `exchangeHeatWithGas()`** — model (`GasSolidHeatExchange`).
@@ -54,7 +54,7 @@ Each stage reads what the stages above it left, so the order sets the results. F
 
 **7. `SolidEnergy::solve(phiYm)`** — equation.
 - Reads: `Ym`, `rho`, `K`, the `phiYm` from stage 6, the radiation, reaction and exchange sources, the gas `T`, the SolidState masks and gate; `Us` and `porosity` only for the abort report.
-- Writes: `Ts` (the unknown), the solid thermo through `solidThermo.correct()` (which sets the `rho` read by stages 7a and 9), and its own `radiationSh`.
+- Writes: `Ts` (the unknown), the solid thermo through `solidThermo.correct()` (which sets the `rho` read by stages 7a and 9), and its own `radiationSh`. Under `frozenTemperature` it sets only `radiationSh`, and stage 7b does nothing.
 - Checks: **`abortOnInvalidTs`** after the enthalpy balance, on cells holding more than trace mass.
 - Discretisation ([theory](theory.md#solid)):
   - Storage: with Euler the two storage terms are `(ρc_p* T_s − H⁰)/Δt`, i.e. `∂H/∂t − Σₖ R_k c_p,k T_s`. The first follows the case's `ddtSchemes`; the second is zero unless transport changed the mass.
@@ -68,7 +68,7 @@ Each stage reads what the stages above it left, so the order sets the results. F
 
 **7b. `SolidEnergy::finishStep()`** — equation.
 - Reads: the classification from stage 7a, the gas `T`.
-- Writes: `Ts`: the gas `T` where the cell holds trace solid or its reaction emptied it this step, and, with `dispersedSolidTemperature gas`, where it holds no connected solid; then `solidH` from `Ts` on the mass that remains.
+- Writes: `Ts`: the gas `T` where the cell holds trace solid or became empty during this step, and, with `dispersedSolidTemperature gas`, where it holds no connected solid; then `solidH` from `Ts` on the mass that remains.
 - Checks: **`abortOnInvalidTs`** after the regime rules, on all cells.
 
 **8. `DemCoupling::addTemperatureTerm()`, `finishStep()`** — model (DEM `λ̇`). No-ops unless built with Yade and DEM is active.
