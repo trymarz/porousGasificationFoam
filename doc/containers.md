@@ -13,10 +13,14 @@ Every option: [`pgf help pack`](pgf-reference.md#pgf-help-pack).
 ## What goes into the image
 
 The image is `pgf-<commit12>-yade<0|1>.sif`. It starts from the base image of `container/pgf-toolchain.def` (ESI's `opencfd/openfoam-run:2606`: Ubuntu 26.04 with its own gcc and Open MPI) and installs the same `openfoam2606-dev` package. Inside the image it compiles:
-- the yade-pgf commit pinned by the packed commit's `submodules/yade-pgf` (DEM variant only), without a GUI, with the pin in its version;
+- yade-pgf (DEM variant only), without a GUI. Each PGF commit records the one yade-pgf commit it works with, its *pin*, as the submodule `submodules/yade-pgf`; the image compiles that pin and puts it in yade's version;
 - PGF itself, with `pgf build`.
 
-The image is built from a commit, not from your working tree, and nothing from the host build is copied. The commit is either HEAD, which must then be committed and clean, or the commit a named build was compiled from (a build from a dirty tree cannot be packed). The yade-pgf source for the pin is taken from `YADE_TRUNK` or, if that does not have the pin, from the submodule checkout.
+The image is built from one git commit, never from the files on your disk, and nothing from your own builds is copied into it. Which commit:
+- `./pgf pack`: the commit your checkout is on (HEAD). Commit your changes first; `pgf pack` refuses to run if there are uncommitted ones, since they would not be in the image.
+- `./pgf pack <build>`: the commit that one of your existing builds was compiled from. `<build>` is anything `pgf builds` shows for it: its key (or the start of the key), the commit, or the worktree. Your current files do not matter here. A build compiled from uncommitted changes has no commit and cannot be packed.
+
+`pgf pack` copies the pinned yade-pgf source from your `YADE_TRUNK` clone or, if that does not have the pin, from your `submodules/yade-pgf` checkout.
 
 `/opt/pgf/manifest.json` in the image records the PGF commit, its build key, the yade-pgf pin and coupling API hash (keys `foam_yade_pin`, `foam_yade_api_hash`), the base image, gcc and the OS. The image is named by commit, not by build key, because the key depends on the compiler and the image's gcc differs from the host's.
 
