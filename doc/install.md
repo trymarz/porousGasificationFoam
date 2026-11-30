@@ -37,7 +37,7 @@ This builds `main`, the latest sources. To build a tested release instead, check
 git checkout v2606-testing-2   # a release tag; git checkout main goes back to the latest
 ```
 
-`pgf copy` files a tutorial copy under the checkout's branch, `run/main/…`; on a tag it uses the commit, `run/<commit>/…`. It prints the copy's path and the `pgf run` line for it.
+`pgf copy` files a tutorial copy under the checkout's branch, for example `run/main/…` on `main`; on a tag it uses the commit, `run/<commit>/…`. It prints the copy's path and the `pgf run` line for it.
 
 If `pgf setup` warns that `~/.local/bin is not on your PATH` (a new account: Debian and Ubuntu add it only at the next login once it exists), run `export PATH="$HOME/.local/bin:$PATH"` first.
 
