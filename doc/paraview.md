@@ -1,6 +1,6 @@
 # Viewing a case in ParaView
 
-`pgf view` (`applications/utilities/paraview/pgfView`) opens a case in ParaView with its views already set up, or renders the same views to PNGs without a screen. The case says which views it wants in `system/paraviewViews.py`; the library `pgfViews.py` next to `pgfView` builds them.
+`pgf view` opens a case in ParaView with its views already set up. It can also save the same views as PNG images, without a screen. The case says which views it wants in `system/paraviewViews.py`. The tool is `applications/utilities/paraview/pgfView`, and the library `pgfViews.py` next to it builds the views.
 
 ## Use it
 
@@ -15,9 +15,13 @@ pgf view $case --palette BlackBackground            # any ParaView palette
 
 Every option: [`pgf help view`](pgf-reference.md#pgf-help-view).
 
-`<case>` is a finished copy of a tutorial (`pgf copy`, then `pgf run`; the path above is for a checkout on `main`, `pgf copy` prints it for yours) or a `--keep-runs` copy from the regression runner. Give `--png` a path such as `$case/png`: a relative `out/` lands wherever you run the command, the checkout included. The GUI keeps your own ParaView palette (Edit → Settings → Color Palette); `--png` renders on `WhiteBackground` unless `--palette` names another. `--palette` lasts for that run only (in the GUI it sets the views' backgrounds); your saved ParaView palette is never changed. ParaView comes from your `PATH`, not from pgf's clean environment. Decomposed cases are read as decomposed when `processor0` has more time directories than the case root, so a large case needs no reconstruction; in plain ParaView, `paraView -builtin` reads the processor directories the same way. A `<case>.foam` file is created in the case on first use.
+`<case>` is a finished copy of a tutorial (`pgf copy`, then `pgf run`; the path above is for a checkout on `main`, `pgf copy` prints it for yours) or a `--keep-runs` copy from the regression runner. Give `--png` a path such as `$case/png`: a relative `out/` lands wherever you run the command, the checkout included.
 
-Both the GUI and `--png` show the last written time unless `--time T` is given. When T is not a written time, the time at or before it is shown (the first one if T is earlier) with a `WARN` naming the nearest written times; the closing `OK` line names the time shown. Each view becomes one PNG named after it. It also works inside `pgf shell`.
+The GUI keeps your own ParaView palette (Edit → Settings → Color Palette); `--png` renders on `WhiteBackground` unless `--palette` names another. `--palette` lasts for that run only (in the GUI it sets the views' backgrounds); your saved ParaView palette is never changed.
+
+`pgf view` reads a case as decomposed when `processor0` has more time directories than the case root, so a large case needs no reconstruction. It creates a `<case>.foam` file in the case on first use. In plain ParaView, open `<case>.foam` with the built-in OpenFOAM reader (`paraFoam -builtin` uses it) and set its Case Type to Decomposed Case.
+
+Both the GUI and `--png` show the last written time unless `--time T` is given. When T is not a written time, the time at or before it is shown (the first one if T is earlier) with a `WARN` naming the nearest written times; the closing `OK` line names the time shown. Each view becomes one PNG named after it. `pgf view` also works inside `pgf shell`.
 
 ## Compare two cases
 
@@ -37,6 +41,21 @@ pgf view $a --compare ~/OpenFOAM/$USER-v2606/run/main/canonical/pyrolysisE   # G
 
 The time is the last one both cases have, unless `--time` is given (as above, a T neither case wrote warns). With `--png` each view is one PNG with its panes side by side, each `--size` large; the GUI opens one layout tab per view.
 
+## A case on a remote server
+
+To look at a case that runs on a server, copy it to your machine with `rsync` and open the copy with `pgf view`. A decomposed case needs no `reconstructPar` first.
+
+```bash
+rsync -az --delete --exclude 'log.*' --exclude '*.foam' --exclude 'png/' \
+    user@server:/home/user/OpenFOAM/user-v2606/run/main/CASE/ ~/OpenFOAM/$USER-v2606/run/remote/server/CASE/
+pgf view ~/OpenFOAM/$USER-v2606/run/remote/server/CASE
+```
+
+- Run the same `rsync` again to update the copy; it only transfers what changed. In ParaView, press **Reload Files** to see the new times.
+- Write the server path in full, with `user@`. A relative path starts in the home directory of the user SSH logs in as.
+- Keep the copy outside the checkout, as for any case.
+- `--delete` removes from the copy what was removed on the server. The excludes skip the solver logs and keep your local `.foam` file and PNGs.
+
 ## Requirements
 
 - ParaView with Python: on Debian `apt install paraview python3-paraview` (5.13 is what this was written against; it uses `paraview.simple` only). `paraview` alone has no Python: without `python3-paraview` there is no `pvpython`, and `pgfView` fails with `ModuleNotFoundError: paraview`. `pgf doctor` checks this under "ParaView".
@@ -46,16 +65,16 @@ The time is the last one both cases have, unless `--time` is given (as above, a 
 
 ## The views
 
-| View | Shows | Options |
-|---|---|---|
-| `meshFields` | One view per field: `Y<specie>` for each entry of `solidComponents` in `constant/solidThermophysicalProperties`, then `porosityF`, `rhos`, `Ts`, `T`, `lambda`, `lambdaDot`. Fields the case does not write are skipped. | `fields`, `slice`, `ranges`, `camera` |
-| `solidRegime` | `solidRegime` with fixed categories: empty, trace, dispersed, connected (`SolidState::Regime`). | `slice`, `camera` |
-| `porosityThreshold` | Cells with `porosityF` below `below` (default 0.999), i.e. where solid is left. | `below`, `ranges`, `camera` |
-| `demSpheres` | YADE spheres (`spheres/vtk-spheres_<iter>.pvtu`, else `spheres/spheres.pvd`) as sphere glyphs scaled by `radii` (or `radius`), one view per colour field. Fields the spheres do not carry are skipped. | `colorBy` (default `["radii", "lambda"]`), `ranges`, `camera` |
-| `demSprings` | Springs (`springs/springs.pvd`) coloured by `springType`, over translucent spheres. | `ranges`, `camera` |
-| `overTime` | `postProcessing/<function>/*/*.dat` against time, parsed with the regression runner's own `compareScalars.parse_dat`. | `groups`, `skip` (default `["residuals"]`) |
+PGF has six kinds of view:
 
-Options:
+- **`meshFields`** shows one view per field: `Y<specie>` for each entry of `solidComponents` in `constant/solidThermophysicalProperties`, then `porosityF`, `rhos`, `Ts`, `T`, `lambda`, `lambdaDot`. Fields the case does not write are skipped. Options: `fields`, `slice`, `ranges`, `camera`.
+- **`solidRegime`** shows `solidRegime` with fixed categories: empty, trace, dispersed, connected (`SolidState::Regime`). Options: `slice`, `camera`.
+- **`porosityThreshold`** shows the cells with `porosityF` below `below` (default 0.999), i.e. where solid is left. Options: `below`, `ranges`, `camera`.
+- **`demSpheres`** shows the YADE spheres (`spheres/vtk-spheres_<iter>.pvtu`, else `spheres/spheres.pvd`) as glyphs scaled by `radii` (or `radius`), one view per colour field. Fields the spheres do not carry are skipped. Options: `colorBy` (default `["radii", "lambda"]`), `ranges`, `camera`.
+- **`demSprings`** shows the springs (`springs/springs.pvd`) coloured by `springType`, over translucent spheres. Options: `ranges`, `camera`.
+- **`overTime`** plots `postProcessing/<function>/*/*.dat` against time, parsed with the regression runner's own `compareScalars.parse_dat`. Options: `groups`, `skip` (default `["residuals"]`).
+
+Views take these options:
 
 - `slice`: `{"normal": [0, 1, 0], "origin": [x, y, z]}`; the origin defaults to the mesh centre. Without `slice` the whole mesh surface is shown (right for 2D cases).
 - `ranges`: `{"porosityF": [0, 1]}` fixes a colour range; otherwise it fits the data.
@@ -81,10 +100,6 @@ A case without the file gets `meshFields`, `solidRegime` and `overTime`. Do not 
 A family of cases shares one `paraviewViews.py`, linked into each case's `system/` like its other shared files ([tutorials → case families](tutorials.md#case-families)).
 
 To add a new kind of view, write a function `(case, opts) -> [(title, view), ...]` in `pgfViews.py` and add it to `VIEWS`. `--compare` calls it once per case, so it works there too; pass `opts` on to `_color` so the second case grows the first one's colour range.
-
-## Relation to foamcli
-
-foamcli's `render` and `gallery` make 2D matplotlib slices with no ParaView. `pgfView` is the ParaView side: 3D, DEM glyphs, and the views a person would open. A tool that wants ParaView images, foamcli included, calls `pgfView <case> --png <dir>`.
 
 ## Related pages
 

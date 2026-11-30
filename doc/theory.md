@@ -1,6 +1,6 @@
 # Theory
 
-What the solver models: the physics, its assumptions and the equations. Where each piece lives in the source, and the order the solver runs them: [code map](code-map.md). The equations are short-form summaries checked against the code, with the model first described in [Żuk et al. 2022](https://doi.org/10.1016/j.cpc.2022.108407) (CPC 278, 108407); reaction kinetics, diffusive resistance, reaction enthalpies, heat-transfer correlations and the radiation models are described there (§2.2–2.4) and in the source. **If this page and the code differ, the code wins** — please open an issue or PR.
+This page describes what the solver models: the physics, its assumptions and the equations. The equations are short summaries, checked against the code. The model was first described in [Żuk et al. 2022](https://doi.org/10.1016/j.cpc.2022.108407) (CPC 278, 108407). The paper (§2.2–2.4) and the source also cover reaction kinetics, diffusive resistance, reaction enthalpies, heat-transfer correlations and the radiation models. Where each piece lives in the source, and the order the solver runs them, is in the [code map](code-map.md).
 
 In the paper the solid stays in place, and its porosity changes through a chemistry source term. Here the solid can move with the velocity `Us`, and porosity is recomputed each step from the solid mass in the cell. The solid equations below therefore differ from the paper's (3a–3c).
 
@@ -33,9 +33,9 @@ Momentum goes one way only. The solid slows the gas through the Darcy–Forchhei
 
 ## Equations
 
-Colours mark the kind of term: ${\color{blue}\text{storage}}$, ${\color{orange}\text{advection}}$, ${\color{green}\text{diffusion}}$, ${\color{red}\text{gas–solid exchange}}$, ${\color{purple}\text{other sources}}$.
+The equations come in three groups: the [gas](#gas), what the [gas and solid exchange](#gassolid-exchange), and the [solid](#solid). In every equation, colours mark the kind of term: ${\color{blue}\text{storage}}$, ${\color{orange}\text{advection}}$, ${\color{green}\text{diffusion}}$, ${\color{red}\text{gas–solid exchange}}$, ${\color{purple}\text{other sources}}$.
 
-### Gas
+## Gas
 
 **Continuity** (`rhoEqn.H`; paper 2b)
 
@@ -74,9 +74,9 @@ $$
 
 Solved for internal energy `e`, the pressure work `− ε ∂p/∂t` becomes `∇·(φ_g/ρ_g p) + p ∂ε/∂t` (from `h = e + p/ρ`; see the `EEqn.H` Description).
 
-### Gas–solid exchange
+## Gas–solid exchange
 
-#### Mass
+### Mass
 
 Gas and solid exchange mass only through the solid reactions. A solid reaction may have solid and gas species on both sides: solid and gas reactants turn into solid and gas products. For example, in gasification, char reacts with a gasifying agent such as O₂ or CO₂ to give gases; in pyrolysis, wood gives char and volatiles. Each reaction must conserve mass; this is checked when it is read.
 
@@ -88,15 +88,15 @@ The solid chemistry reports this per cell as three rates, each in kg per m³ of 
 
 All three come from one chemistry ODE per cell, integrated over the time step at the start of the solid step; they are the mean rates over that step. The gas and solid equations then use the same values, so both sides see one consistent exchange. For more detail, such as what each rate is normalised by, how it is split among species and which quantities stay fixed while the ODE is integrated, see the `Description` at the top of `ODESolidHeterogeneousChemistryModel.H` (#209; paper Eq. 4–6, 10, 12).
 
-#### Solid reaction rates
+### Solid reaction rates
 
 Each solid reaction's rate is defined per kg of its solid substrate (Żuk et al. 2022, Eq. 4–5), and every coefficient is a mass per kg of that substrate. In `hem = 0.6 CH4 + 0.4 char`, 1 kg of hem gives 0.4 kg of char. So:
 
-- **A lone solid substrate's coefficient has no effect.** `2 wood = 2 tar` behaves like `wood = tar`, and the solver warns about it at start-up. To split one solid among competing branches, give each branch its own reaction and put the branch fraction into its `A`.
+- **A lone solid substrate's coefficient has no effect.** `2 wood = 2 tar` behaves like `wood = tar`. The solver warns about it at start-up when the reaction has no gas reactant. To split one solid among competing branches, give each branch its own reaction and put the branch fraction into its `A`.
 - **Gas substrates count per kg of solid too** (Eq. 6; #201). In `char + 1.33 O2 = 2.33 CO`, each kg of char consumed takes 1.33 kg of O₂ and gives 2.33 kg of CO, and `heatOfReaction` is per kg of char. Inputs written for the rule before #201: [case guide → reaction inputs from before #201](case-guide.md#reaction-inputs-from-before-201).
 - **Diffusion limit.** With `diffusionLimitedReactions`, each gas reactant's resistance in Eq. 10, 1/Ω_diff, is multiplied by its mass coefficient (ξ_a/Σ, e.g. 1.33 for O₂ above). At the diffusion limit the reactant consumed then equals what Eq. 9 delivers. This departs from the literal Eq. 10, under which the consumption would be ξ_a/Σ times the delivery. Stoichiometric mode does the same with the gas reactant's mass coefficient in that mode, e.g. 16/12 = 1.33 kg of O₂ per kg of char in `char + 0.5 O2 = CO` (#209).
 
-#### Energy
+### Energy
 
 Gas and solid each have their own temperature, `T_g` and `T_s`. Energy passes between them by convection, with the mass that crosses the interface, and as radiation. The convection and interface terms are computed once per step, from the step-start temperatures, in cells whose solid is connected at the start of the step. Gas and solid read the same stored values, so what one phase loses the other gains in the same step. Which code computes each term: [code map](code-map.md#gassolid-energy-terms).
 
@@ -152,7 +152,7 @@ By Hess's law the direct route from O₂ at `T_g` to CO at `T_s` gives the same 
 
 *Radiation.* `S_rad` and `S_rad,s` are the gas and solid radiation sources (`radiation.H`). With `heterogeneousP1` the gas receives `a·G − 4·a·σ·T⁴ − E`: it absorbs `a·G` and loses its own emission `4·a·σ·T⁴`, the same term that feeds the `G` equation, so a gas at `G = 4σT⁴` has no net source. `E` is an extra constant sink, not needed for that balance.
 
-### Solid
+## Solid
 
 **Motion.** No equation solves for `U_s`. It is prescribed in `0/Us` (fixed in time) or, with DEM, interpolated from `UsDEM`, the raw cell mean of the DEM body velocities (`interpolationMode` in `constant/lambdaDict`; [DEM coupling](theory-DEM.md#the-idea)). The solid actually moves with the limited volume flux
 
@@ -182,7 +182,7 @@ $$
 
 `A` is the optional `anisotropyK` tensor; `S_chem` is the solid reaction heat (`chemistrySh`), with all participants at `T_s`. The equation is solved for `T_s`; how the storage term handles this step's composition change: [solid-step.md](solid-step.md), stage 7. Exchange terms and reference temperatures: [Gas–solid exchange](#gassolid-exchange).
 
-#### Solid regimes
+### Solid regimes
 
 Every cell is in one of four solid regimes, ordered by its solid volume fraction α = 1 − ε. The thresholds (`solidRegimes` in `pyrolysisProperties`, [keys](case-reference.md#constantpyrolysisproperties)) are solid fractions, and each one ends the regime below it:
 

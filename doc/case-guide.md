@@ -4,9 +4,11 @@ A PGF case is a normal OpenFOAM case plus extra files for the solid and its chem
 
 ## Your first case
 
-Start from `tutorials/cases/canonical/pyrolysis`: one solid (`wood`), one reaction (`wood = targas`), a 1-D mesh, about a second to run.
+Start from `tutorials/cases/canonical/pyrolysis`: one solid (`wood`), one reaction (`wood = targas`) and an 8×5×5 box of cells. It simulates 0.5 s and finishes in seconds.
 
-1. **Copy it:** `pgf copy canonical/pyrolysis myCase` puts it in `$PGF_CASE_ROOT/<branch>/myCase` (by default `~/OpenFOAM/<user>-v2606/run/<branch>/myCase`) and prints the path; it copies the files the case links from its family too. Its `Allrun` restores `0/` from `0.orig/`, runs `blockMesh`, then the solver. `reference/` and `system/regressionFunctions` are for the regression tests and can go. If the source was run in place, the copy carries its output along; `./Allclean` it first, since `runApplication` skips every step whose `log.*` exists. `pgf copy --list` lists the tutorials; every option: [`pgf help copy`](pgf-reference.md#pgf-help-copy).
+1. **Copy it:** `pgf copy canonical/pyrolysis myCase` puts it in `$PGF_CASE_ROOT/<branch>/myCase` (by default `~/OpenFOAM/<user>-v2606/run/<branch>/myCase`) and prints the path. It also copies the files the case links from its family. `pgf copy --list` lists the tutorials; every option: [`pgf help copy`](pgf-reference.md#pgf-help-copy).
+
+   The copy's `Allrun` restores `0/` from `0.orig/`, runs `blockMesh`, then the solver. You can delete `reference/` and `system/regressionFunctions`; they are only for the regression tests. If the source case was run in place, the copy carries its output along. Run `./Allclean` in the copy first, because `runApplication` skips every step whose `log.*` file exists.
 2. **Mesh and fields:** edit `system/blockMeshDict` and `0.orig/` ([required fields](case-reference.md#required-initial-fields)). Values here are uniform; for a partial bed use `setFields` ([how](#biomass-distribution-initial-porosityf)).
 3. **Solid:** list components in `constant/solidThermophysicalProperties`, with skeletal (not bulk) density ([why](#solid-thermophysical-properties-skeletal-density-not-bulk)). Each needs a `Y<name>` field.
 4. **Chemistry:** set gas `species` and `solidReactions` in `constant/chemistryProperties` ([reference](case-reference.md#constantchemistryproperties)). No reactions means both phases stay inert.
@@ -29,13 +31,13 @@ A DEM case couples the solid to YADE bodies: YADE moves them, and PGF sends back
 
 ## Tips for preparing new simulations
 
-Practical notes that are easy to get wrong on a first PGF case.
+These notes cover what most often goes wrong on a first PGF case.
 
 ### Biomass distribution (initial `porosityF`)
 
-Two approaches, in increasing order of complexity:
+You can set the starting porosity in two ways; the second is for complex shapes.
 
-1. **`setFields`** (with or without `setSet`): the standard OpenFOAM workflow. Specify a `setFieldsDict` that sets `porosityF` inside a cell zone to the desired void fraction and leaves the rest at `1.0`. `setFields` alone is sufficient for simple geometries. Pair with `setSet` (batch mode) for more involved selection logic. Other fields (`T`, `Ts`, solid species mass fractions, …) can be initialised the same way. See `tutorials/cases/macroTGA_*` for an example chain (`blockMesh` → `setSet` → `refineHexMesh` → `setFields`).
+1. **`setFields`** (with or without `setSet`): the standard OpenFOAM workflow. Specify a `setFieldsDict` that sets `porosityF` inside a cell zone to the desired void fraction and leaves the rest at `1.0`. `setFields` alone is sufficient for simple geometries. Pair with `setSet` (batch mode) for more involved selection logic. Other fields (`T`, `Ts`, solid species mass fractions, …) can be initialised the same way. For an example chain (`blockMesh` → `setSet` → `refineHexMesh` → `setFields`), see `buildCase688.sh` in `tutorials/cases/macroTGA_688K`, which its `Allrun` calls.
 2. **STL + `setFields`**: for non-trivial bed geometries, build an STL of the porous region in Salome or Blender and feed it to `setSet`/`setFields` via a `surfaceToCell` selector.
 
 ### Solid thermophysical properties: skeletal density, not bulk

@@ -1,6 +1,6 @@
 # DEM exchange
 
-Once per PGF time step, YADE sends PGF where its DEM bodies are and how fast they move, and PGF sends back how each body's λ changes. This page follows that exchange, step 2 of the [per-time-step flow](code-map.md#per-time-step-flow). Why the coupling works this way: [DEM coupling](theory-DEM.md); setting up and running a coupled case: [case guide → Setting up a DEM case](case-guide.md#setting-up-a-dem-case). **If this page and the code differ, the code wins.**
+Once per PGF time step, YADE sends PGF where its DEM bodies are and how fast they move, and PGF sends back how each body's λ changes. This page follows that exchange, step 2 of the [per-time-step flow](code-map.md#per-time-step-flow). Why the coupling works this way: [DEM coupling](theory-DEM.md); setting up and running a coupled case: [case guide → Setting up a DEM case](case-guide.md#setting-up-a-dem-case).
 
 ## One exchange, step by step
 
@@ -29,18 +29,18 @@ The solver's last step ends YADE, with `PgfCoupling: OpenFOAM ran its last step`
 
 ## The fixtures' spring model
 
-YADE only stores and updates λ; nothing in YADE or yade-pgf reads it ([#206](https://github.com/trymarz/porousGasificationFoam/issues/206)). In the DEM tutorial fixtures λ gets a mechanical effect through springs, written in Python in their shared script `tutorials/cases/MicroTGA-DEM_lambdaDot_common/MPI_lambda.py`.
+YADE gives λ no mechanical effect: it only updates λ, sends it to PGF and writes it to its VTK output ([#206](https://github.com/trymarz/porousGasificationFoam/issues/206)). The DEM script decides what λ does. In the DEM regression fixtures it sets the rest length of springs, written in Python in their shared script `tutorials/cases/MicroTGA-DEM_lambdaDot_common/MPI_lambda.py`. The `shrinkingBedDEM` tutorial instead sets each sphere's radius to λ times its initial radius.
 
 Each sphere is joined to its 6 nearest neighbours. A spring's rest length is its initial length times the mean λ of its two ends, so a growing λ pushes the spheres apart and a shrinking one pulls them together. The force is linear in the stretch; very compressed springs go slack and very stretched ones break. Parameters: [the reference DEM-spring case](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md).
 
-The springs must add their forces after `PgfCoupling` and before `NewtonIntegrator` in the engine list: YADE resets forces every step, so a force added after `NewtonIntegrator` is lost ([#231](https://github.com/trymarz/porousGasificationFoam/issues/231)). The `springForceAtNewton` output records the spring force `NewtonIntegrator` actually integrates, and the fixtures assert it is positive.
+The springs must add their forces between `ForceResetter` and `NewtonIntegrator` in the engine list (the fixtures run them right after `PgfCoupling`): YADE resets forces every step, so a force added after `NewtonIntegrator` is lost ([#231](https://github.com/trymarz/porousGasificationFoam/issues/231)). The `springForceAtNewton` output records the spring force `NewtonIntegrator` actually integrates, and most fixtures assert in `system/regressionInvariants` that it is positive.
 
 ## Where it lives in the code
 
 | Piece | Location |
 |---|---|
 | PGF side of the exchange | `porousGasificationMedia/DEM/pgfDemCoupler/` |
-| Bodies to `Us` and `lambda`, gating | `porousGasificationMedia/DEM/lambdaDotModel.C` |
+| Bodies to `Us` and `lambda`, gating | `porousGasificationMedia/DEM/lambdaDotModel.C`, smoothing in `interpolationModels/` |
 | The body size models | `porousGasificationMedia/DEM/lambdaDotModels/` |
 | YADE side | `PgfCoupling` engine, `pkg/openfoam/PgfCoupling.cpp` in [yade-pgf](https://github.com/trymarz/yade-pgf) (`submodules/yade-pgf`) |
 | λ integration in YADE | `NewtonIntegrator` |

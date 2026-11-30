@@ -1,12 +1,12 @@
 # Case reference
 
-The fields and files a PGF case adds to a normal OpenFOAM case, and their keys. Each section names the source that reads it; the full key list and the defaults are there. **If this page and the code differ, the code wins.** How to put a case together: [case guide](case-guide.md). What the quantities mean physically: [theory](theory.md).
+This page lists the fields and files a PGF case adds to a normal OpenFOAM case, and their keys. Each section names the source that reads it; the full key list and the defaults are there. How to put a case together: [case guide](case-guide.md). What the quantities mean physically: [theory](theory.md).
 
 Source paths are under `porousGasificationMedia/` unless they start with `porousGasificationFoam/`.
 
 ## Required initial fields
 
-Read by `porousGasificationFoam/createFields.H` and the models that own each field.
+`porousGasificationFoam/createFields.H` and the models that own each field read these fields.
 
 | Field | Type | Description |
 |---|---|---|
@@ -14,17 +14,23 @@ Read by `porousGasificationFoam/createFields.H` and the models that own each fie
 | `U` | volVectorField | Velocity [m/s] |
 | `T` | volScalarField | Gas temperature [K] |
 | `Ts` | volScalarField | Solid temperature [K] |
-| `rhos` | volScalarField | Solid density [kg/m³] |
+| `rhos` | volScalarField | Optional. Solid density [kg/m³] |
 | `porosityF` | volScalarField | Porosity (0 = solid, 1 = gas) |
 | `porosityF0` | volScalarField | Initial porosity (archival copy) |
 | `Df` | volTensorField | Darcy resistance tensor |
-| `Us` | volVectorField | Optional. Solid velocity [m/s], fixed in time; zero when the file is absent. With DEM it comes from YADE each step. |
-| `anisotropyK` | volTensorField | Optional. Anisotropic multiplier on the solid conductivity: `K_eff = K · (1−φ) · anisotropyK`. Unit tensor when the file is absent. |
+| `Us` | volVectorField | Optional. Solid velocity [m/s] |
+| `anisotropyK` | volTensorField | Optional. Multiplier on the solid conductivity |
 | `<gasName>` (e.g. `O2`, `N2`, `CO`) | volScalarField | Gas species mass fractions |
 | `Y<solidName>` (e.g. `Ywood`, `Yash`) | volScalarField | Solid species mass fractions |
 | `Ydefault` | volScalarField | Default field for unmatched gas species (set to 0) |
-| `YsDefault` | volScalarField | Default field for unmatched solid species (set to 0) |
+| `Y0Default` | volScalarField | Template for `Y<solidName>0` |
+| `YsDefault` | volScalarField | Not read by PGF |
 
+- `rhos` is read if present (`HGSSolidThermo.C`).
+- `Us` is fixed in time and zero when the file is absent. With DEM it comes from YADE each step.
+- `anisotropyK` scales the solid conductivity: `K_eff = K · (1−φ) · anisotropyK`. Without the file it is the unit tensor.
+- `Y0Default` is read only when a `Y<solidName>0` file is absent; its values are recomputed at start-up (`ODESolidHeterogeneousChemistryModel.C`).
+- `YsDefault` is not read: every solid component needs its own `Y<solidName>` (`basicSolidMixture.C`). Many tutorials still ship one.
 - `Df` is a tensor field. For isotropic porous media, use a diagonal tensor with large values (e.g. `1e9`) in gas-only regions and smaller values (based on permeability) in porous zones. Initialise it with `setFields` ([case guide → initial porosity](case-guide.md#biomass-distribution-initial-porosityf)).
 - Solid species field names: `Y` + component name from `solidThermophysicalProperties` (e.g. `wood` → `Ywood`).
 - Gas species field names match the `species` list in `chemistryProperties`.
@@ -32,7 +38,7 @@ Read by `porousGasificationFoam/createFields.H` and the models that own each fie
 
 ## Solid boundary conditions
 
-Checked at start-up and during the run by `pyrolysisModels/pyrolysisModel/volPyrolysis/solidDiagnostics/`.
+`pyrolysisModels/pyrolysisModel/volPyrolysis/solidDiagnostics/` checks these at start-up and during the run.
 
 Solid crossing a patch carries mass (`Ym`, from the `Y<solidName>` boundary conditions) and enthalpy (`solidH`, from the `Ts` boundary condition). A patch therefore either **declares** the solid state or **inherits** it from the face cell:
 
@@ -53,7 +59,7 @@ Solid crossing a patch carries mass (`Ym`, from the `Y<solidName>` boundary cond
 
 ## `constant/chemistryProperties`
 
-Read by `thermophysicalModels/porousSolidChemistryModel/` (`basicPorousChemistryModel`, `ODESolidHeterogeneousChemistryModel`). The solid chemistry: its solver, the gas species it exchanges and the solid reactions.
+`thermophysicalModels/porousSolidChemistryModel/` (`basicPorousChemistryModel`, `ODESolidHeterogeneousChemistryModel`) reads this file. It sets the solid chemistry: its solver, the gas species it exchanges and the solid reactions.
 
 ```cpp
 chemistry           on;
@@ -71,6 +77,7 @@ solidReactionEnergyFromEnthalpy false;   // true = use Hf, false = use heatReact
 stoichiometricReactions false;           // true = mass-conserving stoichiometry
 diffusionLimitedReactions true;          // enable mass-transfer limitation
 showRelativeReactionRates false;
+solidChemistryTimeStepControl false;     // true + adjustTimeStep: cap Δt by the solid chemistry
 
 solidOdeCoeffs
 {
@@ -103,11 +110,14 @@ solidReactions
 
 - Rates are per kg of solid substrate, and every coefficient is a mass per kg of solid substrate. What that means for a coefficient on a lone solid, for gas substrates and under `diffusionLimitedReactions`: [theory → solid reaction rates](theory.md#solid-reaction-rates).
 - `heatOfReaction`: which value to give, [case guide → heat of reaction](case-guide.md#heat-of-reaction-at-reaction-temperature).
+- `species` and `solidReactions` may also sit in a file that `chemistryProperties` pulls in with `#include`; some tutorials keep them in `constant/reactions` this way.
+- `solidChemistryTimeStepControl` is read by `porousGasificationFoam/readChemistryTimeControls.H`; what the cap does: [code map, step 1](code-map.md#per-time-step-flow).
+- Gas-phase reactions go through OpenFOAM's `CombustionModel` (`porousGasificationFoam/createFields.H`), set up by `chemistryType`, `odeCoeffs`, the gas `reactions` and, where a case has one, `constant/combustionProperties`; their keys are OpenFOAM's, as in its `reactingFoam` tutorials.
 - `solidReactionEnergyFromEnthalpy` picks how the reaction heat is computed (default `true` in the code; the tutorials mostly set `false`): [theory → reaction heat](theory.md#energy).
 
 ## `constant/solidThermophysicalProperties`
 
-Read by `thermophysicalModels/HGSSolidThermo/`. The solid components and their properties.
+`thermophysicalModels/HGSSolidThermo/` reads this file. It lists the solid components and their properties.
 
 ```cpp
 thermoType solidMixtureThermo<constHeterogeneous>;
@@ -132,12 +142,12 @@ ashCoeffs { ... }
 | Variant | Cp(T) | Transport | Notes |
 |---|---|---|---|
 | `constHeterogeneous` | constant | constant | Simplest, adequate for most cases |
-| `expoHeterogeneous` | `c0·(T/Tref)^n0` | exponential | T-dependent Cp and K |
+| `expoHeterogeneous` | `c0·(T/Tref)^n0` | power law in T | T-dependent Cp and K |
 | `linearHeterogeneous` | constant | linear | T-dependent K = a·T + b |
 
 ## `constant/pyrolysisProperties`
 
-Read by `pyrolysisModels/pyrolysisModel/heterogeneousPyrolysisModel/` and `volPyrolysis/` (`solidRegimes` by `volPyrolysis/solidState/solidState.C`).
+`pyrolysisModels/pyrolysisModel/heterogeneousPyrolysisModel/` and `volPyrolysis/` read this file; `volPyrolysis/solidState/solidState.C` reads `solidRegimes`.
 
 ```cpp
 active          true;
@@ -162,6 +172,7 @@ pyrolysisCoeffs
 }
 ```
 
+- More `pyrolysisCoeffs` keys are read where they act, each with its default there: `emptyFlippedCells` (`volPyrolysis/porosityRecovery/porosityRecovery.C`), `collapseMovesSolidMass` (`volPyrolysis/bedCollapse/bedCollapse.C`), `advectSolidFields` and `nSolidFluxLimiterCorrectors` (`volPyrolysis/solidFluxLimiter/solidFluxLimiter.C`), `failOnInvalidSolidState` and `maxSolidTemperature` (`volPyrolysis/solidDiagnostics/solidDiagnostics.C`), `reactionDeltaMin` (`heterogeneousPyrolysisModel/heterogeneousPyrolysisModel.C`).
 - `frozenTemperature true` solves no energy equation ([theory](theory.md#energy)). The old key `equilibrium` still works but prints a deprecation warning.
 - `solidRegimes`: what each regime means and which parts of the model each threshold switches: [theory → solid regimes](theory.md#solid-regimes). The thresholds must nest, `dispersedAboveSolidFraction` < `connectedAboveSolidFraction` < `maxSolidFraction` < 1, or the run stops at start-up. DEM cases must set `connectedAboveSolidFraction`.
 - `solidStateCheckTolerance` is the slack the fail-fast checks and the limiter report allow, in solid fraction. It changes no result, only whether a run warns or aborts.
@@ -170,11 +181,11 @@ pyrolysisCoeffs
 
 ## `constant/yadeProperties`
 
-Read by `porousGasificationFoam/createDEMFields.H`. `active true` turns the DEM coupling on; it needs a `WITH_YADE` build (`pgf build --yade`), and `pgf run` then picks that build without asking. Without the file, or with `active false`, the case runs without DEM.
+`porousGasificationFoam/createDEMFields.H` reads this file. `active true` turns the DEM coupling on; it needs a `WITH_YADE` build (`pgf build --yade`), and `pgf run` then picks that build without asking. Without the file, or with `active false`, the case runs without DEM.
 
 ## `constant/lambdaDict`
 
-Read only when the DEM coupling is active, by `DEM/lambdaDotModel.C` (the mode and how the DEM fields are smoothed onto the mesh) and `pyrolysisModels/pyrolysisModel/volPyrolysis/demCoupling/` (which model computes `lambdaDot`). The models are in `DEM/lambdaDotModels/`. What each mode sends and why: [DEM coupling](theory-DEM.md); the exchange: [DEM exchange](dem-exchange.md).
+`DEM/lambdaDotModel.C` (the mode and how the DEM fields are smoothed onto the mesh) and `pyrolysisModels/pyrolysisModel/volPyrolysis/demCoupling/` (which model computes `lambdaDot`) read this file, only when the DEM coupling is active. The models are in `DEM/lambdaDotModels/`. What each mode sends and why: [DEM coupling](theory-DEM.md); the exchange: [DEM exchange](dem-exchange.md).
 
 ```cpp
 lambdaMode      exactDifferential;  // constant | exactDifferential | apparentVolume
@@ -218,12 +229,12 @@ nLambdaInterpolationCorrectors 1;   // laplaceAnchored only
 
 - `lambdaMode` defaults to `constant` when the key is absent.
 - Leaving every `exactDifferential` coefficient at its `0.0` default gives `lambdaDot = 0`, which is why there is no separate "off" mode. The equations and the dimensions of the coefficients: the `Description` at the top of `DEM/lambdaDotModels/exactDifferentialLambdaDot/exactDifferentialLambdaDot.H`. Choosing a value: [case guide → a DEM case](case-guide.md#setting-up-a-dem-case).
-- Both interpolation solves look up their linear-solver controls under `system/fvSolution`'s `solvers` by the name of the field being smoothed, `Us` and `lambda`, and fall back to in-code controls (`smoothSolver`/`symGaussSeidel`, `tolerance 1e-6`, `relTol 0.01`) when the entry is absent. The name `UsDEMInterpolation` is not consulted; the committed cases match both names with one regex entry.
+- Both interpolation solves look up their linear-solver controls under `system/fvSolution`'s `solvers` by the name of the field being smoothed, `Us` and `lambda`, and fall back to in-code controls (`smoothSolver`/`symGaussSeidel`, `tolerance 1e-6`, `relTol 0.01`) when the entry is absent. The name `UsDEMInterpolation` is not consulted. The DEM tutorials have a `Us` entry; none has a `lambda` entry, so the `lambda` solve uses the built-in settings.
 - `system/controlDict` alone sets a coupled run's time; the step ratio each `lambdaMode` needs: [DEM exchange → Keeping time](dem-exchange.md#keeping-time).
 
 ## `constant/heatTransferProperties`
 
-Read by `thermophysicalModels/solid/heatTransfer/`; models `constCONV`, `cylinderCONV`, `pipeCONV`.
+`thermophysicalModels/solid/heatTransfer/` reads this file. The models are `constCONV`, `cylinderCONV` and `pipeCONV`.
 
 ```cpp
 heatTransferModel constCONV;
@@ -238,7 +249,7 @@ With `constCONV`, the volumetric coefficient is `h_v = h · SAV` [W/m³/K] ([the
 
 ## `constant/specieTransferProperties`
 
-Read by `thermophysicalModels/solid/specieTransfer/`, only when `diffusionLimitedReactions true`; models `constST`, `cylinderST`, `pipeST`.
+`thermophysicalModels/solid/specieTransfer/` reads this file, only when `diffusionLimitedReactions true`. The models are `constST`, `cylinderST` and `pipeST`.
 
 ```cpp
 specieTransferModel constST;
@@ -251,7 +262,7 @@ Parameters
 
 ## `constant/porosityProperties` (optional)
 
-Read by `fieldPorosityModel/fieldPorosityModel.C`. Adds the Forchheimer term to the momentum sink ([theory → momentum](theory.md#gas)). Without the file, `forchheimerCoeff` is `0` and only the Darcy term `Df·U` applies.
+`fieldPorosityModel/fieldPorosityModel.C` reads this file. It adds the Forchheimer term to the momentum sink ([theory → momentum](theory.md#gas)). Without the file, `forchheimerCoeff` is `0` and only the Darcy term `Df·U` applies.
 
 ```cpp
 forchheimerCoeff 3.21e6;
@@ -261,7 +272,7 @@ Unlike `Df` (a per-cell field), `forchheimerCoeff` is one scalar for the whole m
 
 ## `constant/radiationProperties`
 
-Read by `radiationModels/heterogeneousRadiationModels/`.
+`radiationModels/heterogeneousRadiationModels/` reads this file.
 
 ```cpp
 radiation       on;
@@ -272,7 +283,7 @@ heterogeneousAbsorptionEmissionModel heterogeneousConstantAbsorptionEmission;
 heterogeneousConstantAbsorptionEmissionCoeffs
 {
     a               a  [ 0 -1  0 0 0 0 0 ] 0;       // Gas absorption coefficient [1/m]
-    as              as [ 0 -1  0 0 0 0 0 ] 0;       // Scattering coefficient [1/m]
+    as              as [ 0 -1  0 0 0 0 0 ] 0;       // Solid absorption coefficient [1/m]
     borderAs        borderAs [ 0 -1  0 0 0 0 0 ] 180; // Surface absorption [1/m]
     E               E  [ 1 -1 -3 0 0 0 0 ] 0.0;     // Extra constant gas sink [W/m3]
     borderL         borderL  [ 0 1 0 0 0 0 0 ] 1.5e-3; // Surface layer [m]
@@ -310,7 +321,7 @@ maxDi           5000;       // Diffusion number limit (solid)
 ```
 
 - `fvSolution`: the `Ts` (solid temperature) solver needs a tight tolerance (1e-10) for stability.
-- `fvSchemes`: `div(phiSolid)` is the scheme of the solid's own transport (`pyrolysisModels/pyrolysisModel/volPyrolysis/porosityRecovery/porosityRecovery.C`); most tutorials use `upwind`, a few `limitedLinear` or `SuperBee`.
+- `fvSchemes`: `div(phiSolid)` is the scheme of the solid's own transport, used in `pyrolysisModels/pyrolysisModel/volPyrolysis/` by `porosityRecovery/porosityRecovery.C` and `solidSpeciesTransport/solidSpeciesTransport.C`. Most tutorials use `upwind`; others use `SuperBee` or `limitedLinear`.
 - `controlDict`: how `maxCo` and `maxDi` set Δt: [code map → per-time-step flow](code-map.md#per-time-step-flow), step 1.
 
 ## Related pages
