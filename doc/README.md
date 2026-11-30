@@ -129,13 +129,13 @@ How do I change it safely?
   - [Choosing targets](build.md#choosing-targets)
   - [Apptainer images](build.md#apptainer-images)
 - [Regression testing](regression-testing.md): run the tests and add a case to them
-  - [Run it](regression-testing.md#run-it)
+  - [Run the tests](regression-testing.md#run-the-tests)
   - [Outcomes](regression-testing.md#outcomes)
-  - [CI and other toolchains](regression-testing.md#ci-and-other-toolchains)
   - [Add a case](regression-testing.md#add-a-case)
   - [How the comparison works](regression-testing.md#how-the-comparison-works)
   - [Limitations](regression-testing.md#limitations)
-  - [Protocol reference](regression-testing.md#protocol-reference)
+  - [CI and other toolchains](regression-testing.md#ci-and-other-toolchains)
+  - [Reference](regression-testing.md#reference)
 - [Regression metric ledger](regression-ledger.md): what each regression metric can and cannot detect
   - [Status](regression-ledger.md#status)
   - [Ledger](regression-ledger.md#ledger)
