@@ -4,14 +4,15 @@ This page explains how to work on PGF: naming branches, tracking work in issues,
 
 ## Branch naming
 
-Branches use a short prefix that signals intent, followed by a kebab-case descriptive name. Five prefixes cover everything:
+A branch that resolves an issue keeps the name GitHub gives it when you create it from the issue ([issue tracking](#issue-tracking)): the issue number and title, e.g. `358-short-invariants`. Any other branch uses a short prefix that signals intent, followed by a kebab-case descriptive name. Six prefixes cover everything:
 
 | Prefix | Used for |
 |---|---|
 | `feature/` | New user-facing capability — a new solver field, model, or tutorial exercising real functionality. |
-| `fix/` | Observable bug becomes right. |
+| `fix/` | A bug a user can see is fixed. |
 | `refactor/` | Code restructure intended not to change behaviour. Flag for careful review. |
-| `docs/` | Documentation only (README, AGENTS.md, comments). |
+| `docs/` | Documentation only (README, `doc/`, AGENTS.md, comments). |
+| `test/` | Tests only: regression cases, baselines, tooling tests. |
 | `chore/` | Everything else meta — formatter configs, build/Make tweaks, `.gitignore`, dependency bumps, tooling. |
 
 Examples: `feature/UsInterp-laplace-smoothing`, `fix/regression-allrun-set-u`, `chore/format-and-docs`.
@@ -20,7 +21,9 @@ A single branch may bundle multiple low-risk meta concerns (e.g. formatter, docs
 
 ## Issue tracking
 
-Planning work has a matching GitHub Issue (public, like this repo) tracked on a project board named "PGF development" — that's the place to check current status (Backlog/Ready/In progress/In review/Done). Deeper working detail (files to touch, approach, step-by-step log) goes in the PRs that resolve the issue and in its comments. The board itself is currently private to the maintainer, so external contributors should rely on the issue's own labels/state rather than the board view. Start the branch that resolves an issue from that issue's own **Development** panel ("Create a branch") so GitHub links the two automatically, and include `Closes #<issue>` in the PR body so merging the PR closes the issue and moves its board card to `Done` on its own.
+Each piece of planned work has a public GitHub issue. Its labels and state show where the work stands. The maintainer also tracks the issues on a project board, "PGF development", which is private.
+
+Working detail (files to touch, approach, progress) goes in the PRs that resolve the issue and in its comments. Create the branch from the issue's **Development** panel ("Create a branch"), so GitHub links the two. Put `Closes #<issue>` in the PR body, so merging the PR closes the issue.
 
 ## Merge strategy
 
@@ -34,8 +37,8 @@ Because the squash commit is permanent and per-branch commits are not, the conve
 <type>[(<scope>)]: <imperative subject>
 ```
 
-- `<type>` is one of `feat`, `fix`, `refactor`, `docs`, `chore` — the same vocabulary as branch prefixes (`feat` is the short form of `feature`).
-- `<scope>` is optional. Use it when it adds clarity (e.g. `fix(regression): ...` vs an unrelated bug fix). Plausible scopes in this repo: `regression`, `DEM`, `solver`, `tutorials`, `README`, `AGENTS`, `pyrolysis`, `chemistry`.
+- `<type>` is one of `feat`, `fix`, `refactor`, `docs`, `test`, `chore` — the same words as the branch prefixes (`feat` is the short form of `feature`).
+- `<scope>` is optional. Use it when it adds clarity (e.g. `fix(regression): ...` vs an unrelated bug fix). Scopes in use: `regression`, `DEM`, `pgf`, `install`, `build`, `tutorials`, `pyrolysis`, `AGENTS`.
 - Subject is in imperative mood, lowercase first letter after the colon, ≤72 characters, no trailing period.
 
 Examples:
@@ -88,7 +91,7 @@ GitHub is the target. Use what it renders well: colour-coded equations (`\color{
 
 ### Voice
 
-Short declarative sentences, one idea per paragraph, physics before code names.
+Write short, plain sentences in the simplest words that stay accurate, with one idea per paragraph and the physics before the code names. Start each page and each paragraph with a full sentence that says what the reader gets.
 
 ### When you submit a PR
 
