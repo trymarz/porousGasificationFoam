@@ -26,7 +26,7 @@ The solid changes as it reacts: it shrinks as it burns out, or swells as it heat
 
 PGF tells each body how its λ changes, in one of two ways. In the rate modes (`constant`, `exactDifferential`) it sends a rate λ̇, which YADE integrates every DEM step. Under `apparentVolume` it sends a factor `r`, which YADE applies to λ once per exchange. The DEM side uses λ to evolve the shape of its bodies. That shape change drives their motion, which comes back to PGF as `UsDEM` for the advection step of the solid transport equation.
 
-What a body does with λ is up to the DEM script. YADE only stores and updates it; in the tutorial fixtures the spring model stretches its rest length by it ([DEM exchange](dem-exchange.md#the-fixtures-spring-model)).
+What a body does with λ is up to the DEM script. YADE only stores and updates it; in the regression fixtures the spring model stretches its rest length by it ([DEM exchange](dem-exchange.md#the-fixtures-spring-model)), and in `shrinkingBedDEM` it scales each sphere's radius.
 
 ### Consistency
 
@@ -62,7 +62,7 @@ Only chemistry changes the size: solid transport moves bodies without resizing t
 
 ## Limitations
 
-- **The YADE radius, mass and inertia do not follow λ** (#206), and λ enters no PGF equation. In YADE only the fixtures' springs act on `lambda_`. PGF reads it back only as the output field `lambda`.
+- **The YADE radius, mass and inertia do not follow λ** (#206), and λ enters no PGF equation. In YADE only the DEM script acts on `lambda_`: the fixtures' springs, or the sphere radii in `shrinkingBedDEM`. PGF reads it back only as the output field `lambda`.
 - **One value per cell.** Every body in a cell gets the cell's `λ̇` or `r`, whatever its own composition.
 - **Units of λ.** `lambda` and `lambdaDEM` are declared in m, and `lambdaDot` in m/s. Under `apparentVolume`, `lambdaDot` holds `r` and has no unit. In the fixtures' spring model λ starts at 1 and multiplies a rest length, so it acts as a stretch ratio.
 
