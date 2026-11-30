@@ -1,57 +1,50 @@
 # Tutorials
 
-The cases under `tutorials/cases/`, one row per case or family. `pgf copy --list` lists them, `pgf copy <case>` copies one out of the checkout, and `pgf run` runs the copy ([case guide → your first case](case-guide.md#your-first-case)). A case with its own README is the home of what that case shows; the row links to it.
+PGF comes with example cases that you can copy, run and change. Start with the showcase cases: they apply the solver to complete problems, such as a gasifier and wood samples heated in a furnace. The cases further down are small, and each one shows a single part of the solver.
 
-Start with the cases at the top of the table: they show what PGF does. The cases further down are small test cases, each checking one feature.
-
-"Tested" says whether an automatic regression test checks a case's results ([regression testing](regression-testing.md)):
-- `fast`: checked on every pull request (`applications/test/regression/cases.list`).
-- `convergence`: a mesh-refinement study, run by hand (same list).
-- `dem`: DEM cases, run by hand with a `--yade` build (`cases_yade.list`).
-- `no`: the case runs, but nothing checks its results.
+To try a case, copy it out of the checkout with `pgf copy <case>`, then run the copy with `pgf run` ([case guide → your first case](case-guide.md#your-first-case)). `pgf copy --list` lists every case with its line from the tables below. Some cases have a README with more detail; the text under each table links to it.
 
 ### Showcase cases
 
-Tested: `no`.
-
-| Case | What it is |
+| Case | What it models |
 |---|---|
-| `gasifier/` | Fixed-bed gasifier, full reactive flow |
-| `macroTGA_688K/`, `macroTGA_879K/` | Macro-scale TGA at 688 K / 879 K; `*_fine/` on a finer mesh |
-| `macroTGA_experimentalData/` | TGA compared with experimental data |
-| `microTGA/` | Micro-scale TGA with radiation; `Allrun` makes a MeanTemp and a P1 variant |
-| `flatPlate/` | Flat plate reactive flow |
-| `biomassPressureDrop/` | Pressure drop through a biomass bed |
-| `solidAdvection/` | Solid advection |
+| `gasifier/` | A fixed-bed gasifier: air flows up through a wood bed lit at its top |
+| `macroTGA_688K/`, `macroTGA_879K/` | A wood sphere heating up and pyrolysing in a furnace at 688 K or 879 K |
+| `microTGA/` | A small wood sample in a thermogravimetric analyser, heated at 10 K/min |
+| `flatPlate/` | Air flowing along a flat plate covered by a porous layer, cold and hot, without reactions |
+| `biomassPressureDrop/` | Gas flowing through a biomass bed at five flow rates, to give the pressure drop |
+
+The gasifier, macroTGA and microTGA cases run on 4 MPI ranks and simulate 400 s (macroTGA at 879 K) to 4000 s (gasifier, microTGA) of physical time. `microTGA` runs twice, once with each radiation model (MeanTemp and P1), so you can compare them.
+
+**Comparing with experiments.** The macroTGA cases reproduce a validation from the [PGF paper](https://doi.org/10.1016/j.cpc.2022.108407): dry maple spheres heated in a furnace, measured by Park, Atreya and Baum (Combustion and Flame 157, 2010). `tutorials/cases/macroTGA_experimentalData/` holds their measured surface and centre temperatures and the mass loss, with error bars. The cases write probes at the sphere's centre and near its surface, so you can plot your results against these files; PGF does not plot them for you. The `_fine` cases run the same setup on a finer mesh.
 
 ### DEM cases
 
-All need a `--yade` build. Tested: `dem`, except `shrinkingBedDEM/` (`no`). Start a new DEM case from [`MicroTGA-DEM_lambdaDotApparentVolume/`](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md).
+These cases couple PGF to YADE, which moves the solid as particles, and need a `--yade` build ([installing → DEM coupling](install.md#3-dem-coupling-optional)). To set up your own DEM case, start from `MicroTGA-DEM_lambdaDotApparentVolume/`.
 
-| Case | What it is |
+| Case | What it models |
 |---|---|
-| `MicroTGA-DEM_lambdaDot*` | DEM-coupled micro TGA, one per `lambdaDot` model |
-| [`MicroTGA-DEM_charCO2/`](../tutorials/cases/MicroTGA-DEM_charCO2/README.md) | The DEM template with its bed turned into char gasifying in CO₂ |
-| `shrinkingBedDEM/` | A 2-D column with one reactive layer under `apparentVolume`: the spheres shrink and the bed above settles |
+| `MicroTGA-DEM_lambdaDot*` | A small bed of linked wood particles pyrolysing; one case per setting in `constant/lambdaDict` |
+| `MicroTGA-DEM_charCO2/` | The MicroTGA-DEM bed as char, gasifying in CO₂ at 1273 K |
+| `shrinkingBedDEM/` | A column of particles with one reacting layer: the layer shrinks and the bed above settles |
 
-`MicroTGA-DEM_lambdaDot_common/` and `DEM_common/` hold input the DEM cases share; they are not cases.
+Two of these cases have a README that explains the setup: [MicroTGA-DEM_lambdaDotApparentVolume](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md) and [MicroTGA-DEM_charCO2](../tutorials/cases/MicroTGA-DEM_charCO2/README.md). `MicroTGA-DEM_lambdaDot_common/` and `DEM_common/` hold files the DEM cases share; they are not cases.
 
-### Test cases
+### Single-feature cases
 
-Small cases, each checking one feature. Tested: `fast`.
+These cases are small and quick. Each one shows a single part of the solver, and PGF's automatic tests run most of them to check that the solver still works ([regression testing](regression-testing.md), for developers).
 
-| Case | What it is |
+| Case | What it shows |
 |---|---|
-| `canonical/*` | Single-feature cases: pyrolysis, gasification, radiation, enthalpy, Darcy, Forchheimer, … |
-| `charOnlyMoveCases/` | Moving char, no reactions: solid inlets, boundary policy, start-up checks |
-| `prescribedUsCases/*` | Prescribed solid velocity: converging, diverging, shear, vortex, compaction, … |
-
-In `charOnlyMoveCases/`, `serial` is the small fast case and `parallel` runs it on 4 processes (tested: `no`). `serial_m2` and `serial_m4` are `serial` on 2× and 4× finer meshes (tested: `convergence`).
+| `canonical/*` | One feature each on a tiny mesh: pyrolysis, gasification, radiation, Darcy and Forchheimer flow, … |
+| `solidAdvection/` | A band of char carried across the domain at a set solid velocity |
+| `charOnlyMoveCases/` | Char moving through the domain without reactions: solid inlets, boundary rules, start-up checks |
+| `prescribedUsCases/*` | Char moved by a set solid velocity: converging, diverging, shear, vortices, compaction |
 
 ### Other files
 
-- `tutorials/experimental/` holds DEM cases that are kept but not tested or supported: `simple_line_case/` (a DEM-coupled 1-D packed line, pyrolysing) and `MicroTGA-DEM_Us_UsInterp/` (a long `UsInterp` demonstration run). Both need a `--yade` build.
-- `tutorials/CleanAllCases.sh` runs every case's `Allclean` (nested cases included) and exits non-zero if any fails.
+- `tutorials/experimental/` holds two DEM cases that are kept but not tested or supported: `simple_line_case/` (a thin column of particles, pyrolysing) and `MicroTGA-DEM_Us_UsInterp/` (a long run of the MicroTGA-DEM setup). Both need a `--yade` build.
+- `tutorials/CleanAllCases.sh` runs every case's `Allclean` and stops with an error if any of them fails.
 
 ## Case families
 
