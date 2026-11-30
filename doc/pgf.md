@@ -11,7 +11,7 @@
 | [Runs](#runs) | cases and tests, run with a well defined build | `copy`, `run`, `dem`, `shell`, `view`, `test` |
 | Other | what pgf uses now; an image of a commit; the root scripts; help | `status`, [`pack`](containers.md), `tools`, `help` |
 
-`pgf` works on the checkout it runs from: the one `pgf setup` put on your `PATH`, or another worktree when you call its `./pgf`. Every command behaves the same from any working directory. `pgf status` shows what pgf uses now: the checkout, the settings files, the build and your case copies.
+`pgf` works on the checkout it runs from: the one `pgf setup` put on your `PATH`, or another worktree when you call its `./pgf`. The directory you run it from does not change which checkout or build pgf uses; a path you give it, such as a case, is read from that directory. `pgf status` shows what pgf uses now: the checkout, the settings files, the build and your case copies.
 
 `pgf help` is the reference: it lists the commands and the help topics, `pgf help <command>` (or `pgf <command> --help`) explains one command, and `pgf help <topic>` one topic (`build-selection`, `run-record`, `environment`). `pgf help --all` shows every page in one go, through `less` on a terminal, so you can search it; piped, it prints plain text. The same pages are on one page as the [pgf reference](pgf-reference.md). `pgf tools` describes the scripts at the top of the checkout.
 
@@ -55,7 +55,7 @@ The checkout file wins over the user file, and the environment or a `--set KEY=V
 
 ```bash
 pgf doctor          # check everything; DEM problems are only warnings
-pgf doctor --yade   # you need DEM: its problems are failures
+pgf doctor --yade   # you need DEM: no yade or no coupling sources is a failure
 ```
 
 It checks OpenFOAM, the checkout's builds, yade and the DEM coupling, MPI, ParaView, and whether `pgf` is on your `PATH`. Each problem gets a `fix:` line saying what to run, and a verdict closes the output; it exits 1 if any check fails. Every check: [`pgf help doctor`](pgf-reference.md#pgf-help-doctor).
@@ -66,7 +66,7 @@ A build is a compiled solver with its libraries, in a directory of its own under
 
 ```bash
 pgf build                  # build the checkout pgf runs from; reused if unchanged
-pgf build --yade           # the DEM variant, for cases with constant/yadeProperties
+pgf build --yade           # the DEM variant, for cases with an active constant/yadeProperties
 pgf builds                 # every build, the checkout that made it, the existing checkouts whose last build it is
 pgf gc                     # remove old builds no checkout uses
 ```
@@ -93,7 +93,7 @@ pgf test <tier>                       # run a regression tier
 
 - **`copy`** copies the whole tutorial and records the checkout and commit it came from, so `pgf run` uses that checkout's build. An existing copy is kept unless `--force`. Run copies, not the tutorials in the checkout.
 - **`run`** runs the script in the case directory and writes `<case>/.pgf-run.json`: the command, its exit status and the build it used. Details: [`pgf help run-record`](pgf-reference.md#pgf-help-run-record).
-- **`dem run`** starts a coupled DEM run from the case directory: Yade and the solver in one `mpirun`. The DEM tutorials' `Allrun` call it, so run them with `pgf run`. A stall watchdog stops a run that stays silent too long. Details: [`pgf help dem`](pgf-reference.md#pgf-help-dem); the coupled run itself: [DEM exchange → Start and stop](dem-exchange.md#start-and-stop).
+- **`dem run`** starts a coupled DEM run from the case directory: Yade and the solver in one `mpirun`. The DEM tutorials' `Allrun` scripts call it, so run them with `pgf run`. A stall watchdog stops a run that stays silent too long. Details: [`pgf help dem`](pgf-reference.md#pgf-help-dem); the coupled run itself: [DEM exchange → Start and stop](dem-exchange.md#start-and-stop).
 - **`shell`** gives you OpenFOAM and the build on `PATH`, and little else from your own environment. `pgf shell -- <command>` runs one command there. Details: [`pgf help environment`](pgf-reference.md#pgf-help-environment).
 - **`view`** opens the case in ParaView ([viewing a case](paraview.md)). **`test`** runs a regression tier ([regression testing](regression-testing.md)).
 
