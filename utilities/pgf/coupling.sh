@@ -42,7 +42,7 @@ pgf_trunk_pin_check() {
   pin="$(pgf_coupling_pin)" head="$(pgf_coupling_trunk_head "$trunk")"
   [ -n "$pin" ] && [ -n "$head" ] && [ "$pin" != "$head" ] || return 0
   if [ "$(cd "$trunk" 2>/dev/null && pwd -P)" = "$(cd "$own" 2>/dev/null && pwd -P)" ]; then
-    echo "WARN submodules/yade-pgf is at ${head:0:10}, off its pin ${pin:0:10}; fix: git submodule update submodules/yade-pgf && git -C submodules/yade-pgf submodule update --init extra/PgfDemBridge"
+    echo "WARN submodules/yade-pgf is at ${head:0:10}, off its pin ${pin:0:10}; fix: git submodule update submodules/yade-pgf"
   else
     echo "WARN YADE_TRUNK is at ${head:0:10}, the submodule pin is ${pin:0:10} ($trunk); its PgfCoupling may differ from the pinned yade's"
   fi
@@ -71,6 +71,38 @@ pgf_yade_commit() {
   [[ "$out" =~ git-([0-9a-f]{7,40}) ]] && out="${BASH_REMATCH[1]}" || out=""
   mkdir -p "${cache%/*}" 2>/dev/null && printf '%s\n' "$out" >"$cache" 2>/dev/null
   printf '%s\n' "$out"
+}
+
+# pgf_bridge_pin — the PgfDemBridge commit this tree pins (the only bridge pin, #354).
+pgf_bridge_pin() {
+  local pin
+  pin="$(git -C "$PGF_ROOT" ls-files -s -- submodules/PgfDemBridge 2>/dev/null | awk '$1 == "160000" {print $2}')"
+  [ -z "$pin" ] && [ -r "${PGF_IMAGE_MANIFEST:-}" ] &&
+    pin="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("bridge_pin") or "")' "$PGF_IMAGE_MANIFEST")"
+  printf '%s\n' "$pin"
+}
+
+# pgf_yade_bridge BIN — the PgfDemBridge commit yade was configured with
+#   (yade -v: bridge-XXXX, set by yade-pgf's PGFDEMBRIDGE_DIR); empty if none.
+pgf_yade_bridge() {
+  local out
+  out="$(timeout 60 "$1" -v 2>/dev/null)"
+  [[ "$out" =~ bridge-([0-9a-f]{7,40}) ]] && printf '%s\n' "${BASH_REMATCH[1]}"
+}
+
+# pgf_yade_bridge_check BIN — one line: does yade's PgfDemBridge match PGF's pin?
+pgf_yade_bridge_check() {
+  local b="${1/#"$HOME"/\~}" have pin
+  pin="$(pgf_bridge_pin)" have="$(pgf_yade_bridge "$1")"
+  if [ -z "$pin" ]; then
+    echo "WARN pgf does not know the PgfDemBridge pin here, so it cannot check yade $b's bridge"
+  elif [ -z "$have" ]; then
+    echo "WARN yade $b does not name its PgfDemBridge (yade -v: no bridge-…); it predates PGFDEMBRIDGE_DIR (#354); fix: rebuild yade with -DPGFDEMBRIDGE_DIR=$PGF_ROOT/submodules/PgfDemBridge (doc/install.md, 3. DEM coupling)"
+  elif [[ "$pin" == "$have"* ]]; then
+    echo "OK   yade $b was built against PGF's PgfDemBridge ${pin:0:10}"
+  else
+    echo "FAIL yade $b was built against PgfDemBridge $have, PGF pins ${pin:0:10}; fix: git submodule update submodules/PgfDemBridge, then rebuild yade with -DPGFDEMBRIDGE_DIR=$PGF_ROOT/submodules/PgfDemBridge (doc/install.md, 3. DEM coupling)"
+  fi
 }
 
 # pgf_yade_mpy BIN — the mpy.py installed with yade BIN, if pgf finds it.

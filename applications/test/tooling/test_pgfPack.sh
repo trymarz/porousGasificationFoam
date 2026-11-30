@@ -15,9 +15,15 @@ g "$fy" add -A && g "$fy" commit -qm pin
 pin="$(g "$fy" rev-parse HEAD)"
 
 tree="$TEST_TMP/pgf"
+# PGF's PgfDemBridge pin (#354), checked out in place: the image builds both sides from it.
+br="$tree/submodules/PgfDemBridge"
+mkdir -p "$br/src" && g "$br" init -q && echo "// bridge" >"$br/src/PgfDemBridge.hpp" &&
+    g "$br" add -A && g "$br" commit -qm bridge || die "cannot make the bridge"
+bpin="$(g "$br" rev-parse HEAD)"
 mkdir -p "$tree/submodules/yade-pgf" && cp -r "$PGF_ROOT/pgf" "$PGF_ROOT/utilities" "$PGF_ROOT/container" "$tree/"
 g "$tree" init -q && g "$tree" add pgf utilities container &&
     g "$tree" update-index --add --cacheinfo "160000,$pin,submodules/yade-pgf" &&
+    g "$tree" update-index --add --cacheinfo "160000,$bpin,submodules/PgfDemBridge" &&
     g "$tree" commit -qm scratch || die "cannot make the scratch commit"
 head="$(g "$tree" rev-parse HEAD)"
 
@@ -33,6 +39,11 @@ check "the definition uses the toolchain base image" \
     grep -qF "$(grep -m1 '^From:' "$PGF_ROOT/container/pgf-toolchain.def")" "$TEST_TMP/def"
 check "the image installs the toolchain's pinned openfoam2606-dev" \
     grep -qF "\"openfoam2606-dev=$(sed -n 's/^[[:space:]]*FOAM_DEV_VERSION=//p' "$PGF_ROOT/container/pgf-toolchain.def")\"" "$TEST_TMP/def"
+check "the context holds PGF's PgfDemBridge pin" \
+    bash -c 'tar -tf "$1/pgf-src.tar" | grep -qx submodules/PgfDemBridge/src/PgfDemBridge.hpp' _ "$TEST_TMP/ctx"
+check "yade is built against it" \
+    grep -q "PGFDEMBRIDGE_DIR=/opt/pgf/src/submodules/PgfDemBridge -DPGFDEMBRIDGE_COMMIT=$bpin" "$TEST_TMP/def"
+check "the manifest records the bridge pin" grep -q "\"bridge_pin\": \"$bpin\"" "$TEST_TMP/def"
 check "yade is built with the pin in its version" grep -q "YADE_VERSION=.*-git-${pin:0:7}" "$TEST_TMP/def"
 check "the manifest records the commit and pin" \
     bash -c 'grep -q "\"pgf_commit\": \"$2\"" "$1" && grep -q "\"foam_yade_pin\": \"$3\"" "$1"' _ "$TEST_TMP/def" "$head" "$pin"

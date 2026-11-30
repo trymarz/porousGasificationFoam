@@ -55,11 +55,10 @@ sudo apt-get install cmake git g++ python3-dev python3-numpy python3-scipy pytho
 
 On Debian 13, `libvtk9-dev` cannot be installed beside `python3-paraview` ([ParaView and Yade's VTK](#paraview-and-yades-vtk)).
 
-**yade-pgf at the pin.** The pin is the submodule `submodules/yade-pgf`. It carries the coupling core as its own submodule (`extra/PgfDemBridge`), and PGF's DEM build needs `submodules/PgfDemBridge`, so check out both, then the nested bridge (not `--recursive`: yade-pgf's `data` submodule is private):
+**yade-pgf at the pin.** The pin is the submodule `submodules/yade-pgf`. YADE and PGF's DEM build both compile the coupling core from `submodules/PgfDemBridge`, PGF's only pin of it, so check out both (not `--recursive`: yade-pgf's `data` submodule is private):
 
 ```bash
 git submodule update --init submodules/yade-pgf submodules/PgfDemBridge
-git -C submodules/yade-pgf submodule update --init extra/PgfDemBridge
 ```
 
 To build from a yade-pgf clone of your own instead, check out the pinned commit (`git ls-tree HEAD submodules/yade-pgf` prints it) and pass `--yade-trunk DIR` to `pgf setup` below.
@@ -67,10 +66,10 @@ To build from a yade-pgf clone of your own instead, check out the pinned commit 
 **Build YADE.** The steps are those of [YADE's installation guide](https://yade-dem.org/doc/installation.html) (`submodules/yade-pgf/doc/sphinx/installation.rst`), with PGF's CMake flags:
 
 ```bash
-src="$PWD/submodules/yade-pgf"
+src="$PWD/submodules/yade-pgf" bridge="$PWD/submodules/PgfDemBridge"
 mkdir -p ~/.cache/yade-pgf-build && cd ~/.cache/yade-pgf-build
 cmake "$src" -DCMAKE_INSTALL_PREFIX=$HOME/.local/opt/yade-pgf -DENABLE_GUI=OFF -DNOSUFFIX=ON \
-    -DCMAKE_BUILD_TYPE=Release -DPYTHON_EXECUTABLE=/usr/bin/python3
+    -DCMAKE_BUILD_TYPE=Release -DPYTHON_EXECUTABLE=/usr/bin/python3 -DPGFDEMBRIDGE_DIR="$bridge"
 make -j4 install        # 30-60 min
 cd -                    # back to the PGF checkout
 ```
@@ -80,6 +79,7 @@ What each flag is for:
 - `-DENABLE_GUI=OFF`: PGF drives YADE from scripts; the GUI needs the Qt packages left out above.
 - `-DNOSUFFIX=ON`: the binary is `yade`, not `yade-2026.1.0`, so the path below stays the same when the pin moves.
 - `-DPYTHON_EXECUTABLE=/usr/bin/python3`: ties YADE to the system Python, whose `apt` packages it uses ([One Python](#pitfalls)).
+- `-DPGFDEMBRIDGE_DIR`: the coupling core YADE's `PgfCoupling` builds; required. `yade -v` then names its commit (`…-bridge-a0c549b`), which `pgf doctor --yade` checks against PGF's pin. When that pin moves, rebuild YADE.
 
 Each `make` job needs about 3 GB of memory, so pick `-jN` from your RAM, not your cores: `-j4` on 16 GB, `-j2` on 8 GB. Too many jobs end in the compiler being killed ([Pitfalls](#pitfalls)). Run the build in a plain shell, not one that has sourced OpenFOAM: YADE and OpenFOAM must use the same MPI, the system Open MPI. CMake must not print `MPI NOT FOUND, YADE-OpenFOAM coupling disabled`. The build tree in `~/.cache` can be deleted after `make install`; keeping it makes a rebuild faster when the pin moves.
 
