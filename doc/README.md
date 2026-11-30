@@ -18,6 +18,7 @@ How do I get PGF onto a machine?
   - [ParaView and Yade's VTK](install.md#paraview-and-yades-vtk)
   - [Pitfalls](install.md#pitfalls)
 - [Apptainer images](containers.md)
+  - [What you need](containers.md#what-you-need)
   - [Building an image](containers.md#building-an-image)
   - [Running on a server](containers.md#running-on-a-server)
 - [Clean rebuild and uninstall](uninstall.md)
