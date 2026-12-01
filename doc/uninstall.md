@@ -54,7 +54,7 @@ The system packages it needed stay; remove them with `apt` if nothing else uses 
 
 ## Removing OpenFOAM
 
-Only if nothing else uses it. ESI's package:
+Remove OpenFOAM only if nothing else uses it. For ESI's package:
 
 ```bash
 sudo apt-get remove openfoam2606-dev
