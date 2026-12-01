@@ -4,12 +4,10 @@
 
 `pgf` manages three separate areas:
 
-| | Managed area | Commands (`pgf …`) |
-|---|---|---|
-| [Settings](#settings) | which OpenFOAM, yade and directories to use | `setup`, `config`, `doctor` |
-| [Builds](#builds) | a build of its own for each checkout | `build`, `builds`, `use`, `gc` |
-| [Runs](#runs) | cases and tests, run with a well defined build | `copy`, `run`, `dem`, `shell`, `view`, `test` |
-| Other | what pgf uses now; an image of a commit; the root scripts; help | `status`, [`pack`](containers.md), `tools`, `help` |
+- **[Settings](#settings):** which OpenFOAM, yade and directories to use (`setup`, `config`, `doctor`).
+- **[Builds](#builds):** a build of its own for each checkout (`build`, `builds`, `use`, `gc`).
+- **[Runs](#runs):** cases and tests, run with a known build (`copy`, `run`, `dem`, `shell`, `view`, `test`).
+- **Other:** what pgf uses now (`status`), an image of a commit ([`pack`](containers.md)), the root scripts (`tools`) and help (`help`).
 
 `pgf` works on the checkout it runs from: the one `pgf setup` put on your `PATH`, or another worktree when you call its `./pgf`. The directory you run it from does not change which checkout or build pgf uses; a path you give it, such as a case, is read from that directory. `pgf status` shows what pgf uses now: the checkout, the settings files, the build and your case copies.
 
