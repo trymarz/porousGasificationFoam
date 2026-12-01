@@ -1,6 +1,6 @@
 # Case reference
 
-This page lists the fields and files a PGF case adds to a normal OpenFOAM case, and their keys. Each section names the source that reads it; the full key list and the defaults are there. How to put a case together: [case guide](case-guide.md). What the quantities mean physically: [theory](theory.md).
+This page lists the fields and files a PGF case adds to a normal OpenFOAM case, and their keys. Each section names the source that reads it; the full key list and the defaults are there. The [case guide](case-guide.md) shows how to put a case together, and [theory](theory.md) explains what the quantities mean physically.
 
 Source paths are under `porousGasificationMedia/` unless they start with `porousGasificationFoam/`.
 
@@ -108,12 +108,12 @@ solidReactions
 | `heatOfReaction` | Heat released/absorbed (<0 = exothermic), per kg of solid substrate | [J/kg] |
 | `n1, n2, ...` | Reaction order for each LHS species in order | — |
 
-- Rates are per kg of solid substrate, and every coefficient is a mass per kg of solid substrate. What that means for a coefficient on a lone solid, for gas substrates and under `diffusionLimitedReactions`: [theory → solid reaction rates](theory.md#solid-reaction-rates).
-- `heatOfReaction`: which value to give, [case guide → heat of reaction](case-guide.md#heat-of-reaction-at-reaction-temperature).
+- Rates are per kg of solid substrate, and every coefficient is a mass per kg of solid substrate. [Theory → solid reaction rates](theory.md#solid-reaction-rates) explains what that means for a coefficient on a lone solid, for gas substrates and under `diffusionLimitedReactions`.
+- [Case guide → heat of reaction](case-guide.md#heat-of-reaction-at-reaction-temperature) says which `heatOfReaction` value to give.
 - `species` and `solidReactions` may also sit in a file that `chemistryProperties` pulls in with `#include`; some tutorials keep them in `constant/reactions` this way.
-- `solidChemistryTimeStepControl` is read by `porousGasificationFoam/readChemistryTimeControls.H`; what the cap does: [code map, step 1](code-map.md#per-time-step-flow).
+- `porousGasificationFoam/readChemistryTimeControls.H` reads `solidChemistryTimeStepControl`. Step 1 of the [code map](code-map.md#per-time-step-flow) says what the cap does.
 - Gas-phase reactions go through OpenFOAM's `CombustionModel` (`porousGasificationFoam/createFields.H`), set up by `chemistryType`, `odeCoeffs`, the gas `reactions` and, where a case has one, `constant/combustionProperties`; their keys are OpenFOAM's, as in its `reactingFoam` tutorials.
-- `solidReactionEnergyFromEnthalpy` picks how the reaction heat is computed (default `true` in the code; the tutorials mostly set `false`): [theory → reaction heat](theory.md#energy).
+- `solidReactionEnergyFromEnthalpy` picks how the reaction heat is computed ([theory → reaction heat](theory.md#energy)). It defaults to `true` in the code; the tutorials mostly set `false`.
 
 ## `constant/solidThermophysicalProperties`
 
@@ -174,7 +174,7 @@ pyrolysisCoeffs
 
 - More `pyrolysisCoeffs` keys are read where they act, each with its default there: `emptyFlippedCells` (`volPyrolysis/porosityRecovery/porosityRecovery.C`), `collapseMovesSolidMass` (`volPyrolysis/bedCollapse/bedCollapse.C`), `advectSolidFields` and `nSolidFluxLimiterCorrectors` (`volPyrolysis/solidFluxLimiter/solidFluxLimiter.C`), `failOnInvalidSolidState` and `maxSolidTemperature` (`volPyrolysis/solidDiagnostics/solidDiagnostics.C`), `reactionDeltaMin` (`heterogeneousPyrolysisModel/heterogeneousPyrolysisModel.C`).
 - `frozenTemperature true` solves no energy equation ([theory](theory.md#energy)). The old key `equilibrium` still works but prints a deprecation warning.
-- `solidRegimes`: what each regime means and which parts of the model each threshold switches: [theory → solid regimes](theory.md#solid-regimes). The thresholds must nest, `dispersedAboveSolidFraction` < `connectedAboveSolidFraction` < `maxSolidFraction` < 1, or the run stops at start-up. DEM cases must set `connectedAboveSolidFraction`.
+- [Theory → solid regimes](theory.md#solid-regimes) says what each of the `solidRegimes` means and which parts of the model each threshold switches. The thresholds must nest, `dispersedAboveSolidFraction` < `connectedAboveSolidFraction` < `maxSolidFraction` < 1, or the run stops at start-up. DEM cases must set `connectedAboveSolidFraction`.
 - `solidStateCheckTolerance` is the slack the fail-fast checks and the limiter report allow, in solid fraction. It changes no result, only whether a run warns or aborts.
 - The log prints the regimes with their values at start-up, and every write time holds `solidRegime` (0 empty, 1 trace, 2 dispersed, 3 connected) and `solidPresent` (1 where α > 0), both as at the start of the step: colour by `solidRegime` in ParaView to see the regimes.
 - The keys `solidRegimes` replaces (`criticalPorosity`, `minPorosity`, `solidStateTolerance`, `gasTemperatureBelowCriticalPorosity`) stop the run with the exact replacement; `connectedAboveSolidFraction` is 1 − `criticalPorosity` and `maxSolidFraction` is 1 − `minPorosity`.
@@ -185,7 +185,7 @@ pyrolysisCoeffs
 
 ## `constant/lambdaDict`
 
-`DEM/lambdaDotModel.C` (the mode and how the DEM fields are smoothed onto the mesh) and `pyrolysisModels/pyrolysisModel/volPyrolysis/demCoupling/` (which model computes `lambdaDot`) read this file, only when the DEM coupling is active. The models are in `DEM/lambdaDotModels/`. What each mode sends and why: [DEM coupling](theory-DEM.md); the exchange: [DEM exchange](dem-exchange.md).
+`DEM/lambdaDotModel.C` (the mode and how the DEM fields are smoothed onto the mesh) and `pyrolysisModels/pyrolysisModel/volPyrolysis/demCoupling/` (which model computes `lambdaDot`) read this file, only when the DEM coupling is active. The models are in `DEM/lambdaDotModels/`. [DEM coupling](theory-DEM.md) explains what each mode sends and why, and [DEM exchange](dem-exchange.md) describes the exchange.
 
 ```cpp
 lambdaMode      exactDifferential;  // constant | exactDifferential | apparentVolume
@@ -228,9 +228,9 @@ nLambdaInterpolationCorrectors 1;   // laplaceAnchored only
 ```
 
 - `lambdaMode` defaults to `constant` when the key is absent.
-- Leaving every `exactDifferential` coefficient at its `0.0` default gives `lambdaDot = 0`, which is why there is no separate "off" mode. The equations and the dimensions of the coefficients: the `Description` at the top of `DEM/lambdaDotModels/exactDifferentialLambdaDot/exactDifferentialLambdaDot.H`. Choosing a value: [case guide → a DEM case](case-guide.md#setting-up-a-dem-case).
+- Leaving every `exactDifferential` coefficient at its `0.0` default gives `lambdaDot = 0`, which is why there is no separate "off" mode. The `Description` at the top of `DEM/lambdaDotModels/exactDifferentialLambdaDot/exactDifferentialLambdaDot.H` gives the equations and the dimensions of the coefficients. [Case guide → starting values](case-guide.md#starting-values-for-exactdifferential) helps you choose a value.
 - Both interpolation solves look up their linear-solver controls under `system/fvSolution`'s `solvers` by the name of the field being smoothed, `Us` and `lambda`, and fall back to in-code controls (`smoothSolver`/`symGaussSeidel`, `tolerance 1e-6`, `relTol 0.01`) when the entry is absent. The name `UsDEMInterpolation` is not consulted. The DEM tutorials have a `Us` entry; none has a `lambda` entry, so the `lambda` solve uses the built-in settings.
-- `system/controlDict` alone sets a coupled run's time; the step ratio each `lambdaMode` needs: [DEM exchange → Keeping time](dem-exchange.md#keeping-time).
+- `system/controlDict` alone sets a coupled run's time. [DEM exchange → Keeping time](dem-exchange.md#keeping-time) gives the step ratio each `lambdaMode` needs.
 
 ## `constant/heatTransferProperties`
 
@@ -290,7 +290,7 @@ heterogeneousConstantAbsorptionEmissionCoeffs
 }
 ```
 
-What the gas receives under `heterogeneousP1`, and the role of `E`: [theory → radiation](theory.md#energy). Leave `E` at 0 unless you mean to remove heat. Sourcing the coefficients: [case guide](case-guide.md#radiation-parameters-are-the-hardest-to-source).
+[Theory → radiation](theory.md#energy) explains what the gas receives under `heterogeneousP1` and the role of `E`. Leave `E` at 0 unless you mean to remove heat. The [case guide](case-guide.md#radiation-parameters-are-the-hardest-to-source) says how to source the coefficients.
 
 ## `system/` files: key settings
 
@@ -322,6 +322,6 @@ maxDi           5000;       // Diffusion number limit (solid)
 
 - `fvSolution`: the `Ts` (solid temperature) solver needs a tight tolerance (1e-10) for stability.
 - `fvSchemes`: `div(phiSolid)` is the scheme of the solid's own transport, used in `pyrolysisModels/pyrolysisModel/volPyrolysis/` by `porosityRecovery/porosityRecovery.C` and `solidSpeciesTransport/solidSpeciesTransport.C`. Most tutorials use `upwind`; others use `SuperBee` or `limitedLinear`.
-- `controlDict`: how `maxCo` and `maxDi` set Δt: [code map → per-time-step flow](code-map.md#per-time-step-flow), step 1.
+- `controlDict`: step 1 of the [code map → per-time-step flow](code-map.md#per-time-step-flow) explains how `maxCo` and `maxDi` set Δt.
 
 All pages are listed in the [table of contents](README.md).
