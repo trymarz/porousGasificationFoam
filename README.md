@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="doc/img/banner.svg" width="240" alt="Updraft gasifier: a packed bed coloured by temperature, gas streamlines and the mesh">
+<img src="doc/img/banner.svg" width="800" alt="An updraft gasifier coloured by temperature, beside the gas and solid transport equations PGF solves">
 
 # porousGasificationFoam
 
@@ -29,30 +29,7 @@ Example application areas:
 
 …and other processes that share a reactive or transforming porous solid exchanging mass and heat with a gas. The name *porousGasificationFoam* reflects the solver's origins in biomass-to-syngas gasification (feedstock + air/O₂/steam/CO₂ → H₂/CO), not a limit on what it can model.
 
-In short form, PGF solves these equations for the gas and the solid.
-
-**Gas phase** ($\varepsilon$ porosity, $U_g$ superficial velocity)
-
-$$
-\begin{aligned}
-{\color{blue}\frac{\partial(\varepsilon\rho_g)}{\partial t}} &+ {\color{orange}\nabla\cdot(\rho_g U_g)} &&= {\color{red}S_\rho} \\
-{\color{blue}\frac{\partial(\rho_g U_g)}{\partial t}} &+ {\color{orange}\nabla\cdot(\rho_g U_g U_g)} - {\color{green}\nabla\cdot\tau_{\mathrm{eff}}} &&= {\color{purple}-\nabla p + \rho_g g} - {\color{red}C\cdot U_g} \\
-{\color{blue}\frac{\partial(\varepsilon\rho_g Y_{g,i})}{\partial t}} &+ {\color{orange}\nabla\cdot(\rho_g U_g Y_{g,i})} - {\color{green}\nabla\cdot(\mu_{\mathrm{eff}}\nabla Y_{g,i})} &&= {\color{purple}\varepsilon R_i} + {\color{red}S_{\rho,i}} \\
-{\color{blue}\frac{\partial(\varepsilon\rho_g h_g)}{\partial t}} &+ {\color{orange}\nabla\cdot(\rho_g U_g h_g)} - {\color{green}\nabla\cdot(\alpha_{\mathrm{eff}}\nabla h_g)} &&= {\color{purple}\varepsilon\frac{\partial p}{\partial t}} + {\color{red}S_h}
-\end{aligned}
-$$
-
-**Solid phase** ($\mathrm{Ym}_k$ mass of solid component $k$ per volume, $U_s$ solid velocity)
-
-$$
-\begin{aligned}
-{\color{blue}\frac{\partial\,\mathrm{Ym}_k}{\partial t}} &+ {\color{orange}\nabla\cdot(U_s\,\mathrm{Ym}_k)} &&= {\color{red}R_k} \\
-{\color{blue}\frac{\partial H_s}{\partial t}} &+ {\color{orange}\nabla\cdot(U_s H_s)} - {\color{green}\nabla\cdot(k_s\nabla T_s)} &&= {\color{red}S_{h,s}} \\
-1-\varepsilon &&&= \sum_k \mathrm{Ym}_k/\rho_k
-\end{aligned}
-$$
-
-Colours mark the kind of term: ${\color{blue}\text{storage}}$, ${\color{orange}\text{advection}}$, ${\color{green}\text{diffusion}}$, ${\color{red}\text{gas–solid exchange}}$, ${\color{purple}\text{other sources}}$. Short form; the equations as solved are in [Theory](doc/theory.md#equations).
+The banner above shows the equations PGF solves for the gas and the solid in short form; the equations as solved are in [Theory](doc/theory.md#equations).
 
 PGF targets **OpenFOAM v2606** and is licensed under **GPL v3**.
 
