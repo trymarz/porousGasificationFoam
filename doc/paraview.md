@@ -1,6 +1,15 @@
 # Viewing a case in ParaView
 
-`pgf view` opens a case in ParaView with its views already set up. It can also save the same views as PNG images, without a screen. The case says which views it wants in `system/paraviewViews.py`. The tool is `applications/utilities/paraview/pgfView`, and the library `pgfViews.py` next to it builds the views.
+`pgf view` opens a case in ParaView with its views already set up. It can also save the same views as PNG images, without a screen. The case says which views it wants in `system/paraviewViews.py`.
+
+## Requirements
+
+`pgf view` needs a ParaView with Python, and `xvfb` for PNGs without a screen.
+
+- ParaView with Python: on Debian `apt install paraview python3-paraview` (5.13 is what this was written against; it uses `paraview.simple` only). `paraview` alone has no Python: without `python3-paraview` there is no `pvpython`, and `pgfView` fails with `ModuleNotFoundError: paraview`. `pgf doctor` checks this under "ParaView".
+- On Debian, `python3-paraview` conflicts with `python3-vtk9`, which `libvtk9-dev` depends on, so installing it removes the VTK headers that building Yade needs. Running Yade does not need them; see [Installing → ParaView and Yade's VTK](install.md#paraview-and-yades-vtk).
+- `pgfView` runs the `paraview`, `pvbatch` and `xvfb-run` it finds on your `PATH` (not pgf's clean environment). To use another ParaView, such as a Kitware binary, put its `bin/` first on `PATH`.
+- Headless `--png`: Debian's ParaView renders through X only (no EGL or OSMesa), so without a display `pgfView` runs `pvbatch` under `xvfb-run` (`apt install xvfb`). Pass `--xvfb` to force that when `DISPLAY` is set but unusable (for example in a sandbox or over SSH).
 
 ## Use it
 
@@ -56,13 +65,6 @@ pgf view ~/OpenFOAM/$USER-v2606/run/remote/server/CASE
 - Keep the copy outside the checkout, as for any case.
 - `--delete` removes from the copy what was removed on the server. The excludes skip the solver logs and keep your local `.foam` file and PNGs.
 
-## Requirements
-
-- ParaView with Python: on Debian `apt install paraview python3-paraview` (5.13 is what this was written against; it uses `paraview.simple` only). `paraview` alone has no Python: without `python3-paraview` there is no `pvpython`, and `pgfView` fails with `ModuleNotFoundError: paraview`. `pgf doctor` checks this under "ParaView".
-- On Debian, `python3-paraview` conflicts with `python3-vtk9`, which `libvtk9-dev` depends on, so installing it removes the VTK headers that building Yade needs. Running Yade does not need them; see [Installing → ParaView and Yade's VTK](install.md#paraview-and-yades-vtk).
-- `pgfView` runs the `paraview`, `pvbatch` and `xvfb-run` it finds on your `PATH` (not pgf's clean environment). To use another ParaView, such as a Kitware binary, put its `bin/` first on `PATH`.
-- Headless `--png`: Debian's ParaView renders through X only (no EGL or OSMesa), so without a display `pgfView` runs `pvbatch` under `xvfb-run` (`apt install xvfb`). Pass `--xvfb` to force that when `DISPLAY` is set but unusable (for example in a sandbox or over SSH).
-
 ## The views
 
 PGF has six kinds of view:
@@ -99,6 +101,6 @@ A case without the file gets `meshFields`, `solidRegime` and `overTime`. Do not 
 
 A family of cases shares one `paraviewViews.py`, linked into each case's `system/` like its other shared files ([tutorials → case families](tutorials.md#case-families)).
 
-To add a new kind of view, write a function `(case, opts) -> [(title, view), ...]` in `pgfViews.py` and add it to `VIEWS`. `--compare` calls it once per case, so it works there too; pass `opts` on to `_color` so the second case grows the first one's colour range.
+The tool is `applications/utilities/paraview/pgfView`, and the library `pgfViews.py` next to it builds the views. To add a new kind of view, write a function `(case, opts) -> [(title, view), ...]` in `pgfViews.py` and add it to `VIEWS`. `--compare` calls it once per case, so it works there too; pass `opts` on to `_color` so the second case grows the first one's colour range.
 
 All pages are listed in the [table of contents](README.md).

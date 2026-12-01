@@ -58,10 +58,10 @@ How do I set up and run a case?
   - [`constant/radiationProperties`](case-reference.md#constantradiationproperties)
   - [`system/` files: key settings](case-reference.md#system-files-key-settings)
 - [Viewing a case in ParaView](paraview.md): look at results and compare cases
+  - [Requirements](paraview.md#requirements)
   - [Use it](paraview.md#use-it)
   - [Compare two cases](paraview.md#compare-two-cases)
   - [A case on a remote server](paraview.md#a-case-on-a-remote-server)
-  - [Requirements](paraview.md#requirements)
   - [The views](paraview.md#the-views)
   - [Add views to a case](paraview.md#add-views-to-a-case)
 
