@@ -101,11 +101,4 @@ pgf test <tier>                       # run a regression tier
 
 Status lines read `OK`, `WARN`, `FAIL`, `SKIP`, `INFO` (`PASS`/`FAIL` for tests). `setup`, `build`, `copy`, `run`, `test` and `pack` end with a `next:` block that suggests the command to run next. Colour is on when both stdout and stderr are a terminal: `--color=auto|always|never` (or `PGF_COLOR`) and `NO_COLOR` control it, and log files never get colour codes.
 
-## Related pages
-
-- [pgf reference](pgf-reference.md): every page of `pgf help`.
-- [Installing](install.md): OpenFOAM, PGF and YADE on a clean machine.
-- [The build system](build.md): the build store, the DEM variant, cleaning.
-- [Apptainer images](containers.md): `pgf pack`, an image of one commit for a server.
-- [Case guide](case-guide.md): setting up and running your own case.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

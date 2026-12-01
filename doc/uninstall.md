@@ -62,8 +62,4 @@ sudo apt-get remove openfoam2606-dev
 
 An OpenFOAM built from source is its own directory tree (`OpenFOAM-v2606`, `ThirdParty-v2606`). `~/OpenFOAM/$USER-v2606` holds your OpenFOAM user files and PGF's builds and case copies; remove it only when none of them is needed.
 
-## Related pages
-
-- [Installing](install.md)
-- [The pgf tool → Settings](pgf.md#settings), [`pgf help config`](pgf-reference.md#pgf-help-config)
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

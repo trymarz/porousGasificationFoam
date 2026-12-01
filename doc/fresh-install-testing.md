@@ -57,8 +57,4 @@ To skip a long step on later runs, save the container after it as an image, for 
 - The clone comes from GitHub, so test a branch by pushing it first, then `git fetch && git switch <branch>` inside.
 - [Apptainer images](containers.md) are the other container in PGF: they run cases on a server, and start from an image that already has OpenFOAM.
 
-## Related pages
-
-- [Installing](install.md): the page this tests.
-- [Clean rebuild and uninstall](uninstall.md): removing PGF from a real machine.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

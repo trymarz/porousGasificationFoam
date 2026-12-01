@@ -72,9 +72,4 @@ The terms of [Gas–solid exchange → Energy](theory.md#gassolid-exchange) and 
 | The solid's half of a gas product | `SolidEnergy::carrierHeatCapacity`, `SolidEnergy::storeH`, in `SolidEnergy::solveEnthalpyBalance` |
 | `S_chem` | `chemistrySh`, from the solid chemistry's `Sh()` (`volPyrolysis.C`); `solidReactionEnergyFromEnthalpy` is read in `ODESolidHeterogeneousChemistryModel` |
 
-## Related pages
-
-- [Theory](theory.md): the model these files implement.
-- [Solid step](solid-step.md): step 4, stage by stage.
-- [DEM exchange](dem-exchange.md): step 2, the exchange with YADE.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

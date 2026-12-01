@@ -53,9 +53,4 @@ Both sides build the same protocol core, and neither includes the other's header
 - **Cross-rank springs.** Each YADE rank computes every spring whose two bodies it can see, and remote copies of bodies carry a stale λ. With 2 or more YADE workers, a spring across ranks is counted 0, 1 or 2 times ([#231](https://github.com/trymarz/porousGasificationFoam/issues/231)). The fixtures run one YADE worker, so it does not occur there.
 - Limitations of the coupling itself: [DEM coupling → Limitations](theory-DEM.md#limitations).
 
-## Related pages
-
-- [DEM coupling](theory-DEM.md): the idea and the body size models.
-- [Theory](theory.md): the gas–solid model.
-- [Code map](code-map.md): the per-time-step flow this exchange is step 2 of.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

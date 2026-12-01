@@ -44,8 +44,4 @@ A `pgf` command (`status`, `doctor`, `run`, `help`, …) runs that command. Anyt
 
 How the image is made: [The build system → Apptainer images](build.md#apptainer-images).
 
-## Related pages
-
-- [Installing](install.md): a machine that builds PGF itself.
-- [The pgf tool](pgf.md): settings, builds and runs.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

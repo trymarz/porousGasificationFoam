@@ -63,8 +63,4 @@ cd doc/Doxygen
 
 Output: `doc/Doxygen/html/index.html` in the checkout (git-ignored, as is the `DTAGS` tag file next to it). Needs `doxygen`, `graphviz` and a shell that has sourced OpenFOAM, whose `doxyFilter` it uses. The wrapper finds the source root from its own location, so it can be run by absolute path from anywhere; set `POROUS_DOC_SRC` only to document a different tree.
 
-## Related pages
-
-- [The build system](build.md): `pgf build`, and the `lnInclude/` the tools above read.
-- [Contributing](../CONTRIBUTING.md): branches, PRs and where documentation goes.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

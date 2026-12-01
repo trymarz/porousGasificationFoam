@@ -101,8 +101,4 @@ A family of cases shares one `paraviewViews.py`, linked into each case's `system
 
 To add a new kind of view, write a function `(case, opts) -> [(title, view), ...]` in `pgfViews.py` and add it to `VIEWS`. `--compare` calls it once per case, so it works there too; pass `opts` on to `_color` so the second case grows the first one's colour range.
 
-## Related pages
-
-- [The pgf tool](pgf.md): settings, builds and runs.
-- [Case guide](case-guide.md): setting up and running your own case.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

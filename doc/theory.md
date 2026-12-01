@@ -200,11 +200,4 @@ The regimes hold at any scale: a cell may be a piece of one pellet, where α cou
 - `maxSolidFraction` is the packing cap: the solid flux limiter refuses any flux that would carry a cell past it. It must stay below 1, since the gas equations divide by the gas volume.
 - `dispersedSolidTemperature gas` takes the gas temperature in dispersed cells too. The energy the solid loses that way is not charged anywhere.
 
-## Related pages
-
-- [Code map](code-map.md): where each model lives, and the per-time-step flow.
-- [Solid step](solid-step.md): the solid step, stage by stage.
-- [DEM coupling](theory-DEM.md): the YADE coupling.
-- [DEM exchange](dem-exchange.md): the exchange with YADE.
-- [Case guide](case-guide.md) and [case reference](case-reference.md): setting up a case, and its keys.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

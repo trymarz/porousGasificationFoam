@@ -118,10 +118,4 @@ The base image is that of `container/pgf-toolchain.def` (ESI's OpenFOAM image), 
 
 `pgf pack --dry-run` writes the build context and the image definition without building, to inspect them. Where the build context goes, and `PGF_PACK_DIR`: [`pgf help pack`](pgf-reference.md#pgf-help-pack).
 
-## Related pages
-
-- [The pgf tool](pgf.md): settings, builds and runs.
-- [Installing](install.md): OpenFOAM, PGF and YADE on a clean machine.
-- [Developer tools](dev-tools.md): clangd, Serena, Doxygen.
-- [Apptainer images](containers.md): build an image and run it on a server.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

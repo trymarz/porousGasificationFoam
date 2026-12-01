@@ -272,8 +272,4 @@ Two invariants:
 - **The exit code is the contract.** JSON is another view of the same outcome, and a failed state write never changes a result.
 - **No result is never a pass.** If a runner dies before writing one, the driver builds the outcome from the wait status it observed. If a case's `result.json` disagrees with that status, the observed status wins and the mismatch is recorded (`result_mismatch`), so a stale file cannot turn a crash green.
 
-## Related pages
-
-- [Contributing](../CONTRIBUTING.md): branches, issues, PRs, where documentation goes.
-- [The pgf tool](pgf.md): settings, builds and runs.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

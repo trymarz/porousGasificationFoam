@@ -66,8 +66,4 @@ Only chemistry changes the size: solid transport moves bodies without resizing t
 - **One value per cell.** Every body in a cell gets the cell's `λ̇` or `r`, whatever its own composition.
 - **Units of λ.** `lambda` and `lambdaDEM` are declared in m, and `lambdaDot` in m/s. Under `apparentVolume`, `lambdaDot` holds `r` and has no unit. In the fixtures' spring model λ starts at 1 and multiplies a rest length, so it acts as a stretch ratio.
 
-## Related pages
-
-- [DEM exchange](dem-exchange.md): the exchange step, fields, time step and the fixtures' spring model.
-- [Theory](theory.md): the gas–solid model.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

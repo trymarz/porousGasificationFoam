@@ -111,9 +111,4 @@ The maintainer keeps work not meant for publication (e.g. third-party gasifier c
 - To publish, branch from `origin/main`, cherry-pick (or `git checkout <commit> -- <paths>`) only the wanted changes, push to `origin` and open a public PR.
 - `utilities/githooks/pre-push` refuses a push to the public repo when an outgoing commit touches a path listed in `utilities/githooks/private-paths`; deleting such a path is allowed. It needs the hooks enabled: [developer tools → Git hooks](doc/dev-tools.md#git-hooks).
 
-## Related pages
-
-- [Regression testing](doc/regression-testing.md): running the tests, adding a case.
-- [Developer tools](doc/dev-tools.md): clangd, Serena, Doxygen.
-- [Code map](doc/code-map.md): where each part of the model lives in the source.
-- [All documentation](doc/README.md)
+All pages are listed in the [table of contents](doc/README.md).

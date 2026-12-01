@@ -324,9 +324,4 @@ maxDi           5000;       // Diffusion number limit (solid)
 - `fvSchemes`: `div(phiSolid)` is the scheme of the solid's own transport, used in `pyrolysisModels/pyrolysisModel/volPyrolysis/` by `porosityRecovery/porosityRecovery.C` and `solidSpeciesTransport/solidSpeciesTransport.C`. Most tutorials use `upwind`; others use `SuperBee` or `limitedLinear`.
 - `controlDict`: how `maxCo` and `maxDi` set Δt: [code map → per-time-step flow](code-map.md#per-time-step-flow), step 1.
 
-## Related pages
-
-- [Case guide](case-guide.md): putting a case together, and tips.
-- [Tutorials](tutorials.md): the cases to start from.
-- [Theory](theory.md): what the keys mean physically.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

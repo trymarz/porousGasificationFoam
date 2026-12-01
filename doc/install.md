@@ -144,10 +144,4 @@ Neither YADE's Python modules nor PGF's DEM scripts import the `vtk` Python modu
 - **`No OpenFOAM tutorials?`** Every `Allrun` prints this line when OpenFOAM's own tutorials are not installed, as with `openfoam2606-dev` alone. It is harmless: PGF's tutorials are in the checkout. `sudo apt-get install openfoam2606-tutorials` silences it.
 - **Single-interface hosts.** On a host whose only network is `lo`, or with docker or libvirt bridges, Open MPI can hang the coupled run; `pgf` then restricts it to loopback by itself (`PGF_MPI=auto`; [`pgf help config`](pgf-reference.md#pgf-help-config)).
 
-## Related pages
-
-- [README quick start](../README.md#quick-start)
-- [The pgf tool](pgf.md), [Apptainer images](containers.md)
-- [Clean rebuild and uninstall](uninstall.md): after switching OpenFOAM, or to remove PGF
-- [The build system](build.md): how builds work, for changing the code
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

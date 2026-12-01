@@ -80,10 +80,4 @@ Gas-phase reactions are typically orders of magnitude faster than heterogeneous 
 | Gas mass fractions do not sum to 1 | Missing `Ydefault` field, or a gas species without its `0/` file | Check that every gas species has a `0/` file, and that `0/Ydefault` exists |
 | Slow pressure convergence | Tight PIMPLE settings | Increase `nCorrectors`, or relax the `p` tolerance |
 
-## Related pages
-
-- [Tutorials](tutorials.md): the cases to start from.
-- [Case reference](case-reference.md): every field and dictionary, with the source that reads it.
-- [Viewing a case in ParaView](paraview.md): the case's views, comparing cases, PNGs.
-- [The pgf tool](pgf.md): settings, builds and runs.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

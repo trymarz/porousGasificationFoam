@@ -130,9 +130,4 @@ Four exceptions to these rules are recorded in [#249](https://github.com/trymarz
 - `PorosityRecovery` is both a state update (stages 9 and 12) and a constraint (stage 10).
 - `SolidEnergy` keeps a writable solid thermo for `correct()`.
 
-## Related pages
-
-- [Code map](code-map.md): where each model lives, and the per-time-step flow this is step 4 of.
-- [Theory](theory.md): the model and its equations.
-- [DEM exchange](dem-exchange.md): step 2, the exchange with YADE.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).
