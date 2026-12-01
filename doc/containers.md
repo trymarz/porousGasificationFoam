@@ -4,12 +4,13 @@ An Apptainer image lets you run PGF on a server without installing or building a
 
 ## What you need
 
-On the machine that builds the image:
+The machine that builds the image needs:
+
 - PGF [installed](install.md) from a git checkout; `pgf pack` packs one of its commits.
 - Apptainer, installed as in the [official guide](https://apptainer.org/docs/admin/main/installation.html), with `apptainer build --fakeroot` allowed. That needs unprivileged user namespaces, which current Debian and Ubuntu enable by default.
 - Internet access: the build downloads ESI's OpenFOAM base image and Ubuntu packages.
 
-On the server: only Apptainer. No OpenFOAM and no PGF.
+The server needs only Apptainer: no OpenFOAM and no PGF.
 
 Check Apptainer on both machines:
 
