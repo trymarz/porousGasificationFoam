@@ -9,7 +9,7 @@ To try a case, copy it out of the checkout with `pgf copy <case>`, then run the 
 | Case | What it models |
 |---|---|
 | `gasifier/` | A fixed-bed gasifier: air flows up through a wood bed lit at its top |
-| `macroTGA_688K/`, `macroTGA_879K/` | A wood sphere heating up and pyrolysing in a furnace at 688 K or 879 K |
+| `macroTGA_*` | A wood sphere heating up and pyrolysing in a furnace at 688 K or 879 K; `_fine` on a finer mesh |
 | `microTGA/` | A small wood sample in a thermogravimetric analyser, heated at 10 K/min |
 | `flatPlate/` | Air flowing along a flat plate covered by a porous layer, cold and hot, without reactions |
 | `biomassPressureDrop/` | Gas flowing through a biomass bed at five flow rates, to give the pressure drop |
