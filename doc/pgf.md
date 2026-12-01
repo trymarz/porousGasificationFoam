@@ -1,6 +1,6 @@
 # The pgf tool
 
-`pgf` is PGF's command-line tool. Its job is a reproducible, well-defined state across different PGF snapshots and yade versions. `pgf` builds each checkout into its own build, keyed by sources, variant, OpenFOAM and compiler versions. It runs every case and test in a clean environment with the matching build, recording which one it used.
+`pgf` is PGF's command-line tool. It makes sure you always know which PGF and which yade a case ran with, even when you work with several versions. `pgf` builds each checkout into its own build, keyed by sources, variant, OpenFOAM and compiler versions. It runs every case and test in a clean environment with the matching build, recording which one it used.
 
 `pgf` manages three separate areas:
 
@@ -13,7 +13,7 @@
 
 `pgf` works on the checkout it runs from: the one `pgf setup` put on your `PATH`, or another worktree when you call its `./pgf`. The directory you run it from does not change which checkout or build pgf uses; a path you give it, such as a case, is read from that directory. `pgf status` shows what pgf uses now: the checkout, the settings files, the build and your case copies.
 
-`pgf help` is the reference: it lists the commands and the help topics, `pgf help <command>` (or `pgf <command> --help`) explains one command, and `pgf help <topic>` one topic (`build-selection`, `run-record`, `environment`). `pgf help --all` shows every page in one go, through `less` on a terminal, so you can search it; piped, it prints plain text. The same pages are on one page as the [pgf reference](pgf-reference.md). `pgf tools` describes the scripts at the top of the checkout.
+`pgf help` is the reference. It lists the commands and the help topics. `pgf help <command>` (or `pgf <command> --help`) explains one command, and `pgf help <topic>` explains one topic (`build-selection`, `run-record`, `environment`). `pgf help --all` shows every page at once, through `less` on a terminal so you can search it; piped, it prints plain text. The same pages are on one page as the [pgf reference](pgf-reference.md). `pgf tools` describes the scripts at the top of the checkout.
 
 To set pgf up and run a first case, follow the [quick start](../README.md#quick-start).
 
