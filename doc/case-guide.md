@@ -24,7 +24,7 @@ A DEM case couples the solid to YADE bodies: YADE moves them, and PGF sends back
 1. **Build.** You need a solver built with `pgf build --yade` and a YADE built from yade-pgf ([install](install.md#3-dem-coupling-optional)). `pgf doctor --yade` checks both.
 2. **Start from the template.** Copy `MicroTGA-DEM_lambdaDotApparentVolume`; its [README](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md) explains every file, what to change and what to keep. `MicroTGA-DEM_charCO2` shows how one variant differs from it.
 3. **Turn the coupling on.** Set `active true` in `constant/yadeProperties` ([reference](case-reference.md#constantyadeproperties)).
-4. **Choose how λ changes.** Set `lambdaMode` in `constant/lambdaDict` ([keys](case-reference.md#constantlambdadict), [models](theory-DEM.md)). `apparentVolume` needs `rhoApparent` for every solid specie. For `exactDifferential`, a physically defensible starting `dlambdaOverDYmi` is nearer `1e-3` [m⁴/kg], the order of magnitude for a particle losing roughly a third of its length over full conversion of ~140 kg/m³ of solid. The fixtures use values ~400× smaller, tuned to keep both terms visible at their short-run scale: do not copy them into a real case.
+4. **Choose how λ changes.** Set `lambdaMode` in `constant/lambdaDict` ([keys](case-reference.md#constantlambdadict), [models](theory-DEM.md)). `apparentVolume` needs `rhoApparent` for every solid specie. For `exactDifferential`, see [starting values](#starting-values-for-exactdifferential).
 5. **Set the connected threshold.** `solidRegimes/connectedAboveSolidFraction` in `pyrolysisProperties` decides where the solid counts as connected, which also gates `lambdaDot` ([solid regimes](theory.md#solid-regimes)).
 6. **Match the time steps.** `system/controlDict` sets the run's time; the DEM script keeps pace with it. Each `lambdaMode` needs its own ratio between YADE's `O.dt` and `deltaT`: [DEM exchange → Keeping time](dem-exchange.md#keeping-time).
 7. **Decompose and run.** The case must be decomposed into as many `processor*` directories as OpenFOAM ranks. The solver always runs with `-parallel`, so even one rank needs a one-piece `processor0`; the fixtures use 2. The template's `Allrun` does this and calls `pgf dem run`; run the copy with `pgf run`, which picks the `--yade` build by itself for a case with an active `constant/yadeProperties` ([`pgf help dem`](pgf-reference.md#pgf-help-dem), [start and stop](dem-exchange.md#start-and-stop)). Run straight from a shell without a `--yade` solver or without `yade`, a DEM `Allrun` stops with exit 2 and `run this via: pgf run <case>`.
@@ -63,6 +63,10 @@ Before #201, non-stoichiometric mode divided every coefficient of a solid reacti
 ### Radiation parameters are the hardest to source
 
 The heterogeneous radiation coefficients (`a`, `as`, `borderAs`, `borderL`, `E`) rarely appear in literature with the right meaning. A workable approach is to tune them on a small TGA-like case so that the simulated heating rate matches an experiment, then reuse the tuned values across geometries that share the same surface chemistry and pellet morphology.
+
+### Starting values for `exactDifferential`
+
+For `exactDifferential`, a physically defensible starting `dlambdaOverDYmi` is nearer `1e-3` [m⁴/kg], the order of magnitude for a particle losing roughly a third of its length over full conversion of ~140 kg/m³ of solid. The fixtures use values ~400× smaller, tuned to keep both terms visible at their short-run scale: do not copy them into a real case.
 
 ### Time-step coupling between gas and solid chemistry
 
