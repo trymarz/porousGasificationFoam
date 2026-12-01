@@ -6,7 +6,7 @@ Source paths are under `porousGasificationMedia/` unless they start with `porous
 
 ## Required initial fields
 
-`porousGasificationFoam/createFields.H` and the models that own each field read these fields.
+A case needs these fields in `0/` (`0.orig/` in the tutorials). `porousGasificationFoam/createFields.H` and the models that own each field read them.
 
 | Field | Type | Description |
 |---|---|---|
@@ -20,8 +20,8 @@ Source paths are under `porousGasificationMedia/` unless they start with `porous
 | `Df` | volTensorField | Darcy resistance tensor |
 | `Us` | volVectorField | Optional. Solid velocity [m/s] |
 | `anisotropyK` | volTensorField | Optional. Multiplier on the solid conductivity |
-| `<gasName>` (e.g. `O2`, `N2`, `CO`) | volScalarField | Gas species mass fractions |
-| `Y<solidName>` (e.g. `Ywood`, `Yash`) | volScalarField | Solid species mass fractions |
+| `<gasName>` (e.g. `O2`, `N2`, `CO`) | volScalarField | Gas species mass fractions, one per `species` name |
+| `Y<solidName>` (e.g. `Ywood`, `Yash`) | volScalarField | Solid species mass fractions, one per `solidComponents` name |
 | `Ydefault` | volScalarField | Default field for unmatched gas species (set to 0) |
 | `Y0Default` | volScalarField | Template for `Y<solidName>0` |
 | `YsDefault` | volScalarField | Not read by PGF |
@@ -32,9 +32,8 @@ Source paths are under `porousGasificationMedia/` unless they start with `porous
 - `Y0Default` is read only when a `Y<solidName>0` file is absent; its values are recomputed at start-up (`ODESolidHeterogeneousChemistryModel.C`).
 - `YsDefault` is not read: every solid component needs its own `Y<solidName>` (`basicSolidMixture.C`). Many tutorials still ship one.
 - `Df` is a tensor field. For isotropic porous media, use a diagonal tensor with large values (e.g. `1e9`) in gas-only regions and smaller values (based on permeability) in porous zones. Initialise it with `setFields` ([case guide → initial porosity](case-guide.md#biomass-distribution-initial-porosityf)).
-- Solid species field names: `Y` + component name from `solidThermophysicalProperties` (e.g. `wood` → `Ywood`).
-- Gas species field names match the `species` list in `chemistryProperties`.
-- A case with radiation also needs `G`. For a DEM case, start from the template case ([case guide → a DEM case](case-guide.md#setting-up-a-dem-case)).
+- A case with radiation also needs `G`.
+- For a DEM case, start from the template case ([case guide → a DEM case](case-guide.md#setting-up-a-dem-case)).
 
 ## Solid boundary conditions
 
