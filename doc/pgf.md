@@ -2,7 +2,7 @@
 
 `pgf` is PGF's command-line tool. It makes sure you always know which PGF and which yade a case ran with, even when you work with several versions. `pgf` builds each checkout into its own build, keyed by sources, variant, OpenFOAM and compiler versions. It runs every case and test in a clean environment with the matching build, recording which one it used.
 
-`pgf` manages three separate areas:
+`pgf` manages three areas, and has a few other commands:
 
 - **[Settings](#settings):** which OpenFOAM, yade and directories to use (`setup`, `config`, `doctor`).
 - **[Builds](#builds):** a build of its own for each checkout (`build`, `builds`, `use`, `gc`).
