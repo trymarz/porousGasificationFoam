@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="doc/img/banner.svg" width="240" alt="Updraft gasifier: a packed bed coloured by temperature, gas streamlines and the mesh">
+
 # porousGasificationFoam
 
 **Advanced multiphase solver for generalized thermochemical conversion in porous media**
