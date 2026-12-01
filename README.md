@@ -13,6 +13,22 @@ Local thermal non-equilibrium · Compressible species transport · Generalized s
 
 </div>
 
+*porousGasificationFoam* (PGF) is an OpenFOAM solver for **thermochemical conversion in porous media**. A solid phase, represented as a porosity field, is coupled to a gas flowing through the void space. The phases exchange mass through reactions, momentum through drag, and energy through interphase heat transfer; the porosity sets each phase's share of a cell. All chemistry — gas-phase, heterogeneous (gas–solid), and solid decomposition — is defined per case. With no reactions defined, both phases stay inert. The solid can be stationary or move under gravity and other external forces, shrink, or disappear entirely as conversion proceeds.
+
+The continuum transport equations are solved with the Finite Volume Method (OpenFOAM). An optional coupling to the Discrete Element Method (DEM) solver, YADE, provides PGF with a velocity field for the solid momentum equation. Solid material properties, the initial porosity distribution, reaction kinetics and many other parameters are user inputs, so the solver is geometry- and chemistry-agnostic.
+
+Example application areas:
+
+- Biomass pyrolysis, gasification, and combustion (the solver's origin)
+- Wood fires and waste incineration
+- Coffee bean roasting
+- Peat smouldering
+- Metal-foam manufacturing
+
+…and other processes that share a reactive or transforming porous solid exchanging mass and heat with a gas. The name *porousGasificationFoam* reflects the solver's origins in biomass-to-syngas gasification (feedstock + air/O₂/steam/CO₂ → H₂/CO), not a limit on what it can model.
+
+In short form, PGF solves these equations for the gas and the solid.
+
 **Gas phase** ($\varepsilon$ porosity, $U_g$ superficial velocity)
 
 $$
@@ -35,20 +51,6 @@ $$
 $$
 
 Colours mark the kind of term: ${\color{blue}\text{storage}}$, ${\color{orange}\text{advection}}$, ${\color{green}\text{diffusion}}$, ${\color{red}\text{gas–solid exchange}}$, ${\color{purple}\text{other sources}}$. Short form; the equations as solved are in [Theory](doc/theory.md#equations).
-
-*porousGasificationFoam* (PGF) is an OpenFOAM solver for **thermochemical conversion in porous media**. A solid phase, represented as a porosity field, is coupled to a gas flowing through the void space. The phases exchange mass through reactions, momentum through drag, and energy through interphase heat transfer; the porosity sets each phase's share of a cell. All chemistry — gas-phase, heterogeneous (gas–solid), and solid decomposition — is defined per case. With no reactions defined, both phases stay inert. The solid can be stationary or move under gravity and other external forces, shrink, or disappear entirely as conversion proceeds.
-
-The continuum transport equations are solved with the Finite Volume Method (OpenFOAM). An optional coupling to the Discrete Element Method (DEM) solver, YADE, provides PGF with a velocity field for the solid momentum equation. Solid material properties, the initial porosity distribution, reaction kinetics and many other parameters are user inputs, so the solver is geometry- and chemistry-agnostic.
-
-Example application areas:
-
-- Biomass pyrolysis, gasification, and combustion (the solver's origin)
-- Wood fires and waste incineration
-- Coffee bean roasting
-- Peat smouldering
-- Metal-foam manufacturing
-
-…and other processes that share a reactive or transforming porous solid exchanging mass and heat with a gas. The name *porousGasificationFoam* reflects the solver's origins in biomass-to-syngas gasification (feedstock + air/O₂/steam/CO₂ → H₂/CO), not a limit on what it can model.
 
 Target: **OpenFOAM-v2606** · License: **GPL v3** · Earlier versions for [OpenFOAM 8](https://github.com/btuznik/porousGasificationFoam) and [foam-extend 4.1](https://github.com/pjzuk/porousGasificationFoam) are no longer maintained. The OpenFOAM v2406 line is frozen at tag `v2406-final` and branch `maint/of2406`, with the legacy `foamYade` coupler and trymarz/Foam-Yade branch `legacy-2406`.
 
