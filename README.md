@@ -52,7 +52,7 @@ $$
 
 Colours mark the kind of term: ${\color{blue}\text{storage}}$, ${\color{orange}\text{advection}}$, ${\color{green}\text{diffusion}}$, ${\color{red}\text{gas–solid exchange}}$, ${\color{purple}\text{other sources}}$. Short form; the equations as solved are in [Theory](doc/theory.md#equations).
 
-Target: **OpenFOAM-v2606** · License: **GPL v3** · Earlier versions for [OpenFOAM 8](https://github.com/btuznik/porousGasificationFoam) and [foam-extend 4.1](https://github.com/pjzuk/porousGasificationFoam) are no longer maintained. The OpenFOAM v2406 line is frozen at tag `v2406-final` and branch `maint/of2406`, with the legacy `foamYade` coupler and trymarz/Foam-Yade branch `legacy-2406`.
+PGF targets **OpenFOAM v2606** and is licensed under **GPL v3**.
 
 ## Quick start
 
@@ -123,6 +123,14 @@ Allwmake                   build everything except DEM, via pgf build
 Allwclean                  clean the in-tree build cache of every target; builds stay (pgf gc removes them)
 doc/                       documentation and Doxygen source
 ```
+
+## Older versions
+
+These earlier lines of PGF are no longer developed:
+
+- OpenFOAM 8: [btuznik/porousGasificationFoam](https://github.com/btuznik/porousGasificationFoam), no longer maintained.
+- foam-extend 4.1: [pjzuk/porousGasificationFoam](https://github.com/pjzuk/porousGasificationFoam), no longer maintained.
+- OpenFOAM v2406: frozen at tag `v2406-final` and branch `maint/of2406`, with the legacy `foamYade` coupler and trymarz/Foam-Yade branch `legacy-2406`.
 
 ## Citation
 
