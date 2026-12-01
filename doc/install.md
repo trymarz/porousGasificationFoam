@@ -41,13 +41,13 @@ git checkout v2606-testing-2   # a release tag; git checkout main goes back to t
 
 If `pgf setup` warns that `~/.local/bin is not on your PATH` (a new account: Debian and Ubuntu add it only at the next login once it exists), run `export PATH="$HOME/.local/bin:$PATH"` first.
 
-No submodule is needed without DEM. `pgf doctor` checks the whole setup ([`pgf help doctor`](pgf-reference.md#pgf-help-doctor)); then copy and run a first tutorial, steps 3 and 4 of the [README quick start](../README.md#quick-start). What setup saves and where: [the pgf tool → Settings](pgf.md#settings).
+No submodule is needed without DEM. `pgf doctor` checks the whole setup ([`pgf help doctor`](pgf-reference.md#pgf-help-doctor)). Then copy and run a first tutorial, as in steps 3 and 4 of the [README quick start](../README.md#quick-start). [The pgf tool → Settings](pgf.md#settings) says what setup saves and where.
 
 ## 3. DEM coupling (optional)
 
 DEM cases need YADE from [trymarz/yade-pgf](https://github.com/trymarz/yade-pgf) (branch `pgf-main`: YADE 2026.1.0 plus the per-particle `lambda` state and the `PgfCoupling` engine), at the commit PGF pins. Upstream YADE does not work: the per-particle state and the engine exist only in the fork. How the pin and the protocol work: [the build system → YADE DEM coupling](build.md#yade-dem-coupling).
 
-**System packages.** YADE's build dependencies and the Python modules the DEM tutorial scripts import (`scipy`, for one), the list `pgf pack` installs (`PGF_PACK_YADE_DEPS` in `utilities/pgf/pack.sh`). It is shorter than the one in [YADE's installation guide](https://yade-dem.org/doc/installation.html): no GUI, no documentation build, and no `python3-pyqt5.qtwebkit`, which Debian 13 and Ubuntu 26.04 no longer have:
+**System packages.** Install YADE's build dependencies and the Python modules that the DEM tutorial scripts import (`scipy`, for one). This is the list `pgf pack` installs (`PGF_PACK_YADE_DEPS` in `utilities/pgf/pack.sh`). It is shorter than the one in [YADE's installation guide](https://yade-dem.org/doc/installation.html): no GUI, no documentation build, and no `python3-pyqt5.qtwebkit`, which Debian 13 and Ubuntu 26.04 no longer have:
 
 ```bash
 sudo apt-get install cmake git g++ python3-dev python3-numpy python3-scipy python3-mpi4py python3-mpmath python3-matplotlib python3-ipython python3-pygraphviz python3-xlib python3-sphinx python3-tk libboost-all-dev libeigen3-dev libgts-dev libcgal-dev libvtk9-dev libsqlite3-dev libbz2-dev zlib1g-dev libopenblas-dev libsuitesparse-dev libmetis-dev coinor-libclp-dev libmpfr-dev libmpfrc++-dev libmpc-dev
@@ -93,7 +93,7 @@ pgf build --yade
 pgf doctor --yade      # yade at the pin, with MPI and its Python modules; DEM problems are failures here
 ```
 
-**Run a DEM tutorial.** `pgf run` gives a copy with an active `constant/yadeProperties` the DEM build by itself. Its `Allrun` starts 2 YADE and 2 solver ranks in one `mpirun` (`pgf dem run`); the run takes a few minutes:
+**Run a DEM tutorial.** When a copy has an active `constant/yadeProperties`, `pgf run` picks the DEM build by itself. The copy's `Allrun` starts 2 YADE and 2 solver ranks in one `mpirun` (`pgf dem run`); the run takes a few minutes:
 
 ```bash
 pgf copy MicroTGA-DEM_lambdaDotOff
