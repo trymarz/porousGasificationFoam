@@ -1,4 +1,4 @@
-# Installing the DEM coupling
+# Install the DEM coupling
 
 This page adds the optional DEM coupling to a working PGF: it builds YADE from PGF's fork and the `--yade` solver, then runs a first coupled case. Do steps 1 and 2 of [Installing](install.md) first.
 

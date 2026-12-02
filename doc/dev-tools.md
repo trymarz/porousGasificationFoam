@@ -18,11 +18,18 @@ It writes a gitignored `compile_commands.json` at each tree's root, so rerun it 
 
 Rerun it after adding, removing or renaming a `.C` file or a header, or after editing a `Make/files` or `Make/options`. clangd picks up edits to existing files by itself, but not a changed list of files.
 
-`utilities/gen-compile-commands.py --if-stale` does that only when needed. It regenerates the database (in well under a second) when the list of sources or a `Make/files`/`Make/options` changed since its last run, warns when an `lnInclude/` lacks a link for a new or renamed file, and is silent otherwise.
+`utilities/gen-compile-commands.py --if-stale` does that only when needed.
+
+<details>
+<summary>What <code>--if-stale</code> checks, who runs it, and missing <code>lnInclude/</code> links</summary>
+
+It regenerates the database (in well under a second) when the list of sources or a `Make/files`/`Make/options` changed since its last run, warns when an `lnInclude/` lacks a link for a new or renamed file, and is silent otherwise.
 
 Claude Code runs it at session start and after each edit of a `.C`, `.H` or `Make/` file (`.claude/settings.json`). Git runs it after checkout, merge and rebase once the repository's [git hooks](#git-hooks) are enabled.
 
 `pgf build` relinks `lnInclude/`, except a cached build, which compiles nothing and leaves it alone. Then `./pgf shell --bare -- wmakeLnInclude -update <component dir>` adds the missing links.
+
+</details>
 
 ## Agent navigation (Serena)
 
@@ -37,7 +44,15 @@ utilities/serena-setup --with-submodules                # also submodules/yade-p
 
 It installs Serena with `uv tool install` into `~/.local` when missing, enables the [git hooks](#git-hooks) unless `core.hooksPath` is already set, links `lnInclude/` without compiling, writes `compile_commands.json` and indexes the worktree (minutes on a first run).
 
+<details>
+<summary>Faster indexing of a new worktree</summary>
+
 A new worktree's index starts from the newest one among the other worktrees when their files share the same compile flags, so only the files that differ are indexed (seconds instead of minutes). `--fresh` rebuilds an index from scratch.
+
+</details>
+
+<details>
+<summary>Sibling repositories and submodules (<code>--with</code>, <code>--with-submodules</code>)</summary>
 
 Sibling repositories are set up only when named with `--with`, or given by path. They get a local Serena config (`.serena/`, `.mcp.json`, kept out of git through `.git/info/exclude`) and an index. A Python repository needs nothing else.
 
@@ -45,11 +60,18 @@ A CMake repository such as yade-pgf gets a configure-only CMake run (no compile,
 
 `--with-submodules` treats each PGF worktree's checked-out `submodules/yade-pgf` the same way, as a project of its own (its excludes go to the submodule's git directory); a submodule that is not checked out is skipped with a note. The worktree's own index still ignores `submodules/`, so a session started in the worktree does not see YADE symbols; start one in the submodule for that.
 
+</details>
+
 Serena runs locally and calls no AI service; it hands clangd's answers to the agent. Its first start downloads clangd into `~/.serena`.
+
+<details>
+<summary>Serena's dashboard and usage ping, approving the server, and several worktrees at once</summary>
 
 `.mcp.json` turns off its anonymous usage ping and keeps its web dashboard from opening a browser; the dashboard (logs and tool calls) stays reachable on 127.0.0.1 and checks for Serena updates.
 
 `.mcp.json` finds `serena` on `PATH` or in `~/.local/bin`. Claude Code asks once per project to approve the server. A session opened at the bare repository's root, outside every worktree, has no `.mcp.json` and so no Serena. Every worktree's project is named `porousGasificationFoam`; Serena finds it by path, so worktrees can be open side by side.
+
+</details>
 
 ## Git hooks
 

@@ -62,7 +62,7 @@ Kind: model (`SolidFluxLimiter`).
 
 - Reads: `Us`, `Ym`, `rho`, `Ts`, the chemistry's `RRs` and `RRpor`, the SolidState thresholds.
 - Writes: nothing itself; `limit()` returns the flux, which volPyrolysis stores in `phiSolid`. Before that, when limiting is on, volPyrolysis refreshes the `Ym` patches, since the bed motion and `updateSolidState()` of the last step changed what they depend on.
-- Checks, right after: **`SolidDiagnostics::checkSolidCrossing()`** (diagnostics) on the limited flux, before any solid field moves. It applies `solidBoundaryPolicy` (by default `error`: the run stops) to solid entering an inheriting patch, solid entering declaring faces whose `Yi` sum to zero, and solid crossing a wall-type patch ([case reference → solid boundary conditions](case-fields.md#solid-boundary-conditions)).
+- Checks, right after: **`SolidDiagnostics::checkSolidCrossing()`** (diagnostics) on the limited flux, before any solid field moves. It applies `solidBoundaryPolicy` (by default `error`: the run stops) to solid entering an inheriting patch, solid entering declaring faces whose `Yi` sum to zero, and solid crossing a wall-type patch ([case fields → solid boundary conditions](case-fields.md#solid-boundary-conditions)).
 
 ### Species, then energy
 
@@ -81,10 +81,17 @@ Kind: equation.
 - Reads: `Ym`, `rho`, `K`, the `phiYm` from stage 6, the radiation, reaction and exchange sources, the gas `T`, the SolidState masks and gate; `Us` and `porosity` only for the abort report.
 - Writes: `Ts` (the unknown), the solid thermo through `solidThermo.correct()` (which sets the `rho` read by stages 7a and 9), and its own `radiationSh`. Under `frozenTemperature` it sets only `radiationSh`, and stage 7b does nothing.
 - Checks: **`abortOnInvalidTs`** after the enthalpy balance, on cells holding more than trace mass.
-- Discretisation ([theory](theory.md#solid-energy)):
-  - Storage: with Euler the two storage terms are `(ρc_p* T_s − H⁰)/Δt`, i.e. `∂H/∂t − Σₖ R_k c_p,k T_s`. The first follows the case's `ddtSchemes`; the second is zero unless transport changed the mass.
-  - Advection: explicit, upwind on each specie's own mass flux `phiYm` (`advectiveEnthalpyFlux`).
-  - Conduction: implicit, cut at the bed border (`conductionWithinSolid`): coefficients are zeroed on every internal, processor and cyclic face where the interpolated `solidPresent` lies strictly between 0 and 1. No non-orthogonal correction.
+
+<details>
+<summary>How stage 7 discretises storage, advection and conduction</summary>
+
+Discretisation ([theory](theory.md#solid-energy)):
+
+- Storage: with Euler the two storage terms are `(ρc_p* T_s − H⁰)/Δt`, i.e. `∂H/∂t − Σₖ R_k c_p,k T_s`. The first follows the case's `ddtSchemes`; the second is zero unless transport changed the mass.
+- Advection: explicit, upwind on each specie's own mass flux `phiYm` (`advectiveEnthalpyFlux`).
+- Conduction: implicit, cut at the bed border (`conductionWithinSolid`): coefficients are zeroed on every internal, processor and cyclic face where the interpolated `solidPresent` lies strictly between 0 and 1. No non-orthogonal correction.
+
+</details>
 
 #### 7a. `classifyPostStep()`
 
@@ -173,10 +180,16 @@ The reads and writes come from the "Field access" list in each module's header; 
 | State update | recomputes the derived solid state |
 | Diagnostics | reads only; reports, warns or aborts |
 
-Four exceptions to these rules are recorded in [#249](https://github.com/trymarz/porousGasificationFoam/pull/249):
+Four exceptions to these rules are recorded in [#249](https://github.com/trymarz/porousGasificationFoam/pull/249).
+
+<details>
+<summary>The four exceptions</summary>
+
 - volPyrolysis refreshes the `Ym` patches before the limiter (stage 5), because the bed motion writes `Ym` after the species stage.
 - `BedCollapse` also writes `porosityF0`, `rho` and the `solidPresent` patches.
 - `PorosityRecovery` is both a state update (stages 9 and 12) and a constraint (stage 10).
 - `SolidEnergy` keeps a writable solid thermo for `correct()`.
+
+</details>
 
 [← Back to the table of contents](README.md)

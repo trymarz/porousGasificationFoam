@@ -45,6 +45,6 @@ What `pgf setup` saved, and where: [the pgf tool → Settings](pgf.md#settings).
 
 ## 3. DEM coupling (optional)
 
-DEM cases also need YADE, built from PGF's fork [trymarz/yade-pgf](https://github.com/trymarz/yade-pgf), and a solver built with `pgf build --yade`. Building YADE takes 30–60 minutes. The steps, and a first coupled run, are on their own page: [Installing the DEM coupling](install-dem.md). On Debian 13, read [ParaView and YADE's VTK](paraview-vtk.md) first: YADE's build packages clash with ParaView's.
+DEM cases also need YADE, built from PGF's fork [trymarz/yade-pgf](https://github.com/trymarz/yade-pgf), and a solver built with `pgf build --yade`. Building YADE takes 30–60 minutes. The steps, and a first coupled run, are on their own page: [Install the DEM coupling](install-dem.md). On Debian 13, read [ParaView and YADE's VTK](paraview-vtk.md) first: YADE's build packages clash with ParaView's.
 
 [← Back to the table of contents](README.md)

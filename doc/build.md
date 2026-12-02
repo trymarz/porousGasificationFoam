@@ -18,9 +18,16 @@ pgf decides *what* to build and *where* it goes; OpenFOAM's own `wmake` does the
 
 `./Allwclean` empties the worktree cache; `pgf gc` removes old build folders.
 
+<details>
+<summary>Why not call <code>utilities/pgf/build.sh</code> directly</summary>
+
 `utilities/pgf/build.sh` is the engine behind step 4, not a second way in: called directly, it exits with `needs --isolated or --prefix DIR` and names the `pgf build` command to run instead.
 
+</details>
+
 ## Where things land
+
+A build touches two places: your checkout, which keeps wmake's cache, and the prefix, which gets the finished solver and libraries.
 
 | What | Where |
 |---|---|
@@ -31,9 +38,14 @@ pgf decides *what* to build and *where* it goes; OpenFOAM's own `wmake` does the
 
 [`pgf help build-selection`](pgf-reference.md#pgf-help-build-selection) and [`pgf help config`](pgf-reference.md#pgf-help-config) explain the build key, the build store `PGF_BUILD_ROOT` and how a command picks its build.
 
+OpenFOAM v2606 embeds no RPATH, so a prefix works anywhere as long as its `lib/` is on `LD_LIBRARY_PATH`. Nothing goes into OpenFOAM's own user output folders (`$FOAM_USER_LIBBIN`, `$FOAM_USER_APPBIN`).
+
+<details>
+<summary>When a prefix counts as complete: the build record</summary>
+
 A prefix is complete once its `.pgf-build.json`, written last, exists; a DEM build records `"variant": "yade1"` there, a normal one `"yade0"`. That record's fields, the per-key lock and the registry of checkouts are in `utilities/pgf/build.sh` and `utilities/pgf/registry.py`.
 
-OpenFOAM v2606 embeds no RPATH, so a prefix works anywhere as long as its `lib/` is on `LD_LIBRARY_PATH`. Nothing goes into OpenFOAM's own user output folders (`$FOAM_USER_LIBBIN`, `$FOAM_USER_APPBIN`).
+</details>
 
 ## Editing and rebuilding
 
@@ -57,7 +69,7 @@ So `pgf build`, `pgf build --yade`, `pgf build` works with no clean in between. 
 
 `--yade` turns on the `DEM` library target and compiles the pyrolysis library and the solver with `WITH_YADE=1`, which switches on the `#ifdef WITH_YADE` coupling code. Without it the solver has no DEM support and Yade hangs waiting for MPI communication.
 
-Building needs no YADE: `pgf build --yade` compiles nothing from it. The OpenFOAM half of the coupling, `pgfDemCoupler`, is PGF code that needs only OpenFOAM, MPI and the `PgfDemBridge` submodule. Running a DEM case needs a YADE built with MPI from yade-pgf at the pin; [Installing the DEM coupling](install-dem.md) builds it and checks the coupling.
+Building needs no YADE: `pgf build --yade` compiles nothing from it. The OpenFOAM half of the coupling, `pgfDemCoupler`, is PGF code that needs only OpenFOAM, MPI and the `PgfDemBridge` submodule. Running a DEM case needs a YADE built with MPI from yade-pgf at the pin; [Install the DEM coupling](install-dem.md) builds it and checks the coupling.
 
 ### The protocol
 
@@ -75,7 +87,7 @@ git submodule status submodules/yade-pgf # a leading '+' means the checkout diff
 
 When the pin moves, rebuild YADE. PGF's `--yade` build does not depend on the pin, so its key ignores it.
 
-`submodules/PgfDemBridge` holds the core of coupling v2 ([#328](https://github.com/trymarz/porousGasificationFoam/issues/328), [PgfDemBridge](https://github.com/trymarz/PgfDemBridge), GPL-3.0-or-later). `pgf build --yade` compiles it into `liblambdaDotModel` (`porousGasificationMedia/DEM/pgfDemCoupler/PgfDemBridge.C`), so the submodule must be checked out (`git submodule update --init submodules/PgfDemBridge`). YADE builds the same checkout (`-DPGFDEMBRIDGE_DIR`, [Installing the DEM coupling](install-dem.md)), so this is the only bridge pin; `pgf doctor --yade` checks the bridge commit `yade -v` names against it.
+`submodules/PgfDemBridge` holds the core of coupling v2 ([#328](https://github.com/trymarz/porousGasificationFoam/issues/328), [PgfDemBridge](https://github.com/trymarz/PgfDemBridge), GPL-3.0-or-later). `pgf build --yade` compiles it into `liblambdaDotModel` (`porousGasificationMedia/DEM/pgfDemCoupler/PgfDemBridge.C`), so the submodule must be checked out (`git submodule update --init submodules/PgfDemBridge`). YADE builds the same checkout (`-DPGFDEMBRIDGE_DIR`, [Install the DEM coupling](install-dem.md)), so this is the only bridge pin; `pgf doctor --yade` checks the bridge commit `yade -v` names against it.
 
 ### The pin checks
 
@@ -97,9 +109,16 @@ With `--yade`, `pgf` defaults `YADE_TRUNK` to `submodules/yade-pgf`; set it (or 
 
 `./Allwclean` cleans this checkout's in-tree cache: `lnInclude/` and `Make/<WM_OPTIONS>/` of every target, through `wclean`. Built prefixes are not touched; `pgf gc` removes those. Switching variants does not need it.
 
+Two cases do need a clean: renamed or deleted headers, and a change of OpenFOAM tree.
+
+<details>
+<summary>Stale cache after renaming headers or changing OpenFOAM</summary>
+
 `wmake` does not prune a symlink in `lnInclude/` whose source you deleted or renamed. It dangles, so an include of it fails loudly instead of picking up stale content. Run `./Allwclean` after renaming or deleting headers.
 
 The cache also records the headers of the OpenFOAM tree it was built against. After a change of OpenFOAM tree (another version, a reinstall), `make` can stop with `No rule to make target '…/lnInclude/….H'`. `pgf build` and `pgf doctor` then name the stale targets; run `pgf build clean`, then `pgf build`. pgf does not clean on its own.
+
+</details>
 
 ## Choosing targets
 
@@ -128,11 +147,16 @@ pgf build --all --no-DEM                       # everything except DEM
 
 The image is built from a commit, never from the working tree, and copies nothing from a host build. It compiles PGF with `pgf build` and, for the DEM variant, yade-pgf at the commit's [pin](#the-submodule-and-its-pin), without a GUI.
 
+<details>
+<summary>Which commit is packed, the base image, the image name and its manifest</summary>
+
 The commit is HEAD, which must be clean, or the commit of an existing build named on the command line; a build made from a dirty tree has no commit and cannot be packed. The pinned yade-pgf source comes from `YADE_TRUNK` or `submodules/yade-pgf`, whichever has the pinned commit. [`pgf help pack`](pgf-reference.md#pgf-help-pack) gives the selection rules.
 
 The base image is that of `container/pgf-toolchain.def` (ESI's OpenFOAM image), with the same `openfoam2606-dev` package. The image is named by commit, `pgf-<commit12>-yade<0|1>.sif`, not by build key: the key depends on the compiler, and the image's gcc differs from the host's.
 
 `/opt/pgf/manifest.json` records the commit, the image's own build key, the yade-pgf pin and coupling API hash, the PgfDemBridge pin, the base image, gcc and the OS; `pgf` reads the pin from it, so the [pin checks](#the-pin-checks) work inside the image.
+
+</details>
 
 `pgf pack --dry-run` writes the build context and the image definition without building, to inspect them. [`pgf help pack`](pgf-reference.md#pgf-help-pack) says where the build context goes and covers `PGF_PACK_DIR`.
 

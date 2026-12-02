@@ -8,7 +8,13 @@ Each section says what the file is for, shows an example, and lists the keys wit
 
 This file sets how fast heat passes between the gas and the solid: the volumetric coefficient `h_v` [W/m³/K] in the solid and gas energy equations ([theory → energy](theory.md#energy)). Every case needs it.
 
-`constCONV` takes `h_v = h · SAV` from two given constants: `h` per area of solid surface, and `SAV`, that area per volume. Every tutorial that has this file uses it. The other two models compute both from the geometry: `cylinderCONV` treats the solid as parallel cylinders, `pipeCONV` the pores as parallel pipes. They take `h` from a Nusselt number and `SAV` from the porosity, so they need only the starting radius.
+The file picks one of three models:
+
+- **`constCONV`** takes `h_v = h · SAV` from two given constants: `h` per area of solid surface, and `SAV`, that area per volume. Every tutorial that has this file uses it.
+- **`cylinderCONV`** treats the solid as parallel cylinders.
+- **`pipeCONV`** treats the pores as parallel pipes.
+
+The other two models compute both from the geometry: they take `h` from a Nusselt number and `SAV` from the porosity, so they need only the starting radius.
 
 ```cpp
 heatTransferModel   constCONV;   // or cylinderCONV, pipeCONV
@@ -41,7 +47,13 @@ Example: [`macroTGA_688K`](../tutorials/cases/macroTGA_688K/constant/heatTransfe
 
 This file sets how fast gas species reach the solid surface: the volumetric coefficient `h · SAV` [1/s] that limits a heterogeneous reaction under `diffusionLimitedReactions true` in [`chemistryProperties`](case-solid.md#constantchemistryproperties) ([theory → solid reaction rates](theory.md#solid-reaction-rates)). Without that switch the file is never read.
 
-The models mirror those for heat. `constST` takes `h` and `SAV` as two given constants. `cylinderST` treats the solid as parallel cylinders and `pipeST` the pores as parallel pipes; both compute the coefficient per cell from the porosity, so they need only the starting radius.
+The models mirror those for heat:
+
+- **`constST`** takes `h` and `SAV` as two given constants.
+- **`cylinderST`** treats the solid as parallel cylinders.
+- **`pipeST`** treats the pores as parallel pipes.
+
+`cylinderST` and `pipeST` both compute the coefficient per cell from the porosity, so they need only the starting radius.
 
 ```cpp
 specieTransferModel constST;   // or cylinderST, pipeST
@@ -128,7 +140,12 @@ The coefficients `a` to `borderL`, `sigma` and `C` are dimensioned values, as sh
 | `C` | Linear-anisotropic phase function coefficient | `constantScatter` |
 | `sootModel` | OpenFOAM soot model | `none` |
 
+<details>
+<summary>Another place for <code>sigma</code> and <code>C</code>, and entries that are not used</summary>
+
 `sigma` and `C` may also sit in a `constantScatterCoeffs` subdictionary. A `heterogeneousP1Coeffs` or `heterogeneousMeanTempCoeffs` entry, and `absorptionEmissionModel`, are not used.
+
+</details>
 
 Examples: [`canonical/radiation`](../tutorials/cases/canonical/radiation/constant/radiationProperties) (P1) and [`canonical/meanTemp`](../tutorials/cases/canonical/meanTemp/constant/radiationProperties) (MeanTemp). Read by [`radiationModels/heterogeneousRadiationModels/`](../porousGasificationMedia/radiationModels/heterogeneousRadiationModels/) and, for the coefficients, [`radiationModels/heterogeneousAbsorptionEmissionModels/`](../porousGasificationMedia/radiationModels/heterogeneousAbsorptionEmissionModels/).
 
@@ -164,7 +181,14 @@ maxDi           5000;       // Diffusion number limit (solid); required
 
 The solid model solves `Ts` and the solid species as `Ys`, so both need a solver entry in `fvSolution`, and `Ts` needs a tight tolerance (1e-10) for stability. A `rhos` entry, found in some tutorials, is not used.
 
-`div(phiSolid)` in `fvSchemes` is the scheme of the solid's own transport, used in `pyrolysisModels/pyrolysisModel/volPyrolysis/` by `porosityRecovery/porosityRecovery.C`, `solidSpeciesTransport/solidSpeciesTransport.C` and `solidFluxLimiter/solidFluxLimiter.C`. Most tutorials use `upwind`; others use `SuperBee` or `limitedLinear`.
+`div(phiSolid)` in `fvSchemes` is the scheme of the solid's own transport. Most tutorials use `upwind`; others use `SuperBee` or `limitedLinear`.
+
+<details>
+<summary>Where <code>div(phiSolid)</code> is used in the source</summary>
+
+It is used in `pyrolysisModels/pyrolysisModel/volPyrolysis/` by `porosityRecovery/porosityRecovery.C`, `solidSpeciesTransport/solidSpeciesTransport.C` and `solidFluxLimiter/solidFluxLimiter.C`.
+
+</details>
 
 `maxDi` and `nNonOrthogonalCorrectors` have no default, so the run stops at start-up without them. Step 1 of the [code map → per-time-step flow](code-map.md#per-time-step-flow) explains how `maxCo` and `maxDi` set Δt.
 

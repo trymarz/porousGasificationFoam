@@ -1,4 +1,4 @@
-# Clean rebuild and uninstall
+# Rebuild or uninstall
 
 This page undoes what [Installing](install.md) and `pgf` set up: first a clean rebuild that keeps PGF, then removing PGF, YADE and OpenFOAM.
 
