@@ -4,6 +4,8 @@ This page describes what the solver models: the physics, its assumptions and the
 
 In the paper the solid stays in place, and its porosity changes through a chemistry source term. Here the solid can move with the velocity `Us`, and porosity is recomputed each step from the solid mass in the cell. The solid equations below therefore differ from the paper's (3a–3c).
 
+---
+
 ## Model overview
 
 Each cell holds gas and solid in proportions set by the porosity `ε` (`porosityF`): `ε = 1` is pure gas, `ε = 0` pure solid, and anything in between is a porous medium.
@@ -11,6 +13,8 @@ Each cell holds gas and solid in proportions set by the porosity `ε` (`porosity
 Gas and solid exchange mass and energy. The solid reactions can consume and produce both solid and gas species, and release or absorb heat; the two phases also exchange heat by convection, and radiation reaches both.
 
 Momentum goes one way only. The solid slows the gas through the Darcy–Forchheimer resistance, but the gas does not push the solid, and gas released by the solid brings no momentum with it. The solid's velocity `U_s` is given in `0/Us` or comes from DEM. DEM coupling needs a `WITH_YADE` build with `constant/yadeProperties` `active true`; it replaces the prescribed `U_s` and nothing else in the equations below. In return PGF sends each DEM body how its length scale λ changes, from the solid chemistry. The idea and the body size models: [DEM coupling](theory-DEM.md); the exchange step: [DEM exchange](dem-exchange.md).
+
+---
 
 ## Notation
 
@@ -31,9 +35,13 @@ Momentum goes one way only. The solid slows the gas through the Darcy–Forchhei
 
 The skeletal density counts the material without its pores; the apparent density is a particle's mass over its envelope volume, pores included. Both are per-specie entries in `solidThermophysicalProperties`; `rhoApparent` is optional and only `lambdaMode apparentVolume` reads it. The mixture's skeletal density is `1/ρ_s = Σₖ Ysₖ/ρ_s,k`, and its bulk density `ρ_s (1 − ε)`.
 
+---
+
 ## Equations
 
 The equations come in three groups: the [gas](#gas), what the [gas and solid exchange](#gassolid-exchange), and the [solid](#solid). In every equation, colours mark the kind of term: ${\color{blue}\text{storage}}$, ${\color{orange}\text{advection}}$, ${\color{green}\text{diffusion}}$, ${\color{red}\text{gas–solid exchange}}$, ${\color{purple}\text{other sources}}$.
+
+---
 
 ### Gas
 
@@ -81,6 +89,8 @@ $$
 $$
 
 Solved for internal energy `e`, the pressure work `− ε ∂p/∂t` becomes `∇·(φ_g/ρ_g p) + p ∂ε/∂t` (from `h = e + p/ρ`; see the `EEqn.H` Description).
+
+---
 
 ### Gas–solid exchange
 
@@ -145,11 +155,11 @@ $$
 For char oxidation, C + ½O₂ → CO, the steps are:
 
 ```mermaid
-flowchart LR
-    A["O₂ in the gas, at T_g"] -->|"leaves the gas: Q_reac"| B["O₂ at the surface, at T_g"]
-    B -->|"warmed by the solid: Q_reac,s"| C["C + ½O₂ at T_s"]
-    C -->|"reacts at T_s: S_chem, into the solid"| D["CO at T_s"]
-    D -->|"enters the gas: Q_prod"| E["CO in the gas, at T_s"]
+flowchart TD
+    A["O₂ in the gas, T_g"] -->|"Q_reac"| B["O₂ at the surface, T_g"]
+    B -->|"Q_reac,s"| C["C + ½O₂ at T_s"]
+    C -->|"S_chem (solid)"| D["CO at T_s"]
+    D -->|"Q_prod"| E["CO in the gas, T_s"]
 ```
 
 By Hess's law the direct route from O₂ at `T_g` to CO at `T_s` gives the same total. The code books it in steps so that each has one sender and one receiver.
@@ -159,6 +169,8 @@ By Hess's law the direct route from O₂ at `T_g` to CO at `T_s` gives the same 
 **Reference temperatures.** The gas `h_i` counts from 298.15 K, the solid `H` from 0 K. The offset is absorbed in `heatOfReaction` (it is defined at `T_s`) or, in enthalpy mode, in the `−c_p,k T_std` term of the solid `h_k(T)`; no temperature depends on it. It cancels exactly only for constant `c_p` ([#173](https://github.com/trymarz/porousGasificationFoam/issues/173)).
 
 **Radiation.** `S_rad` and `S_rad,s` are the gas and solid radiation sources (`radiation.H`). With `heterogeneousP1` the gas receives `a·G − 4·a·σ·T⁴ − E`: it absorbs `a·G` and loses its own emission `4·a·σ·T⁴`, the same term that feeds the `G` equation, so a gas at `G = 4σT⁴` has no net source. `E` is an extra constant sink, not needed for that balance.
+
+---
 
 ### Solid
 
