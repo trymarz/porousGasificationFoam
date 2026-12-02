@@ -1,0 +1,100 @@
+# The PGF documentation site, built from doc/*.md (issue #387).
+# Preview: pip install mkdocs-material, then `mkdocs serve` in the checkout.
+site_name: porousGasificationFoam
+site_description: OpenFOAM solver for thermochemical conversion in porous media
+site_url: https://trymarz.github.io/porousGasificationFoam/
+repo_url: https://github.com/trymarz/porousGasificationFoam
+repo_name: trymarz/porousGasificationFoam
+edit_uri: edit/main/doc/
+
+docs_dir: doc
+exclude_docs: |
+  Doxygen/
+
+hooks:
+  - utilities/mkdocs_hooks.py
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.footer
+    - navigation.top
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      toggle:
+        icon: material/brightness-7
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      toggle:
+        icon: material/brightness-4
+        name: Light mode
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - tables
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.arithmatex:
+      generic: true
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
+
+validation:
+  links:
+    anchors: warn
+
+nav:
+  - Home: index.md
+  - Contents: contents.md
+  - Installing:
+      - install.md
+      - install-dem.md
+      - paraview-vtk.md
+      - containers.md
+      - uninstall.md
+  - Running cases:
+      - tutorials.md
+      - case-guide.md
+      - case-reference.md
+      - case-fields.md
+      - case-solid.md
+      - case-transport.md
+      - case-dem.md
+      - paraview.md
+  - The pgf tool:
+      - pgf.md
+      - pgf-reference.md
+  - The model:
+      - theory.md
+      - theory-DEM.md
+  - How the code implements it:
+      - code-map.md
+      - solid-step.md
+      - dem-exchange.md
+  - Developing PGF:
+      - CONTRIBUTING.md
+      - build.md
+      - regression-testing.md
+      - fresh-install-testing.md
+      - dev-tools.md
