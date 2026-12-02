@@ -52,19 +52,26 @@ cmd_create() {
   command -v podman >/dev/null || die "podman not found"
   exists && die "container '$NAME' already exists (pgf-fresh.sh rm first)"
   mkdir -p "$FRESH_HOME" || die "cannot create $FRESH_HOME"
-  local x11=()
+  local x11=() gpu=()
   [ -d /tmp/.X11-unix ] && x11=(-v /tmp/.X11-unix:/tmp/.X11-unix:ro)
+  # Hand in the host GPU so Mesa does not print driver errors; without one, use software rendering.
+  if [ -d /dev/dri ]; then
+    gpu=(--device /dev/dri --group-add keep-groups)
+  else
+    gpu=(-e LIBGL_ALWAYS_SOFTWARE=1)
+  fi
   podman create --name "$NAME" --hostname "$NAME" --init \
     --userns=keep-id:uid=1000,gid=1000 \
-    -v "$FRESH_HOME:$CHOME" "${x11[@]}" \
-    -e LANG=C.UTF-8 \
+    -v "$FRESH_HOME:$CHOME" "${x11[@]}" "${gpu[@]}" \
+    -e LANG=C.UTF-8 -e TZ=Etc/UTC \
     "$IMAGE" sleep infinity >/dev/null || die "podman create failed"
   podman start "$NAME" >/dev/null || die "podman start failed"
   # A fresh Ubuntu desktop has a sudo-capable user; the image has the user but no sudo.
   as_root sh -c "getent passwd 1000 >/dev/null || useradd -u 1000 -d $CHOME -s /bin/bash $CUSER" \
     || die "cannot set up user $CUSER"
-  as_root sh -c "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends sudo >/dev/null" \
-    || die "cannot install sudo"
+  # A desktop also has its time zone set; without it, the first apt install asks for one (tzdata).
+  as_root sh -c "ln -sf /usr/share/zoneinfo/Etc/UTC /etc/localtime && apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends sudo tzdata >/dev/null" \
+    || die "cannot install sudo and tzdata"
   as_root sh -c "echo '$CUSER ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/pgf-fresh && chmod 440 /etc/sudoers.d/pgf-fresh" \
     || die "cannot configure sudo"
   podman exec -u "$CUSER" "$NAME" sh -c "[ -e $CHOME/.bashrc ] || cp -r /etc/skel/. $CHOME/" \
@@ -72,12 +79,18 @@ cmd_create() {
   echo "pgf-fresh: created '$NAME' from $IMAGE; home $FRESH_HOME -> $CHOME"
 }
 
-# Copy the caller's X cookie in as a wildcard entry, so it matches the container's hostname.
+# Copy the caller's X cookies for this display in as wildcard entries, so they match the
+# container's hostname. All entries of the display number, not only this host's name: XWayland
+# and some display managers store the cookie under another name, which gave X11 auth warnings.
 share_display() {
   [ -n "${DISPLAY:-}" ] && command -v xauth >/dev/null || return 0
-  local tmp
+  local tmp dnum dhex
   tmp="$(mktemp)" || return 0
-  xauth nlist "$DISPLAY" 2>/dev/null | sed 's/^..../ffff/' | xauth -f "$tmp" nmerge - 2>/dev/null
+  dnum="${DISPLAY#*:}"; dnum="${dnum%%.*}"
+  dhex="$(printf '%s' "$dnum" | od -An -tx1 | tr -d ' \n')"
+  # nlist fields: family, address length and hex, display-number length and hex, name, cookie.
+  xauth nlist 2>/dev/null | awk -v d="$dhex" '$5 == d { $1 = "ffff"; print }' \
+    | xauth -f "$tmp" nmerge - 2>/dev/null
   podman cp "$tmp" "$NAME:$XAUTH_IN" >/dev/null 2>&1 \
     && as_root sh -c "chown 1000:1000 $XAUTH_IN && chmod 600 $XAUTH_IN"
   rm -f "$tmp"

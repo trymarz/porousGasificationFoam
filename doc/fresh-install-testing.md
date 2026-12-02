@@ -60,6 +60,8 @@ To skip a long step on later runs, save the container after it as an image, for 
 
 - It tests the instructions, not the machine: the kernel, CPU count, GPU driver and display server are the host's.
 - GUI programs use X11 (XWayland on a Wayland desktop) through the host's `xauth` cookie, copied in by `shell` and `run`.
+- `create` hands the host's `/dev/dri` in, so ParaView can use the GPU. Without `/dev/dri` it sets `LIBGL_ALWAYS_SOFTWARE=1`: drawing is slower but works.
+- `create` sets the time zone to UTC, so the first `apt-get install` does not stop to ask for one.
 - The clone comes from GitHub, so test a branch by pushing it first, then `git fetch && git switch <branch>` inside.
 - [Apptainer images](containers.md) are the other container in PGF: they run cases on a server, and start from an image that already has OpenFOAM.
 

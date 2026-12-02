@@ -1,6 +1,6 @@
 # Installing porousGasificationFoam
 
-This page takes a clean Debian 13 or Ubuntu 24.04 machine to a running PGF on OpenFOAM v2606, with the optional DEM coupling to YADE. Steps 1 and 2 are all you need without DEM. To run on a server without building there, use an [Apptainer image](containers.md) instead.
+This page takes a clean Debian 13, Ubuntu 24.04 or Ubuntu 26.04 machine to a running PGF on OpenFOAM v2606, with the optional DEM coupling to YADE. Steps 1 and 2 are all you need without DEM. To run on a server without building there, use an [Apptainer image](containers.md) instead.
 
 ---
 
@@ -11,6 +11,7 @@ PGF builds on ESI's OpenFOAM v2606 (openfoam.com) and nothing else.
 **From ESI's apt repository** (recommended). `openfoam2606-dev` brings OpenFOAM with its headers and `wmake`, the compiler and the system Open MPI:
 
 ```bash
+sudo apt-get update
 sudo apt-get install curl ca-certificates git python3
 curl -s https://dl.openfoam.com/add-debian-repo.sh | sudo bash
 sudo apt-get install openfoam2606-dev

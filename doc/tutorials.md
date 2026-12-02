@@ -41,6 +41,8 @@ These cases are small and quick. Each one shows a single part of the solver, and
 | `charOnlyMoveCases/` | Char moving through the domain without reactions: solid inlets, boundary rules, start-up checks |
 | `prescribedUsCases/*` | Char moved by a set solid velocity: converging, diverging, shear, vortices, compaction |
 
+`charOnlyMoveCases/parallel` is the exception: it is not quick. It runs on 4 MPI ranks for 10 000 time steps and takes many hours (one test run reached t = 5.7 of 10 after 5 h 40 min). The tests do not run it; see [regression testing → limitations](regression-testing.md#limitations) for why.
+
 ### Other files
 
 - `tutorials/experimental/` holds two DEM cases that are kept but not tested or supported: `simple_line_case/` (a thin column of particles, pyrolysing) and `MicroTGA-DEM_Us_UsInterp/` (a long run of the MicroTGA-DEM setup). Both need a `--yade` build.
