@@ -2,6 +2,8 @@
 
 PGF can run coupled to YADE, a discrete-element (DEM) code that moves individual bodies. The DEM bodies tell PGF how the solid moves; PGF tells the bodies how their solid changes. The two sides take turns, exchanging data once per PGF time step.
 
+---
+
 ## The idea
 
 Mass, porosity and chemistry stay on the mesh. This is not the usual CFD–DEM picture, where particles set the porosity and the gas drags them.
@@ -34,6 +36,8 @@ What a body does with λ is up to the DEM script; YADE only stores and updates i
 
 **Left out on purpose.** The gas puts no drag or torque on the bodies, and λ changes nothing else in YADE ([Limitations](#limitations)).
 
+---
+
 ## Body size models
 
 `lambdaMode` in `constant/lambdaDict` chooses what a body's λ follows:
@@ -59,6 +63,8 @@ r = \sqrt[3]{1 + \Delta V_{\mathrm{chem}}/V_{\mathrm{old}}}, \qquad \lambda \lef
 $$
 
 Only chemistry changes the size: solid transport moves bodies without resizing them. Every body in a cell gets the same `r`.
+
+---
 
 ## Limitations
 
