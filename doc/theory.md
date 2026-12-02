@@ -236,7 +236,35 @@ The gas `h_i` counts from 298.15 K, the solid `H` from 0 K. The offset is absorb
 
 ##### Radiation
 
-`S_rad` and `S_rad,s` are the gas and solid radiation sources (`radiation.H`). With `heterogeneousP1` the gas receives `a·G − 4·a·σ·T⁴ − E`: it absorbs `a·G` and loses its own emission `4·a·σ·T⁴`, the same term that feeds the `G` equation, so a gas at `G = 4σT⁴` has no net source. `E` is an extra constant sink, not needed for that balance.
+`S_rad` and `S_rad,s` are the radiation sources of the gas and the solid (`radiation.H`). The model is set in `radiationProperties` ([keys](case-transport.md#constantradiationproperties)); with `none` both are zero.
+
+With `heterogeneousP1`, PGF solves the P1 equation for the incident radiation `G`. The gas and the solid each absorb from it and emit at their own temperature:
+
+$$
+\begin{aligned}
+S_{\mathrm{rad}} &= a\,\bigl(G - 4\sigma T_g^4\bigr) - E \\
+S_{\mathrm{rad},s} &= a_s\,\bigl(G - 4\sigma T_s^4\bigr)
+\end{aligned}
+$$
+
+- `a` is the gas absorption coefficient, and `E` an extra constant sink, zero unless you mean to remove heat.
+- `a_s` is the solid's absorption coefficient: `as` in every cell with more than trace solid, plus `borderAs` in cells at the edge of the bed, scaled by the thickness `borderL` of the surface layer over the cell size.
+- The solid absorbs and emits only in [connected cells](#solid-regimes); elsewhere `S_rad,s` is zero.
+
+The same emission terms feed the `G` equation, so a gas or solid at `G = 4σT⁴` has no net source.
+
+<details>
+<summary><code>heterogeneousMeanTemp</code>: the solid's edge sees the walls</summary>
+
+`heterogeneousMeanTemp` solves no equation for `G`. The gas gets no radiation source (`S_rad = 0`). The solid in connected cells at the edge of the bed exchanges radiation with the walls, at `T_w`, the area-weighted mean temperature of the `wall` patches:
+
+$$
+S_{\mathrm{rad},s} = 4\,a_b\,\sigma\bigl(T_w^4 - T_s^4\bigr)
+$$
+
+Here `a_b` is `borderAs`, scaled as for `heterogeneousP1`. A case without a `wall` patch stops with an error.
+
+</details>
 
 ---
 
@@ -262,7 +290,7 @@ $$
 
 #### Porosity
 
-Porosity is not transported: each step it is derived from the solid mass (`PorosityRecovery::updatePorosity`), so both chemistry and solid motion change it. Handling of nearly empty cells: [solid-step.md](solid-step.md), stages 9–10.
+Porosity is not transported: each step it is derived from the solid mass (`PorosityRecovery::updatePorosity`), so both chemistry and solid motion change it. How nearly empty cells are handled: [Solid step](solid-step.md), stages 9–10.
 
 $$
 1-\varepsilon = \sum_k \frac{\mathrm{Ym}_k}{\rho_{s,k}}
@@ -276,7 +304,7 @@ $$
 {\color{blue}\frac{\partial H}{\partial t}} + {\color{orange}\nabla\cdot\Bigl(\sum_k \varphi_{\mathrm{Ym},k}\,c_{p,k}T_s\Bigr)} - {\color{green}\nabla\cdot\bigl((1-\varepsilon)K_s A\,\nabla T_s\bigr)} = {\color{purple}S_{\mathrm{chem}}} {\color{red}\;-\;Q_{\mathrm{conv}} - Q_{\mathrm{reac},s} + S_{\mathrm{rad},s}}
 $$
 
-`A` is the optional `anisotropyK` tensor; `S_chem` is the solid reaction heat (`chemistrySh`), with all participants at `T_s`. The equation is solved for `T_s`; how the storage term handles this step's composition change: [solid-step.md](solid-step.md), stage 7. Exchange terms and reference temperatures: [Gas–solid exchange](#gassolid-exchange).
+`A` is the optional `anisotropyK` tensor; `S_chem` is the solid reaction heat (`chemistrySh`), with all participants at `T_s`. The equation is solved for `T_s`; how the storage term handles this step's composition change: [Solid step](solid-step.md), stage 7. Exchange terms and reference temperatures: [Gas–solid exchange](#gassolid-exchange).
 
 #### Solid regimes
 
@@ -291,12 +319,15 @@ Every cell is in one of four *solid regimes*, ordered by its solid volume fracti
 
 The regimes hold at any scale: a cell may be a piece of one pellet, where α counts the pores inside it, or hold many pellets, where α counts the gaps between them too. Only the values are case-specific.
 
-What each threshold and option does beyond the table:
+<details>
+<summary>What each threshold and option does beyond the table</summary>
 
 - `dispersedAboveSolidFraction` changes results. Below it, `T_s = H/(ρ c_p)` is a ratio of two vanishing numbers whose errors do not shrink with them. `heterogeneousP1` uses the same threshold: only cells above it attenuate radiation as solid.
 - `connectedAboveSolidFraction` is also the threshold of the DEM coupling: where the solid is not connected, `lambdaDot` is off and the interpolation models treat the cell as outside the solid.
 - `maxSolidFraction` is the packing cap: the solid flux limiter refuses any flux that would carry a cell past it. It must stay below 1, since the gas equations divide by the gas volume.
 - `dispersedSolidTemperature gas` takes the gas temperature in dispersed cells too. The energy the solid loses that way is not charged anywhere.
+
+</details>
 
 Where each piece lives in the source, and the order the solver runs them: [code map](code-map.md).
 
