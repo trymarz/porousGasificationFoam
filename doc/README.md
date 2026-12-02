@@ -6,8 +6,9 @@ This page lists every page of PGF's documentation. Pick a starting point below, 
 
 ## Where to start
 
-- **Run a case.** Follow the [README quick start](../README.md#quick-start). On a clean machine, [install](install.md) OpenFOAM and PGF first. Then copy a [tutorial](tutorials.md) and build your own case with the [case guide](case-guide.md#your-first-case). Look at the results with [ParaView](paraview.md).
-- **Run a case coupled to DEM (YADE).** Read the idea in [DEM coupling](theory-DEM.md). Install YADE with [install step 3](install.md#3-dem-coupling-optional), then set up a case with the [case guide](case-guide.md#setting-up-a-dem-case). [DEM exchange](dem-exchange.md) shows how the two codes talk.
+- **Run a case.** Follow the [README quick start](../README.md#quick-start). On a clean machine, [install](install.md) OpenFOAM and PGF first. Then pick more [tutorials](tutorials.md) (`pgf copy --list` lists them) and build your own case with the [case guide](case-guide.md#your-first-case). Look at the results with [ParaView](paraview.md).
+- **See a full reactive-flow demo.** `pgf copy gasifier` copies a fixed-bed gasifier. It runs for hours on 4 MPI ranks.
+- **Run a case coupled to DEM (YADE).** Read the idea in [DEM coupling](theory-DEM.md). Install YADE with [install step 3](install.md#3-dem-coupling-optional): build it from trymarz/yade-pgf at the pinned commit, then `pgf build --yade`, `pgf doctor --yade` and `pgf copy MicroTGA-DEM_lambdaDotOff`. Set up your own DEM case with the [case guide](case-guide.md#setting-up-a-dem-case). [DEM exchange](dem-exchange.md) shows how the two codes talk.
 - **Understand the physics.** Read [theory](theory.md), then the [code map](code-map.md) to see where each piece lives in the source.
 - **Change the code.** Read [Contributing](../CONTRIBUTING.md), [the build system](build.md) and [regression testing](regression-testing.md).
 

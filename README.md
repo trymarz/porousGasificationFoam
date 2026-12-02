@@ -75,12 +75,7 @@ pgf view .
 
 Each copy remembers the checkout it came from, so `pgf run` uses that checkout's build. Run such copies, not the cases in `tutorials/`. To rerun a case, clean it first with `pgf run . Allclean`. `pgf status` lists your copies and settings.
 
-### After the first case
-
-- **More tutorials:** [Tutorials](doc/tutorials.md) describes each one; `pgf copy --list` lists them.
-- **A full reactive-flow demo:** `pgf copy gasifier`, a fixed-bed gasifier. It runs for hours on 4 MPI ranks.
-- **DEM coupling to YADE:** build YADE from trymarz/yade-pgf at the pinned commit, then `pgf build --yade`, `pgf doctor --yade` and `pgf copy MicroTGA-DEM_lambdaDotOff`; [doc/install.md → DEM coupling](doc/install.md#3-dem-coupling-optional) has every step.
-- **Your own case:** start from the [case guide](doc/case-guide.md).
+**Next steps:** more tutorials, a full gasifier, DEM coupling and your own case are in [where to start](doc/README.md#where-to-start).
 
 ---
 
@@ -90,7 +85,9 @@ The [table of contents](doc/README.md) lists every page and its sections, from i
 
 ---
 
-## Repository layout
+## About the project
+
+### Repository layout
 
 ```
 porousGasificationFoam/    main solver source (time loop, equations)
@@ -109,9 +106,7 @@ Allwclean                  clean the in-tree build cache of every target; builds
 doc/                       documentation and Doxygen source
 ```
 
----
-
-## Older versions
+### Older versions
 
 These earlier lines of PGF are no longer developed:
 
@@ -119,17 +114,13 @@ These earlier lines of PGF are no longer developed:
 - foam-extend 4.1: [pjzuk/porousGasificationFoam](https://github.com/pjzuk/porousGasificationFoam), no longer maintained.
 - OpenFOAM v2406: frozen at tag `v2406-final` and branch `maint/of2406`, with the legacy `foamYade` coupler and trymarz/Foam-Yade branch `legacy-2406`.
 
----
-
-## Citation
+### Citation
 
 If you use this solver, please cite:
 
 > Żuk, P. J., Tużnik, B., Rymarz, T., Kwiatkowski, K., Dudyński, M., Galeazzo, F. C., & Krieger Filho, G. C. (2022). OpenFOAM solver for thermal and chemical conversion in porous media. *Computer Physics Communications*, 278, 108407.
 
----
-
-## Contributors
+### Contributors
 
 Paweł Jan Żuk, Bartosz Tużnik, Tadeusz Rymarz, Ali Ebrahimi Pure, Kamil Kwiatkowski, Marek Dudyński, Flavio C. C. Galeazzo, Guenther C. Krieger Filho, Filip Mróz (foam-extend-4.1 to v2406 port)
 
