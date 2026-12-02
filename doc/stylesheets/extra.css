@@ -1,0 +1,18 @@
+/* Site-only styling for the PGF docs (mkdocs.yml → extra_css).
+   GitHub ignores this file; the same pages stay readable there. */
+
+/* Book-like body text: justified, with hyphenation so that narrow
+   columns do not open wide gaps between words. Tables, code and
+   headings keep their normal left alignment. */
+.md-typeset p,
+.md-typeset li {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+.md-typeset td p,
+.md-typeset th p,
+.md-typeset td li {
+  text-align: left;
+  hyphens: manual;
+}
