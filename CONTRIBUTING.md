@@ -64,9 +64,9 @@ chore: apply clang-format across solver
 
 Opening a PR auto-populates the description from `.github/pull_request_template.md`. Three sections:
 
-- **Summary** — one or two sentences on what the PR changes. Always fill this in.
-- **Why** — motivation: symptom, missing capability, or bug. Skip if the diff is obviously self-justifying (typo fix, formatter run).
-- **Verification** — what you actually ran or checked: build target, tutorial cases, regression suite, residual sanity. Skip if the change cannot affect runtime (README only).
+- **Summary.** One or two sentences on what the PR changes. Always fill this in.
+- **Why.** The motivation: a symptom, a missing capability or a bug. Skip if the diff is obviously self-justifying (typo fix, formatter run).
+- **Verification.** What you actually ran or checked: build target, tutorial cases, regression suite, residual sanity. Skip if the change cannot affect runtime (README only).
 
 Aim for terse and specific. The body becomes part of `main`'s history once squash-merged, so future-you (and `git log`) benefit from precision now.
 
