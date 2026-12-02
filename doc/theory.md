@@ -32,7 +32,7 @@ DEM coupling needs a `WITH_YADE` build with `constant/yadeProperties` `active tr
 | `φ_g` | `phi` | gas mass flux |
 | `Y_g,i` | `<gasName>` | gas species mass fractions |
 | `T_g`, `T_s` | `T`, `Ts` | gas, solid temperature |
-| `Ymₖ` | `Ym` | solid mass per **cell** volume [kg/m³], one per solid specie |
+| `Ymₖ` | `Ym` | solid mass per m³ of cell [kg/m³], one per solid specie |
 | `Ysₖ` | `Y<solidName>` | solid mass fractions |
 | `ρ_s,k` | `rho` | skeletal density of solid specie `k` |
 | `ρ_s` | `rhos` | skeletal density of the solid mixture |
@@ -82,7 +82,9 @@ $$
 C = \left(\mu + \frac{f\rho_g|U_g|\sqrt{3}}{|D_f|}\right) D_f
 $$
 
-`U_g` is the superficial velocity: `φ_g` is the face flux of `ρ_g U_g` (`compressibleCreatePhi.H`), and `rhoEqn.H` pairs it with `∂(ερ_g)/∂t`. `D_f` is the Darcy resistance tensor (`0/Df`) and `f` the Forchheimer coefficient (`forchheimerCoeff` in `constant/porosityProperties`, default 0, so Darcy only).
+- `U_g` is the superficial velocity: `φ_g` is the face flux of `ρ_g U_g` (`compressibleCreatePhi.H`), and `rhoEqn.H` pairs it with `∂(ερ_g)/∂t`.
+- `R_eff` is the viscous and turbulent stress, `p` the pressure and `g` gravity.
+- `C·U_g` is the resistance of the solid, in cells with `ε < 1`. `μ` is the gas dynamic viscosity, `D_f` the Darcy resistance tensor (`0/Df`), and `f` the Forchheimer coefficient (`forchheimerCoeff` in `constant/porosityProperties`; default 0, so Darcy only).
 
 #### Gas energy
 
@@ -94,6 +96,10 @@ $$
 &\quad = {\color{purple}\varepsilon\dot Q_{\mathrm{chem}}} + {\color{red}Q_{\mathrm{conv}} + Q_{\mathrm{prod}} + Q_{\mathrm{reac}} + S_{\mathrm{rad}}}
 \end{aligned}
 $$
+
+- `α_eff` is the effective thermal diffusivity, laminar plus turbulent.
+- `Q̇_chem` is the heat of the gas reactions per unit gas volume, hence the `ε`, as for `R_hom,i`.
+- The red terms are the heat the gas exchanges with the solid: convection `Q_conv`, the gas products `Q_prod` and reactants `Q_reac` that cross the interface, and radiation `S_rad`. [Gas–solid exchange → Energy](#energy) explains each.
 
 <details>
 <summary>When the gas solves for internal energy</summary>
@@ -175,7 +181,13 @@ $$
 **Reaction heat.** It is booked once, in the solid, as `S_chem`, with every participant at `T_s`. `solidReactionEnergyFromEnthalpy` in `chemistryProperties` (default `true`) picks how it is computed:
 
 - `false`: `S_chem` is each reaction's `heatOfReaction` times its rate. `heatOfReaction` must then be the heat of reaction with all participants at `T_s`; `Q_reac,s` is what brings the gas reactants there. It is a constant, not corrected with temperature, so give the value at reaction temperature (e.g. from a TGA/DSC fit), not a 298 K standard value ([#212](https://github.com/trymarz/porousGasificationFoam/issues/212)).
-- `true`: $S_{\mathrm{chem}} = -\sum_k R_k\,h_k(T_s) - \sum_i S_{\rho,i}\,h_{a,i}(T_s)$, with `h_a,i` the gas absolute enthalpy (formation plus sensible). Then $S_{\mathrm{chem}} - Q_{\mathrm{reac},s}$ is the solid's open-system balance, with gas reactants in at `T_g` and products out at `T_s`; `Q_reac,s` only splits it into two terms.
+- `true`: `S_chem` comes from the enthalpies of all participants at `T_s`, with `h_a,i` the gas absolute enthalpy (formation plus sensible):
+
+    $$
+    S_{\mathrm{chem}} = -\sum_k R_k\,h_k(T_s) - \sum_i S_{\rho,i}\,h_{a,i}(T_s)
+    $$
+
+    Then $S_{\mathrm{chem}} - Q_{\mathrm{reac},s}$ is the solid's open-system balance, with gas reactants in at `T_g` and products out at `T_s`; `Q_reac,s` only splits it into two terms.
 
 For char oxidation, C + ½O₂ → CO, the steps are:
 
