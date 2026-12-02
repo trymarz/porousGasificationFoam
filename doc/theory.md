@@ -221,9 +221,9 @@ The reaction heat is booked once, in the solid, as `S_chem`, with every particip
 
 - `false`: each reaction's `heatOfReaction` times its rate. `heatOfReaction` must then be the heat of reaction with all participants at `T_s`; `Q_reac,s` is what brings the gas reactants there. It is a constant, not corrected with temperature, so give the value at reaction temperature (e.g. from a TGA/DSC fit), not a 298 K standard value ([#212](https://github.com/trymarz/porousGasificationFoam/issues/212)).
 
-The figure puts these terms together. Picture the reaction in an interface between gas and solid that holds nothing: whatever mass and energy enter it also leave it. Gas reactants enter from the gas at `T_g`, and the solid warms them to `T_s`; solid reactants enter at `T_s`. The reaction turns them into gas and solid products at `T_s` and gives its heat to the solid. The gas products then leave to the gas, the solid products to the solid.
+The figure puts these terms together. Picture the reaction in an interface between gas and solid that holds nothing: whatever mass and energy enter it also leave it. Gas reactants come down from the gas at `T_g`; heat and solid reactants come up from the solid. In step 1 that heat warms the gas reactants to `T_s`. In step 2 the reaction turns all reactants into gas and solid products at `T_s` and gives its heat to the solid. The gas products then go up to the gas, the solid products and the heat down to the solid. Each band's width stands for the energy it carries, so the bands going in add up to the bands coming out.
 
-![A solid reaction as an interface that holds nothing: each flow in or out of it has one sender and one receiver](img/solid-reaction-energy.svg)
+![A solid reaction as an interface that holds nothing: the solid warms the gas reactants (step 1), then the reaction turns all reactants into products and heat (step 2)](img/solid-reaction-energy.svg)
 
 In char oxidation, C + ½O₂ → CO, O₂ is the gas reactant, C the solid reactant and CO the gas product. By Hess's law the direct route from O₂ at `T_g` to CO at `T_s` gives the same total; the code books it in steps so that each has one sender and one receiver.
 
