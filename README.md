@@ -15,11 +15,11 @@ Local thermal non-equilibrium · Compressible species transport · Generalized s
 
 </div>
 
-*porousGasificationFoam* (PGF) is an OpenFOAM solver for **thermochemical conversion in porous media**. Each cell holds gas and solid; the porosity field sets each phase's share of the cell, and the gas flows through the void space.
+*porousGasificationFoam* (PGF) is an OpenFOAM solver for **thermochemical conversion in porous media**. Each cell holds gas and solid, in shares set by the porosity field. The gas flows through every cell with a cell-averaged (superficial) velocity; the solid slows it wherever the porosity is below 1.
 
 The two phases exchange mass and energy. Solid reactions turn solid and gas reactants into solid and gas products, and release or absorb heat; the phases also exchange heat by convection, and radiation reaches both. Momentum goes one way only: the solid slows the gas through the Darcy–Forchheimer resistance. Both the homogeneous gas reactions and the heterogeneous solid reactions, which may have solid and gas species on either side, are defined per case; with no heterogeneous reactions defined, no mass passes between the phases. The solid can be stationary or move with the solid velocity field, and it can be consumed until none is left in a cell.
 
-PGF solves its transport equations with the Finite Volume Method (OpenFOAM). The one field it does not solve for is the *solid velocity*: it is prescribed in `0/Us`, or, with the optional coupling to the Discrete Element Method (DEM) solver YADE, taken from the DEM bodies YADE moves. In return PGF tells each DEM body how its length scale (for a sphere, its radius) changes as the solid reacts, so the bodies change shape or rearrange. [DEM coupling](doc/theory-DEM.md) explains the coupling and the reasons behind it.
+PGF solves its transport equations with the Finite Volume Method (OpenFOAM). The one field it does not solve for is the *solid velocity*: it is prescribed in `0/Us`, or, with the optional coupling to the Discrete Element Method (DEM) solver YADE, taken from the DEM bodies YADE moves. In return PGF tells each DEM body how its length scale (e.g. for a sphere, its radius) changes as the solid reacts, so the bodies change shape or rearrange. [DEM coupling](doc/theory-DEM.md) explains the coupling and the reasons behind it.
 
 Solid material properties, the initial porosity distribution, reaction kinetics and many other parameters are user inputs, so the solver is geometry- and chemistry-agnostic.
 
@@ -79,11 +79,21 @@ pgf view .
 
 Run such copies, not the cases in `tutorials/`. A copy records the checkout it came from, and `pgf run` uses the build of that checkout's current sources, whichever checkout `pgf` on your `PATH` points to. If you edited those sources since the last build, `pgf run` stops and says so; `pgf run --build .` builds first. To rerun a case, clean it first with `pgf run . Allclean`. `pgf status` lists your copies and settings.
 
-**Next steps.** The [where to start](doc/README.md#where-to-start) list points you to more tutorials, a full gasifier, the DEM coupling and setting up your own case.
+## Next steps
+
+**To run more cases**, try the [tutorials](doc/tutorials.md) (`pgf copy --list` lists them) and look at the results in [ParaView](doc/paraview.md). When you are ready to build your own case, the [case guide](doc/case-guide.md#your-first-case) walks you through it.
+
+**To see a full reactive-flow demo**, copy the fixed-bed gasifier with `pgf copy gasifier`. It runs for hours on 4 MPI ranks.
+
+**To couple PGF to DEM (YADE)**, read the idea in [DEM coupling](doc/theory-DEM.md) first. Then follow [install step 3](doc/install.md#3-dem-coupling-optional): it builds YADE from trymarz/yade-pgf at the pinned commit, then runs `pgf build --yade`, `pgf doctor --yade` and `pgf copy MicroTGA-DEM_lambdaDotOff`. The [case guide](doc/case-guide.md#setting-up-a-dem-case) shows how to set up your own DEM case, and [DEM exchange](doc/dem-exchange.md) how the two codes talk.
+
+**To understand the physics**, read the [theory](doc/theory.md), then the [code map](doc/code-map.md), which shows where each piece lives in the source.
+
+**To change the code**, read [Contributing](CONTRIBUTING.md), [the build system](doc/build.md) and [regression testing](doc/regression-testing.md).
 
 ## Table of contents
 
-All the documentation, from installing PGF to developing it, is in the [table of contents](doc/README.md).
+The rest of the documentation is in the [table of contents](doc/README.md).
 
 ## About the project
 

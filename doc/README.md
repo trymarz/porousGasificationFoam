@@ -1,18 +1,6 @@
 # Table of contents
 
-Every page of PGF's documentation is listed here, in six groups. If you are new, start with the path below that fits what you want to do.
-
-## Where to start
-
-**To run your first case**, follow the [README quick start](../README.md#quick-start); on a clean machine, [install](install.md) OpenFOAM and PGF first. Then try more [tutorials](tutorials.md) (`pgf copy --list` lists them) and look at the results in [ParaView](paraview.md). When you are ready to build your own case, the [case guide](case-guide.md#your-first-case) walks you through it.
-
-**To see a full reactive-flow demo**, copy the fixed-bed gasifier with `pgf copy gasifier`. It runs for hours on 4 MPI ranks.
-
-**To couple PGF to DEM (YADE)**, read the idea in [DEM coupling](theory-DEM.md) first. Then follow [install step 3](install.md#3-dem-coupling-optional): it builds YADE from trymarz/yade-pgf at the pinned commit, then runs `pgf build --yade`, `pgf doctor --yade` and `pgf copy MicroTGA-DEM_lambdaDotOff`. The [case guide](case-guide.md#setting-up-a-dem-case) shows how to set up your own DEM case, and [DEM exchange](dem-exchange.md) how the two codes talk.
-
-**To understand the physics**, read the [theory](theory.md), then the [code map](code-map.md), which shows where each piece lives in the source.
-
-**To change the code**, read [Contributing](../CONTRIBUTING.md), [the build system](build.md) and [regression testing](regression-testing.md).
+Every page of PGF's documentation is listed here, in six groups. If you are new, start with the [quick start](../README.md#quick-start) and the [next steps](../README.md#next-steps) in the README.
 
 Where a page and the source disagree, the source wins.
 
