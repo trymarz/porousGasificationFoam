@@ -6,7 +6,9 @@ build the site unchanged:
   page, and CONTRIBUTING.md a page of its own;
 - links that leave doc/ (sources, tutorial cases) point to GitHub;
 - HTML blocks (<details>, the README's centred header) get markdown="1",
-  so the Markdown inside them renders as it does on GitHub.
+  so the Markdown inside them renders as it does on GitHub;
+- inline code gets break points after "/" and "_", so a long path can wrap
+  instead of stretching the gaps of a justified line.
 """
 
 import re
@@ -26,6 +28,9 @@ CONTENTS = "contents.md"  # site path of doc/README.md
 
 LINK = re.compile(r"(\]\()([^)\s]+)(\))")
 HTML_BLOCK = re.compile(r"<(details|div)(\s[^>]*)?>")
+PRE = re.compile(r"(<pre\b.*?</pre>)", re.S)
+INLINE_CODE = re.compile(r"(<code\b[^>]*>)(.*?)(</code>)", re.S)
+TAG = re.compile(r"(<[^>]+>)")
 
 
 def on_files(files, config):
@@ -85,3 +90,17 @@ def _markdown_inside(m):
     if "markdown=" in attrs:
         return m.group(0)
     return f'<{m.group(1)}{attrs} markdown="1">'
+
+
+def on_page_content(html, page, config, files):
+    parts = PRE.split(html)  # odd parts are code blocks: left alone
+    for i in range(0, len(parts), 2):
+        parts[i] = INLINE_CODE.sub(_break_points, parts[i])
+    return "".join(parts)
+
+
+def _break_points(m):
+    text = TAG.split(m.group(2))  # odd parts are tags: left alone
+    for i in range(0, len(text), 2):
+        text[i] = re.sub(r"([/_])(?=[^/_\s])", r"\1<wbr>", text[i])
+    return m.group(1) + "".join(text) + m.group(3)
