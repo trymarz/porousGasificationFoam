@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 412" width="700" height="412" role="img" aria-label="A solid reaction drawn as a Sankey diagram through an interface between gas and solid that holds nothing. In: gas reactants come down from the gas at T_g (Q_reac); heat from the solid (Q_reac,s) and solid reactants at T_s come up from the solid. Step 1: the heat warms the gas reactants to T_s. Step 2: the reaction turns all reactants into gas products, which go up to the gas at T_s (Q_prod), reaction heat, which goes down to the solid (S_chem), and solid products, which go down to the solid at T_s. The total width in equals the total width out.">
+  <title>Energy booking of a solid reaction</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; fill: #1f2328; }
+    .n { font-size: 13px; fill: #59636e; }
+    .sym { font-size: 17px; font-weight: 700; }
+    .st { font-weight: 600; }
+    .band { font-size: 12px; font-weight: 600; fill: #59636e; letter-spacing: 0.08em; }
+    .gasband { fill: #e9f5ee; }
+    .solidband { fill: #f1eeea; }
+    .ifc { fill: none; stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 6 5; }
+    .node { fill: #57606a; }
+    .r { fill: none; stroke-linecap: butt; }
+    .gas { stroke: #2f9e6e; stroke-opacity: 0.5; }
+    .solid { stroke: #8a7a68; stroke-opacity: 0.35; }
+    .heat { stroke: #d4a72c; stroke-opacity: 0.65; }
+    .fg { fill: #2f9e6e; fill-opacity: 0.5; }
+    .fs { fill: #8a7a68; fill-opacity: 0.35; }
+    .fh { fill: #d4a72c; fill-opacity: 0.65; }
+    .tg { fill: #1a7f52; }
+    .ts { fill: #6b5a47; }
+    .th { fill: #9a6700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e6edf3; }
+      .n, .band { fill: #9198a1; }
+      .gasband { fill: #10261b; }
+      .solidband { fill: #23201c; }
+      .ifc { stroke: #6e7681; }
+      .node { fill: #9198a1; }
+      .gas { stroke: #3fb984; stroke-opacity: 0.55; }
+      .solid { stroke: #b3a28d; stroke-opacity: 0.4; }
+      .heat { stroke: #e3b341; stroke-opacity: 0.6; }
+      .fg { fill: #3fb984; fill-opacity: 0.55; }
+      .fs { fill: #b3a28d; fill-opacity: 0.4; }
+      .fh { fill: #e3b341; fill-opacity: 0.6; }
+      .tg { fill: #56d364; }
+      .ts { fill: #c9b8a3; }
+      .th { fill: #e3b341; }
+    }
+  </style>
+
+  <!-- phases -->
+  <rect class="gasband" x="4" y="4" width="692" height="76" rx="10"/>
+  <text class="band" x="350" y="22" text-anchor="middle">GAS, AT T<tspan dy="3" font-size="9">g</tspan></text>
+  <rect class="ifc" x="4" y="88" width="692" height="188" rx="10"/>
+  <text class="band" x="350" y="108" text-anchor="middle">INTERFACE: HOLDS NOTHING</text>
+  <rect class="solidband" x="4" y="284" width="692" height="76" rx="10"/>
+  <text class="band" x="350" y="352" text-anchor="middle">SOLID, AT T<tspan dy="3" font-size="9">s</tspan></text>
+
+  <!-- in, from the gas: gas reactants (width 24), label on its left -->
+  <path class="r gas" stroke-width="24" d="M150,40 V132 A30,30 0 0 0 180,162 H250"/>
+  <g class="tg" text-anchor="end">
+    <text x="130" y="30" class="sym tg">Q<tspan dy="4" font-size="12">reac</tspan></text>
+    <text x="130" y="51" class="tg">gas reactants</text>
+    <text x="130" y="71" class="tg">at T<tspan dy="4" font-size="11">g</tspan></text>
+  </g>
+
+  <!-- in, from the solid: heat (width 12, label on its left) and solid reactants (width 28, label on its right), one bend -->
+  <path class="r heat" stroke-width="12" d="M150,330 V224 A44,44 0 0 1 194,180 H250"/>
+  <path class="r solid" stroke-width="28" d="M170,330 V224 A24,24 0 0 1 194,200 H250"/>
+  <text x="136" y="306" text-anchor="end" class="sym th">Q<tspan dy="4" font-size="12">reac,s</tspan></text>
+  <text x="136" y="327" text-anchor="end" class="th">heat from</text>
+  <text x="136" y="347" text-anchor="end" class="th">the solid</text>
+  <text x="194" y="306" class="ts">solid reactants</text>
+  <text x="194" y="327" class="ts">at T<tspan dy="4" font-size="11">s</tspan></text>
+
+  <!-- step 1: the heat warms the gas reactants to T_s -->
+  <rect class="node" x="250" y="144" width="10" height="76" rx="2"/>
+  <text x="255" y="136" text-anchor="middle" class="st">1 · warm to T<tspan dy="4" font-size="11">s</tspan></text>
+  <path class="r gas" stroke-width="36" d="M260,168 H440"/>
+  <path class="r solid" stroke-width="28" d="M260,200 H440"/>
+  <text x="350" y="173" text-anchor="middle" class="tg">gas reactants at T<tspan dy="3" font-size="10">s</tspan></text>
+  <text x="350" y="205" text-anchor="middle" class="ts">solid reactants at T<tspan dy="3" font-size="10">s</tspan></text>
+
+  <!-- step 2: the reaction, at T_s -->
+  <rect class="node" x="440" y="144" width="10" height="76" rx="2"/>
+  <text x="445" y="136" text-anchor="middle" class="st">2 · react at T<tspan dy="4" font-size="11">s</tspan></text>
+  <text x="445" y="240" text-anchor="middle" class="n">mass conserved</text>
+
+  <!-- out, to the gas: gas products (width 32), label on its right -->
+  <path class="r gas" stroke-width="32" d="M450,166 H520 A30,30 0 0 0 550,136 V44"/>
+  <path class="fg" d="M534,44 L566,44 L550,28 z"/>
+  <text x="576" y="30" class="sym tg">Q<tspan dy="4" font-size="12">prod</tspan></text>
+  <text x="576" y="51" class="tg">gas products</text>
+  <text x="576" y="71" class="tg">at T<tspan dy="4" font-size="11">s</tspan></text>
+
+  <!-- out, to the solid: reaction heat (width 12, label on its right) and solid products (width 20, label on its left), one bend -->
+  <path class="r heat" stroke-width="12" d="M450,188 H520 A36,36 0 0 1 556,224 V316"/>
+  <path class="fh" d="M550,316 L562,316 L556,330 z"/>
+  <path class="r solid" stroke-width="20" d="M450,204 H520 A20,20 0 0 1 540,224 V316"/>
+  <path class="fs" d="M530,316 L550,316 L540,332 z"/>
+  <text x="572" y="306" class="sym th">S<tspan dy="4" font-size="12">chem</tspan></text>
+  <text x="572" y="327" class="th">reaction heat</text>
+  <text x="522" y="306" text-anchor="end" class="ts">solid products</text>
+  <text x="522" y="327" text-anchor="end" class="ts">at T<tspan dy="4" font-size="11">s</tspan></text>
+
+  <!-- legend -->
+  <rect class="fg" x="12" y="374" width="22" height="10" rx="2"/>
+  <text x="40" y="383" class="n">gas species</text>
+  <rect class="fs" x="128" y="374" width="22" height="10" rx="2"/>
+  <text x="156" y="383" class="n">solid species, carried by the solid's storage</text>
+  <rect class="fh" x="436" y="374" width="22" height="10" rx="2"/>
+  <text x="464" y="383" class="n">heat</text>
+  <text x="12" y="404" class="n">Band width: energy carried, not to scale.</text>
+</svg>
