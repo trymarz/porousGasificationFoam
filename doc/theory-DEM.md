@@ -32,7 +32,7 @@ What a body does with λ is up to the DEM script. YADE only stores and updates i
 
 **One-way, in cycles.** Each side takes the other's latest data as it is, updates its own state and sends its new fields back. PGF does not correct the body velocities, and YADE does not correct λ̇ or `r`. The two descriptions are not tied together beyond this exchange, so their coherence is hoped for, not enforced.
 
-**Left out on purpose:** drag and torque on the bodies; what λ does not change in YADE: [Limitations](#limitations).
+**Left out on purpose.** The gas puts no drag or torque on the bodies, and λ changes nothing else in YADE ([Limitations](#limitations)).
 
 ## Body size models
 
