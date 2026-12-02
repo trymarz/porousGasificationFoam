@@ -8,7 +8,9 @@ build the site unchanged:
 - HTML blocks (<details>, the README's centred header) get markdown="1",
   so the Markdown inside them renders as it does on GitHub;
 - inline code gets break points after "/" and "_", so a long path can wrap
-  instead of stretching the gaps of a justified line.
+  instead of stretching the gaps of a justified line;
+- a picture alone in its paragraph becomes a figure, its alt text the
+  caption (GitHub shows the same picture without one).
 """
 
 import re
@@ -31,6 +33,7 @@ HTML_BLOCK = re.compile(r"<(details|div)(\s[^>]*)?>")
 PRE = re.compile(r"(<pre\b.*?</pre>)", re.S)
 INLINE_CODE = re.compile(r"(<code\b[^>]*>)(.*?)(</code>)", re.S)
 TAG = re.compile(r"(<[^>]+>)")
+LONE_IMG = re.compile(r'<p>(<img alt="([^"]+)"[^>]*>)</p>')
 
 
 def on_files(files, config):
@@ -96,6 +99,9 @@ def on_page_content(html, page, config, files):
     parts = PRE.split(html)  # odd parts are code blocks: left alone
     for i in range(0, len(parts), 2):
         parts[i] = INLINE_CODE.sub(_break_points, parts[i])
+        parts[i] = LONE_IMG.sub(
+            r"<figure>\1<figcaption>\2</figcaption></figure>", parts[i]
+        )
     return "".join(parts)
 
 

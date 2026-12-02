@@ -33,3 +33,51 @@
 [data-md-color-scheme="slate"] mjx-container [style*="color: red"]    { color: #ff8a80 !important; }
 [data-md-color-scheme="slate"] mjx-container [style*="color: green"]  { color: #7ee787 !important; }
 [data-md-color-scheme="slate"] mjx-container [style*="color: orange"] { color: #ffb86b !important; }
+
+/* The README's header block (<div align="center">): GitHub centres it
+   from the align attribute; here the justified-text rule above would
+   override that, so centre its text again. */
+.md-typeset div[align="center"] p,
+.md-typeset div[align="center"] h1 {
+  text-align: center;
+  hyphens: manual;
+}
+
+/* A wide display equation scrolls inside its own box on a narrow
+   screen, instead of making the whole page scroll sideways. */
+.md-typeset div.arithmatex {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* The banner equations are a picture with dark ink. In dark mode, invert
+   its lightness and turn the hues back, so the ink turns light and each
+   colour keeps its hue. */
+[data-md-color-scheme="slate"] img[src$="banner-equations.svg"] {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Figures: a picture alone in its paragraph becomes a centred figure,
+   with its alt text as the caption (utilities/mkdocs_hooks.py). */
+.md-typeset figure {
+  margin: 1.5em auto;
+}
+.md-typeset figure figcaption {
+  max-width: 36rem;
+  margin: 0.6em auto 0;
+  font-style: italic;
+  text-align: center;
+  color: var(--md-default-fg-color--light);
+}
+
+/* The opening paragraph of each page says what the page is for. Set it
+   apart, so a reader sees at once whether this is the page they need.
+   The home page's centred header is left as it is. */
+.md-typeset > h1 + p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  padding: 0.5em 0 0.5em 0.9em;
+  border-left: 3px solid var(--md-accent-fg-color);
+  background: var(--md-code-bg-color);
+  border-radius: 0 0.2rem 0.2rem 0;
+}
