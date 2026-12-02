@@ -29,11 +29,11 @@ Description
     between them.
 
     The regimes lie on one axis, the solid volume fraction
-    alpha = 1 - porosity = sum_i Ym_i/rho. Each threshold belongs to the
-    regime below it:
+    alpha = 1 - porosity = sum_i Ym_i/rho. The connected threshold belongs
+    to the regime below it; the trace one to the regime above (pos(0) = 1):
 
         empty      alpha = 0
-        trace      alpha <= dispersedAboveSolidFraction
+        trace      alpha < dispersedAboveSolidFraction
                    too little solid to trust its own temperature: Ts = Tgas
         dispersed  alpha <= connectedAboveSolidFraction
                    the solid no longer forms a connected matrix: no solid

@@ -33,7 +33,8 @@ Description
 
     solve(), after the species step, integrates one balance for it,
 
-        d(solidH)/dt + div(sum_i phiYm_i*Cp_i*Ts) - laplacian(K, Ts)
+        d(solidH)/dt + div(sum_i phiYm_i*Cp_i*Ts)
+            - laplacian(K*solidFraction*anisotropyK, Ts)
             = sources + sum_i RRs_i*Cp_i*Ts
 
     with Ts as the unknown, so conduction stays implicit:

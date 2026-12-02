@@ -25,8 +25,8 @@ Class
     Foam::heterogeneousPyrolysisModels::volPyrolysis
 
 Description
+    Reacting and radiating volumetric pyrolysis model.
 
-    Reacting and radiating volumetric pyrolysis model
 SourceFiles
     volPyrolysis.C
 
@@ -80,9 +80,9 @@ private:
         //  (or its deprecated alias equilibrium)
         void readControls();
 
-        //- Scale the shared solid flux to what the cells can supply and take
-        //  Refreshes the Ym patches the limiter reads, then stores its
-        //  result in phiSolid_, the flux every solid field rides.
+        //- Scale the shared solid flux to what the cells can supply and take.
+        //  When limiting, refreshes the Ym patches the limiter reads; stores
+        //  the result in phiSolid_, the flux every solid field rides.
         void limitSolidFlux();
 
         //- Ym_i = Yi*rho*(1 - porosity), and the initial solid mass. Patches
@@ -203,7 +203,7 @@ protected:
 
         //- Number of non-orthogonal correctors
         label nNonOrthCorr_;
-        //- Maximum diffussivity
+        //- Maximum diffusion number (controlDict maxDi)
         scalar maxDiff_;
 
     // Reference to main region fields

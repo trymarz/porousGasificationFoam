@@ -135,6 +135,7 @@ class GasSolidHeatExchange
         volScalarField heatTransferCoeff_;
 
         //- Switch for temporal subintegration of heatTransfer model
+        //  (subintegrateHeatTransfer, default false)
         Switch subintegrateSwitch_;
 
 

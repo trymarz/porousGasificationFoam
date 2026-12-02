@@ -21,8 +21,11 @@ License
     You should have received a copy of the GNU General Public License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
+Class
+    Foam::emptyST
+
 Description
-    costant specie transfer model
+    Specie transfer model whose coefficient ST() is zero everywhere.
 
 SourceFiles
     emptyST.C
@@ -40,7 +43,7 @@ namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-                           Class const Declaration
+                           Class emptyST Declaration
 \*---------------------------------------------------------------------------*/
 
 class emptyST
