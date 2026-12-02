@@ -228,16 +228,18 @@ reactionDeltaMin             // read, but no code uses it
 
 `pyrolysisModels/pyrolysisModel/heterogeneousPyrolysisModel/` and `volPyrolysis/` read this file; `volPyrolysis/solidState/solidState.C` reads `solidRegimes`, and with DEM `DEM/connectedBelowPorosity.H` reads `connectedAboveSolidFraction`.
 
+---
+
 ## `constant/heatTransferProperties`
 
-### Description
+#### Description
 
 This file sets how fast heat passes between the gas and the solid: the volumetric coefficient `h_v` [W/m³/K] in the solid and gas energy equations ([theory → energy](theory.md#energy)). Every case needs it. There are three models:
 
 - `constCONV` takes `h_v = h · SAV` from two given constants: `h` per area of solid surface, and `SAV`, that area per volume.
 - `cylinderCONV` treats the solid as parallel cylinders and `pipeCONV` treats the pores as parallel pipes. Both compute `h` from a Nusselt number and `SAV` from the porosity, so they need only the starting radius.
 
-### Usage
+#### Usage
 
 ```cpp
 heatTransferModel   constCONV;   // or cylinderCONV, pipeCONV
@@ -264,7 +266,7 @@ Parameters
 | `cylinderRadius` | Starting cylinder radius [m] | scalar | `cylinderCONV` | - |
 | `pipeRadius` | Starting pipe radius [m] | scalar | `pipeCONV` | - |
 
-### Further information
+#### Further information
 
 - **Tutorials:** every tutorial with this file uses `constCONV`, e.g. [`macroTGA_688K`](../tutorials/cases/macroTGA_688K/constant/heatTransferProperties).
 - **Source code:** [`thermophysicalModels/solid/heatTransfer/`](../porousGasificationMedia/thermophysicalModels/solid/heatTransfer/)
