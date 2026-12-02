@@ -33,3 +33,12 @@
 [data-md-color-scheme="slate"] mjx-container [style*="color: red"]    { color: #ff8a80 !important; }
 [data-md-color-scheme="slate"] mjx-container [style*="color: green"]  { color: #7ee787 !important; }
 [data-md-color-scheme="slate"] mjx-container [style*="color: orange"] { color: #ffb86b !important; }
+
+/* The README's header block (<div align="center">): GitHub centres it
+   from the align attribute; here the justified-text rule above would
+   override that, so centre its text again. */
+.md-typeset div[align="center"] p,
+.md-typeset div[align="center"] h1 {
+  text-align: center;
+  hyphens: manual;
+}
