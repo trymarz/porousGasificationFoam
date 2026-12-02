@@ -17,11 +17,7 @@ Local thermal non-equilibrium · Compressible species transport · Generalized s
 
 *porousGasificationFoam* (PGF) is an OpenFOAM solver for **thermochemical conversion in porous media**. Each cell holds gas and solid, in shares set by the porosity field. The gas flows through every cell with a cell-averaged (superficial) velocity; the solid slows it wherever the porosity is below 1.
 
-The two phases exchange mass and energy. Solid reactions turn solid and gas reactants into solid and gas products, and release or absorb heat; the phases also exchange heat by convection, and radiation reaches both. Momentum goes one way only: the solid slows the gas through the Darcy–Forchheimer resistance. Both the homogeneous gas reactions and the heterogeneous solid reactions, which may have solid and gas species on either side, are defined per case; with no heterogeneous reactions defined, no mass passes between the phases. The solid can be stationary or move with the solid velocity field, and it can be consumed until none is left in a cell.
-
-PGF solves its transport equations with the Finite Volume Method (OpenFOAM). The one field it does not solve for is the *solid velocity*: it is prescribed in `0/Us`, or, with the optional coupling to the Discrete Element Method (DEM) solver YADE, taken from the DEM bodies YADE moves. In return PGF tells each DEM body how its length scale (e.g. for a sphere, its radius) changes as the solid reacts, so the bodies change shape or rearrange. [DEM coupling](doc/theory-DEM.md) explains the coupling and the reasons behind it.
-
-Solid material properties, the initial porosity distribution, reaction kinetics and many other parameters are user inputs, so the solver is geometry- and chemistry-agnostic.
+The two phases exchange mass and energy through solid reactions, convection and radiation; momentum goes one way only, as the solid slows the gas. Both the homogeneous gas reactions and the heterogeneous solid reactions are defined per case. The solid can be stationary, move with a prescribed velocity, or be moved by the optional coupling to the DEM solver YADE, and it can be consumed until none is left in a cell. Materials, kinetics and porosity are case inputs, so the solver is geometry- and chemistry-agnostic. [Theory](doc/theory.md) describes the model in full.
 
 Example application areas:
 
@@ -32,8 +28,6 @@ Example application areas:
 - Metal-foam manufacturing
 
 …and other processes that share a reactive or transforming porous solid exchanging mass and heat with a gas. The name *porousGasificationFoam* reflects the solver's origins in biomass-to-syngas gasification (feedstock + air/O₂/steam/CO₂ → H₂/CO), not a limit on what it can model.
-
-The banner above shows the equations PGF solves for the gas and the solid in short form; the equations as solved are in [Theory](doc/theory.md#equations).
 
 PGF targets **OpenFOAM v2606** and is licensed under **GPL v3**.
 
@@ -77,38 +71,43 @@ pgf view .
 
 `pgf run` copies `0.orig` to `0`, runs `blockMesh`, `setFields` and the solver, and records the run; `pgf view` opens the results in ParaView.
 
-Run such copies, not the cases in `tutorials/`. A copy records the checkout it came from, and `pgf run` uses the build of that checkout's current sources, whichever checkout `pgf` on your `PATH` points to. If you edited those sources since the last build, `pgf run` stops and says so; `pgf run --build .` builds first. To rerun a case, clean it first with `pgf run . Allclean`. `pgf status` lists your copies and settings.
+Run such copies, not the cases in `tutorials/`; [Your own case](doc/case-guide.md) explains why, and how to rerun one.
 
-## Next steps
+## Where to go next
 
-You can continue with:
-- **Run more cases:** [tutorials](doc/tutorials.md) (the gasifier is the full reactive-flow demo), [ParaView](doc/paraview.md), [case guide](doc/case-guide.md).
-- **Couple PGF to DEM (YADE):** [DEM coupling](doc/theory-DEM.md), [installing it](doc/install-dem.md), [setting up a DEM case](doc/case-guide.md#setting-up-a-dem-case), [DEM exchange](doc/dem-exchange.md).
-- **Understand the physics:** [theory](doc/theory.md), [code map](doc/code-map.md).
-- **Change the code:** [Contributing](CONTRIBUTING.md), [build system](doc/build.md), [regression testing](doc/regression-testing.md).
+The documentation comes in four kinds. The [table of contents](doc/README.md) lists every page.
 
-To find **all documentation pages** follow the [table of contents](doc/README.md).
+<div class="grid cards" markdown>
+
+- **Getting started**
+
+    ---
+
+    From an empty machine to your own case: [installing](doc/install.md), [tutorials](doc/tutorials.md), [your own case](doc/case-guide.md).
+
+- **How-to guides**
+
+    ---
+
+    One task each: [DEM coupling](doc/install-dem.md), [ParaView](doc/paraview.md), [a server](doc/containers.md), [uninstalling](doc/uninstall.md).
+
+- **Reference**
+
+    ---
+
+    Every input file, key and command: [case reference](doc/case-reference.md), [pgf reference](doc/pgf-reference.md).
+
+- **Explanation**
+
+    ---
+
+    The physics and how the code carries it out: [theory](doc/theory.md), [DEM coupling](doc/theory-DEM.md), [code map](doc/code-map.md).
+
+</div>
+
+To change the code, start with [Contributing](CONTRIBUTING.md).
 
 ## About the project
-
-### Repository layout
-
-```
-porousGasificationFoam/    main solver source (time loop, equations)
-porousGasificationMedia/   libraries (pyrolysis, chemistry, radiation, DEM)
-tutorials/cases/           tutorial cases
-utilities/                 helper scripts (pgf internals, Python tools, compile_commands)
-utilities/pgf/             pgf's parts: build driver, test tiers, settings, registry
-applications/test/         regression framework, tooling tests, test tiers (tiers.conf)
-applications/utilities/    pgfView, the ParaView viewer behind pgf view
-thermoData/                solid thermophysical data for cases
-submodules/                yade-pgf and PgfDemBridge, for DEM builds
-container/                 toolchain container recipe
-pgf                        the pgf command: settings, builds, runs, tests (pgf help)
-Allwmake                   build everything except DEM, via pgf build
-Allwclean                  clean the in-tree build cache of every target; builds stay (pgf gc removes them)
-doc/                       documentation and Doxygen source
-```
 
 ### Older versions
 

@@ -1,4 +1,4 @@
-# Case guide
+# Your own case
 
 A PGF case is a normal OpenFOAM case plus extra files for the solid and its chemistry. This page walks you through your first case, then a DEM case, and ends with tips on what is easy to get wrong. Every key is explained in the [case reference](case-reference.md); the cases to start from are in [tutorials](tutorials.md).
 
@@ -13,6 +13,8 @@ pgf view <the copy>                      # look at the results in ParaView
 ```
 
 The copy lands in `$PGF_CASE_ROOT/<branch>/myCase`, by default `~/OpenFOAM/<user>-v2606/run/<branch>/myCase`. `pgf copy` also copies the files the case shares with its [family](tutorials.md#case-families). Its `Allrun` restores `0/` from `0.orig/`, runs `blockMesh`, then the solver, which writes `log.porousGasificationFoam`.
+
+*Run copies, not the cases in `tutorials/`.* A copy records the checkout it came from, and `pgf run` uses the build of that checkout's current sources, whichever checkout `pgf` on your `PATH` points to. If you edited those sources since the last build, `pgf run` stops and says so; `pgf run --build <the copy>` builds first. To rerun a case, clean it first with `pgf run <the copy> Allclean`. `pgf status` lists your copies and settings.
 
 Then make the case your own. These are the files you will edit, in the order you will usually need them:
 

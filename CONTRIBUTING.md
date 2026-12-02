@@ -1,6 +1,25 @@
 # Contributing
 
-This page explains how to work on PGF: naming branches, tracking work in issues, writing PRs and keeping the documentation right. New contributors should start here.
+This page explains how to work on PGF: where things are in the repository, naming branches, tracking work in issues, writing PRs and keeping the documentation right. New contributors should start here.
+
+## Repository layout
+
+```
+porousGasificationFoam/    main solver source (time loop, equations)
+porousGasificationMedia/   libraries (pyrolysis, chemistry, radiation, DEM)
+tutorials/cases/           tutorial cases
+utilities/                 helper scripts (pgf internals, Python tools, compile_commands)
+utilities/pgf/             pgf's parts: build driver, test tiers, settings, registry
+applications/test/         regression framework, tooling tests, test tiers (tiers.conf)
+applications/utilities/    pgfView, the ParaView viewer behind pgf view
+thermoData/                solid thermophysical data for cases
+submodules/                yade-pgf and PgfDemBridge, for DEM builds
+container/                 toolchain container recipe
+pgf                        the pgf command: settings, builds, runs, tests (pgf help)
+Allwmake                   build everything except DEM, via pgf build
+Allwclean                  clean the in-tree build cache of every target; builds stay (pgf gc removes them)
+doc/                       documentation and Doxygen source
+```
 
 ## Branch naming
 
@@ -75,11 +94,11 @@ Other pages link to that home instead of repeating the fact. Where the home is d
 
 ### Page groups
 
-The pages fall into six groups. Each group answers one question, and inside a group pages run from overview to detail. The [README](README.md) quick start comes before all groups; development and contribution come last. The groups, their questions and their pages are in the table of contents, [doc/README.md](doc/README.md).
+The pages fall into four kinds, after [Diátaxis](https://diataxis.fr/), plus a group for developers. *Getting started* teaches step by step, from installing to your own case. *How-to guides* each solve one task. *Reference* pages list every input file, key and command, to look things up. *Explanation* pages give the physics and how the code carries it out. *Developing PGF* comes last. Inside a group, pages run from overview to detail. The table of contents, [doc/README.md](doc/README.md), lists every page by group, one line each; each page's sections are in the page itself.
 
-Task pages (installing, running cases, the pgf tool) hold workflow and advice; exact flags and keys point to `pgf help` and the code. Model pages give the physics, its assumptions and what is left out, with short-form equations and physics before code names. Code pages are mostly maps with pointers into the source.
+Getting-started and how-to pages hold workflow and advice; exact flags and keys point to `pgf help` and the code. Reference pages say which source reads each key. Of the explanation pages, the model pages give the physics, its assumptions and what is left out, with short-form equations and physics before code names; the code pages are mostly maps with pointers into the source.
 
-A new page joins one group: add its line to `doc/README.md`, then run `utilities/gen-doc-toc.py`, which writes the section links under each page. A tooling test (`applications/test/tooling/test_docToc.sh`) fails while they are stale. Add the page to the `nav` in `mkdocs.yml` too, in the same group; the site build fails on a page left out.
+A new page joins one group: add its line to `doc/README.md`. A tooling test (`applications/test/tooling/test_docToc.sh`, which runs `utilities/check-doc-toc.py`) fails while a page is missing there. Add the page to the `nav` in `mkdocs.yml` too, in the same group; the site build fails on a page left out.
 
 ### Source comments
 
@@ -125,7 +144,7 @@ The docs should read like a book: a reader can follow a page from start to end, 
 - **Equation change** → update the short-form equation in `doc/theory.md`.
 - **New `pgf` flag or dictionary key** → document it in `pgf help` or the reader's code first; a doc page links to it or restates it with a pointer. After any change to `pgf help`, run `utilities/gen-pgf-reference.sh` to regenerate `doc/pgf-reference.md`; a tooling test fails until you do.
 - **New insight** → if it is *what the code does*, write it in a code comment or `pgf help`. If it is *why*, *how to* or *how the pieces fit*, it belongs in `doc/` or the README.
-- **Heading added, renamed or removed** → run `utilities/gen-doc-toc.py` to refresh the table of contents.
+- **Heading renamed or removed** → fix the links to it; `grep -rn '<page>.md#<old-anchor>'` finds them.
 - **Duplicate found** → reduce it to one home plus links in the same PR. No need to wait for a cleanup branch.
 
 ## Private companion repository
