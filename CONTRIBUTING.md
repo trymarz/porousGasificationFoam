@@ -79,7 +79,7 @@ The pages fall into six groups. Each group answers one question, and inside a gr
 
 Task pages (installing, running cases, the pgf tool) hold workflow and advice; exact flags and keys point to `pgf help` and the code. Model pages give the physics, its assumptions and what is left out, with short-form equations and physics before code names. Code pages are mostly maps with pointers into the source.
 
-A new page joins one group: add its line to `doc/README.md`, then run `utilities/gen-doc-toc.py`, which writes the section links under each page. A tooling test (`applications/test/tooling/test_docToc.sh`) fails while they are stale.
+A new page joins one group: add its line to `doc/README.md`, then run `utilities/gen-doc-toc.py`, which writes the section links under each page. A tooling test (`applications/test/tooling/test_docToc.sh`) fails while they are stale. Add the page to the `nav` in `mkdocs.yml` too, in the same group; the site build fails on a page left out.
 
 ### Source comments
 
@@ -87,7 +87,18 @@ Comments follow OpenFOAM style: a `Description` block in the file banner, `//-` 
 
 ### Rendering
 
-GitHub is the target. Use what it renders well: colour-coded equations (`\color{...}` in `$$` math, one colour per kind of term), SVG figures in `doc/img/`, mermaid diagrams. Links between pages are relative. Portability to a docs-site generator is not a goal.
+The docs are read mainly on the documentation site, <https://trymarz.github.io/porousGasificationFoam/>. It is built from the same Markdown files by MkDocs Material (`mkdocs.yml`), and GitHub's own view of the files is the fallback. Use what both render well: colour-coded equations (`\color{...}` in `$$` math, one colour per kind of term), SVG figures in `doc/img/`, mermaid diagrams, and relative links between pages, written as they work on GitHub. The site build maps them: the README becomes the home page, `doc/README.md` the contents page, and links to files outside `doc/` (sources, tutorial cases) point to GitHub (`utilities/mkdocs_hooks.py`).
+
+Site-only features, such as note boxes (`!!! note`) and content tabs, are allowed where they help a reader. GitHub shows them as plain text, so keep them few.
+
+**Previewing the site.** Install MkDocs Material in a Python virtual environment and serve the site from the checkout:
+
+```bash
+python3 -m venv ~/.venvs/mkdocs && ~/.venvs/mkdocs/bin/pip install mkdocs-material
+~/.venvs/mkdocs/bin/mkdocs serve
+```
+
+Then open <http://127.0.0.1:8000>; the page reloads as you edit. `mkdocs build --strict` is the check the `docs` workflow runs on each PR: it fails on a broken link or anchor and on a page missing from the `nav`. A push to `main` deploys the site.
 
 ### Layout
 

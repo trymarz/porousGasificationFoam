@@ -1,0 +1,74 @@
+# The documentation site (#387): MkDocs Material, built from doc/*.md by mkdocs.yml.
+# PRs to main: a strict build, which fails on broken links, anchors and pages left out of the nav.
+# Pushes to main: the same build, then a deploy to GitHub Pages
+# (Settings → Pages → Source: GitHub Actions must be on).
+name: docs
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "doc/**"
+      - README.md
+      - CONTRIBUTING.md
+      - mkdocs.yml
+      - utilities/mkdocs_hooks.py
+      - .github/workflows/docs.yml
+  push:
+    branches: [main]
+    paths:
+      - "doc/**"
+      - README.md
+      - CONTRIBUTING.md
+      - mkdocs.yml
+      - utilities/mkdocs_hooks.py
+      - .github/workflows/docs.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install MkDocs Material
+        run: pip install mkdocs-material==9.8.2
+      - name: Build the site (strict)
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+        run: mkdocs build --strict
+      - name: Upload the site for Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
