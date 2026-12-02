@@ -8,7 +8,7 @@ PGF comes with example cases that you can copy, run and change. They come in thr
 
 To try a case, copy it out of the checkout with `pgf copy <case>`, then run the copy with `pgf run` ([case guide → your first case](case-guide.md#your-first-case)). `pgf copy --list` lists every case with its line from the tables below.
 
-Some cases have a README with more detail; the text under each table links to it.
+Two DEM cases have a README with more detail; the text under the DEM table links to them.
 
 ---
 
