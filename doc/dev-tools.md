@@ -2,6 +2,8 @@
 
 These tools help you work on PGF's source: editor navigation, the agent's code index, git hooks and the API reference. None of them is needed to build or run PGF.
 
+---
+
 ## Editor navigation (clangd)
 
 For go-to-definition, find-references and diagnostics in any clangd-based editor (nvim, VS Code, ...), generate a compilation database from the `Make/files` and `Make/options` of each component:
@@ -19,6 +21,8 @@ Rerun it after adding, removing or renaming a `.C` file or a header, or after ed
 `utilities/gen-compile-commands.py --if-stale` does that only when needed: it regenerates the database (in well under a second) when the list of sources or a `Make/files`/`Make/options` changed since its last run, warns when an `lnInclude/` lacks a link for a new or renamed file, and is silent otherwise. Claude Code runs it at session start and after each edit of a `.C`, `.H` or `Make/` file (`.claude/settings.json`). Git runs it after checkout, merge and rebase once the repository's [git hooks](#git-hooks) are enabled.
 
 `pgf build` relinks `lnInclude/`. A cached build compiles nothing and leaves it alone; then `./pgf shell --bare -- wmakeLnInclude -update <component dir>` adds the missing links.
+
+---
 
 ## Agent navigation (Serena)
 
@@ -41,6 +45,8 @@ Serena runs locally and calls no AI service; it hands clangd's answers to the ag
 
 `.mcp.json` finds `serena` on `PATH` or in `~/.local/bin`. Claude Code asks once per project to approve the server. A session opened at the bare repository's root, outside every worktree, has no `.mcp.json` and so no Serena. Every worktree's project is named `porousGasificationFoam`; Serena finds it by path, so worktrees can be open side by side.
 
+---
+
 ## Git hooks
 
 The repository's hooks are in `utilities/githooks/`. Enable them once per clone; this covers all its worktrees:
@@ -52,6 +58,8 @@ git config core.hooksPath utilities/githooks
 - `post-checkout`, `post-merge`, `post-rewrite`: run `utilities/gen-compile-commands.py --if-stale`, so `compile_commands.json` follows checkouts, merges and rebases ([clangd](#editor-navigation-clangd)).
 - `pre-push`: refuses a push to the public repository when an outgoing commit touches a path in `utilities/githooks/private-paths` ([Contributing → Private companion repository](../CONTRIBUTING.md#private-companion-repository)).
 
+---
+
 ## API reference (Doxygen)
 
 Doxygen builds a browsable HTML reference of PGF's classes from the source comments:
@@ -61,6 +69,6 @@ cd doc/Doxygen
 ./Allwmake
 ```
 
-Output: `doc/Doxygen/html/index.html` in the checkout (git-ignored, as is the `DTAGS` tag file next to it). Needs `doxygen`, `graphviz` and a shell that has sourced OpenFOAM, whose `doxyFilter` it uses. The wrapper finds the source root from its own location, so it can be run by absolute path from anywhere; set `POROUS_DOC_SRC` only to document a different tree.
+The reference goes to `doc/Doxygen/html/index.html` in the checkout (git-ignored, as is the `DTAGS` tag file next to it). It needs `doxygen`, `graphviz` and a shell that has sourced OpenFOAM, whose `doxyFilter` it uses. The wrapper finds the source root from its own location, so it can be run by absolute path from anywhere; set `POROUS_DOC_SRC` only to document a different tree.
 
 All pages are listed in the [table of contents](README.md).
