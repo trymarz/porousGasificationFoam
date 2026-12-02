@@ -240,29 +240,29 @@ This file sets how fast heat passes between the gas and the solid: the volumetri
 ### Usage
 
 ```cpp
-heatTransferModel   constCONV;   // constCONV, cylinderCONV or pipeCONV
+heatTransferModel   constCONV;   // or cylinderCONV, pipeCONV
 
 Parameters
 {
-    // Mandatory entries (constCONV)
-    h       8;      // Heat transfer coefficient [W/m²/K]
-    SAV     468;    // Solid surface area per volume [1/m]
+    // constCONV
+    h       8;
+    SAV     468;
 
-    // Mandatory entries (cylinderCONV)
-    // cylinderRadius  1e-3;   // Starting cylinder radius [m]
+    // cylinderCONV, instead of h and SAV
+    // cylinderRadius  1e-3;
 
-    // Mandatory entries (pipeCONV)
-    // pipeRadius      1e-3;   // Starting pipe radius [m]
+    // pipeCONV, instead of h and SAV
+    // pipeRadius      1e-3;
 }
 ```
 
 | Property | Description | Type | Required | Default |
 |---|---|---|---|---|
 | `heatTransferModel` | Model name | word | yes | - |
-| `h` | Coefficient [W/m²/K] | scalar | `constCONV` | - |
-| `SAV` | Area per volume [1/m] | scalar | `constCONV` | - |
-| `cylinderRadius` | Radius [m] | scalar | `cylinderCONV` | - |
-| `pipeRadius` | Radius [m] | scalar | `pipeCONV` | - |
+| `h` | Heat transfer coefficient [W/m²/K] | scalar | `constCONV` | - |
+| `SAV` | Solid surface area per volume [1/m] | scalar | `constCONV` | - |
+| `cylinderRadius` | Starting cylinder radius [m] | scalar | `cylinderCONV` | - |
+| `pipeRadius` | Starting pipe radius [m] | scalar | `pipeCONV` | - |
 
 ### Further information
 
