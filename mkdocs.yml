@@ -17,6 +17,7 @@ hooks:
 theme:
   name: material
   features:
+    - navigation.tabs
     - navigation.sections
     - navigation.footer
     - navigation.top
@@ -74,30 +75,30 @@ validation:
     anchors: warn
 
 nav:
-  - Home: index.md
-  - Contents: contents.md
-  - Installing:
-      - install.md
-      - install-dem.md
-      - paraview-vtk.md
-      - containers.md
-      - uninstall.md
-  - Running cases:
-      - tutorials.md
-      - case-guide.md
+  - Home:
+      - Home: index.md
+      - Table of contents: contents.md
+  - Getting started:
+      - Installing: install.md
+      - Tutorials: tutorials.md
+      - Your own case: case-guide.md
+  - How-to guides:
+      - Install the DEM coupling: install-dem.md
+      - ParaView and YADE's VTK: paraview-vtk.md
+      - View results in ParaView: paraview.md
+      - Run on a server: containers.md
+      - Rebuild or uninstall: uninstall.md
+  - Reference:
       - case-reference.md
       - case-fields.md
       - case-solid.md
       - case-transport.md
       - case-dem.md
-      - paraview.md
-  - The pgf tool:
       - pgf.md
       - pgf-reference.md
-  - The model:
+  - Explanation:
       - theory.md
       - theory-DEM.md
-  - How the code implements it:
       - code-map.md
       - solid-step.md
       - dem-exchange.md
