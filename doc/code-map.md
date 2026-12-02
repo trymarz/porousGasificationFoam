@@ -20,6 +20,8 @@ The next pages zoom in on two steps of that order: the [solid step](solid-step.m
 | Radiation | `radiationProperties` | `radiationModels/heterogeneousRadiationModels/` |
 | DEM coupling | `lambdaDict`, `yadeProperties` | `DEM/`, `demCoupling/` |
 
+How to read the table:
+
 - **Paths.** Inputs are in `constant/` unless they start with `0/` or `system/`; their keys are in the [case reference](case-reference.md). The `*Eqn.H` files are in `porousGasificationFoam/`, the model folders under `porousGasificationMedia/`.
 - **Solid-step folders.** The table's folders from `solidSpeciesTransport/` to `demCoupling/` are under `porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/`, where `volPyrolysis.C` runs the solid step.
 - **Optional inputs.** `porosityProperties` (default Darcy only), `0/anisotropyK` (default identity), and `specieTransferProperties`, which is read only when `diffusionLimitedReactions` is on in `chemistryProperties`.
@@ -53,6 +55,8 @@ for each time step:
         pressure correctors
     turbulence
 ```
+
+What each step calls:
 
 1. **Time step.** The gas Courant and solid diffusion limits set Δt (`setMultiRegionDeltaT.H`); with local time stepping (LTS) `setRDeltaT.H` sets a local Δt instead. With `adjustTimeStep` and `solidChemistryTimeStepControl` both on, `updateChemistryTimeStep.H` also caps Δt by the last solid chemistry solve: by its smallest chemical time scale, or by less where a specie's mass fraction went below 0 or above 1.
 2. **DEM exchange.** `lambdaDotModel::updateLambdaDot()` (`DEM/lambdaDotModel.C`) gates the values to send, `pgfDemCoupler::exchange()` swaps them for the DEM body data, and `updateParticleFields()` rebuilds `Us` and `lambda` from it. PGF sends the rate `λ̇`, or the factor `r` under `apparentVolume`. Step by step: [DEM exchange](dem-exchange.md).

@@ -1,8 +1,8 @@
 # Testing a fresh install
 
-[Installing](install.md) is written for a new user on a clean Ubuntu. On a developer's machine, OpenFOAM, YADE, conda, `~/.local` and environment variables already exist and can quietly fill gaps in the instructions.
+This page shows how to test the install instructions as a newcomer meets them. `container/pgf-fresh.sh` gives you a clean Ubuntu 26.04, in a rootless Podman container, to walk through the install page from step 1 and see what a newcomer sees.
 
-`container/pgf-fresh.sh` gives you a clean Ubuntu 26.04 instead, in a rootless Podman container, to walk through the install page from step 1 and see what a newcomer sees.
+**Why a container.** [Installing](install.md) is written for a new user on a clean Ubuntu. On a developer's machine, OpenFOAM, YADE, conda, `~/.local` and environment variables already exist and can quietly fill gaps in the instructions.
 
 ```
  host (your machine)                         container "pgf-fresh" (Ubuntu 26.04)
@@ -27,6 +27,9 @@ Inside, follow [Installing](install.md) from step 1, as written: `sudo apt-get â
 
 The header of `container/pgf-fresh.sh` lists every command, the settings (`PGF_FRESH_NAME`, `PGF_FRESH_IMAGE`, `PGF_FRESH_HOME`) and what is shared; `container/pgf-fresh.sh help` prints the commands.
 
+<details>
+<summary>Where the install puts its files, on the host and in the container</summary>
+
 The install puts its files in these places:
 
 ```
@@ -40,6 +43,8 @@ The install puts its files in these places:
 container only (gone with rm): /usr/lib/openfoam/openfoam2606, apt packages, /tmp (pgf's run root)
 ```
 
+</details>
+
 ## Reset
 
 These commands remove the container, the home or both, so you can start again:
@@ -52,6 +57,9 @@ container/pgf-fresh.sh create        # start again
 
 Removing both leaves the host as it was, apart from Podman's downloaded image (`podman rmi ubuntu:26.04` drops it).
 
+<details>
+<summary>Skip a long step on later runs with a saved image</summary>
+
 To skip a long step on later runs, save the container after it as an image, for example once OpenFOAM is in:
 
 ```bash
@@ -60,6 +68,8 @@ PGF_FRESH_IMAGE=localhost/pgf-fresh:openfoam container/pgf-fresh.sh create
 ```
 
 The image holds the system side only; the home is kept separately.
+
+</details>
 
 ## Limits
 

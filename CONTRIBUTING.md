@@ -110,7 +110,7 @@ GitHub is the target. Use what it renders well: colour-coded equations (`\color{
 
 ### Layout
 
-Each heading level has one job. On a page, `##` sections are its parts; GitHub draws a line under each, so add no rule (`---`) of your own. `###` groups related topics; a rule before each `###` group helps on a long page whose groups the reader scans, such as the tutorial list. and `####` is one topic, such as one equation or one stage. Inside a topic, a bold run-in label (`**Label.**`) opens a sub-topic paragraph, and a bullet with a bold label is for three or more parallel rules. Issue and PR numbers are links, since GitHub does not link a bare `#123` in a file.
+Each heading level has one job. On a page, `##` sections are its parts; GitHub draws a line under each, so add no rule (`---`) of your own. `###` groups related topics; a rule before each `###` group helps on a long page whose groups the reader scans, such as the tutorial list. `####` is one topic, such as one equation or one stage. Inside a topic, a bold run-in label (`**Label.**`) opens a sub-topic paragraph, and a bullet with a bold label is for three or more parallel rules. Issue and PR numbers are links, since GitHub does not link a bare `#123` in a file.
 
 ### Voice
 

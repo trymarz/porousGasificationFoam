@@ -28,7 +28,12 @@ Some cases have a README with more detail; the text under each table links to it
 
 **Comparing with experiments.** The macroTGA cases reproduce a validation from the [PGF paper](https://doi.org/10.1016/j.cpc.2022.108407): dry maple spheres heated in a furnace, measured by Park, Atreya and Baum (Combustion and Flame 157, 2010).
 
+<details>
+<summary>Where the measured data are, and how to compare with them</summary>
+
 `tutorials/cases/macroTGA_experimentalData/` holds their measured surface and centre temperatures and the mass loss, with error bars. The cases write probes at the sphere's centre and near its surface, so you can plot your results against these files; PGF does not plot them for you. The `_fine` cases run the same setup on a finer mesh.
+
+</details>
 
 ---
 

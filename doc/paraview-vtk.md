@@ -1,6 +1,6 @@
 # ParaView and YADE's VTK
 
-This page shows how to have both ParaView, for viewing results, and the VTK packages that building YADE needs ([Installing the DEM coupling](install-dem.md)).
+This page shows how to have both ParaView, for viewing results, and the VTK packages that building YADE needs ([Install the DEM coupling](install-dem.md)).
 
 YADE needs VTK: DEM cases such as `MicroTGA-DEM_lambdaDot_common` write their sphere output with `VTKRecorder` (C++, in `libpost_vtk.so`). [`pgf view`](paraview.md) needs ParaView with Python, `python3-paraview`.
 
@@ -29,4 +29,4 @@ On Ubuntu 26.04, read `9.5` for `9.3`. Neither YADE's Python modules nor PGF's D
 
 </details>
 
-[← Back to Installing the DEM coupling](install-dem.md) · [table of contents](README.md)
+[← Back to Install the DEM coupling](install-dem.md) · [table of contents](README.md)

@@ -29,7 +29,19 @@ At startup a `WITH_YADE` solver prints `DEM coupling: active`, or `inactive (yad
 
 Once both sides agree, the solver prints `pgfDemCoupler: handshake ok, protocol v2, lambdaMode …, N DEM rank(s)` and YADE prints `PgfCoupling: handshake ok, protocol v2, lambdaMode …, M OpenFOAM rank(s)`; a tutorial's `Allrun` keeps both in `log.yade`.
 
-To agree, the two sides compare the protocol version, the buffer layout, the MPI thread level and `lambdaMode`, and both stop with a message naming the mismatch. They also stop if the OpenFOAM ranks disagree on `lambdaMode`, or if `PgfCoupling.expectLambdaMode` in the YADE script differs from the case's. A YADE script without the `PgfCoupling` engine leaves the solver waiting at startup; `runDEMCase.sh`'s timeout ends such a run.
+<details>
+<summary>What the handshake checks, and when it stops the run</summary>
+
+To agree, the two sides compare:
+
+- the protocol version,
+- the buffer layout,
+- the MPI thread level,
+- `lambdaMode`.
+
+On a mismatch both stop with a message naming it. They also stop if the OpenFOAM ranks disagree on `lambdaMode`, or if `PgfCoupling.expectLambdaMode` in the YADE script differs from the case's. A YADE script without the `PgfCoupling` engine leaves the solver waiting at startup; `runDEMCase.sh`'s timeout ends such a run.
+
+</details>
 
 The solver's last step ends YADE, with `PgfCoupling: OpenFOAM ran its last step` in the log. A YADE run that ends first stops the solver, and an MPI error on either side aborts both.
 
@@ -41,9 +53,16 @@ In the DEM regression fixtures the script sets the rest length of springs, writt
 
 Each sphere is joined to its 6 nearest neighbours. A spring's rest length is its initial length times the mean λ of its two ends, so a growing λ pushes the spheres apart and a shrinking one pulls them together. The force is linear in the stretch; very compressed springs go slack and very stretched ones break. Parameters: [the reference DEM-spring case](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md).
 
-The springs must add their forces between `ForceResetter` and `NewtonIntegrator` in the engine list (the fixtures run them right after `PgfCoupling`): YADE resets forces every step, so a force added after `NewtonIntegrator` is lost ([#231](https://github.com/trymarz/porousGasificationFoam/issues/231)).
+The springs must add their forces between `ForceResetter` and `NewtonIntegrator` in the engine list (the fixtures run them right after `PgfCoupling`).
+
+<details>
+<summary>Why the engine order matters, and how the fixtures check it</summary>
+
+YADE resets forces every step, so a force added after `NewtonIntegrator` is lost ([#231](https://github.com/trymarz/porousGasificationFoam/issues/231)).
 
 The `springForceAtNewton` output records the spring force `NewtonIntegrator` actually integrates, and most fixtures assert in `system/regressionInvariants` that it is positive.
+
+</details>
 
 ## Where it lives in the code
 
