@@ -97,6 +97,16 @@ Each heading level has one job. On a page, `##` sections are its parts; GitHub d
 
 Write short, plain sentences in the simplest words that stay accurate, with one idea per paragraph and the physics before the code names. Start each page and each paragraph with a full sentence that says what the reader gets.
 
+The docs should read like a book: a reader can follow a page from start to end, stop, and later find their place again. In practice:
+
+- **Exact, never loose.** Friendlier wording must keep every fact. If a sentence can be read two ways, rewrite it.
+- **The rule first, then the exception.** Say what holds in general, then name what differs ("PGF solves its transport equations with … The one field it does not solve for is …").
+- **No restating.** Drop a clause that only repeats what the sentence before already implies.
+- **Use the field's own terms** (homogeneous and heterogeneous reactions, skeletal and bulk density), each explained once where it first appears.
+- **Mark the key term.** Put the one term a paragraph is about in italics where it is introduced, so a returning reader can spot it.
+- **What the solver does, not every edge case.** A page for new users says what PGF does; caveats that only matter to developers or to unusual setups go on the detail pages, linked.
+- **End with where to read more**, as a link to the page or section, not a vague pointer.
+
 ### When you submit a PR
 
 - **Behaviour change** → update the code comment in the same commit, and any doc restatement that points to it.

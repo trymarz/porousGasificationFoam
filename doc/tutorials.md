@@ -68,6 +68,6 @@ These cases are small and quick. Each one shows a single part of the solver. PGF
 
 ## Case families
 
-Some cases share files with the other cases in their directory (their family), through links. Copy them with `pgf copy`, not `cp`: it copies the shared files too. How a family shares files: [regression testing → case families](regression-testing.md#case-families).
+Some cases share files with the other cases in their directory, their *family*, through links. Copy them with `pgf copy`, not `cp`: it copies the shared files too. How a family shares files: [regression testing → case families](regression-testing.md#case-families).
 
 [← Back to the table of contents](README.md)

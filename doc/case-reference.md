@@ -2,7 +2,13 @@
 
 This page lists the fields and files a PGF case adds to a normal OpenFOAM case, and what their keys do. The sections follow the order in which you build a case, with the DEM files last.
 
-Each file's section is laid out as in the OpenFOAM user guide. **Description** says what the file sets and how its keys work together. **Usage** shows an example and a table of every key, with its type, whether it is required, and its default; a model name under Required means that model needs the key. **Further information** links a tutorial that uses the file and the source that reads it. Source paths in the text are under `porousGasificationMedia/` unless they start with `porousGasificationFoam/`.
+Each file's section is laid out as in the OpenFOAM user guide:
+
+- **Description** says what the file sets and how its keys work together.
+- **Usage** shows an example and a table of every key, with its type, whether it is required, and its default. A model name under Required means that model needs the key.
+- **Further information** links a tutorial that uses the file and the source that reads it.
+
+Source paths in the text are under `porousGasificationMedia/` unless they start with `porousGasificationFoam/`.
 
 The [case guide](case-guide.md) shows how to put a case together, and [theory](theory.md) explains what the quantities mean physically.
 
@@ -27,7 +33,11 @@ A case needs these fields in `0/` (`0.orig/` in the tutorials).
 | `Ydefault` | volScalarField | Default field for unmatched gas species (set to 0) |
 | `Y0Default` | volScalarField | Template for `Y<solidName>0` |
 
-The gas fields are the usual OpenFOAM ones. The solid needs its own temperature `Ts`, its composition `Y<solidName>`, and the porosity `porosityF`, which sets each phase's share of a cell. `Df` sets how hard it is for the gas to flow through the solid: it is the inverse of the solid's permeability [1/m²]. For an isotropic bed, use a diagonal tensor such as `(1e9 0 0 0 1e9 0 0 0 1e9)`; the tutorials use `1e9` to `1.6e11`. `Df` acts only in cells that hold solid (`porosityF` below 1), so its value in gas-only cells does not matter. It does not scale with porosity, so a nearly empty cell gets the full resistance, and it does not change in time (`fieldPorosityModel/fieldPorosityModel.C`). Set it uniform, or with `setFields` for zones of different permeability ([case guide → initial porosity](case-guide.md#biomass-distribution-initial-porosityf)).
+The gas fields are the usual OpenFOAM ones. The solid needs its own temperature `Ts`, its composition `Y<solidName>`, and the porosity `porosityF`, which sets each phase's share of a cell.
+
+The *Darcy resistance* `Df` sets how hard it is for the gas to flow through the solid: it is the inverse of the solid's permeability [1/m²]. For an isotropic bed, use a diagonal tensor such as `(1e9 0 0 0 1e9 0 0 0 1e9)`; the tutorials use `1e9` to `1.6e11`. `Df` acts only in cells that hold solid (`porosityF` below 1), so its value in gas-only cells does not matter.
+
+`Df` does not scale with porosity, so a nearly empty cell gets the full resistance, and it does not change in time (`fieldPorosityModel/fieldPorosityModel.C`). Set it uniform, or with `setFields` for zones of different permeability ([case guide → initial porosity](case-guide.md#biomass-distribution-initial-porosityf)).
 
 Each optional field has a fallback:
 
@@ -46,7 +56,7 @@ A case with radiation also needs `G`. For a DEM case, start from the template ca
 
 ## Solid boundary conditions
 
-Solid crossing a patch carries mass (`Ym`, from the `Y<solidName>` boundary conditions) and enthalpy (`solidH`, from the `Ts` boundary condition). A patch therefore either **declares** the solid state or **inherits** it from the face cell:
+The solid's boundary conditions decide where solid may enter or leave the domain. Solid crossing a patch carries mass (`Ym`, from the `Y<solidName>` boundary conditions) and enthalpy (`solidH`, from the `Ts` boundary condition). A patch therefore either **declares** the solid state or **inherits** it from the face cell:
 
 | Solid `Yi` on the patch | `Ts` on the patch | Meaning |
 |---|---|---|
@@ -64,7 +74,9 @@ Fixed `Yi` may still sum to zero while no solid enters, e.g. an inlet fed later.
 
 Solid must neither enter nor leave through a patch of mesh type `wall` (in `blockMeshDict`): give it `Us` `slip` or `fixedValue (0 0 0)`. Declare inlets and outlets as `type patch`.
 
-When solid does cross a patch it should not, `solidBoundaryPolicy` in [`pyrolysisProperties`](#constantpyrolysisproperties) decides what happens. A crossing counts once it exceeds `solidStateCheckTolerance` of the face cell's volume in a step. Solid moving in from a trace or empty face cell carries no mass, so through an inheriting patch it is not reported. Through a declaring patch whose fixed `Yi` sum to zero, or through a wall that declares, it is reported whatever the face cell holds. The log lists the declaring, inheriting and wall patches at start-up.
+When solid does cross a patch it should not, `solidBoundaryPolicy` in [`pyrolysisProperties`](#constantpyrolysisproperties) decides what happens. A crossing counts once it exceeds `solidStateCheckTolerance` of the face cell's volume in a step.
+
+Solid moving in from a trace or empty face cell carries no mass, so through an inheriting patch it is not reported. Through a declaring patch whose fixed `Yi` sum to zero, or through a wall that declares, it is reported whatever the face cell holds. The log lists the declaring, inheriting and wall patches at start-up.
 
 #### Further information
 
@@ -543,7 +555,11 @@ This file sets what PGF sends back to YADE about each body's size, and how the D
   - `exactDifferential` sends `lambdaDot` from how fast `Ts` and each solid specie's mass change. With both coefficients at their `0.0` default it sends `lambdaDot = 0`, so there is no separate "off" mode. The comment above the class in `DEM/lambdaDotModels/exactDifferentialLambdaDot/exactDifferentialLambdaDot.H` gives the equations, and the [case guide](case-guide.md#starting-values-for-exactdifferential) helps you choose a value.
   - `apparentVolume` sends the factor `r` that YADE multiplies λ by once per exchange (1 = no change). It needs `rhoApparent` for every solid specie, and counts all species as structural.
 
-- **The smoothing.** YADE gives a velocity and a size only in cells that hold bodies. Two interpolation solves fill the solid cells between them, so `Us` and `lambda` are continuous over the solid. `laplaceSetValues` pins the cells with bodies and the cells outside the solid to their values; `laplaceAnchored` ties them there with the anchor coefficients instead. Each solve takes its linear-solver controls from the `Us` or `lambda` entry under `solvers` in `system/fvSolution`. Without that entry it uses `smoothSolver`/`symGaussSeidel`, `tolerance 1e-6`, `relTol 0.01`; the DEM tutorials have a `Us` entry but no `lambda` entry.
+- **The smoothing.** YADE gives a velocity and a size only in cells that hold bodies. Two interpolation solves fill the solid cells between them, so `Us` and `lambda` are continuous over the solid.
+
+  `laplaceSetValues` pins the cells with bodies and the cells outside the solid to their values; `laplaceAnchored` ties them there with the anchor coefficients instead.
+
+  Each solve takes its linear-solver controls from the `Us` or `lambda` entry under `solvers` in `system/fvSolution`. Without that entry it uses `smoothSolver`/`symGaussSeidel`, `tolerance 1e-6`, `relTol 0.01`; the DEM tutorials have a `Us` entry but no `lambda` entry.
 
 - **Time.** `system/controlDict` alone sets a coupled run's time. [DEM exchange → Keeping time](dem-exchange.md#keeping-time) gives the step ratio each `lambdaMode` needs.
 

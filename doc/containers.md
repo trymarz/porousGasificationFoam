@@ -1,6 +1,6 @@
 # Apptainer images
 
-An Apptainer image lets you run PGF on a server without installing or building anything there. You build the image once on a machine with PGF, copy one file to the server, and run your cases with it.
+An *Apptainer image* lets you run PGF on a server without installing or building anything there. You build the image once on a machine with PGF, copy one file to the server, and run your cases with it.
 
 ## What you need
 

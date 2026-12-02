@@ -1,6 +1,8 @@
 # DEM exchange
 
-Once per PGF time step, YADE sends PGF where its DEM bodies are and how fast they move, and PGF sends back how each body's λ changes. This page follows that exchange, step 2 of the [per-time-step flow](code-map.md#per-time-step-flow). [DEM coupling](theory-DEM.md) explains why the coupling works this way, and the [case guide → Setting up a DEM case](case-guide.md#setting-up-a-dem-case) how to set up and run a coupled case.
+Once per PGF time step, YADE sends PGF where its DEM bodies are and how fast they move, and PGF sends back how each body's λ changes. This page follows that exchange, step 2 of the [per-time-step flow](code-map.md#per-time-step-flow).
+
+[DEM coupling](theory-DEM.md) explains why the coupling works this way, and the [case guide → Setting up a DEM case](case-guide.md#setting-up-a-dem-case) how to set up and run a coupled case.
 
 ## One exchange, step by step
 
@@ -12,7 +14,7 @@ Once per PGF time step, YADE sends PGF where its DEM bodies are and how fast the
 
 ## Keeping time
 
-The solver's `system/controlDict` alone sets the run's time. The YADE script reads `deltaT` and `writeInterval` from it through `tutorials/cases/DEM_common/foamTime.py` and sets no step count of its own: the solver's last step ends YADE.
+The solver's `system/controlDict` alone sets the run's time. The YADE script reads `deltaT` and `writeInterval` from it through `tutorials/cases/DEM_common/foamTime.py` and sets no step count of its own: the solver's last step ends YADE ([Start and stop](#start-and-stop)).
 
 YADE runs several DEM steps per PGF step, set by `O.dt = deltaT / DEM_SUBSTEPS` with a whole number of substeps.
 
@@ -25,17 +27,23 @@ Both rules are in `PgfCoupling::setExchangeInterval` (yade-pgf `pkg/openfoam/Pgf
 
 At startup a `WITH_YADE` solver prints `DEM coupling: active`, or `inactive (yadeProperties absent or active=false)` (`createDEMFields.H`); a normal build prints no such line. `pgf dem run` prints `pgf dem run: N Yade + M OpenFOAM rank(s)` before its `mpirun`. The solver always runs with `-parallel`, so the case must be decomposed, into one `processor0` for one OpenFOAM rank.
 
-Once both sides agree, the solver prints `pgfDemCoupler: handshake ok, protocol v2, lambdaMode …, N DEM rank(s)` and YADE prints `PgfCoupling: handshake ok, protocol v2, lambdaMode …, M OpenFOAM rank(s)`; a tutorial's `Allrun` keeps both in `log.yade`. To agree, the two sides compare the protocol version, the buffer layout, the MPI thread level and `lambdaMode`, and both stop with a message naming the mismatch. They also stop if the OpenFOAM ranks disagree on `lambdaMode`, or if `PgfCoupling.expectLambdaMode` in the YADE script differs from the case's. A YADE script without the `PgfCoupling` engine leaves the solver waiting at startup; `runDEMCase.sh`'s timeout ends such a run.
+Once both sides agree, the solver prints `pgfDemCoupler: handshake ok, protocol v2, lambdaMode …, N DEM rank(s)` and YADE prints `PgfCoupling: handshake ok, protocol v2, lambdaMode …, M OpenFOAM rank(s)`; a tutorial's `Allrun` keeps both in `log.yade`.
+
+To agree, the two sides compare the protocol version, the buffer layout, the MPI thread level and `lambdaMode`, and both stop with a message naming the mismatch. They also stop if the OpenFOAM ranks disagree on `lambdaMode`, or if `PgfCoupling.expectLambdaMode` in the YADE script differs from the case's. A YADE script without the `PgfCoupling` engine leaves the solver waiting at startup; `runDEMCase.sh`'s timeout ends such a run.
 
 The solver's last step ends YADE, with `PgfCoupling: OpenFOAM ran its last step` in the log. A YADE run that ends first stops the solver, and an MPI error on either side aborts both.
 
 ## The fixtures' spring model
 
-What a body does with λ is up to the DEM script ([DEM coupling](theory-DEM.md#pgf--dem-the-body-length-scale-λ)); YADE itself only updates λ, sends it to PGF and writes it to its VTK output ([#206](https://github.com/trymarz/porousGasificationFoam/issues/206)). In the DEM regression fixtures the script sets the rest length of springs, written in Python in their shared script `tutorials/cases/MicroTGA-DEM_lambdaDot_common/MPI_lambda.py`. The `shrinkingBedDEM` tutorial instead sets each sphere's radius to λ times its initial radius.
+What a body does with λ is up to the DEM script ([DEM coupling](theory-DEM.md#pgf--dem-the-body-length-scale-λ)); YADE itself only updates λ, sends it to PGF and writes it to its VTK output ([#206](https://github.com/trymarz/porousGasificationFoam/issues/206)).
+
+In the DEM regression fixtures the script sets the rest length of springs, written in Python in their shared script `tutorials/cases/MicroTGA-DEM_lambdaDot_common/MPI_lambda.py`. The `shrinkingBedDEM` tutorial instead sets each sphere's radius to λ times its initial radius.
 
 Each sphere is joined to its 6 nearest neighbours. A spring's rest length is its initial length times the mean λ of its two ends, so a growing λ pushes the spheres apart and a shrinking one pulls them together. The force is linear in the stretch; very compressed springs go slack and very stretched ones break. Parameters: [the reference DEM-spring case](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md).
 
-The springs must add their forces between `ForceResetter` and `NewtonIntegrator` in the engine list (the fixtures run them right after `PgfCoupling`): YADE resets forces every step, so a force added after `NewtonIntegrator` is lost ([#231](https://github.com/trymarz/porousGasificationFoam/issues/231)). The `springForceAtNewton` output records the spring force `NewtonIntegrator` actually integrates, and most fixtures assert in `system/regressionInvariants` that it is positive.
+The springs must add their forces between `ForceResetter` and `NewtonIntegrator` in the engine list (the fixtures run them right after `PgfCoupling`): YADE resets forces every step, so a force added after `NewtonIntegrator` is lost ([#231](https://github.com/trymarz/porousGasificationFoam/issues/231)).
+
+The `springForceAtNewton` output records the spring force `NewtonIntegrator` actually integrates, and most fixtures assert in `system/regressionInvariants` that it is positive.
 
 ## Where it lives in the code
 

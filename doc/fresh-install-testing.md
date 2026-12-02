@@ -1,6 +1,8 @@
 # Testing a fresh install
 
-[Installing](install.md) is written for a new user on a clean Ubuntu. On a developer's machine, OpenFOAM, YADE, conda, `~/.local` and environment variables already exist and can quietly fill gaps in the instructions. `container/pgf-fresh.sh` gives you a clean Ubuntu 26.04 instead, in a rootless Podman container, to walk through the install page from step 1 and see what a newcomer sees.
+[Installing](install.md) is written for a new user on a clean Ubuntu. On a developer's machine, OpenFOAM, YADE, conda, `~/.local` and environment variables already exist and can quietly fill gaps in the instructions.
+
+`container/pgf-fresh.sh` gives you a clean Ubuntu 26.04 instead, in a rootless Podman container, to walk through the install page from step 1 and see what a newcomer sees.
 
 ```
  host (your machine)                         container "pgf-fresh" (Ubuntu 26.04)
@@ -14,14 +16,16 @@
 
 ## Use it
 
-You need Podman on the host (`sudo apt-get install podman` on Debian or Ubuntu; rootless, so your user needs `/etc/subuid` and `/etc/subgid` entries, which a normal account has). Then, from the checkout:
+You need Podman on the host: `sudo apt-get install podman` on Debian or Ubuntu. Podman runs rootless, so your user needs `/etc/subuid` and `/etc/subgid` entries, which a normal account has. Then, from the checkout:
 
 ```bash
 container/pgf-fresh.sh create    # pull ubuntu:26.04, make the container and ~/pgf-fresh-home
 container/pgf-fresh.sh shell     # a login shell inside, as user ubuntu
 ```
 
-Inside, follow [Installing](install.md) from step 1, as written: `sudo apt-get …`, the clone, `./pgf setup`, `pgf build`. `sudo` there has no password and changes only the container. The header of `container/pgf-fresh.sh` lists every command, the settings (`PGF_FRESH_NAME`, `PGF_FRESH_IMAGE`, `PGF_FRESH_HOME`) and what is shared; `container/pgf-fresh.sh help` prints the commands.
+Inside, follow [Installing](install.md) from step 1, as written: `sudo apt-get …`, the clone, `./pgf setup`, `pgf build`. `sudo` there has no password and changes only the container.
+
+The header of `container/pgf-fresh.sh` lists every command, the settings (`PGF_FRESH_NAME`, `PGF_FRESH_IMAGE`, `PGF_FRESH_HOME`) and what is shared; `container/pgf-fresh.sh help` prints the commands.
 
 The install puts its files in these places:
 
@@ -48,7 +52,14 @@ container/pgf-fresh.sh create        # start again
 
 Removing both leaves the host as it was, apart from Podman's downloaded image (`podman rmi ubuntu:26.04` drops it).
 
-To skip a long step on later runs, save the container after it as an image, for example once OpenFOAM is in: `podman container commit pgf-fresh localhost/pgf-fresh:openfoam`, then `PGF_FRESH_IMAGE=localhost/pgf-fresh:openfoam container/pgf-fresh.sh create`. The image holds the system side only; the home is kept separately.
+To skip a long step on later runs, save the container after it as an image, for example once OpenFOAM is in:
+
+```bash
+podman container commit pgf-fresh localhost/pgf-fresh:openfoam
+PGF_FRESH_IMAGE=localhost/pgf-fresh:openfoam container/pgf-fresh.sh create
+```
+
+The image holds the system side only; the home is kept separately.
 
 ## Limits
 

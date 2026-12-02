@@ -60,7 +60,7 @@ sudo apt-get install cmake git g++ python3-dev python3-numpy python3-scipy pytho
 
 This is the list `pgf pack` installs (`PGF_PACK_YADE_DEPS` in `utilities/pgf/pack.sh`). It is shorter than the one in [YADE's installation guide](https://yade-dem.org/doc/installation.html): no GUI, no documentation build, and no `python3-pyqt5.qtwebkit`, which Debian 13 and Ubuntu 26.04 no longer have. On Debian 13, `libvtk9-dev` cannot be installed beside ParaView's Python package; [ParaView and YADE's VTK](#paraview-and-yades-vtk) below shows how to have both. On Ubuntu 26.04 the two install side by side.
 
-**The pinned sources.** The pin is the submodule `submodules/yade-pgf`. YADE and PGF's DEM build both compile the coupling core from `submodules/PgfDemBridge`, PGF's only pin of it, so check out both. Do not use `--recursive`: yade-pgf's `data` submodule is private.
+**The pinned sources.** The *pin* is the submodule `submodules/yade-pgf`. YADE and PGF's DEM build both compile the coupling core from `submodules/PgfDemBridge`, PGF's only pin of it, so check out both. Do not use `--recursive`: yade-pgf's `data` submodule is private.
 
 ```bash
 git submodule update --init submodules/yade-pgf submodules/PgfDemBridge

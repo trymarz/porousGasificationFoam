@@ -1,6 +1,8 @@
 # Solid step
 
-This page follows what `volPyrolysis::evolveRegion()` does in one time step, stage by stage, in the order the code runs them. It is step 4 of the [per-time-step flow](code-map.md#per-time-step-flow). The source is `porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/volPyrolysis.C`; each module lives in a subdirectory next to it.
+This page follows what `volPyrolysis::evolveRegion()` does in one time step, stage by stage, in the order the code runs them. It is step 4 of the [per-time-step flow](code-map.md#per-time-step-flow).
+
+The source is `porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/volPyrolysis.C`; each module lives in a subdirectory next to it.
 
 ## Overview
 
@@ -12,7 +14,9 @@ The solid step runs in five groups of stages:
 4. **Porosity and bed** (stages 9–12): the porosity follows from the new solid mass, the bed may collapse or empty cells, and the result is checked.
 5. **Reports** (stage 13): the mass budget of the step.
 
-Each stage reads what the stages above it left, so the order sets the results. For each stage the list below gives what it reads, what it writes and what it checks. The word after the stage's name (model, equation, …) is its kind; [kinds and ownership](#kinds-and-ownership) explains them. Every check that aborts the run can be turned off with `failOnInvalidSolidState` (on by default).
+Each stage reads what the stages above it left, so the order sets the results.
+
+For each stage the list below gives what it reads, what it writes and what it checks. The word after the stage's name (model, equation, …) is its kind; [kinds and ownership](#kinds-and-ownership) explains them. Every check that aborts the run can be turned off with `failOnInvalidSolidState` (on by default).
 
 ## The stages
 

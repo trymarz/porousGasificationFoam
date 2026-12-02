@@ -6,10 +6,12 @@
 
 `pgf view` needs a ParaView with Python, and `xvfb` for PNGs without a screen.
 
-- ParaView with Python: `sudo apt install paraview python3-paraview` on Debian or Ubuntu. Debian 13 gives ParaView 5.13, which this page was written against; Ubuntu 26.04 gives 6.0, which works too. `pgf view` uses `paraview.simple` only. `paraview` alone has no Python: without `python3-paraview` there is no `pvpython`, and `pgfView` fails with `ModuleNotFoundError: paraview`. `pgf doctor` checks this under "ParaView".
-- On Debian, `python3-paraview` conflicts with `python3-vtk9`, which `libvtk9-dev` depends on, so installing it removes the VTK headers that building Yade needs. Running Yade does not need them. Ubuntu 26.04 has no such conflict. See [Installing → ParaView and Yade's VTK](install.md#paraview-and-yades-vtk).
-- `pgfView` runs the `paraview`, `pvbatch` and `xvfb-run` it finds on your `PATH` (not pgf's clean environment). To use another ParaView, such as a Kitware binary, put its `bin/` first on `PATH`.
-- Headless `--png`: Debian's ParaView renders through X only (no EGL or OSMesa), so without a display `pgfView` runs `pvbatch` under `xvfb-run` (`apt install xvfb`). Pass `--xvfb` to force that when `DISPLAY` is set but unusable (for example in a sandbox or over SSH).
+- **ParaView with Python.** Install it with `sudo apt install paraview python3-paraview` on Debian or Ubuntu. Debian 13 gives ParaView 5.13, which this page was written against; Ubuntu 26.04 gives 6.0, which works too. `pgf view` uses `paraview.simple` only.
+
+  `paraview` alone has no Python: without `python3-paraview` there is no `pvpython`, and `pgfView` fails with `ModuleNotFoundError: paraview`. `pgf doctor` checks this under "ParaView".
+- **YADE's VTK on Debian.** On Debian 13, `python3-paraview` conflicts with `python3-vtk9`, which `libvtk9-dev` depends on. So installing it removes the VTK headers that building YADE needs; running YADE does not need them. Ubuntu 26.04 has no such conflict. How to have both: [Installing → ParaView and YADE's VTK](install.md#paraview-and-yades-vtk).
+- **Which ParaView.** `pgfView` runs the `paraview`, `pvbatch` and `xvfb-run` it finds on your `PATH` (not pgf's clean environment). To use another ParaView, such as a Kitware binary, put its `bin/` first on `PATH`.
+- **PNGs without a screen (`--png`).** Debian's ParaView renders through X only (no EGL or OSMesa), so without a display `pgfView` runs `pvbatch` under `xvfb-run` (`apt install xvfb`). Pass `--xvfb` to force that when `DISPLAY` is set but unusable (for example in a sandbox or over SSH).
 
 ## Use it
 
@@ -28,9 +30,13 @@ Every option: [`pgf help view`](pgf-reference.md#pgf-help-view).
 
 The GUI keeps your own ParaView palette (Edit → Settings → Color Palette); `--png` renders on `WhiteBackground` unless `--palette` names another. `--palette` lasts for that run only (in the GUI it sets the views' backgrounds); your saved ParaView palette is never changed.
 
-`pgf view` reads a case as decomposed when `processor0` has more time directories than the case root, so a large case needs no reconstruction. It creates a `<case>.foam` file in the case on first use. In plain ParaView, open `<case>.foam` with the built-in OpenFOAM reader (`paraFoam -builtin` uses it) and set its Case Type to Decomposed Case.
+`pgf view` reads a case as decomposed when `processor0` has more time directories than the case root, so a large case needs no reconstruction. It creates a `<case>.foam` file in the case on first use.
 
-Both the GUI and `--png` show the last written time unless `--time T` is given. When T is not a written time, the time at or before it is shown (the first one if T is earlier) with a `WARN` naming the nearest written times; the closing `OK` line names the time shown. Each view becomes one PNG named after it. `pgf view` also works inside `pgf shell`.
+In plain ParaView, open `<case>.foam` with the built-in OpenFOAM reader (`paraFoam -builtin` uses it) and set its Case Type to Decomposed Case.
+
+Both the GUI and `--png` show the last written time unless `--time T` is given.
+
+When T is not a written time, the time at or before it is shown (the first one if T is earlier) with a `WARN` naming the nearest written times; the closing `OK` line names the time shown. Each view becomes one PNG named after it. `pgf view` also works inside `pgf shell`.
 
 ## Compare two cases
 

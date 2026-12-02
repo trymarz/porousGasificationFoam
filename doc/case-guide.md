@@ -50,11 +50,15 @@ You can set the starting porosity in two ways; the second is for complex shapes.
 
 ### Solid thermophysical properties: skeletal density, not bulk
 
-Entries in `solidThermophysicalProperties` (`rho`, `K`, `Cp`, `Hf`) describe the **pure solid**, the material at `porosityF = 0`. Their `rho` is the skeletal density `ρ_s`: the material without its pores. The bulk density inside the bed is then `ρ_s · (1 − ε)`, which PGF reconstructs from `porosityF`. Literature often reports bulk values instead: feeding a bulk density into `rho` understates the solid by a factor of `(1 − ε)`.
+Entries in `solidThermophysicalProperties` (`rho`, `K`, `Cp`, `Hf`) describe the **pure solid**, the material at `porosityF = 0`. Their `rho` is the *skeletal density* `ρ_s`: the material without its pores. The bulk density inside the bed is then `ρ_s · (1 − ε)`, which PGF reconstructs from `porosityF`. Literature often reports bulk values instead: feeding a bulk density into `rho` understates the solid by a factor of `(1 − ε)`.
 
-`rhoApparent` is a third, separate quantity: the apparent (envelope) density of **one particle**, its mass over its own volume including internal pores. It lies below the skeletal `rho`, and it is not the bulk density of a packed bed, which also counts the gaps between particles. It is optional, except under `lambdaMode apparentVolume`, which needs it for every solid specie and stops at start-up naming any specie without it. Only the ratios between species matter there, so a consistent set matters more than the absolute values. A given value must be positive.
+`rhoApparent` is a third, separate quantity: the *apparent* (envelope) *density* of **one particle**, its mass over its own volume including internal pores. It lies below the skeletal `rho`, and it is not the bulk density of a packed bed, which also counts the gaps between particles.
 
-Material data lives in one database, `thermoData/solidThermoData`, one entry per material with its source; the file header states the basis of each value. A case includes it and maps its reaction names onto entries, e.g. `#include "${PGF_ROOT:-../../../..}/thermoData/solidThermoData"` and then `woodCoeffs { $park2010Wood; }`. pgf exports `PGF_ROOT` as the checkout, so a case copied anywhere still finds the database; the fallback after `:-` is a path relative to the including file, used when the case runs inside the checkout without pgf. Numerical fixtures may keep local values instead.
+`rhoApparent` is optional, except under `lambdaMode apparentVolume`, which needs it for every solid specie and stops at start-up naming any specie without it. Only the ratios between species matter there, so a consistent set matters more than the absolute values. A given value must be positive.
+
+Material data lives in one database, `thermoData/solidThermoData`, one entry per material with its source; the file header states the basis of each value.
+
+A case includes it and maps its reaction names onto entries, e.g. `#include "${PGF_ROOT:-../../../..}/thermoData/solidThermoData"` and then `woodCoeffs { $park2010Wood; }`. pgf exports `PGF_ROOT` as the checkout, so a case copied anywhere still finds the database; the fallback after `:-` is a path relative to the including file, used when the case runs inside the checkout without pgf. Numerical fixtures may keep local values instead.
 
 ---
 

@@ -1,10 +1,12 @@
 # Regression testing
 
-The regression tests catch changes in results that nobody intended, for example during a refactor. They run selected tutorial cases, take summary numbers from them (OpenFOAM function objects such as `volFieldValue`) and compare these with a committed baseline, within a tolerance. The framework lives in `applications/test/regression/` and needs only bash, `python3` and the OpenFOAM environment.
+The regression tests catch changes in results that nobody intended, for example during a refactor. They run selected tutorial cases, take summary numbers from them (OpenFOAM function objects such as `volFieldValue`) and compare these with a committed *baseline*, within a tolerance.
+
+The framework lives in `applications/test/regression/` and needs only bash, `python3` and the OpenFOAM environment.
 
 ## Run the tests
 
-`pgf test <tier>` builds the solver if needed, runs one tier of cases against the build of the checkout pgf runs from ([the pgf tool → Builds](pgf.md#builds)), and remembers the result. **Tiers** are groups of cases, defined in `applications/test/tiers.conf`:
+`pgf test <tier>` builds the solver if needed, runs one tier of cases against the build of the checkout pgf runs from ([the pgf tool → Builds](pgf.md#builds)), and remembers the result. *Tiers* are groups of cases, defined in `applications/test/tiers.conf`:
 
 | Tier | Driver and selection | Variant | Jobs | Cadence |
 |---|---|---|---|---|
@@ -44,7 +46,7 @@ The suite is green only if at least one case ran and every case passed. There is
 
 1. Add `system/regressionFunctions` with the metrics to extract (example: `tutorials/cases/charOnlyMoveCases/serial/system/regressionFunctions`), and `#includeIfPresent "regressionFunctions"` inside `functions { … }` at the bottom of `system/controlDict`.
 2. Add the case path (and optional tag) to `applications/test/regression/cases.list`.
-3. Capture and commit a baseline (a case without one fails the suite, so register and baseline together). `Allrun` does not run a case that has no baseline, so run a new case with `tools/runCase.sh` in a copy, then take its whole `postProcessing/`. The run reports the missing baseline as an `ERROR`, but its copy stays:
+3. Capture and commit a baseline. A case without one fails the suite, so register and baseline together. `Allrun` does not run a case that has no baseline, so run a new case with `tools/runCase.sh` in a copy, then take its whole `postProcessing/`. The run reports the missing baseline as an `ERROR`, but its copy stays:
 
 ```bash
 case=tutorials/cases/charOnlyMoveCases/serial
@@ -59,11 +61,20 @@ The baseline is only as correct as the run that made it. After an intentional mo
 applications/test/regression/tools/captureBaseline.sh $case --run-dir /scratch/r/${case//\//__}/$case [--dry-run] [--all-files]
 ```
 
-By default it copies only the reference files that fail the comparison, so files still within tolerance are not rewritten. `--all-files` copies every reference file, and `--dry-run` copies nothing. It never adds a file that is not already in `reference/`. For each file it prints the first, middle and last sample before and after. It refuses (exit 1) a run that breaks the case's invariants.
+By default it copies only the reference files that fail the comparison, so files still within tolerance are not rewritten. `--all-files` copies every reference file, and `--dry-run` copies nothing.
+
+It never adds a file that is not already in `reference/`. For each file it prints the first, middle and last sample before and after. It refuses (exit 1) a run that breaks the case's invariants.
 
 ### Case families
 
-Cases of one family share files the way they share dicts: the MicroTGA-DEM lambdaDot fixtures symlink theirs (`system/paraviewViews.py` among them) from `MicroTGA-DEM_lambdaDot_common`, and `charOnlyMoveCases`, `canonical`, `canonical/conservation` and `prescribedUsCases` keep one `paraviewViews.py` in the family directory that most of their cases link as `system/paraviewViews.py` (the regression runner's run copy follows these links too). Copy such a case with `pgf copy`, which copies the linked files instead of links that dangle outside the family. Helper scripts a family shares (`canonical/solveForE`, `canonical/solidRates/solidRates.py`, `solidBoundaryPolicy/copyBase`) are called through `${PGF_ROOT:-…}`, whose fallback is the `../` path up to the checkout root, so a copy finds them in the checkout; `pgf copy` refuses a case whose `Allrun` or `Allclean` still reaches a bare `../`.
+A *family* is a directory of cases that share files through symlinks, the way they share dicts:
+
+- The MicroTGA-DEM lambdaDot fixtures symlink theirs (`system/paraviewViews.py` among them) from `MicroTGA-DEM_lambdaDot_common`.
+- `charOnlyMoveCases`, `canonical`, `canonical/conservation` and `prescribedUsCases` keep one `paraviewViews.py` in the family directory, which most of their cases link as `system/paraviewViews.py`.
+
+The regression runner's run copy follows these links too. Copy such a case with `pgf copy`, which copies the linked files instead of links that dangle outside the family.
+
+Helper scripts a family shares (`canonical/solveForE`, `canonical/solidRates/solidRates.py`, `solidBoundaryPolicy/copyBase`) are called through `${PGF_ROOT:-…}`, whose fallback is the `../` path up to the checkout root, so a copy finds them in the checkout; `pgf copy` refuses a case whose `Allrun` or `Allclean` still reaches a bare `../`.
 
 ### Invariants
 
@@ -78,7 +89,9 @@ regressionPorosityMin      min(porosityF)         >=        0.3 1e-9  # every x 
 regressionTsMax            max(Ts)                ==        300 1e-6  # every |x - 300| <= 1e-6
 ```
 
-`<column>` is the name in the `.dat` header. `tools/checkInvariants.py` checks every row of every start time. `runCase.sh` runs it before the baseline comparison: a broken invariant is a FAIL, and an unknown function object or column is an ERROR. Invariant columns stay in the baseline too. A run that breaks one has a bug, and `captureBaseline.sh` refuses it; a recapture only rewrites them inside their tolerance, when other columns of the same file moved.
+`<column>` is the name in the `.dat` header. `tools/checkInvariants.py` checks every row of every start time. `runCase.sh` runs it before the baseline comparison: a broken invariant is a FAIL, and an unknown function object or column is an ERROR.
+
+Invariant columns stay in the baseline too. A run that breaks one has a bug, and `captureBaseline.sh` refuses it; a recapture only rewrites them inside their tolerance, when other columns of the same file moved.
 
 ### Expected failures and log checks
 
@@ -103,7 +116,8 @@ Defaults `rtol=1e-4`, `atol=1e-12`. Column names from the `volFieldValue.dat` he
 
 - Only scalar reductions are compared, not full fields; a change that cancels in every selected scalar goes undetected. Add metrics to widen coverage.
 - A passing metric is not necessarily a live one: a metric can stay flat whatever the solver does. An audit of what each metric can and cannot detect, as of late 2026, is in [a comment on #69](https://github.com/trymarz/porousGasificationFoam/issues/69#issuecomment-7281462913).
-- Results depend on MPI decomposition: rerun with the baseline's `numberOfSubdomains`. The pilot `charOnlyMoveCases/serial` is serial (1 proc) by design, so no baseline exercises the parallel path. `charOnlyMoveCases/parallel` is not a baseline because its 4-proc run hits a processor-boundary breakdown in the moving-solid immersed boundary.
+- Results depend on MPI decomposition: rerun with the baseline's `numberOfSubdomains`.
+- The pilot `charOnlyMoveCases/serial` is serial (1 proc) by design, so no baseline exercises the parallel path. `charOnlyMoveCases/parallel` is not a baseline because its 4-proc run hits a processor-boundary breakdown in the moving-solid immersed boundary.
 
 ## CI and other toolchains
 
@@ -121,12 +135,17 @@ Defaults `rtol=1e-4`, `atol=1e-12`. Column names from the `volFieldValue.dat` he
 - **Build cache.** The job computes the build key (`utilities/pgf/build.sh --print-key`), restores `pgf-builds/<key>` from the Actions cache, builds with `build.sh --isolated` (a no-op on a hit) and saves the prefix on a miss. A change to any source under the build targets, the OpenFOAM version or the compiler gives a new key; a change to cases, baselines or scripts reuses the prefix.
 - **Artifacts** (`regression-<tier>-<run id>-<attempt>`, kept 14 days): `ci-build.log`, the run's `build.log` and `driver.log`, the record `state/pgf/runs/last/<tier>.json` (CI sets `XDG_STATE_HOME` under the run root), the run's whole `state/` dir (`result.json` and every case's logs and `compare.log`), and for each failed case the `postProcessing/` and `log.*` files of its kept copy. Only regular files are collected, because the copies symlink back into the source tree.
 - **Jobs.** `--jobs` comes from `applications/test/tiers.conf`, as locally. A hosted `ubuntu-24.04` runner has 4 cores for a public repository and 2 for a private one.
-- **Not covered.** The `dem` tier is local-only. A separate job, `build-yade`, compiles the Yade variant on PRs and pushes, but runs no case: the image has no Yade, so run `./pgf test dem` before DEM-touching merges. It needs a yade built at the yade-pgf pin and refuses another before building (`PGF_YADE_OFF_PIN=1` overrides; see [build → YADE DEM coupling](build.md#yade-dem-coupling)). Parallel runs are not covered either: no case in `cases.list` runs in parallel past start-up (`startupChecks/staleDecomposition` decomposes only to check the start-up refusal).
+- **Not covered: DEM runs.** The `dem` tier is local-only. A separate job, `build-yade`, compiles the Yade variant on PRs and pushes, but runs no case: the image has no Yade, so run `./pgf test dem` before DEM-touching merges. That tier needs a yade built at the yade-pgf pin and refuses another before building (`PGF_YADE_OFF_PIN=1` overrides; see [build → YADE DEM coupling](build.md#yade-dem-coupling)).
+- **Not covered: parallel runs.** No case in `cases.list` runs in parallel past start-up (`startupChecks/staleDecomposition` decomposes only to check the start-up refusal).
 - **Baselines.** CI only compares against the committed `reference/`; it never captures one.
 
 ### Baselines on another toolchain
 
-Baselines are captured with one compiler and OpenFOAM build, and nothing guarantees another toolchain reproduces them within `rtol`. `container/pgf-toolchain.def` pins one: ESI's `opencfd/openfoam-run:2606` image (Ubuntu 26.04, system gcc and Open MPI) by digest, plus `openfoam2606-dev` from ESI's apt repository (pinned by version, at present a release candidate) and `python3`; ESI publishes no `openfoam-dev:2606` image. PGF is not built into the image; `pgf test` builds whatever tree it is given. `container/compareToolchains.sh` runs the same commit natively and in the image and prints each case's outcome on both sides:
+Baselines are captured with one compiler and OpenFOAM build, and nothing guarantees another toolchain reproduces them within `rtol`.
+
+`container/pgf-toolchain.def` pins one toolchain: ESI's `opencfd/openfoam-run:2606` image (Ubuntu 26.04, system gcc and Open MPI) by digest, plus `openfoam2606-dev` from ESI's apt repository (pinned by version, at present a release candidate) and `python3`; ESI publishes no `openfoam-dev:2606` image. PGF is not built into the image; `pgf test` builds whatever tree it is given.
+
+`container/compareToolchains.sh` runs the same commit natively and in the image and prints each case's outcome on both sides:
 
 ```bash
 apptainer build --fakeroot /scratch/pgf-toolchain.sif container/pgf-toolchain.def
