@@ -9,7 +9,7 @@ To try a case, copy it out of the checkout with `pgf copy <case>`, then run the 
 | Case | What it models |
 |---|---|
 | `gasifier/` | A fixed-bed gasifier: air flows up through a wood bed lit at its top |
-| `macroTGA_688K/`, `macroTGA_879K/` | A wood sphere heating up and pyrolysing in a furnace at 688 K or 879 K |
+| `macroTGA_*` | A wood sphere heating up and pyrolysing in a furnace at 688 K or 879 K; `_fine` on a finer mesh |
 | `microTGA/` | A small wood sample in a thermogravimetric analyser, heated at 10 K/min |
 | `flatPlate/` | Air flowing along a flat plate covered by a porous layer, cold and hot, without reactions |
 | `biomassPressureDrop/` | Gas flowing through a biomass bed at five flow rates, to give the pressure drop |
@@ -46,13 +46,10 @@ These cases are small and quick. Each one shows a single part of the solver, and
 - `tutorials/experimental/` holds two DEM cases that are kept but not tested or supported: `simple_line_case/` (a thin column of particles, pyrolysing) and `MicroTGA-DEM_Us_UsInterp/` (a long run of the MicroTGA-DEM setup). Both need a `--yade` build.
 - `tutorials/CleanAllCases.sh` runs every case's `Allclean` and stops with an error if any of them fails.
 
+---
+
 ## Case families
 
 Some cases share files with the other cases in their directory (their family), through links. Copy them with `pgf copy`, not `cp`: it copies the shared files too. How a family shares files: [regression testing → case families](regression-testing.md#case-families).
 
-## Related pages
-
-- [Case guide](case-guide.md): setting up your own case from one of these.
-- [Case reference](case-reference.md): every field and dictionary.
-- [Regression testing](regression-testing.md): the test tiers that run them.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

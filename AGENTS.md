@@ -8,7 +8,7 @@ This file may lag the codebase. Before acting on any specific claim below, sanit
 
 Also flag if the *Last verified* date below predates significant recent commits in the affected area; in that case, propose a refresh rather than acting on stale guidance.
 
-*Last verified: 2026-11-26*
+*Last verified: 2026-11-30*
 
 ## Documentation split
 
@@ -96,7 +96,7 @@ After adding, renaming or deleting sources with Bash (`git mv`, `git rm`), run `
 
 - **Before claiming a file, symbol, or flag exists, verify it.** Grep or read the file. Memory and prior conversation context are not authoritative; the current tree is.
 - **Before suggesting a change in behaviour, locate the code that implements it.** A correction based on what you *think* the code does will be wrong often enough that the cost of checking pays for itself.
-- **Before modifying a tutorial case, check whether it is listed in `applications/test/regression/cases.list` or `cases_yade.list` (a `cases.list` tag names the tier, `cases_yade.list` is the `dem` tier; `doc/regression-testing.md` → Tiers).** Numerical changes will invalidate the committed baseline. Surface this to the user before proceeding so the baseline can be regenerated intentionally.
+- **Before modifying a tutorial case, check whether it is listed in `applications/test/regression/cases.list` or `cases_yade.list` (a `cases.list` tag names the tier, `cases_yade.list` is the `dem` tier; `doc/regression-testing.md` → "Run the tests").** Numerical changes will invalidate the committed baseline. Surface this to the user before proceeding so the baseline can be regenerated intentionally.
 
 ## Plans and interactive testing
 
@@ -125,10 +125,12 @@ When you need a load-bearing fact, go to `README.md` and `doc/` rather than re-d
 | Required `0/` fields and their meaning | `doc/case-reference.md` → "Required initial fields" |
 | Practical pitfalls (true vs bulk density, JANAF substitution, radiation calibration, time-step coupling, numerics symptoms) | `doc/case-guide.md` → "Tips for preparing new simulations" |
 | Tutorial cases and what each one models | `doc/tutorials.md` (also parsed by `pgf copy --list`) |
-| Which test tier runs each case | `applications/test/regression/cases.list`, `cases_yade.list`; tiers in `doc/regression-testing.md` |
+| Which test tier runs each case | `applications/test/regression/cases.list`, `cases_yade.list`; tiers in `doc/regression-testing.md` → "Run the tests" |
 | Every `pgf` command, flag and setting | `pgf help`, or the generated `doc/pgf-reference.md` |
 | Installing OpenFOAM, PGF and YADE; checking the DEM coupling | `doc/install.md` |
 | Build store, variants, targets and dependencies, yade-pgf pin | `doc/build.md` |
+| Clean rebuild after switching OpenFOAM; removing PGF, YADE, OpenFOAM | `doc/uninstall.md` |
+| Apptainer images: packing and running (internals in `doc/build.md` → "Apptainer images") | `doc/containers.md` |
 | clangd, Serena, Doxygen | `doc/dev-tools.md` |
 | Regression framework — hook a case, capture a baseline, run comparisons | `doc/regression-testing.md` |
 | GitHub Issues workflow — plan issues, checkbox ticks, reconciliation, branch/PR linkage | "GitHub Issues Workflow" (this file) |

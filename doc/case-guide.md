@@ -2,6 +2,8 @@
 
 A PGF case is a normal OpenFOAM case plus extra files for the solid and its chemistry. This page walks through setting one up and running it, then lists what is easy to get wrong. Every key it mentions is in the [case reference](case-reference.md); the cases to start from are in [tutorials](tutorials.md).
 
+---
+
 ## Your first case
 
 Start from `tutorials/cases/canonical/pyrolysis`: one solid (`wood`), one reaction (`wood = targas`) and an 8×5×5 box of cells. It simulates 0.5 s and finishes in seconds.
@@ -17,17 +19,21 @@ Start from `tutorials/cases/canonical/pyrolysis`: one solid (`wood`), one reacti
 
 Every tutorial `Allrun` / `Allclean` changes into its own directory first, so `/path/to/case/Allrun` also works from any directory in a shell that already has the environment (`pgf shell`, or a manually sourced OpenFOAM).
 
+---
+
 ## Setting up a DEM case
 
 A DEM case couples the solid to YADE bodies: YADE moves them, and PGF sends back how each body's size changes ([the idea](theory-DEM.md#the-idea)).
 
 1. **Build.** You need a solver built with `pgf build --yade` and a YADE built from yade-pgf ([install](install.md#3-dem-coupling-optional)). `pgf doctor --yade` checks both.
 2. **Start from the template.** Copy `MicroTGA-DEM_lambdaDotApparentVolume`; its [README](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md) explains every file, what to change and what to keep. `MicroTGA-DEM_charCO2` shows how one variant differs from it.
-3. **Turn the coupling on.** `constant/yadeProperties` with `active true` ([reference](case-reference.md#constantyadeproperties)).
-4. **Choose how λ changes.** `lambdaMode` in `constant/lambdaDict` ([keys](case-reference.md#constantlambdadict), [models](theory-DEM.md)). `apparentVolume` needs `rhoApparent` for every solid specie. For `exactDifferential`, a physically defensible starting `dlambdaOverDYmi` is nearer `1e-3` [m⁴/kg], the order of magnitude for a particle losing roughly a third of its length over full conversion of ~140 kg/m³ of solid. The fixtures use values ~400× smaller, tuned to keep both terms visible at their short-run scale: do not copy them into a real case.
+3. **Turn the coupling on.** Set `active true` in `constant/yadeProperties` ([reference](case-reference.md#constantyadeproperties)).
+4. **Choose how λ changes.** Set `lambdaMode` in `constant/lambdaDict` ([keys](case-reference.md#constantlambdadict), [models](theory-DEM.md)). `apparentVolume` needs `rhoApparent` for every solid specie. For `exactDifferential`, see [starting values](#starting-values-for-exactdifferential).
 5. **Set the connected threshold.** `solidRegimes/connectedAboveSolidFraction` in `pyrolysisProperties` decides where the solid counts as connected, which also gates `lambdaDot` ([solid regimes](theory.md#solid-regimes)).
 6. **Match the time steps.** `system/controlDict` sets the run's time; the DEM script keeps pace with it. Each `lambdaMode` needs its own ratio between YADE's `O.dt` and `deltaT`: [DEM exchange → Keeping time](dem-exchange.md#keeping-time).
 7. **Decompose and run.** The case must be decomposed into as many `processor*` directories as OpenFOAM ranks. The solver always runs with `-parallel`, so even one rank needs a one-piece `processor0`; the fixtures use 2. The template's `Allrun` does this and calls `pgf dem run`; run the copy with `pgf run`, which picks the `--yade` build by itself for a case with an active `constant/yadeProperties` ([`pgf help dem`](pgf-reference.md#pgf-help-dem), [start and stop](dem-exchange.md#start-and-stop)). Run straight from a shell without a `--yade` solver or without `yade`, a DEM `Allrun` stops with exit 2 and `run this via: pgf run <case>`.
+
+---
 
 ## Tips for preparing new simulations
 
@@ -37,8 +43,8 @@ These notes cover what most often goes wrong on a first PGF case.
 
 You can set the starting porosity in two ways; the second is for complex shapes.
 
-1. **`setFields`** (with or without `setSet`): the standard OpenFOAM workflow. Specify a `setFieldsDict` that sets `porosityF` inside a cell zone to the desired void fraction and leaves the rest at `1.0`. `setFields` alone is sufficient for simple geometries. Pair with `setSet` (batch mode) for more involved selection logic. Other fields (`T`, `Ts`, solid species mass fractions, …) can be initialised the same way. For an example chain (`blockMesh` → `setSet` → `refineHexMesh` → `setFields`), see `buildCase688.sh` in `tutorials/cases/macroTGA_688K`, which its `Allrun` calls.
-2. **STL + `setFields`**: for non-trivial bed geometries, build an STL of the porous region in Salome or Blender and feed it to `setSet`/`setFields` via a `surfaceToCell` selector.
+1. **`setFields`** (with or without `setSet`), the usual OpenFOAM way. Write a `setFieldsDict` that sets `porosityF` inside a cell zone to the void fraction you want and leaves the rest at `1.0`. `setFields` alone is enough for simple shapes. Add `setSet` (batch mode) when the selection is more involved. Other fields (`T`, `Ts`, solid species mass fractions, …) can be initialised the same way. For an example chain (`blockMesh` → `setSet` → `refineHexMesh` → `setFields`), see `buildCase688.sh` in `tutorials/cases/macroTGA_688K`, which its `Allrun` calls.
+2. **STL + `setFields`**, for complex bed shapes. Build an STL of the porous region in Salome or Blender and pass it to `setSet`/`setFields` through a `surfaceToCell` selector.
 
 ### Solid thermophysical properties: skeletal density, not bulk
 
@@ -64,6 +70,10 @@ Before #201, non-stoichiometric mode divided every coefficient of a solid reacti
 
 The heterogeneous radiation coefficients (`a`, `as`, `borderAs`, `borderL`, `E`) rarely appear in literature with the right meaning. A workable approach is to tune them on a small TGA-like case so that the simulated heating rate matches an experiment, then reuse the tuned values across geometries that share the same surface chemistry and pellet morphology.
 
+### Starting values for `exactDifferential`
+
+For `exactDifferential`, a physically defensible starting `dlambdaOverDYmi` is nearer `1e-3` [m⁴/kg], the order of magnitude for a particle losing roughly a third of its length over full conversion of ~140 kg/m³ of solid. The fixtures use values ~400× smaller, tuned to keep both terms visible at their short-run scale: do not copy them into a real case.
+
 ### Time-step coupling between gas and solid chemistry
 
 Gas-phase reactions are typically orders of magnitude faster than heterogeneous solid reactions. When both are active, gas chemistry dominates the chemistry-limited time step and can make slow processes (e.g. gasification of a whole bed) very expensive.
@@ -80,10 +90,4 @@ Gas-phase reactions are typically orders of magnitude faster than heterogeneous 
 | Gas mass fractions do not sum to 1 | Missing `Ydefault` field, or a gas species without its `0/` file | Check that every gas species has a `0/` file, and that `0/Ydefault` exists |
 | Slow pressure convergence | Tight PIMPLE settings | Increase `nCorrectors`, or relax the `p` tolerance |
 
-## Related pages
-
-- [Tutorials](tutorials.md): the cases to start from.
-- [Case reference](case-reference.md): every field and dictionary, with the source that reads it.
-- [Viewing a case in ParaView](paraview.md): the case's views, comparing cases, PNGs.
-- [The pgf tool](pgf.md): settings, builds and runs.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

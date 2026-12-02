@@ -12,6 +12,8 @@
  └───────────────────────────┘               └─────────────────────────────────────┘
 ```
 
+---
+
 ## Use it
 
 You need Podman on the host (`sudo apt-get install podman` on Debian or Ubuntu; rootless, so your user needs `/etc/subuid` and `/etc/subgid` entries, which a normal account has). Then, from the checkout:
@@ -36,6 +38,8 @@ The install puts its files in these places:
 container only (gone with rm): /usr/lib/openfoam/openfoam2606, apt packages, /tmp (pgf's run root)
 ```
 
+---
+
 ## Reset
 
 These commands remove the container, the home or both, so you can start again:
@@ -50,6 +54,8 @@ Removing both leaves the host as it was, apart from Podman's downloaded image (`
 
 To skip a long step on later runs, save the container after it as an image, for example once OpenFOAM is in: `podman container commit pgf-fresh localhost/pgf-fresh:openfoam`, then `PGF_FRESH_IMAGE=localhost/pgf-fresh:openfoam container/pgf-fresh.sh create`. The image holds the system side only; the home is kept separately.
 
+---
+
 ## Limits
 
 - It tests the instructions, not the machine: the kernel, CPU count, GPU driver and display server are the host's.
@@ -57,8 +63,4 @@ To skip a long step on later runs, save the container after it as an image, for 
 - The clone comes from GitHub, so test a branch by pushing it first, then `git fetch && git switch <branch>` inside.
 - [Apptainer images](containers.md) are the other container in PGF: they run cases on a server, and start from an image that already has OpenFOAM.
 
-## Related pages
-
-- [Installing](install.md): the page this tests.
-- [Clean rebuild and uninstall](uninstall.md): removing PGF from a real machine.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

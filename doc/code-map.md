@@ -2,6 +2,8 @@
 
 This page shows where each part of the [model](theory.md) lives in the source, and the order in which the solver runs the parts in one time step. The next pages zoom in on two steps of that order: the [solid step](solid-step.md) and the [DEM exchange](dem-exchange.md).
 
+---
+
 ## Where each model lives
 
 | Model | Configured in | Implemented in |
@@ -18,10 +20,13 @@ This page shows where each part of the [model](theory.md) lives in the source, a
 | Radiation | `radiationProperties` | `radiationModels/heterogeneousRadiationModels/` |
 | DEM coupling | `lambdaDict`, `yadeProperties` | `DEM/`, `demCoupling/` |
 
-- **Paths.** Inputs are in `constant/` unless they start with `0/` or `system/`; their keys: [case reference](case-reference.md). The `*Eqn.H` files are in `porousGasificationFoam/`. Model folders are under `porousGasificationMedia/`; the solid-step ones (`solidSpeciesTransport/` to `demCoupling/` without a prefix above) are under its `pyrolysisModels/pyrolysisModel/volPyrolysis/`, where `volPyrolysis.C` runs the solid step.
+- **Paths.** Inputs are in `constant/` unless they start with `0/` or `system/`; their keys are in the [case reference](case-reference.md). The `*Eqn.H` files are in `porousGasificationFoam/`, the model folders under `porousGasificationMedia/`.
+- **Solid-step folders.** The table's folders from `solidSpeciesTransport/` to `demCoupling/` are under `porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/`, where `volPyrolysis.C` runs the solid step.
 - **Optional inputs.** `porosityProperties` (default Darcy only), `0/anisotropyK` (default identity), and `specieTransferProperties`, which is read only when `diffusionLimitedReactions` is on in `chemistryProperties`.
 - **Solid transport.** `pyrolysisProperties` → `pyrolysisCoeffs` holds the limiter and bed switches. The `div(phiSolid)` entry is in `system/fvSchemes`.
 - **DEM coupling.** Needs a `WITH_YADE` build; see [DEM coupling](theory-DEM.md).
+
+---
 
 ## Per-time-step flow
 
@@ -51,17 +56,19 @@ for each time step:
     turbulence
 ```
 
-1. **Time step** — the gas Courant and solid diffusion limits set Δt (`setMultiRegionDeltaT.H`); with local time stepping (LTS) `setRDeltaT.H` sets a local Δt instead. With `adjustTimeStep` and `solidChemistryTimeStepControl` both on, `updateChemistryTimeStep.H` also caps Δt by the last solid chemistry solve: by its smallest chemical time scale, or by less where a specie's mass fraction went below 0 or above 1.
-2. **DEM exchange** — `lambdaDotModel::updateLambdaDot()` (`DEM/lambdaDotModel.C`) gates the values to send, `pgfDemCoupler::exchange()` swaps them for the DEM body data, and `updateParticleFields()` rebuilds `Us` and `lambda` from it. PGF sends the rate `λ̇`, or the factor `r` under `apparentVolume`. Step by step: [DEM exchange](dem-exchange.md).
-3. **Radiation** — solves the radiation model and takes the solid's radiative source from it (`radiation.H`).
-4. **Solid step** — `pyrolysisZone.evolve()` (`volPyrolysis::evolveRegion()`) runs the stages in the order shown. Each stage, with the fields it reads and writes and its checks: [solid-step.md](solid-step.md).
-5. **Gas continuity** — `rhoEqn.H`.
-6. **PIMPLE loop** — `UEqn.H`, `YEqn.H`, `EEqn.H`, then `pEqn.H`, or `pcEqn.H` when `consistent` is on.
-7. **Turbulence** — `turbulence->correct()`, gated by `pimple.turbCorr()`.
+1. **Time step.** The gas Courant and solid diffusion limits set Δt (`setMultiRegionDeltaT.H`); with local time stepping (LTS) `setRDeltaT.H` sets a local Δt instead. With `adjustTimeStep` and `solidChemistryTimeStepControl` both on, `updateChemistryTimeStep.H` also caps Δt by the last solid chemistry solve: by its smallest chemical time scale, or by less where a specie's mass fraction went below 0 or above 1.
+2. **DEM exchange.** `lambdaDotModel::updateLambdaDot()` (`DEM/lambdaDotModel.C`) gates the values to send, `pgfDemCoupler::exchange()` swaps them for the DEM body data, and `updateParticleFields()` rebuilds `Us` and `lambda` from it. PGF sends the rate `λ̇`, or the factor `r` under `apparentVolume`. Step by step: [DEM exchange](dem-exchange.md).
+3. **Radiation.** `radiation.H` solves the radiation model and takes the solid's radiative source from it.
+4. **Solid step.** `pyrolysisZone.evolve()` (`volPyrolysis::evolveRegion()`) runs the stages in the order shown. Each stage, with the fields it reads and writes and its checks: [solid-step.md](solid-step.md).
+5. **Gas continuity.** `rhoEqn.H` solves it.
+6. **PIMPLE loop.** It runs `UEqn.H`, `YEqn.H`, `EEqn.H`, then `pEqn.H`, or `pcEqn.H` when `consistent` is on.
+7. **Turbulence.** `turbulence->correct()` runs when `pimple.turbCorr()` allows it.
+
+---
 
 ## Gas–solid energy terms
 
-The terms of [Gas–solid exchange → Energy](theory.md#gassolid-exchange) and where the code computes them. `GasSolidHeatExchange` and `SolidEnergy` are in `volPyrolysis/gasSolidHeatExchange/` and `volPyrolysis/solidEnergy/`; their file `Description` blocks give the formulas as implemented.
+The terms of [Gas–solid exchange → Energy](theory.md#energy) and where the code computes them. `GasSolidHeatExchange` and `SolidEnergy` are in `volPyrolysis/gasSolidHeatExchange/` and `volPyrolysis/solidEnergy/`; their file `Description` blocks give the formulas as implemented.
 
 | Term | Code |
 |---|---|
@@ -72,9 +79,4 @@ The terms of [Gas–solid exchange → Energy](theory.md#gassolid-exchange) and 
 | The solid's half of a gas product | `SolidEnergy::carrierHeatCapacity`, `SolidEnergy::storeH`, in `SolidEnergy::solveEnthalpyBalance` |
 | `S_chem` | `chemistrySh`, from the solid chemistry's `Sh()` (`volPyrolysis.C`); `solidReactionEnergyFromEnthalpy` is read in `ODESolidHeterogeneousChemistryModel` |
 
-## Related pages
-
-- [Theory](theory.md): the model these files implement.
-- [Solid step](solid-step.md): step 4, stage by stage.
-- [DEM exchange](dem-exchange.md): step 2, the exchange with YADE.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

@@ -631,7 +631,10 @@ Description:
   A yade1 image takes about 30-60 min (yade-pgf is compiled), yade0 a few
   minutes. In the image, apptainer run IMAGE COMMAND runs a pgf command
   (status, run, copy ...); anything else is a script of the case in the current
-  directory: apptainer run IMAGE ./Allrun.
+  directory: apptainer run IMAGE ./Allrun. The build context and its build.log go
+  to ${TMPDIR:-/tmp}/pgf-pack-<commit12>-<variant>, removed after a successful
+  build and kept after a failed one; set PGF_PACK_DIR to use another directory,
+  which is always kept.
 
 Options:
   --no-yade      the plain variant (no yade in the image)

@@ -2,6 +2,8 @@
 
 The regression tests catch changes in results that nobody intended, for example during a refactor. They run selected tutorial cases, take summary numbers from them (OpenFOAM function objects such as `volFieldValue`) and compare these with a committed baseline, within a tolerance. The framework lives in `applications/test/regression/` and needs only bash, `python3` and the OpenFOAM environment.
 
+---
+
 ## Run the tests
 
 `pgf test <tier>` builds the solver if needed, runs one tier of cases against the build of the checkout pgf runs from ([the pgf tool → Builds](pgf.md#builds)), and remembers the result. **Tiers** are groups of cases, defined in `applications/test/tiers.conf`:
@@ -24,6 +26,8 @@ The regression tests catch changes in results that nobody intended, for example 
 
 `pgf test --status` shows, per tier, the last outcome and whether it still matches your sources. Each run keeps its logs and failed case copies in a run directory under `$PGF_RUN_ROOT` ([run records](#run-records-and-clean-up)). Every option: [`pgf help test`](pgf-reference.md#pgf-help-test).
 
+---
+
 ## Outcomes
 
 Each case ends in one outcome, taken from its exit status; the summary and suite exit code both reflect it.
@@ -39,6 +43,8 @@ Each case ends in one outcome, taken from its exit status; the summary and suite
 A case also FAILs when a reference file is missing from its output, when it breaks an [invariant](#invariants), or when its own `Allrun` exits 1. Any exit code not in the table is an `ERROR`. Only the DEM suite has a timeout; the serial runner has none.
 
 The suite is green only if at least one case ran and every case passed. There is no skip: a case without a baseline, an empty or unreadable case list, or a `--tag`/`--case` filter matching nothing is an `ERROR` (exit 2). To skip a suite, don't invoke its driver.
+
+---
 
 ## Add a case
 
@@ -89,6 +95,8 @@ A case that checks how the solver reacts to a bad input has no baseline. In `cas
 
 A signal death is still a CRASH. Example: `tutorials/cases/charOnlyMoveCases/solidBoundaryPolicy/` copies `solidInlet_ash`, changes one boundary setting per case, and expects the matching start-up or run-time message.
 
+---
+
 ## How the comparison works
 
 `tools/compareScalars.py` matches each file under `reference/postProcessing/<funcName>/<time>/` to the fresh one in `postProcessing/` and compares row by row, column by column:
@@ -99,11 +107,15 @@ pass if  abs(a - b) <= atol + rtol * max(|a|, |b|)
 
 Defaults `rtol=1e-4`, `atol=1e-12`. Column names from the `volFieldValue.dat` header appear in failure reports.
 
+---
+
 ## Limitations
 
 - Only scalar reductions are compared, not full fields; a change that cancels in every selected scalar goes undetected. Add metrics to widen coverage.
 - A passing metric is not necessarily a live one: a metric can stay flat whatever the solver does. An audit of what each metric can and cannot detect, as of late 2026, is in [a comment on #69](https://github.com/trymarz/porousGasificationFoam/issues/69#issuecomment-7281462913).
 - Results depend on MPI decomposition: rerun with the baseline's `numberOfSubdomains`. The pilot `charOnlyMoveCases/serial` is serial (1 proc) by design, so no baseline exercises the parallel path. `charOnlyMoveCases/parallel` is not a baseline because its 4-proc run hits a processor-boundary breakdown in the moving-solid immersed boundary.
+
+---
 
 ## CI and other toolchains
 
@@ -134,6 +146,8 @@ container/compareToolchains.sh --image /scratch/pgf-toolchain.sif [--tiers "fast
 ```
 
 Each side gets its own `git archive` copy of `HEAD` under the work dir (default `$PGF_RUN_ROOT/toolchains-<time>-<pid>`), so uncommitted changes are not tested. The native side uses your `PGF_BUILD_ROOT`; the image side builds into the work dir. It exits 1 when any case fails in the image. The image has no Yade, so the `dem` tier is not covered.
+
+---
 
 ## Reference
 
@@ -199,23 +213,23 @@ applications/test/regression/Allrun.yade --list    # selection only
 tools/runDEMCase.sh tutorials/cases/MicroTGA-DEM_lambdaDotOff [--timeout S] [--run-dir D [--short-steps N]]
 ```
 
-- Needs a Yade-enabled build (`pgf build --yade`), Yade and `mpirun`. Cases are listed in `cases_yade.list`.
-- **One coupler.** The DEM cases run the `pgf` coupler (`pgfDemCoupler` ↔ `PgfCoupling` over PgfDemBridge, protocol v2, no drag). Their baselines come from the `-pgf` copies of #331, captured on v2406.
-- Each case runs from a copy under the run root (`--run-root`, default `yade-<time>-<pid>` under the same parent as the serial suite's), as in the serial suite. Passed copies are deleted, failed ones kept; `--keep-runs` keeps all, `--in-place` runs in the source tree.
-- **Run length comes from the solver's `controlDict`.** Each case's Yade script follows it (`tutorials/cases/DEM_common/foamTime.py`; see [DEM exchange → Keeping time](dem-exchange.md#keeping-time)) and sets no step count of its own: the solver's last step ends Yade. A run whose log lacks `PgfCoupling: OpenFOAM ran its last step` is a `FAIL`.
-- `--short` sets each copy's `endTime` to `YADE_SHORT_STEPS` solver steps (default 50, about 5 min per fixture on a loaded machine) and its `writeInterval` to half that. Yade follows the shortened `controlDict` by itself. `YADE_TIMEOUT` defaults to 900 s under `--short` and to 3600 s otherwise.
-- A green `--short` run shows that the coupling handshake works, that both sides exit cleanly and that output and invariants hold. It is not a numerical or physical result: it skips the baseline comparison, whose rows are full-length.
-- Invariant bounds are calibrated for the full-length run, so under `--short` a `>=` bound above 0 is checked as `> 0` and a `<=` bound below 0 as `< 0` (`checkInvariants.py --short`). The direction holds; the full-run magnitude is not checked.
-- Each case is checked for:
+- **Needs.** A Yade-enabled build (`pgf build --yade`), Yade and `mpirun`. Cases are listed in `cases_yade.list`.
+- **One coupler.** The DEM cases run the `pgf` coupler (`pgfDemCoupler` ↔ `PgfCoupling` over PgfDemBridge, protocol v2, no drag). Their baselines come from the `-pgf` copies of [#331](https://github.com/trymarz/porousGasificationFoam/issues/331), captured on v2406.
+- **Run copies.** Each case runs from a copy under the run root (`--run-root`, default `yade-<time>-<pid>` under the same parent as the serial suite's), as in the serial suite. Passed copies are deleted, failed ones kept; `--keep-runs` keeps all, `--in-place` runs in the source tree.
+- **Run length.** The run length comes from the solver's `controlDict`. Each case's Yade script follows it (`tutorials/cases/DEM_common/foamTime.py`; see [DEM exchange → Keeping time](dem-exchange.md#keeping-time)) and sets no step count of its own: the solver's last step ends Yade. A run whose log lacks `PgfCoupling: OpenFOAM ran its last step` is a `FAIL`.
+- **`--short`.** It sets each copy's `endTime` to `YADE_SHORT_STEPS` solver steps (default 50, about 5 min per fixture on a loaded machine) and its `writeInterval` to half that. Yade follows the shortened `controlDict` by itself. `YADE_TIMEOUT` defaults to 900 s under `--short` and to 3600 s otherwise.
+- **What `--short` shows.** A green `--short` run shows that the coupling handshake works, that both sides exit cleanly and that output and invariants hold. It is not a numerical or physical result: it skips the baseline comparison, whose rows are full-length.
+- **Invariants under `--short`.** Invariant bounds are calibrated for the full-length run, so under `--short` a `>=` bound above 0 is checked as `> 0` and a `<=` bound below 0 as `< 0` (`checkInvariants.py --short`). The direction holds; the full-run magnitude is not checked.
+- **Checks.** Each case is checked for:
   - `RUN FINISH`, the solver's `End` and an active coupling handshake;
   - at least two solver write times after the start;
   - a sphere VTK frame at every solver write time (frame `<iter>` at `iter * deltaT`, start and end included), and no frame off a write time except the last;
   - spring VTK output, and a positive PGF time step in `dtInfo.txt`.
 
   A case's `system/regressionInvariants` is then checked as in the serial suite, before the baseline comparison.
-- Takes the same `--list`, `--json`, `--state-dir` and `--jobs` flags, but defaults to **one** case at a time and warns if you raise it: concurrent DEM runs are unverified, and each starts its own `mpirun` of Yade and solver ranks (`pgf dem run`).
-- A run that goes silent is stopped first by the stall watchdog of `pgf dem run` (`PGF_DEM_STALL_TIMEOUT`, default 600 s) with exit 124, a `TIMEOUT`. `YADE_TIMEOUT` stays the outer bound: it kills the case by signalling only its own process group (`setsid` + `timeout --kill-after`). There is no host-wide `pkill`, which would kill unrelated solver runs.
-- Each run gets its own `TMPDIR` (`$TMPDIR/pgf-dem-XXXXXX`, removed when the case finishes). A killed `mpirun` leaves its `prterun.<host>.<pid>.<uid>` session dir behind, and in a PID namespace the next `mpirun` often gets the same pid and fails with `PMIX_ERR_EXISTS` / `prte_session_dir failed`.
+- **Flags.** It takes the same `--list`, `--json`, `--state-dir` and `--jobs` flags, but defaults to **one** case at a time and warns if you raise it: concurrent DEM runs are unverified, and each starts its own `mpirun` of Yade and solver ranks (`pgf dem run`).
+- **Watchdog.** A run that goes silent is stopped first by the stall watchdog of `pgf dem run` (`PGF_DEM_STALL_TIMEOUT`, default 600 s) with exit 124, a `TIMEOUT`. `YADE_TIMEOUT` stays the outer bound: it kills the case by signalling only its own process group (`setsid` + `timeout --kill-after`). There is no host-wide `pkill`, which would kill unrelated solver runs.
+- **TMPDIR.** Each run gets its own `TMPDIR` (`$TMPDIR/pgf-dem-XXXXXX`, removed when the case finishes). A killed `mpirun` leaves its `prterun.<host>.<pid>.<uid>` session dir behind, and in a PID namespace the next `mpirun` often gets the same pid and fails with `PMIX_ERR_EXISTS` / `prte_session_dir failed`.
 
 ### Scripts
 
@@ -272,8 +286,4 @@ Two invariants:
 - **The exit code is the contract.** JSON is another view of the same outcome, and a failed state write never changes a result.
 - **No result is never a pass.** If a runner dies before writing one, the driver builds the outcome from the wait status it observed. If a case's `result.json` disagrees with that status, the observed status wins and the mismatch is recorded (`result_mismatch`), so a stale file cannot turn a crash green.
 
-## Related pages
-
-- [Contributing](../CONTRIBUTING.md): branches, issues, PRs, where documentation goes.
-- [The pgf tool](pgf.md): settings, builds and runs.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).

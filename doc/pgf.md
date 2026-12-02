@@ -1,21 +1,21 @@
 # The pgf tool
 
-`pgf` is PGF's command-line tool. Its job is a reproducible, well-defined state across different PGF snapshots and yade versions. `pgf` builds each checkout into its own build, keyed by sources, variant, OpenFOAM and compiler versions. It runs every case and test in a clean environment with the matching build, recording which one it used.
+`pgf` is PGF's command-line tool. It makes sure you always know which PGF and which yade a case ran with, even when you work with several versions. `pgf` builds each checkout into its own build, keyed by sources, variant, OpenFOAM and compiler versions. It runs every case and test in a clean environment with the matching build, recording which one it used.
 
-`pgf` manages three separate areas:
+`pgf` manages three areas, and has a few other commands:
 
-| | Managed area | Commands (`pgf …`) |
-|---|---|---|
-| [Settings](#settings) | which OpenFOAM, yade and directories to use | `setup`, `config`, `doctor` |
-| [Builds](#builds) | a build of its own for each checkout | `build`, `builds`, `use`, `gc` |
-| [Runs](#runs) | cases and tests, run with a well defined build | `copy`, `run`, `dem`, `shell`, `view`, `test` |
-| Other | what pgf uses now; an image of a commit; the root scripts; help | `status`, [`pack`](containers.md), `tools`, `help` |
+- **[Settings](#settings):** which OpenFOAM, yade and directories to use (`setup`, `config`, `doctor`).
+- **[Builds](#builds):** a build of its own for each checkout (`build`, `builds`, `use`, `gc`).
+- **[Runs](#runs):** cases and tests, run with a known build (`copy`, `run`, `dem`, `shell`, `view`, `test`).
+- **Other:** what pgf uses now (`status`), an image of a commit ([`pack`](containers.md)), the root scripts (`tools`) and help (`help`).
 
 `pgf` works on the checkout it runs from: the one `pgf setup` put on your `PATH`, or another worktree when you call its `./pgf`. The directory you run it from does not change which checkout or build pgf uses; a path you give it, such as a case, is read from that directory. `pgf status` shows what pgf uses now: the checkout, the settings files, the build and your case copies.
 
-`pgf help` is the reference: it lists the commands and the help topics, `pgf help <command>` (or `pgf <command> --help`) explains one command, and `pgf help <topic>` one topic (`build-selection`, `run-record`, `environment`). `pgf help --all` shows every page in one go, through `less` on a terminal, so you can search it; piped, it prints plain text. The same pages are on one page as the [pgf reference](pgf-reference.md). `pgf tools` describes the scripts at the top of the checkout.
+`pgf help` is the reference. It lists the commands and the help topics. `pgf help <command>` (or `pgf <command> --help`) explains one command, and `pgf help <topic>` explains one topic (`build-selection`, `run-record`, `environment`). `pgf help --all` shows every page at once, through `less` on a terminal so you can search it; piped, it prints plain text. The same pages are on one page as the [pgf reference](pgf-reference.md). `pgf tools` describes the scripts at the top of the checkout.
 
 To set pgf up and run a first case, follow the [quick start](../README.md#quick-start).
+
+---
 
 ## Settings
 
@@ -60,6 +60,8 @@ pgf doctor --yade   # you need DEM: no yade or no coupling sources is a failure
 
 It checks OpenFOAM, the checkout's builds, yade and the DEM coupling, MPI, ParaView, and whether `pgf` is on your `PATH`. Each problem gets a `fix:` line saying what to run, and a verdict closes the output; it exits 1 if any check fails. Every check: [`pgf help doctor`](pgf-reference.md#pgf-help-doctor).
 
+---
+
 ## Builds
 
 A build is a compiled solver with its libraries, in a directory of its own under `$PGF_BUILD_ROOT` (by default `~/OpenFOAM/<user>-v2606/pgf-builds`). Its key comes from the sources, the variant (with or without DEM), OpenFOAM and the compiler, so each checkout state gets its own build, reused while the key matches and never overwritten. [Installing](install.md) covers a first build; [the build system](build.md) how builds work; [`pgf help config`](pgf-reference.md#pgf-help-config) every directory setting.
@@ -72,6 +74,8 @@ pgf gc                     # remove old builds no checkout uses
 ```
 
 By default every command uses the build of the checkout pgf runs from. To use another, say an older commit's or another worktree's, select it: `--use SEL` for one command, or `eval "$(pgf use SEL)"` for the terminal. `pgf run` refuses a build of other sources than that checkout's unless you add `--allow-stale`. Details: [`pgf help build-selection`](pgf-reference.md#pgf-help-build-selection).
+
+---
 
 ## Runs
 
@@ -97,15 +101,10 @@ pgf test <tier>                       # run a regression tier
 - **`shell`** gives you OpenFOAM and the build on `PATH`, and little else from your own environment. `pgf shell -- <command>` runs one command there. Details: [`pgf help environment`](pgf-reference.md#pgf-help-environment).
 - **`view`** opens the case in ParaView ([viewing a case](paraview.md)). **`test`** runs a regression tier ([regression testing](regression-testing.md)).
 
+---
+
 ## Output
 
 Status lines read `OK`, `WARN`, `FAIL`, `SKIP`, `INFO` (`PASS`/`FAIL` for tests). `setup`, `build`, `copy`, `run`, `test` and `pack` end with a `next:` block that suggests the command to run next. Colour is on when both stdout and stderr are a terminal: `--color=auto|always|never` (or `PGF_COLOR`) and `NO_COLOR` control it, and log files never get colour codes.
 
-## Related pages
-
-- [pgf reference](pgf-reference.md): every page of `pgf help`.
-- [Installing](install.md): OpenFOAM, PGF and YADE on a clean machine.
-- [The build system](build.md): the build store, the DEM variant, cleaning.
-- [Apptainer images](containers.md): `pgf pack`, an image of one commit for a server.
-- [Case guide](case-guide.md): setting up and running your own case.
-- [All documentation](README.md)
+All pages are listed in the [table of contents](README.md).
