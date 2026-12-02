@@ -1,0 +1,35 @@
+/* Site-only styling for the PGF docs (mkdocs.yml → extra_css).
+   GitHub ignores this file; the same pages stay readable there. */
+
+/* Book-like body text: justified, with hyphenation so that narrow
+   columns do not open wide gaps between words. Tables, code and
+   headings keep their normal left alignment. */
+.md-typeset p,
+.md-typeset li {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+.md-typeset td p,
+.md-typeset th p,
+.md-typeset td li {
+  text-align: left;
+  hyphens: manual;
+}
+
+/* Code blocks stand out from the text: a thin frame and an accent bar
+   on the left. Inline code is unchanged. */
+.md-typeset pre > code {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-left: 3px solid var(--md-primary-fg-color);
+  border-radius: 0.2rem;
+}
+
+/* Colour-coded equations in dark mode. The pages write \color{blue} and
+   friends for GitHub's light theme; on the dark background the same
+   names are too dim, so swap in lighter shades of the same colours. */
+[data-md-color-scheme="slate"] mjx-container [style*="color: blue"]   { color: #79b8ff !important; }
+[data-md-color-scheme="slate"] mjx-container [style*="color: purple"] { color: #d2a8ff !important; }
+[data-md-color-scheme="slate"] mjx-container [style*="color: red"]    { color: #ff8a80 !important; }
+[data-md-color-scheme="slate"] mjx-container [style*="color: green"]  { color: #7ee787 !important; }
+[data-md-color-scheme="slate"] mjx-container [style*="color: orange"] { color: #ffb86b !important; }
