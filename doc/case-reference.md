@@ -230,20 +230,44 @@ reactionDeltaMin             // read, but no code uses it
 
 ## `constant/heatTransferProperties`
 
-This file sets how fast heat passes between the gas and the solid. The models are `constCONV`, `cylinderCONV` and `pipeCONV`.
+### Description
+
+This file sets how fast heat passes between the gas and the solid: the volumetric coefficient `h_v` [W/m³/K] in the solid and gas energy equations ([theory → energy](theory.md#energy)). Every case needs it. There are three models:
+
+- `constCONV` takes `h_v = h · SAV` from two given constants: `h` per area of solid surface, and `SAV`, that area per volume.
+- `cylinderCONV` treats the solid as parallel cylinders and `pipeCONV` treats the pores as parallel pipes. Both compute `h` from a Nusselt number and `SAV` from the porosity, so they need only the starting radius.
+
+### Usage
 
 ```cpp
-heatTransferModel constCONV;
+heatTransferModel   constCONV;   // constCONV, cylinderCONV or pipeCONV
+
 Parameters
 {
-    h       8;        // Heat transfer coefficient [W/m²/K]
-    SAV     468;      // Specific surface area [1/m]
+    // Mandatory entries (constCONV)
+    h       8;      // Heat transfer coefficient [W/m²/K]
+    SAV     468;    // Solid surface area per volume [1/m]
+
+    // Mandatory entries (cylinderCONV)
+    // cylinderRadius  1e-3;   // Starting cylinder radius [m]
+
+    // Mandatory entries (pipeCONV)
+    // pipeRadius      1e-3;   // Starting pipe radius [m]
 }
 ```
 
-`h` is per area of solid surface, and `SAV` is that area per volume. With `constCONV`, their product is the volumetric coefficient `h_v = h · SAV` [W/m³/K] ([theory → convection](theory.md#energy)). `cylinderCONV` also needs `cylinderRadius` and `pipeCONV` needs `pipeRadius` [m] in `Parameters`.
+| Property | Description | Type | Required | Default |
+|---|---|---|---|---|
+| `heatTransferModel` | Model name | word | yes | - |
+| `h` | Coefficient [W/m²/K] | scalar | `constCONV` | - |
+| `SAV` | Area per volume [1/m] | scalar | `constCONV` | - |
+| `cylinderRadius` | Radius [m] | scalar | `cylinderCONV` | - |
+| `pipeRadius` | Radius [m] | scalar | `pipeCONV` | - |
 
-`thermophysicalModels/solid/heatTransfer/` reads this file.
+### Further information
+
+- **Tutorials:** every tutorial with this file uses `constCONV`, e.g. [`macroTGA_688K`](../tutorials/cases/macroTGA_688K/constant/heatTransferProperties).
+- **Source code:** [`thermophysicalModels/solid/heatTransfer/`](../porousGasificationMedia/thermophysicalModels/solid/heatTransfer/)
 
 ## `constant/specieTransferProperties`
 
