@@ -24,9 +24,9 @@ The body velocities, averaged per cell and smoothed over solid cells without bod
 
 The solid changes as it reacts: it shrinks as it burns out, or swells as it heats. That chemistry lives on the mesh, so only PGF knows it. The bodies learn it through one number each, a length scale λ (`State::lambda_` in YADE, starting at 1).
 
-PGF tells each body how its λ changes, in one of two ways. In the rate modes (`constant`, `exactDifferential`) it sends a rate λ̇, which YADE integrates every DEM step. Under `apparentVolume` it sends a factor `r`, which YADE applies to λ once per exchange. The DEM side uses λ to evolve the shape of its bodies. That shape change drives their motion, which comes back to PGF as `UsDEM` for the advection step of the solid transport equation.
+PGF tells each body how its λ changes, in one of two ways. In the rate modes (`constant`, `exactDifferential`) it sends a rate λ̇, which YADE integrates every DEM step. Under `apparentVolume` it sends a factor `r`, which YADE applies to λ once per exchange.
 
-What a body does with λ is up to the DEM script. YADE only stores and updates it; in the regression fixtures the spring model stretches its rest length by it ([DEM exchange](dem-exchange.md#the-fixtures-spring-model)), and in `shrinkingBedDEM` it scales each sphere's radius.
+What a body does with λ is up to the DEM script; YADE only stores and updates it. In the regression fixtures the spring model stretches its rest length by it ([DEM exchange](dem-exchange.md#the-fixtures-spring-model)), and in `shrinkingBedDEM` it scales each sphere's radius. The resulting shape change drives the bodies' motion, which comes back to PGF as `UsDEM` for the advection step of the solid transport equation.
 
 ### Consistency
 
@@ -62,7 +62,7 @@ Only chemistry changes the size: solid transport moves bodies without resizing t
 
 ## Limitations
 
-- **The YADE radius, mass and inertia do not follow λ** ([#206](https://github.com/trymarz/porousGasificationFoam/issues/206)), and λ enters no PGF equation. In YADE only the DEM script acts on `lambda_`: the fixtures' springs, or the sphere radii in `shrinkingBedDEM`. PGF reads it back only as the output field `lambda`.
+- **The YADE radius, mass and inertia do not follow λ** ([#206](https://github.com/trymarz/porousGasificationFoam/issues/206)), and λ enters no PGF equation. PGF reads it back only as the output field `lambda`.
 - **One value per cell.** Every body in a cell gets the cell's `λ̇` or `r`, whatever its own composition.
 - **Units of λ.** `lambda` and `lambdaDEM` are declared in m, and `lambdaDot` in m/s. Under `apparentVolume`, `lambdaDot` holds `r` and has no unit. In the fixtures' spring model λ starts at 1 and multiplies a rest length, so it acts as a stretch ratio.
 
