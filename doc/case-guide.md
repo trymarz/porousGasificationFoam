@@ -2,6 +2,8 @@
 
 A PGF case is a normal OpenFOAM case plus extra files for the solid and its chemistry. This page walks through setting one up and running it, then lists what is easy to get wrong. Every key it mentions is in the [case reference](case-reference.md); the cases to start from are in [tutorials](tutorials.md).
 
+---
+
 ## Your first case
 
 Start from `tutorials/cases/canonical/pyrolysis`: one solid (`wood`), one reaction (`wood = targas`) and an 8×5×5 box of cells. It simulates 0.5 s and finishes in seconds.
@@ -17,6 +19,8 @@ Start from `tutorials/cases/canonical/pyrolysis`: one solid (`wood`), one reacti
 
 Every tutorial `Allrun` / `Allclean` changes into its own directory first, so `/path/to/case/Allrun` also works from any directory in a shell that already has the environment (`pgf shell`, or a manually sourced OpenFOAM).
 
+---
+
 ## Setting up a DEM case
 
 A DEM case couples the solid to YADE bodies: YADE moves them, and PGF sends back how each body's size changes ([the idea](theory-DEM.md#the-idea)).
@@ -28,6 +32,8 @@ A DEM case couples the solid to YADE bodies: YADE moves them, and PGF sends back
 5. **Set the connected threshold.** `solidRegimes/connectedAboveSolidFraction` in `pyrolysisProperties` decides where the solid counts as connected, which also gates `lambdaDot` ([solid regimes](theory.md#solid-regimes)).
 6. **Match the time steps.** `system/controlDict` sets the run's time; the DEM script keeps pace with it. Each `lambdaMode` needs its own ratio between YADE's `O.dt` and `deltaT`: [DEM exchange → Keeping time](dem-exchange.md#keeping-time).
 7. **Decompose and run.** The case must be decomposed into as many `processor*` directories as OpenFOAM ranks. The solver always runs with `-parallel`, so even one rank needs a one-piece `processor0`; the fixtures use 2. The template's `Allrun` does this and calls `pgf dem run`; run the copy with `pgf run`, which picks the `--yade` build by itself for a case with an active `constant/yadeProperties` ([`pgf help dem`](pgf-reference.md#pgf-help-dem), [start and stop](dem-exchange.md#start-and-stop)). Run straight from a shell without a `--yade` solver or without `yade`, a DEM `Allrun` stops with exit 2 and `run this via: pgf run <case>`.
+
+---
 
 ## Tips for preparing new simulations
 

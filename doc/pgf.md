@@ -15,6 +15,8 @@
 
 To set pgf up and run a first case, follow the [quick start](../README.md#quick-start).
 
+---
+
 ## Settings
 
 Settings say which OpenFOAM and yade to use, where builds, scratch and case copies go, and, per checkout, which build to use. They live in two files of `KEY=value` lines:
@@ -58,6 +60,8 @@ pgf doctor --yade   # you need DEM: no yade or no coupling sources is a failure
 
 It checks OpenFOAM, the checkout's builds, yade and the DEM coupling, MPI, ParaView, and whether `pgf` is on your `PATH`. Each problem gets a `fix:` line saying what to run, and a verdict closes the output; it exits 1 if any check fails. Every check: [`pgf help doctor`](pgf-reference.md#pgf-help-doctor).
 
+---
+
 ## Builds
 
 A build is a compiled solver with its libraries, in a directory of its own under `$PGF_BUILD_ROOT` (by default `~/OpenFOAM/<user>-v2606/pgf-builds`). Its key comes from the sources, the variant (with or without DEM), OpenFOAM and the compiler, so each checkout state gets its own build, reused while the key matches and never overwritten. [Installing](install.md) covers a first build; [the build system](build.md) how builds work; [`pgf help config`](pgf-reference.md#pgf-help-config) every directory setting.
@@ -70,6 +74,8 @@ pgf gc                     # remove old builds no checkout uses
 ```
 
 By default every command uses the build of the checkout pgf runs from. To use another, say an older commit's or another worktree's, select it: `--use SEL` for one command, or `eval "$(pgf use SEL)"` for the terminal. `pgf run` refuses a build of other sources than that checkout's unless you add `--allow-stale`. Details: [`pgf help build-selection`](pgf-reference.md#pgf-help-build-selection).
+
+---
 
 ## Runs
 
@@ -94,6 +100,8 @@ pgf test <tier>                       # run a regression tier
 - **`dem run`** starts a coupled DEM run from the case directory: Yade and the solver in one `mpirun`. The DEM tutorials' `Allrun` scripts call it, so run them with `pgf run`. A stall watchdog stops a run that stays silent too long. Details: [`pgf help dem`](pgf-reference.md#pgf-help-dem); the coupled run itself: [DEM exchange → Start and stop](dem-exchange.md#start-and-stop).
 - **`shell`** gives you OpenFOAM and the build on `PATH`, and little else from your own environment. `pgf shell -- <command>` runs one command there. Details: [`pgf help environment`](pgf-reference.md#pgf-help-environment).
 - **`view`** opens the case in ParaView ([viewing a case](paraview.md)). **`test`** runs a regression tier ([regression testing](regression-testing.md)).
+
+---
 
 ## Output
 

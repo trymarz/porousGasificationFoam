@@ -46,6 +46,8 @@ These cases are small and quick. Each one shows a single part of the solver, and
 - `tutorials/experimental/` holds two DEM cases that are kept but not tested or supported: `simple_line_case/` (a thin column of particles, pyrolysing) and `MicroTGA-DEM_Us_UsInterp/` (a long run of the MicroTGA-DEM setup). Both need a `--yade` build.
 - `tutorials/CleanAllCases.sh` runs every case's `Allclean` and stops with an error if any of them fails.
 
+---
+
 ## Case families
 
 Some cases share files with the other cases in their directory (their family), through links. Copy them with `pgf copy`, not `cp`: it copies the shared files too. How a family shares files: [regression testing → case families](regression-testing.md#case-families).

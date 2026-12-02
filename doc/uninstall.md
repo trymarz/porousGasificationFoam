@@ -2,6 +2,8 @@
 
 This page undoes what [Installing](install.md) and `pgf` set up: first a clean rebuild that keeps PGF, then removing PGF, YADE and OpenFOAM. `pgf status` prints where your settings, builds, run records, scratch files and case copies are; the paths below are the defaults.
 
+---
+
 ## Clean rebuild
 
 PGF's in-tree build cache (`lnInclude/` and `Make/<WM_OPTIONS>/` in each library and the solver) remembers the OpenFOAM tree it was built with. After switching to another OpenFOAM, or installing it elsewhere, the next build can stop with `No rule to make target …/lnInclude/…` ([#360](https://github.com/trymarz/porousGasificationFoam/issues/360)). Clean the cache, point pgf at the OpenFOAM you use now, and build again:
@@ -13,6 +15,8 @@ pgf build                   # add --yade for the DEM variant
 ```
 
 `./Allwclean` leaves the built prefixes in the build store alone; `pgf gc` removes the ones no checkout uses ([`pgf help gc`](pgf-reference.md#pgf-help-gc)).
+
+---
 
 ## Removing PGF
 
@@ -42,6 +46,8 @@ rm -rf ~/OpenFOAM/$USER-v2606/pgf-builds
 rm -rf <checkout>           # the git clone, with its submodules
 ```
 
+---
+
 ## Removing YADE (DEM coupling)
 
 The YADE build of [DEM coupling](install.md#3-dem-coupling-optional) lives in two directories, the install prefix and the build tree:
@@ -51,6 +57,8 @@ rm -rf ~/.local/opt/yade-pgf ~/.cache/yade-pgf-build
 ```
 
 The system packages it needed stay; remove them with `apt` if nothing else uses them. If you swapped VTK packages for the build ([ParaView and Yade's VTK](install.md#paraview-and-yades-vtk)), `sudo apt-mark auto libvtk9.3` lets `apt autoremove` take the runtime library again.
+
+---
 
 ## Removing OpenFOAM
 

@@ -33,6 +33,8 @@ The banner above shows the equations PGF solves for the gas and the solid in sho
 
 PGF targets **OpenFOAM v2606** and is licensed under **GPL v3**.
 
+---
+
 ## Quick start
 
 You need OpenFOAM v2606, installed and sourceable. [doc/install.md](doc/install.md) installs it and PGF on a clean Debian or Ubuntu machine, with the optional DEM coupling; the steps below are its short form.
@@ -80,9 +82,13 @@ Each copy remembers the checkout it came from, so `pgf run` uses that checkout's
 - **DEM coupling to YADE:** build YADE from trymarz/yade-pgf at the pinned commit, then `pgf build --yade`, `pgf doctor --yade` and `pgf copy MicroTGA-DEM_lambdaDotOff`; [doc/install.md → DEM coupling](doc/install.md#3-dem-coupling-optional) has every step.
 - **Your own case:** start from the [case guide](doc/case-guide.md).
 
+---
+
 ## Documentation
 
 The [table of contents](doc/README.md) lists every page and its sections, from installing PGF to developing it.
+
+---
 
 ## Repository layout
 
@@ -103,6 +109,8 @@ Allwclean                  clean the in-tree build cache of every target; builds
 doc/                       documentation and Doxygen source
 ```
 
+---
+
 ## Older versions
 
 These earlier lines of PGF are no longer developed:
@@ -111,11 +119,15 @@ These earlier lines of PGF are no longer developed:
 - foam-extend 4.1: [pjzuk/porousGasificationFoam](https://github.com/pjzuk/porousGasificationFoam), no longer maintained.
 - OpenFOAM v2406: frozen at tag `v2406-final` and branch `maint/of2406`, with the legacy `foamYade` coupler and trymarz/Foam-Yade branch `legacy-2406`.
 
+---
+
 ## Citation
 
 If you use this solver, please cite:
 
 > Żuk, P. J., Tużnik, B., Rymarz, T., Kwiatkowski, K., Dudyński, M., Galeazzo, F. C., & Krieger Filho, G. C. (2022). OpenFOAM solver for thermal and chemical conversion in porous media. *Computer Physics Communications*, 278, 108407.
+
+---
 
 ## Contributors
 

@@ -2,6 +2,8 @@
 
 This page takes a clean Debian 13 or Ubuntu 24.04 machine to a running PGF on OpenFOAM v2606, with the optional DEM coupling to YADE. Steps 1 and 2 are all you need without DEM. To run on a server without building there, use an [Apptainer image](containers.md) instead.
 
+---
+
 ## 1. OpenFOAM v2606
 
 PGF builds on ESI's OpenFOAM v2606 (openfoam.com) and nothing else.
@@ -21,6 +23,8 @@ source /usr/lib/openfoam/openfoam2606/etc/bashrc && foamVersion   # OpenFOAM-v26
 ```
 
 **From source**, if ESI has no package for your system: follow ESI's build guide for v2606 (OpenFOAM-v2606 and ThirdParty-v2606 sources, `./Allwmake -j`). Then name its `etc/bashrc` once with `./pgf setup --foam-bashrc <OpenFOAM-v2606>/etc/bashrc` in step 2.
+
+---
 
 ## 2. PGF
 
@@ -42,6 +46,8 @@ git checkout v2606-testing-2   # a release tag; git checkout main goes back to t
 If `pgf setup` warns that `~/.local/bin is not on your PATH` (a new account: Debian and Ubuntu add it only at the next login once it exists), run `export PATH="$HOME/.local/bin:$PATH"` first.
 
 No submodule is needed without DEM. `pgf doctor` checks the whole setup ([`pgf help doctor`](pgf-reference.md#pgf-help-doctor)). Then copy and run a first tutorial, as in steps 3 and 4 of the [README quick start](../README.md#quick-start). [The pgf tool → Settings](pgf.md#settings) says what setup saves and where.
+
+---
 
 ## 3. DEM coupling (optional)
 
@@ -102,6 +108,8 @@ pgf run ~/OpenFOAM/$USER-v2606/run/main/MicroTGA-DEM_lambdaDotOff   # on main; p
 
 The run's output, kept in the case's `log.yade`, shows the solver's `DEM coupling: active` and the handshake on both sides, `pgfDemCoupler: handshake ok, protocol v2` and `PgfCoupling: handshake ok, protocol v2`; [Checking that the coupling is in](#checking-that-the-coupling-is-in) lists the other checks.
 
+---
+
 ## Checking that the coupling is in
 
 - **Build variant.** A `--yade` solver links `liblambdaDotModel` (which holds `pgfDemCoupler`). In a normal build it does not appear. The solver is on `PATH` only in pgf's environment, so run the check there:
@@ -115,6 +123,8 @@ The run's output, kept in the case's `log.yade`, shows the solver's `DEM couplin
 - **At run time.** A `WITH_YADE` solver prints `DEM coupling: active` (or `inactive (yadeProperties absent or active=false)`) at startup, from `createDEMFields.H`; a normal build prints no such line. `pgf dem run` prints `pgf dem run: N Yade + M OpenFOAM rank(s)` before its `mpirun`. The solver always runs with `-parallel`, so the case must be decomposed (into one `processor0` for one OpenFOAM rank).
 - **Handshake.** Once both sides agree, the solver prints `pgfDemCoupler: handshake ok, protocol v2, lambdaMode …, N DEM rank(s)` and YADE prints `PgfCoupling: handshake ok, protocol v2, lambdaMode …, M OpenFOAM rank(s)`; a tutorial's `Allrun` keeps both in `log.yade`. A mismatch stops the run with a message naming both versions. A DEM script without `PgfCoupling` leaves the solver waiting in the handshake; `runDEMCase.sh`'s timeout ends such a run.
 - **End.** OpenFOAM's last step ends YADE: it prints `PgfCoupling: OpenFOAM ran its last step; the DEM run ends at iter N`. A YADE run that ends first stops OpenFOAM.
+
+---
 
 ## ParaView and Yade's VTK
 
@@ -134,6 +144,8 @@ Neither YADE's Python modules nor PGF's DEM scripts import the `vtk` Python modu
 3. If you need both at once, use a Kitware ParaView binary (its own Python and VTK, no apt packages) with its `bin/` first on `PATH`, and keep `libvtk9-dev`.
 
 `pgf doctor` reports, under "ParaView", whether the ParaView on your `PATH` has Python.
+
+---
 
 ## Pitfalls
 
