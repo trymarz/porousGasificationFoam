@@ -2,8 +2,6 @@
 
 This page shows where each part of the [model](theory.md) lives in the source, and the order in which the solver runs the parts in one time step. The next pages zoom in on two steps of that order: the [solid step](solid-step.md) and the [DEM exchange](dem-exchange.md).
 
----
-
 ## Where each model lives
 
 | Model | Configured in | Implemented in |
@@ -25,8 +23,6 @@ This page shows where each part of the [model](theory.md) lives in the source, a
 - **Optional inputs.** `porosityProperties` (default Darcy only), `0/anisotropyK` (default identity), and `specieTransferProperties`, which is read only when `diffusionLimitedReactions` is on in `chemistryProperties`.
 - **Solid transport.** `pyrolysisProperties` → `pyrolysisCoeffs` holds the limiter and bed switches. The `div(phiSolid)` entry is in `system/fvSchemes`.
 - **DEM coupling.** Needs a `WITH_YADE` build; see [DEM coupling](theory-DEM.md).
-
----
 
 ## Per-time-step flow
 
@@ -64,8 +60,6 @@ for each time step:
 6. **PIMPLE loop.** It runs `UEqn.H`, `YEqn.H`, `EEqn.H`, then `pEqn.H`, or `pcEqn.H` when `consistent` is on.
 7. **Turbulence.** `turbulence->correct()` runs when `pimple.turbCorr()` allows it.
 
----
-
 ## Gas–solid energy terms
 
 The terms of [Gas–solid exchange → Energy](theory.md#energy) and where the code computes them. `GasSolidHeatExchange` and `SolidEnergy` are in `volPyrolysis/gasSolidHeatExchange/` and `volPyrolysis/solidEnergy/`; their file `Description` blocks give the formulas as implemented.
@@ -79,4 +73,4 @@ The terms of [Gas–solid exchange → Energy](theory.md#energy) and where the c
 | The solid's half of a gas product | `SolidEnergy::carrierHeatCapacity`, `SolidEnergy::storeH`, in `SolidEnergy::solveEnthalpyBalance` |
 | `S_chem` | `chemistrySh`, from the solid chemistry's `Sh()` (`volPyrolysis.C`); `solidReactionEnergyFromEnthalpy` is read in `ODESolidHeterogeneousChemistryModel` |
 
-All pages are listed in the [table of contents](README.md).
+[← Back to the table of contents](README.md)

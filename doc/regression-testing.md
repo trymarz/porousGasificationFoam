@@ -2,8 +2,6 @@
 
 The regression tests catch changes in results that nobody intended, for example during a refactor. They run selected tutorial cases, take summary numbers from them (OpenFOAM function objects such as `volFieldValue`) and compare these with a committed baseline, within a tolerance. The framework lives in `applications/test/regression/` and needs only bash, `python3` and the OpenFOAM environment.
 
----
-
 ## Run the tests
 
 `pgf test <tier>` builds the solver if needed, runs one tier of cases against the build of the checkout pgf runs from ([the pgf tool → Builds](pgf.md#builds)), and remembers the result. **Tiers** are groups of cases, defined in `applications/test/tiers.conf`:
@@ -26,8 +24,6 @@ The regression tests catch changes in results that nobody intended, for example 
 
 `pgf test --status` shows, per tier, the last outcome and whether it still matches your sources. Each run keeps its logs and failed case copies in a run directory under `$PGF_RUN_ROOT` ([run records](#run-records-and-clean-up)). Every option: [`pgf help test`](pgf-reference.md#pgf-help-test).
 
----
-
 ## Outcomes
 
 Each case ends in one outcome, taken from its exit status; the summary and suite exit code both reflect it.
@@ -43,8 +39,6 @@ Each case ends in one outcome, taken from its exit status; the summary and suite
 A case also FAILs when a reference file is missing from its output, when it breaks an [invariant](#invariants), or when its own `Allrun` exits 1. Any exit code not in the table is an `ERROR`. Only the DEM suite has a timeout; the serial runner has none.
 
 The suite is green only if at least one case ran and every case passed. There is no skip: a case without a baseline, an empty or unreadable case list, or a `--tag`/`--case` filter matching nothing is an `ERROR` (exit 2). To skip a suite, don't invoke its driver.
-
----
 
 ## Add a case
 
@@ -95,8 +89,6 @@ A case that checks how the solver reacts to a bad input has no baseline. In `cas
 
 A signal death is still a CRASH. Example: `tutorials/cases/charOnlyMoveCases/solidBoundaryPolicy/` copies `solidInlet_ash`, changes one boundary setting per case, and expects the matching start-up or run-time message.
 
----
-
 ## How the comparison works
 
 `tools/compareScalars.py` matches each file under `reference/postProcessing/<funcName>/<time>/` to the fresh one in `postProcessing/` and compares row by row, column by column:
@@ -107,15 +99,11 @@ pass if  abs(a - b) <= atol + rtol * max(|a|, |b|)
 
 Defaults `rtol=1e-4`, `atol=1e-12`. Column names from the `volFieldValue.dat` header appear in failure reports.
 
----
-
 ## Limitations
 
 - Only scalar reductions are compared, not full fields; a change that cancels in every selected scalar goes undetected. Add metrics to widen coverage.
 - A passing metric is not necessarily a live one: a metric can stay flat whatever the solver does. An audit of what each metric can and cannot detect, as of late 2026, is in [a comment on #69](https://github.com/trymarz/porousGasificationFoam/issues/69#issuecomment-7281462913).
 - Results depend on MPI decomposition: rerun with the baseline's `numberOfSubdomains`. The pilot `charOnlyMoveCases/serial` is serial (1 proc) by design, so no baseline exercises the parallel path. `charOnlyMoveCases/parallel` is not a baseline because its 4-proc run hits a processor-boundary breakdown in the moving-solid immersed boundary.
-
----
 
 ## CI and other toolchains
 
@@ -146,8 +134,6 @@ container/compareToolchains.sh --image /scratch/pgf-toolchain.sif [--tiers "fast
 ```
 
 Each side gets its own `git archive` copy of `HEAD` under the work dir (default `$PGF_RUN_ROOT/toolchains-<time>-<pid>`), so uncommitted changes are not tested. The native side uses your `PGF_BUILD_ROOT`; the image side builds into the work dir. It exits 1 when any case fails in the image. The image has no Yade, so the `dem` tier is not covered.
-
----
 
 ## Reference
 
@@ -286,4 +272,4 @@ Two invariants:
 - **The exit code is the contract.** JSON is another view of the same outcome, and a failed state write never changes a result.
 - **No result is never a pass.** If a runner dies before writing one, the driver builds the outcome from the wait status it observed. If a case's `result.json` disagrees with that status, the observed status wins and the mismatch is recorded (`result_mismatch`), so a stale file cannot turn a crash green.
 
-All pages are listed in the [table of contents](README.md).
+[← Back to the table of contents](README.md)

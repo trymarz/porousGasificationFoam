@@ -2,8 +2,6 @@
 
 PGF can run coupled to YADE, a discrete-element (DEM) code that moves individual bodies. The DEM bodies tell PGF how the solid moves; PGF tells the bodies how their solid changes. The two sides take turns, exchanging data once per PGF time step.
 
----
-
 ## The idea
 
 Mass, porosity and chemistry stay on the mesh. This is not the usual CFD–DEM picture, where particles set the porosity and the gas drags them.
@@ -36,8 +34,6 @@ What a body does with λ is up to the DEM script; YADE only stores and updates i
 
 **Left out on purpose.** The gas puts no drag or torque on the bodies, and λ changes nothing else in YADE ([Limitations](#limitations)).
 
----
-
 ## Body size models
 
 `lambdaMode` in `constant/lambdaDict` chooses what a body's λ follows:
@@ -64,12 +60,10 @@ $$
 
 Only chemistry changes the size: solid transport moves bodies without resizing them. Every body in a cell gets the same `r`.
 
----
-
 ## Limitations
 
 - **The YADE radius, mass and inertia do not follow λ** ([#206](https://github.com/trymarz/porousGasificationFoam/issues/206)), and λ enters no PGF equation. PGF reads it back only as the output field `lambda`.
 - **One value per cell.** Every body in a cell gets the cell's `λ̇` or `r`, whatever its own composition.
 - **Units of λ.** `lambda` and `lambdaDEM` are declared in m, and `lambdaDot` in m/s. Under `apparentVolume`, `lambdaDot` holds `r` and has no unit. In the fixtures' spring model λ starts at 1 and multiplies a rest length, so it acts as a stretch ratio.
 
-All pages are listed in the [table of contents](README.md).
+[← Back to the table of contents](README.md)

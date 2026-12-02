@@ -10,14 +10,16 @@
 [![OpenFOAM](https://img.shields.io/badge/OpenFOAM-v2606-green)](https://www.openfoam.com)
 [![Paper](https://img.shields.io/badge/CPC-10.1016%2Fj.cpc.2022.108407-orange)](https://doi.org/10.1016/j.cpc.2022.108407)
 
-Arbitrary chemistry · Dynamic porosity and permeability · Interphase heat and mass exchange<br>
+Arbitrary chemistry · Dynamic porosity · Interphase heat and mass exchange<br>
 Local thermal non-equilibrium · Compressible species transport · Generalized source terms
 
 </div>
 
-*porousGasificationFoam* (PGF) is an OpenFOAM solver for **thermochemical conversion in porous media**. A solid phase, represented as a porosity field, is coupled to a gas flowing through the void space. The phases exchange mass through reactions, momentum through drag, and energy through interphase heat transfer; the porosity sets each phase's share of a cell. All chemistry — gas-phase, heterogeneous (gas–solid), and solid decomposition — is defined per case. With no reactions defined, both phases stay inert. The solid can be stationary or move under gravity and other external forces, shrink, or disappear entirely as conversion proceeds.
+*porousGasificationFoam* (PGF) is an OpenFOAM solver for **thermochemical conversion in porous media**. Each cell holds gas and solid; the porosity field sets each phase's share of the cell, and the gas flows through the void space.
 
-The continuum transport equations are solved with the Finite Volume Method (OpenFOAM). An optional coupling to the Discrete Element Method (DEM) solver, YADE, provides PGF with a velocity field for the solid momentum equation. Solid material properties, the initial porosity distribution, reaction kinetics and many other parameters are user inputs, so the solver is geometry- and chemistry-agnostic.
+The two phases exchange mass and energy. Solid reactions turn solid and gas reactants into solid and gas products, and release or absorb heat; the phases also exchange heat by convection, and radiation reaches both. Momentum goes one way only: the solid slows the gas through the Darcy–Forchheimer resistance, but the gas does not push the solid. All chemistry (gas-phase, gas–solid and solid decomposition) is defined per case; with no reactions defined, no mass passes between the phases. The solid can be stationary or move with a velocity you prescribe, and it can be consumed until none is left in a cell.
+
+The equations are solved with the Finite Volume Method (OpenFOAM). PGF solves no equation for the solid velocity: it is read from `0/Us`, or, with the optional coupling to the Discrete Element Method (DEM) solver YADE, taken from the bodies YADE moves. In return PGF tells each DEM body how its length scale changes as the solid reacts. Solid material properties, the initial porosity distribution, reaction kinetics and many other parameters are user inputs, so the solver is geometry- and chemistry-agnostic.
 
 Example application areas:
 
@@ -33,21 +35,21 @@ The banner above shows the equations PGF solves for the gas and the solid in sho
 
 PGF targets **OpenFOAM v2606** and is licensed under **GPL v3**.
 
----
-
 ## Quick start
 
-You need OpenFOAM v2606, installed and sourceable. [doc/install.md](doc/install.md) installs it and PGF on a clean Debian or Ubuntu machine, with the optional DEM coupling; the steps below are its short form.
+You need OpenFOAM v2606, installed and sourceable. To install it and PGF on a clean Debian or Ubuntu machine, with the optional DEM coupling, follow [doc/install.md](doc/install.md); the steps below are its short form.
 
 PGF comes with `pgf`, a command-line tool that finds OpenFOAM, builds the solver, runs and views cases and runs the tests, each in a clean OpenFOAM environment. `pgf help` lists its commands; [doc/pgf.md](doc/pgf.md) covers it in full.
 
-**1. Set up pgf.** In the directory where you cloned PGF, run:
+**1. Get PGF and set up pgf.**
 
 ```bash
+git clone https://github.com/trymarz/porousGasificationFoam.git
+cd porousGasificationFoam
 ./pgf setup --yes
 ```
 
-It looks for your OpenFOAM installation (and yade, needed only for the optional DEM coupling), saves where they are in `~/.config/pgf/env.conf`, and puts `pgf` on your `PATH` with Tab completion. `--yes` takes what it finds without asking. From now on `pgf` works in any directory.
+`pgf setup` looks for your OpenFOAM installation (and yade, needed only for the optional DEM coupling), saves where they are in `~/.config/pgf/env.conf`, and links `~/.local/bin/pgf` to this checkout's `pgf`, with Tab completion. `--yes` takes what it finds without asking. From now on `pgf` works in any directory.
 
 **2. Build the solver.**
 
@@ -55,7 +57,7 @@ It looks for your OpenFOAM installation (and yade, needed only for the optional 
 pgf build
 ```
 
-It builds the libraries and the solver into a build of their own: about 1.5 min the first time, and reused as long as the sources don't change. `./Allwmake` does the same.
+`pgf build` builds the libraries and the solver into a build of their own: about 1.5 min the first time, and reused as long as the sources don't change. `./Allwmake` is the same (a wrapper around `pgf build`).
 
 **3. Copy a tutorial** out of the repository:
 
@@ -73,17 +75,13 @@ pgf view .
 
 `pgf run` copies `0.orig` to `0`, runs `blockMesh`, `setFields` and the solver, and records the run; `pgf view` opens the results in ParaView.
 
-Each copy remembers the checkout it came from, so `pgf run` uses that checkout's build. Run such copies, not the cases in `tutorials/`. To rerun a case, clean it first with `pgf run . Allclean`. `pgf status` lists your copies and settings.
+Run such copies, not the cases in `tutorials/`. A copy records the checkout it came from, and `pgf run` uses the build of that checkout's current sources, whichever checkout `pgf` on your `PATH` points to. If you edited those sources since the last build, `pgf run` stops and says so; `pgf run --build .` builds first. To rerun a case, clean it first with `pgf run . Allclean`. `pgf status` lists your copies and settings.
 
-**Next steps:** more tutorials, a full gasifier, DEM coupling and your own case are in [where to start](doc/README.md#where-to-start).
+**Next steps.** The [where to start](doc/README.md#where-to-start) list points you to more tutorials, a full gasifier, the DEM coupling and setting up your own case.
 
----
+## Table of contents
 
-## Documentation
-
-The [table of contents](doc/README.md) lists every page and its sections, from installing PGF to developing it.
-
----
+All the documentation, from installing PGF to developing it, is in the [table of contents](doc/README.md).
 
 ## About the project
 

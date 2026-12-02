@@ -6,8 +6,6 @@ Each file's section is laid out as in the OpenFOAM user guide. **Description** s
 
 The [case guide](case-guide.md) shows how to put a case together, and [theory](theory.md) explains what the quantities mean physically.
 
----
-
 ## Required initial fields
 
 A case needs these fields in `0/` (`0.orig/` in the tutorials).
@@ -46,8 +44,6 @@ A case with radiation also needs `G`. For a DEM case, start from the template ca
 
 - **Source code:** [`porousGasificationFoam/createFields.H`](../porousGasificationFoam/createFields.H) and the models that own each field read these fields.
 
----
-
 ## Solid boundary conditions
 
 Solid crossing a patch carries mass (`Ym`, from the `Y<solidName>` boundary conditions) and enthalpy (`solidH`, from the `Ts` boundary condition). A patch therefore either **declares** the solid state or **inherits** it from the face cell:
@@ -73,8 +69,6 @@ When solid does cross a patch it should not, `solidBoundaryPolicy` in [`pyrolysi
 #### Further information
 
 - **Source code:** [`pyrolysisModels/pyrolysisModel/volPyrolysis/solidDiagnostics/`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/solidDiagnostics/) checks these at start-up and during the run.
-
----
 
 ## `constant/solidThermophysicalProperties`
 
@@ -142,8 +136,6 @@ ashCoeffs { ... }
 
 - **Tutorials:** [`canonical/pyrolysis`](../tutorials/cases/canonical/pyrolysis/constant/solidThermophysicalProperties).
 - **Source code:** [`thermophysicalModels/HGSSolidThermo/`](../porousGasificationMedia/thermophysicalModels/HGSSolidThermo/) reads the component list; [`thermophysicalModels/solid/`](../porousGasificationMedia/thermophysicalModels/solid/) reads each component's keys.
-
----
 
 ## `constant/chemistryProperties`
 
@@ -233,8 +225,6 @@ Old keys: `chemistrySolver` is an older name for `solver`. `gasChemistryTimeStep
 - **Tutorials:** [`canonical/pyrolysis`](../tutorials/cases/canonical/pyrolysis/constant/chemistryProperties), which takes `species` from an included [`constant/reactions`](../tutorials/cases/canonical/pyrolysis/constant/reactions).
 - **Source code:** [`thermophysicalModels/porousSolidChemistryModel/`](../porousGasificationMedia/thermophysicalModels/porousSolidChemistryModel/); the reactions in [`thermophysicalModels/solid/reaction/`](../porousGasificationMedia/thermophysicalModels/solid/reaction/); the time-step key in [`readChemistryTimeControls.H`](../porousGasificationFoam/readChemistryTimeControls.H).
 
----
-
 ## `constant/pyrolysisProperties`
 
 #### Description
@@ -317,8 +307,6 @@ Old keys: `equilibrium` still works as `frozenTemperature` but prints a warning.
 - **Tutorials:** [`canonical/pyrolysis`](../tutorials/cases/canonical/pyrolysis/constant/pyrolysisProperties).
 - **Source code:** [`pyrolysisModels/pyrolysisModel/`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/); `solidRegimes` in [`volPyrolysis/solidState/solidState.C`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/solidState/solidState.C), and with DEM in [`DEM/connectedBelowPorosity.H`](../porousGasificationMedia/DEM/connectedBelowPorosity.H).
 
----
-
 ## `constant/heatTransferProperties`
 
 #### Description
@@ -359,8 +347,6 @@ Parameters
 
 - **Tutorials:** every tutorial with this file uses `constCONV`, e.g. [`macroTGA_688K`](../tutorials/cases/macroTGA_688K/constant/heatTransferProperties).
 - **Source code:** [`thermophysicalModels/solid/heatTransfer/`](../porousGasificationMedia/thermophysicalModels/solid/heatTransfer/)
-
----
 
 ## `constant/specieTransferProperties`
 
@@ -403,8 +389,6 @@ Parameters
 - **Tutorials:** [`solidAdvection`](../tutorials/cases/solidAdvection/constant/specieTransferProperties) uses `constST` with `diffusionLimitedReactions true`. No tutorial uses `cylinderST` or `pipeST`.
 - **Source code:** [`thermophysicalModels/solid/specieTransfer/`](../porousGasificationMedia/thermophysicalModels/solid/specieTransfer/)
 
----
-
 ## `constant/porosityProperties` (optional)
 
 #### Description
@@ -425,8 +409,6 @@ forchheimerCoeff 3.21e6;
 
 - **Tutorials:** [`biomassPressureDrop/p04`](../tutorials/cases/biomassPressureDrop/p04/constant/porosityProperties).
 - **Source code:** [`fieldPorosityModel/fieldPorosityModel.C`](../porousGasificationMedia/fieldPorosityModel/fieldPorosityModel.C)
-
----
 
 ## `constant/radiationProperties`
 
@@ -487,8 +469,6 @@ C               C     [ 0  0 0 0 0 0 0 ] 1;
 - **Tutorials:** [`canonical/radiation`](../tutorials/cases/canonical/radiation/constant/radiationProperties) (P1) and [`canonical/meanTemp`](../tutorials/cases/canonical/meanTemp/constant/radiationProperties) (MeanTemp). Most other tutorials use `none`.
 - **Source code:** [`radiationModels/heterogeneousRadiationModels/`](../porousGasificationMedia/radiationModels/heterogeneousRadiationModels/) and, for the coefficients, [`radiationModels/heterogeneousAbsorptionEmissionModels/`](../porousGasificationMedia/radiationModels/heterogeneousAbsorptionEmissionModels/)
 
----
-
 ## `system/` files: key settings
 
 A PGF case uses the usual OpenFOAM `system/` files. These settings matter most:
@@ -528,8 +508,6 @@ maxDi           5000;       // Diffusion number limit (solid); required
 - **Tutorials:** [`canonical/pyrolysis/system`](../tutorials/cases/canonical/pyrolysis/system/).
 - **Source code:** [`volPyrolysis/volPyrolysis.C`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/volPyrolysis.C) reads `maxDi` and `nNonOrthogonalCorrectors`.
 
----
-
 ## `constant/yadeProperties`
 
 #### Description
@@ -552,8 +530,6 @@ coupler         pgf;
 
 - **Tutorials:** [`MicroTGA-DEM_lambdaDotApparentVolume`](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/constant/yadeProperties), and the other DEM cases in [tutorials](tutorials.md).
 - **Source code:** [`porousGasificationFoam/createDEMFields.H`](../porousGasificationFoam/createDEMFields.H) and [`volPyrolysis/demCoupling/demCoupling.C`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/demCoupling/demCoupling.C)
-
----
 
 ## `constant/lambdaDict`
 
@@ -637,4 +613,4 @@ The mode keys are read only under their own `lambdaMode`. Where the solid counts
 - **Tutorials:** [`MicroTGA-DEM_lambdaDotApparentVolume`](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/constant/lambdaDict); the other `MicroTGA-DEM_*` cases use `exactDifferential`.
 - **Source code:** [`DEM/lambdaDotModel.C`](../porousGasificationMedia/DEM/lambdaDotModel.C) (the mode and the smoothing switches), [`DEM/lambdaDotModels/`](../porousGasificationMedia/DEM/lambdaDotModels/) (the mode keys), [`DEM/interpolationModels/`](../porousGasificationMedia/DEM/interpolationModels/) (the smoothing keys), [`porousGasificationFoam/createYadeCoupling.H`](../porousGasificationFoam/createYadeCoupling.H) and [`volPyrolysis/demCoupling/`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/demCoupling/)
 
-All pages are listed in the [table of contents](README.md).
+[← Back to the table of contents](README.md)

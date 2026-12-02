@@ -2,8 +2,6 @@
 
 `pgf view` opens a case in ParaView with its views already set up. It can also save the same views as PNG images, without a screen. The case says which views it wants in `system/paraviewViews.py`.
 
----
-
 ## Requirements
 
 `pgf view` needs a ParaView with Python, and `xvfb` for PNGs without a screen.
@@ -12,8 +10,6 @@
 - On Debian, `python3-paraview` conflicts with `python3-vtk9`, which `libvtk9-dev` depends on, so installing it removes the VTK headers that building Yade needs. Running Yade does not need them. Ubuntu 26.04 has no such conflict. See [Installing → ParaView and Yade's VTK](install.md#paraview-and-yades-vtk).
 - `pgfView` runs the `paraview`, `pvbatch` and `xvfb-run` it finds on your `PATH` (not pgf's clean environment). To use another ParaView, such as a Kitware binary, put its `bin/` first on `PATH`.
 - Headless `--png`: Debian's ParaView renders through X only (no EGL or OSMesa), so without a display `pgfView` runs `pvbatch` under `xvfb-run` (`apt install xvfb`). Pass `--xvfb` to force that when `DISPLAY` is set but unusable (for example in a sandbox or over SSH).
-
----
 
 ## Use it
 
@@ -36,8 +32,6 @@ The GUI keeps your own ParaView palette (Edit → Settings → Color Palette); `
 
 Both the GUI and `--png` show the last written time unless `--time T` is given. When T is not a written time, the time at or before it is shown (the first one if T is earlier) with a `WARN` naming the nearest written times; the closing `OK` line names the time shown. Each view becomes one PNG named after it. `pgf view` also works inside `pgf shell`.
 
----
-
 ## Compare two cases
 
 ```bash
@@ -56,8 +50,6 @@ pgf view $a --compare ~/OpenFOAM/$USER-v2606/run/main/canonical/pyrolysisE   # G
 
 The time is the last one both cases have, unless `--time` is given (as above, a T neither case wrote warns). With `--png` each view is one PNG with its panes side by side, each `--size` large; the GUI opens one layout tab per view.
 
----
-
 ## A case on a remote server
 
 To look at a case that runs on a server, copy it to your machine with `rsync` and open the copy with `pgf view`. A decomposed case needs no `reconstructPar` first.
@@ -72,8 +64,6 @@ pgf view ~/OpenFOAM/$USER-v2606/run/remote/server/CASE
 - Write the server path in full, with `user@`. A relative path starts in the home directory of the user SSH logs in as.
 - Keep the copy outside the checkout, as for any case.
 - `--delete` removes from the copy what was removed on the server. The excludes skip the solver logs and keep your local `.foam` file and PNGs.
-
----
 
 ## The views
 
@@ -95,8 +85,6 @@ Views take these options:
 
 YADE names sphere frames by iteration. `pgfView` writes `spheres/vtk-spheres_.series` that times frame `<iter>` at `iter * deltaT` (from `system/controlDict`), so spheres and mesh share the time bar.
 
----
-
 ## Add views to a case
 
 Create `system/paraviewViews.py` with a `views` list; each entry is a view name or `(name, options)`:
@@ -115,4 +103,4 @@ A family of cases shares one `paraviewViews.py`, linked into each case's `system
 
 The tool is `applications/utilities/paraview/pgfView`, and the library `pgfViews.py` next to it builds the views. To add a new kind of view, write a function `(case, opts) -> [(title, view), ...]` in `pgfViews.py` and add it to `VIEWS`. `--compare` calls it once per case, so it works there too; pass `opts` on to `_color` so the second case grows the first one's colour range.
 
-All pages are listed in the [table of contents](README.md).
+[← Back to the table of contents](README.md)

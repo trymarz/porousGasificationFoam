@@ -2,8 +2,6 @@
 
 This page helps you change PGF's code: it explains what a build is, how to edit and rebuild, the DEM variant, and cleaning. There is one way to build: `pgf build` (or `./Allwmake`, which runs it) compiles PGF into a prefix of its own. To install PGF and YADE on a machine, see [Installing](install.md); for the tool around the build (settings, choosing a build, running cases), see [the pgf tool](pgf.md).
 
----
-
 ## How a build works
 
 pgf decides *what* to build and *where* it goes; OpenFOAM's own `wmake` does the compiling:
@@ -20,8 +18,6 @@ pgf decides *what* to build and *where* it goes; OpenFOAM's own `wmake` does the
 
 `utilities/pgf/build.sh` is the engine behind step 4, not a second way in: called directly, it exits with `needs --isolated or --prefix DIR` and names the `pgf build` command to run instead.
 
----
-
 ## Where things land
 
 | What | Where |
@@ -31,17 +27,13 @@ pgf decides *what* to build and *where* it goes; OpenFOAM's own `wmake` does the
 | Libraries, executables | `$PGF_BUILD_ROOT/<build key>/lib`, `…/bin` (the prefix; `pgf build --print-prefix` names it) |
 | wmake's output | `<prefix>/build.log`; `pgf build -v` streams it instead |
 
-[`pgf help build-selection`](pgf-reference.md#pgf-help-build-selection) and [`pgf help config`](pgf-reference.md#pgf-help-config) explain the build key, the build store `PGF_BUILD_ROOT` and how a command picks its build. A prefix is complete once its `.pgf-build.json`, written last, exists; that record's fields, the per-key lock and the registry of checkouts are in `utilities/pgf/build.sh` and `utilities/pgf/registry.py`. OpenFOAM v2606 embeds no RPATH, so a prefix works anywhere as long as its `lib/` is on `LD_LIBRARY_PATH`. Nothing goes into OpenFOAM's own user output folders (`$FOAM_USER_LIBBIN`, `$FOAM_USER_APPBIN`).
-
----
+[`pgf help build-selection`](pgf-reference.md#pgf-help-build-selection) and [`pgf help config`](pgf-reference.md#pgf-help-config) explain the build key, the build store `PGF_BUILD_ROOT` and how a command picks its build. A prefix is complete once its `.pgf-build.json`, written last, exists; a DEM build records `"variant": "yade1"` there, a normal one `"yade0"`. That record's fields, the per-key lock and the registry of checkouts are in `utilities/pgf/build.sh` and `utilities/pgf/registry.py`. OpenFOAM v2606 embeds no RPATH, so a prefix works anywhere as long as its `lib/` is on `LD_LIBRARY_PATH`. Nothing goes into OpenFOAM's own user output folders (`$FOAM_USER_LIBBIN`, `$FOAM_USER_APPBIN`).
 
 ## Editing and rebuilding
 
 After editing the sources, run `pgf build` again. The new sources have a new key, so the build goes into a new prefix and recompiles only what wmake finds changed; an unchanged tree is a cache hit and returns at once. The previous prefix stays as it was for whatever still uses it; `pgf gc` removes old ones.
 
 Do not run `wmake` yourself inside `pgf shell`: there the user output directories point at the active build's prefix, so a `wmake` would overwrite a build that its key says came from other sources. `pgf shell` refuses it with `pgf: refusing wmake: it would install into the cached build <key>.` and a pointer to `pgf build`. (OpenFOAM's own `wmake` for coded functions, under a case's `dynamicCode/`, is not affected.)
-
----
 
 ## Switching variants
 
@@ -52,8 +44,6 @@ INFO switching to the DEM variant: cleaned the normal objects of pyrolysisModels
 ```
 
 So `pgf build`, `pgf build --yade`, `pgf build` works with no clean in between. When the wanted prefix already exists, `pgf build` reuses it and leaves the objects alone.
-
----
 
 ## YADE DEM coupling
 
@@ -89,8 +79,6 @@ When the pin moves, rebuild YADE. PGF's `--yade` build does not depend on the pi
 
 With `--yade`, `pgf` defaults `YADE_TRUNK` to `submodules/yade-pgf`; set it (or `pgf setup --yade-trunk DIR`) to use another checkout.
 
----
-
 ## Cleaning
 
 `./Allwclean` cleans this checkout's in-tree cache: `lnInclude/` and `Make/<WM_OPTIONS>/` of every target, through `wclean`. Built prefixes are not touched; `pgf gc` removes those. Switching variants does not need it.
@@ -98,8 +86,6 @@ With `--yade`, `pgf` defaults `YADE_TRUNK` to `submodules/yade-pgf`; set it (or 
 `wmake` does not prune a symlink in `lnInclude/` whose source you deleted or renamed. It dangles, so an include of it fails loudly instead of picking up stale content. Run `./Allwclean` after renaming or deleting headers.
 
 The cache also records the headers of the OpenFOAM tree it was built against. After a change of OpenFOAM tree (another version, a reinstall), `make` can stop with `No rule to make target '…/lnInclude/….H'`. `pgf build` and `pgf doctor` then name the stale targets; run `pgf build clean`, then `pgf build`. pgf does not clean on its own.
-
----
 
 ## Choosing targets
 
@@ -122,8 +108,6 @@ pgf build --all --no-DEM                       # everything except DEM
 | pyrolysisModels | library | thermophysicalModels; DEM with `--yade` |
 | porousGasificationFoam | executable | all libraries (DEM with `--yade`) |
 
----
-
 ## Apptainer images
 
 `pgf pack` turns one PGF commit into an Apptainer image; [Apptainer images](containers.md) shows how to build and run one. The code is `utilities/pgf/pack.sh`.
@@ -134,4 +118,4 @@ The base image is that of `container/pgf-toolchain.def` (ESI's OpenFOAM image), 
 
 `pgf pack --dry-run` writes the build context and the image definition without building, to inspect them. [`pgf help pack`](pgf-reference.md#pgf-help-pack) says where the build context goes and covers `PGF_PACK_DIR`.
 
-All pages are listed in the [table of contents](README.md).
+[← Back to the table of contents](README.md)

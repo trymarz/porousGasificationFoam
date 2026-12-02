@@ -2,8 +2,6 @@
 
 This page follows what `volPyrolysis::evolveRegion()` does in one time step, stage by stage, in the order the code runs them. It is step 4 of the [per-time-step flow](code-map.md#per-time-step-flow). The source is `porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/volPyrolysis.C`; each module lives in a subdirectory next to it.
 
----
-
 ## Overview
 
 The solid step runs in five groups of stages:
@@ -15,8 +13,6 @@ The solid step runs in five groups of stages:
 5. **Reports** (stage 13): the mass budget of the step.
 
 Each stage reads what the stages above it left, so the order sets the results. For each stage the list below gives what it reads, what it writes and what it checks. The word after the stage's name (model, equation, …) is its kind; [kinds and ownership](#kinds-and-ownership) explains them. Every check that aborts the run can be turned off with `failOnInvalidSolidState` (on by default).
-
----
 
 ## The stages
 
@@ -159,8 +155,6 @@ Kind: diagnostics.
 - Writes: only the run totals.
 - Checks: none; it prints the mass budget (transported solid mass against the booked losses), the range of each derived mass fraction, and `volPyrolysis::info()`.
 
----
-
 ## Kinds and ownership
 
 volPyrolysis owns the solid fields: `Ym` (solid mass per cell volume, one per specie), `Ys` (mass fractions), `solidH`, `Ts` and `porosity`. "SolidState masks" are `solidPresent`, `solidRegime` and the gate `connectedAtStepStart`, all owned by `SolidState`.
@@ -181,4 +175,4 @@ Four exceptions to these rules are recorded in [#249](https://github.com/trymarz
 - `PorosityRecovery` is both a state update (stages 9 and 12) and a constraint (stage 10).
 - `SolidEnergy` keeps a writable solid thermo for `correct()`.
 
-All pages are listed in the [table of contents](README.md).
+[← Back to the table of contents](README.md)
