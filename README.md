@@ -81,11 +81,13 @@ Run such copies, not the cases in `tutorials/`. A copy records the checkout it c
 
 ## Next steps
 
+You can continue with:
 - **Run more cases:** [tutorials](doc/tutorials.md) (the gasifier is the full reactive-flow demo), [ParaView](doc/paraview.md), [case guide](doc/case-guide.md).
 - **Couple PGF to DEM (YADE):** [DEM coupling](doc/theory-DEM.md), [install step 3](doc/install.md#3-dem-coupling-optional), [setting up a DEM case](doc/case-guide.md#setting-up-a-dem-case), [DEM exchange](doc/dem-exchange.md).
 - **Understand the physics:** [theory](doc/theory.md), [code map](doc/code-map.md).
 - **Change the code:** [Contributing](CONTRIBUTING.md), [build system](doc/build.md), [regression testing](doc/regression-testing.md).
-- **Find any page:** the [table of contents](doc/README.md).
+
+To find **all documentation pages** follow the [table of contents](doc/README.md).
 
 ## About the project
 
