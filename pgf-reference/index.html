@@ -1,0 +1,2877 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="OpenFOAM solver for thermochemical conversion in porous media">
+      
+      
+      
+        <link rel="canonical" href="https://trymarz.github.io/porousGasificationFoam/pgf-reference/">
+      
+      
+        <link rel="prev" href="../pgf/">
+      
+      
+        <link rel="next" href="../theory/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>pgf reference - porousGasificationFoam</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#pgf-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="porousGasificationFoam" class="md-header__button md-logo" aria-label="porousGasificationFoam" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            porousGasificationFoam
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              pgf reference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/trymarz/porousGasificationFoam" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    trymarz/porousGasificationFoam
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="porousGasificationFoam" class="md-nav__button md-logo" aria-label="porousGasificationFoam" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    porousGasificationFoam
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/trymarz/porousGasificationFoam" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    trymarz/porousGasificationFoam
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Installing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installing porousGasificationFoam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../install-dem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installing the DEM coupling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../paraview-vtk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ParaView and YADE's VTK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../containers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apptainer images
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../uninstall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Clean rebuild and uninstall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running cases
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Running cases
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-fields/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case fields and boundaries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-solid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solid and chemistry files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-transport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Heat, flow and radiation files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-dem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DEM case files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../paraview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Viewing a case in ParaView
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The pgf tool
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The pgf tool
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pgf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The pgf tool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pgf reference
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pgf reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pgf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-config" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help config
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-doctor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help doctor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help build
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-builds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help builds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help use
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-gc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help gc
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-copy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help copy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-dem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help dem
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-view" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help view
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-shell" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help shell
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help test
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-pack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help pack
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-help" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help help
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-build-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help build-selection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-run-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help run-record
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help environment
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The model
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The model
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory-DEM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DEM coupling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How the code implements it
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    How the code implements it
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../code-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../solid-step/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solid step
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dem-exchange/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DEM exchange
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developing PGF
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developing PGF
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The build system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../regression-testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Regression testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fresh-install-testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing a fresh install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dev-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pgf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-config" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help config
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-doctor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help doctor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help build
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-builds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help builds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help use
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-gc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help gc
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-copy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help copy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-dem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help dem
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-view" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help view
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-shell" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help shell
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help test
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-pack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help pack
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-help" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help help
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-build-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help build-selection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-run-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help run-record
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pgf-help-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pgf help environment
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="pgf-reference">pgf reference<a class="headerlink" href="#pgf-reference" title="Permanent link">&para;</a></h1>
+<p>Every page of <code>pgf help</code>, as plain text. <strong>Generated</strong> by <code>utilities/gen-pgf-reference.sh</code> from the pgf in this checkout; do not edit by hand. A tooling test (<code>applications/test/tooling/test_pgfCommands.sh</code>) fails when this page is stale. How pgf works, and when to use which command: <a href="../pgf/">the pgf tool</a>.</p>
+<ul>
+<li><a href="#pgf">pgf</a></li>
+<li><a href="#pgf-help-setup">pgf help setup</a></li>
+<li><a href="#pgf-help-config">pgf help config</a></li>
+<li><a href="#pgf-help-doctor">pgf help doctor</a></li>
+<li><a href="#pgf-help-build">pgf help build</a></li>
+<li><a href="#pgf-help-builds">pgf help builds</a></li>
+<li><a href="#pgf-help-use">pgf help use</a></li>
+<li><a href="#pgf-help-gc">pgf help gc</a></li>
+<li><a href="#pgf-help-copy">pgf help copy</a></li>
+<li><a href="#pgf-help-run">pgf help run</a></li>
+<li><a href="#pgf-help-dem">pgf help dem</a></li>
+<li><a href="#pgf-help-view">pgf help view</a></li>
+<li><a href="#pgf-help-shell">pgf help shell</a></li>
+<li><a href="#pgf-help-test">pgf help test</a></li>
+<li><a href="#pgf-help-status">pgf help status</a></li>
+<li><a href="#pgf-help-pack">pgf help pack</a></li>
+<li><a href="#pgf-help-tools">pgf help tools</a></li>
+<li><a href="#pgf-help-help">pgf help help</a></li>
+<li><a href="#pgf-help-build-selection">pgf help build-selection</a></li>
+<li><a href="#pgf-help-run-record">pgf help run-record</a></li>
+<li><a href="#pgf-help-environment">pgf help environment</a></li>
+</ul>
+<h2 id="pgf">pgf<a class="headerlink" href="#pgf" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf: settings, builds, runs and tests for porousGasificationFoam
+
+Usage:
+  pgf &lt;command&gt; [options]
+
+Description:
+  pgf is the one entry point to porousGasificationFoam. It remembers where
+  OpenFOAM and yade live, builds each checkout into its own prefix, and runs
+  cases and test tiers in a clean environment with that build, so nothing
+  depends on what your shell has sourced.
+  Settings come from, later winning: the default, ~/.config/pgf/env.conf,
+  &lt;checkout&gt;/.pgf.conf, the environment, the command line (pgf help config).
+  If you only need the OpenFOAM-style entry point, ./Allwmake and ./Allwclean
+  build and clean through pgf.
+
+Settings Commands:
+  setup            find OpenFOAM and yade, save them, put pgf on PATH
+  config           show every setting with its layer, or change one
+  doctor           check that pgf can build and run, with a fix for each problem
+
+Build Commands:
+  build            build the checkout (libraries and solver)
+  builds           every build, and the checkouts that made them
+  use              choose a build for this terminal (with eval)
+  gc               remove old unused builds
+
+Run Commands:
+  copy             copy a tutorial case out of the checkout, ready to run
+  run              run a case script and record the run
+  dem              coupled Yade + solver runs (DEM cases)
+  view             look at a case's results in ParaView (pgfView)
+  shell            a shell, or one command, in pgf's clean environment
+  test             run a test tier against the checkout's build
+
+Other Commands:
+  status           what pgf uses and where: files, the build, your case copies
+  pack             an Apptainer image of a commit
+  tools            every tool at the checkout root: what, why, use instead
+  help             help about a command or a topic
+
+  Old names still work: where (status), ls (builds), exec (shell --).
+
+Help Topics:
+  build-selection  which build a command uses, build keys, stale builds
+  run-record       what pgf run writes about each run, and where
+  environment      the clean environment of pgf shell, run and build
+
+Options:
+  --color WHEN  colour: auto (when stdout and stderr are terminals, TERM is not dumb and NO_COLOR is unset), always, never (default: auto)
+  -h, --help    this help, or a command's
+
+Examples:
+  $ ./pgf setup              # find OpenFOAM, save it, put pgf on PATH
+  $ pgf build                # build the checkout pgf runs from
+  $ pgf copy solidAdvection  # copy a tutorial out of the checkout; prints its path
+  $ pgf run ~/OpenFOAM/$USER-v2606/run/main/solidAdvection  # run that copy
+  $ pgf view ~/OpenFOAM/$USER-v2606/run/main/solidAdvection  # look at the results
+  $ pgf doctor               # check the setup, with fixes
+
+Use "pgf help &lt;command&gt;" or "pgf &lt;command&gt; --help" for more about a command,
+"pgf help &lt;topic&gt;" for a topic, "pgf help --all" for every page.
+</code></pre></div>
+<h2 id="pgf-help-setup">pgf help setup<a class="headerlink" href="#pgf-help-setup" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf setup: find OpenFOAM and yade, save them, put pgf on PATH
+
+Usage:
+  pgf setup [--yes] [--user | --checkout] [--no-link | --link-only] [--force] [--no-completion]
+              [--foam-bashrc FILE] [--yade-bin FILE] [--yade-trunk DIR] [--set KEY=VALUE]
+
+Description:
+  pgf runs every build and case in a clean environment, so it has to know where
+  OpenFOAM (and, for DEM cases, yade) lives. setup finds them, saves them in a
+  settings file that every pgf call reads, links ~/.local/bin/pgf to the
+  checkout pgf runs from and installs bash completion. It prints one line per step as it goes,
+  then what it saved where, then what to do next.
+
+  On a terminal it asks when there is a choice; --yes takes the detected choices
+  without asking. Rerun it any time: it keeps the values you set and says what
+  changed. Change a value later with pgf config set KEY=VALUE; what each setting
+  means and how the layers combine: pgf help config.
+
+  It looks for OpenFOAM at $WM_PROJECT_DIR/etc/bashrc, ~/OpenFOAM/*/etc/bashrc,
+  /opt/openfoam* and /usr/lib/openfoam/* (v2606 first), and for yade or a
+  suffixed yade-* on your PATH. Values given with --foam-bashrc, --yade-bin,
+  --yade-trunk or --set win, and keys already in the file are kept; --yade,
+  --no-yade and --mpi are saved too (PGF_YADE, PGF_MPI). --checkout
+  also records submodules/yade-pgf as YADE_TRUNK when it is checked out.
+
+  The link step refuses to replace a link to another checkout without --force.
+  With several worktrees the link picks one; call the others by path.
+  --link-only does only the link: no settings, no completion.
+
+Options:
+  -y, --yes           do not ask: take what was detected, install completion
+  --user              save to ~/.config/pgf/env.conf, for every checkout (default)
+  --checkout          save to &lt;checkout&gt;/.pgf.conf, for that checkout only
+  --no-link           do not link ~/.local/bin/pgf
+  --link-only         only link ~/.local/bin/pgf to the checkout pgf runs from
+  --force             replace a link that points at another checkout
+  --no-completion     do not install bash completion
+  --foam-bashrc FILE  this OpenFOAM etc/bashrc instead of a detected one
+  --yade-bin FILE     this yade binary instead of a detected one
+  --yade-trunk DIR    this yade-pgf source tree
+  --set KEY=VALUE     save any setting (keys: pgf help config)
+
+Examples:
+  $ ./pgf setup                      # ask, then save and link
+  $ ./pgf setup --yes                # take the detected choices
+  $ ./pgf setup --foam-bashrc ~/OpenFOAM/OpenFOAM-v2606/etc/bashrc
+  $ ./pgf setup --link-only --force  # make pgf on PATH the ./pgf you call
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-config">pgf help config<a class="headerlink" href="#pgf-help-config" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf config: show every setting with its layer, or change one
+
+Usage:
+  pgf config [get KEY | set KEY=VALUE | unset KEY] [--user | --checkout] [--json]
+
+Description:
+  Each setting comes from, later winning: the default, ~/.config/pgf/env.conf
+  (user layer), &lt;checkout&gt;/.pgf.conf (checkout layer), the environment, the
+  command line. Without a verb, config prints every setting and its layer
+  (file:line for a file, [default] for a built-in default); set and unset edit
+  the user file, or the checkout file with --checkout. get prints one resolved
+  value and exits 1 when the key is unset.
+
+  The user file is ${XDG_CONFIG_HOME:-~/.config}/pgf/env.conf. The checkout file
+  is .pgf.conf at the checkout root; the old name .pgf-env.conf is still read,
+  with a note, while no .pgf.conf exists, and the next set --checkout or
+  pgf setup --checkout writes .pgf.conf. The files hold KEY=value lines and #
+  comments. They are parsed, not sourced: an unknown key or a malformed line
+  exits 2 naming file:line, so a file cannot set PATH or run code. PGF_BUILD is
+  refused in the user file (pgf help build-selection).
+
+  On the command line, --set KEY=VALUE overrides one key, and --foam-bashrc,
+  --yade / --no-yade and --mpi set theirs. PGF_YADE=1 makes --yade the default;
+  PGF_MPI=loopback does what --mpi loopback does (pgf help environment).
+
+Options:
+  --user      edit ~/.config/pgf/env.conf (default)
+  --checkout  edit &lt;checkout&gt;/.pgf.conf
+  --json      print the settings and layers as JSON
+
+Settings:
+  PGF_FOAM_BASHRC  OpenFOAM etc/bashrc sourced before every build and run
+  YADE_TRUNK       Yade source tree (PgfCoupling, mpy.py), for the pin checks; default: the submodule
+  YADE_BIN         yade binary for DEM (--yade) runs
+  YADE_PYTHONPATH  yade's Python modules; default: found beside YADE_BIN
+  PGF_BUILD_ROOT   the build store; default: $WM_PROJECT_USER_DIR/pgf-builds
+  PGF_RUN_ROOT     scratch: test runs and temporary files; default: $TMPDIR/pgf-runs-$USER
+  PGF_CASE_ROOT    where pgf copy puts cases, as &lt;branch&gt;/&lt;case&gt;; default: $WM_PROJECT_USER_DIR/run
+  PGF_YADE         1: use the DEM (--yade) variant by default
+  PGF_MPI          Open MPI networking: auto, loopback (lo only) or default
+  PGF_BUILD        the build to use (pgf use); default auto: the build of the checkout pgf runs from
+
+Examples:
+  $ pgf config
+  $ pgf config set PGF_FOAM_BASHRC=~/OpenFOAM/OpenFOAM-v2606/etc/bashrc
+  $ pgf config set PGF_MPI=loopback --checkout  # only the checkout pgf runs from
+  $ pgf config get YADE_BIN
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-doctor">pgf help doctor<a class="headerlink" href="#pgf-help-doctor" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf doctor: check that pgf can build and run, with a fix for each problem
+
+Usage:
+  pgf doctor [options]
+
+Description:
+  Read-only checks in groups: OpenFOAM, Python, the builds of the checkout pgf
+  runs from, yade and DEM, MPI, ParaView, and PATH. Each check is one OK, WARN
+  or FAIL line; under a WARN or FAIL, the detail and the command that fixes it. It ends with a one-line
+  verdict and exits 1 when a check fails. The settings themselves: pgf config.
+
+  It checks the OpenFOAM bashrc and version, pgf's python3, the builds of the
+  checkout pgf runs from (skipped after a FAIL), yade (the binary, MPI among its
+  features, its Python and modules, its version against the yade-pgf pin, that
+  it was built against PGF's PgfDemBridge), the coupling sources, the MPI
+  decision, whether the ParaView on your PATH has Python for pgf view, whether
+  pgf is on PATH and whether the installed bash completion is current.
+  With --yade it always checks the DEM build, and a missing yade, a PgfDemBridge
+  mismatch or missing yade-pgf sources is a FAIL, not a WARN. --use, --prefix,
+  --for-tree, --bare and the setup options are accepted and ignored.
+
+Options:
+  --use SEL           the build: key or key prefix, commit, worktree, prefix path or auto (default: auto)
+  --prefix DIR        use this complete prefix as it is; no staleness check
+  --for-tree          same as --use auto
+  --bare              no build: OpenFOAM only
+  --yade              the DEM variant, plus yade, YADE_TRUNK and PYTHONPATH (default: PGF_YADE)
+  --no-yade           the plain variant even when PGF_YADE=1
+  --mpi MODE          Open MPI on lo only (loopback), untouched (default), or auto (default: PGF_MPI, auto)
+  --set KEY=VALUE     override one setting for this call
+  --foam-bashrc FILE  same as --set PGF_FOAM_BASHRC=FILE
+  --yade-bin FILE     same as --set YADE_BIN=FILE
+  --yade-trunk DIR    same as --set YADE_TRUNK=DIR
+
+Examples:
+  $ pgf doctor
+  $ pgf doctor --yade  # when DEM runs must work
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-build">pgf help build<a class="headerlink" href="#pgf-help-build" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf build: build the checkout (libraries and solver)
+
+Usage:
+  pgf build [--yade] [-v] [build.sh options]
+
+Description:
+  Builds the checkout pgf runs from into the build store, in a prefix named by
+  a key made of the sources, the variant, the OpenFOAM version and the compiler. A prefix with
+  the same key is reused without compiling. wmake's output goes to
+  &lt;prefix&gt;/build.log; the screen shows one line per target. ./Allwmake runs this.
+  Switching between the normal and DEM variants needs no clean: pgf build drops the
+  other variant's objects of the targets that differ and says so. After editing the
+  sources, run pgf build again; wmake inside pgf shell is refused.
+
+Options:
+  --yade              the DEM variant (WITH_YADE=1)
+  -v, --verbose       stream wmake's output instead of logging it
+  --libs-only         only the libraries
+  --dry-run           show what would be built; build nothing
+  --print-prefix      print the prefix the checkout builds into
+  --set KEY=VALUE     override one setting for this build
+  --foam-bashrc FILE  same as --set PGF_FOAM_BASHRC=FILE
+  --mpi MODE          same as --set PGF_MPI=MODE
+  clean               clean the in-tree cache (lnInclude/, Make/&lt;WM_OPTIONS&gt;/); prefixes stay
+
+Examples:
+  $ pgf build
+  $ pgf build --yade               # the DEM variant
+  $ utilities/pgf/build.sh --help  # every build.sh option
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-builds">pgf help builds<a class="headerlink" href="#pgf-help-builds" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf builds: every build, and the checkouts that made them
+
+Usage:
+  pgf builds [--json]
+
+Description:
+  Lists the checkouts that built into the build store and still exist (and how
+  many no longer do; pgf gc forgets them), then every build: key, variant, age,
+  size, the checkout that built it, the existing checkouts whose last build it is
+  (last build of ...), [in use] and [building]. A legend and the total count and
+  size close the list: * marks the builds of the current sources of the checkout
+  pgf runs from, and (incomplete) a build that stopped before it finished, which
+  gc removes. Old name: ls. What a build and its key are: pgf help build-selection.
+
+Options:
+  --json  as JSON
+
+Examples:
+  $ pgf builds
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-use">pgf help use<a class="headerlink" href="#pgf-help-use" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf use: choose a build for this terminal (with eval)
+
+Usage:
+  eval "$(pgf use &lt;key|commit|worktree|prefix|auto&gt; [--yade])"
+
+Description:
+  Prints the shell line that makes a build this terminal's: wrap it in eval.
+  Without eval it only prints that line and changes nothing. Inside pgf shell,
+  plain pgf use does the eval. auto goes back to the build of the sources of the
+  checkout pgf runs from.
+
+  Run without eval on a terminal, it says it only printed the line; under eval
+  it says the terminal now uses the build. Either way it notes when the build is
+  not of the checkout's current sources. Inside pgf shell, the shell itself keeps
+  the build it started with; later pgf shell and pgf run calls follow the new
+  choice. What SEL can be: pgf help build-selection.
+
+Options:
+  --yade     pick from the DEM builds
+  --no-yade  pick from the plain builds
+
+Examples:
+  $ eval "$(pgf use a2055)"  # a key prefix
+  $ eval "$(pgf use auto)"
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-gc">pgf help gc<a class="headerlink" href="#pgf-help-gc" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf gc: remove old unused builds
+
+Usage:
+  pgf gc [--keep N] [--yes] [--dry-run] [--json]
+
+Description:
+  Removes builds that no existing checkout last built, that are not in use or
+  being built, beyond the newest N, and forgets checkouts that no longer exist.
+  The current builds of the checkout pgf runs from always stay. Each kept build
+  gives its reason (a build of &lt;name&gt;'s current sources, chosen with pgf use or
+  PGF_BUILD, in use, building, last build of &lt;checkout&gt;, one of the N newest
+  others, --keep), and each removed one says if it is incomplete.
+
+  It ends with a summary: N build(s) to remove, SIZE; M kept, plus the checkouts
+  that no longer exist, whose records a real gc forgets. --dry-run ends with
+  nothing removed (--dry-run). Without --yes it asks on a terminal, and refuses
+  (exit 2) without one. In use means a pgf shell or pgf run holds the build's
+  lock (pgf help environment); pgf test --gc skips those builds too.
+
+Options:
+  --keep N   keep the N newest (default: 2)
+  --yes      remove without asking
+  --dry-run  only list what would go
+  --json     as JSON
+
+Examples:
+  $ pgf gc --dry-run
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-copy">pgf help copy<a class="headerlink" href="#pgf-help-copy" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf copy: copy a tutorial case out of the checkout, ready to run
+
+Usage:
+  pgf copy &lt;tutorial&gt; [NAME] [--force] | pgf copy --list
+
+Description:
+  Copies tutorials/cases/&lt;tutorial&gt;, the whole case with linked files resolved
+  (cp -rL), to $PGF_CASE_ROOT/&lt;branch&gt;/&lt;tutorial&gt;, or &lt;branch&gt;/NAME. &lt;branch&gt; is
+  the branch of the checkout pgf runs from, with / as -, or its short commit.
+  PGF_CASE_ROOT defaults to OpenFOAM's run dir, $WM_PROJECT_USER_DIR/run
+  (~/OpenFOAM/&lt;user&gt;-v2606/run), not pgf's scratch $FOAM_RUN.
+
+  The copy records the checkout and commit it came from: pgf run then uses that
+  checkout's build, and warns when the branch has moved on since. The record is
+  &lt;copy&gt;/.pgf-source.json. An existing copy is kept unless --force. pgf status
+  lists your copies per branch.
+
+Options:
+  --list   list the tutorials, one line each
+  --force  replace an existing copy
+
+Examples:
+  $ pgf copy --list
+  $ pgf copy charOnlyMoveCases/serial  # prints the copy's path and the pgf run line
+  $ pgf copy canonical/pyrolysis pyrolysis-2  # a second copy under another name
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-run">pgf help run<a class="headerlink" href="#pgf-help-run" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf run: run a case script and record the run
+
+Usage:
+  pgf run [options] [--build] [--allow-stale] &lt;caseDir&gt; [Allrun | Allclean | script] [args ...]
+
+Description:
+  Changes into caseDir and runs the script (default Allrun) in the clean
+  environment, then writes &lt;caseDir&gt;/.pgf-run.json and says how it went. It works
+  from any directory; caseDir is resolved from the current one. A case whose
+  constant/yadeProperties says active true gets --yade, unless --no-yade is given
+  or PGF_YADE is set in a file or the environment. Run a copy of a tutorial
+  (pgf copy), not the tutorial in the checkout: a copy runs with the build of the
+  checkout it came from. A stale build is refused; the refusal names the layer
+  that chose it and the fix. run exits with the script's status.
+
+  The run record: pgf help run-record. The environment: pgf help environment.
+  Choosing a build and staleness: pgf help build-selection. The setup options
+  (--user, --yes, ...) are accepted and ignored.
+
+Options:
+  --build             build the checkout pgf runs from first
+  --allow-stale       run with a build of other sources
+  --use SEL           the build: key or key prefix, commit, worktree, prefix path or auto (default: auto)
+  --prefix DIR        use this complete prefix as it is; no staleness check
+  --for-tree          same as --use auto
+  --bare              no build: OpenFOAM only
+  --yade              the DEM variant, plus yade, YADE_TRUNK and PYTHONPATH (default: PGF_YADE)
+  --no-yade           the plain variant even when PGF_YADE=1
+  --mpi MODE          Open MPI on lo only (loopback), untouched (default), or auto (default: PGF_MPI, auto)
+  --set KEY=VALUE     override one setting for this call
+  --foam-bashrc FILE  same as --set PGF_FOAM_BASHRC=FILE
+  --yade-bin FILE     same as --set YADE_BIN=FILE
+  --yade-trunk DIR    same as --set YADE_TRUNK=DIR
+
+Examples:
+  $ pgf copy solidAdvection  # prints where the copy went
+  $ pgf run ~/OpenFOAM/$USER-v2606/run/main/solidAdvection  # the copy of a checkout on main
+  $ pgf run ~/OpenFOAM/$USER-v2606/run/main/solidAdvection Allclean
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-dem">pgf help dem<a class="headerlink" href="#pgf-help-dem" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf dem: coupled Yade + solver runs (DEM cases)
+
+Usage:
+  pgf dem run [-ndem N] [-nfoam M] [-solver NAME] [--stall-timeout S] SCRIPT.py [yade args ...]
+
+Description:
+  pgf dem run starts a coupled DEM run from the case directory: Yade and the
+  solver in one mpirun of N+M ranks, joined by PgfDemBridge. The DEM tutorials'
+  Allrun call it; run those through pgf run, whose environment it keeps. The case
+  must be decomposed into M processor* directories (processor0 when M is 1).
+  Open MPI gets --oversubscribe; PGF_MPIRUN_FLAGS adds mpirun options. Exit 2 on
+  a usage or case error, otherwise mpirun's status.
+
+  Unless S is 0, a stall watchdog runs mpirun in its own process group. When
+  the run prints nothing for S seconds, it TERMs that group, KILLs it 10 s later
+  (PGF_DEM_KILL_GRACE), prints the last output line and exits 124, the TIMEOUT
+  of pgf test. A run that keeps printing is never stopped. Under the watchdog
+  stdout and stderr are merged and INT, TERM and HUP are passed on to the group.
+  tutorials/cases/DEM_common/pgfDemRun is its old name.
+
+Options:
+  -ndem N            Yade ranks, mpy's master included (default: 2)
+  -nfoam M           OpenFOAM ranks (default: numberOfSubdomains)
+  -solver NAME       the solver (default: porousGasificationFoam)
+  --stall-timeout S  stop a run silent for S seconds; 0: never (default: PGF_DEM_STALL_TIMEOUT, 600)
+
+Examples:
+  $ pgf dem run -ndem 2 MPI_lambda.py  # in an Allrun, from the case directory
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-view">pgf help view<a class="headerlink" href="#pgf-help-view" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf view: look at a case's results in ParaView (pgfView)
+
+Usage:
+  pgf view &lt;caseDir&gt; [--time T] [--png DIR [--size WxH] [--xvfb]] [--compare OTHER] [--palette NAME]
+
+Description:
+  Opens the case in ParaView with the views its system/paraviewViews.py asks for,
+  one layout tab each, or with --png renders them to PNGs without a screen. The
+  GUI keeps your ParaView palette; --png uses WhiteBackground; --palette sets
+  it for both. Both show the last written time common to the cases, or the
+  written time at or before --time T (with a warning if T was not written).
+  ParaView comes
+  from your PATH, not pgf's clean environment. This is
+  applications/utilities/paraview/pgfView; more in doc/paraview.md.
+
+Options:
+  --png DIR        write DIR/&lt;view&gt;.png instead of opening the GUI
+  --time T         the written time at or before T (default: the last common written time)
+  --size WxH       with --png: the image size (default: 1000x750)
+  --xvfb           with --png: render under xvfb-run (also when DISPLAY is unset)
+  --compare OTHER  the case, OTHER and their difference, side by side
+  --palette NAME   a ParaView palette, e.g. BlackBackground
+
+Examples:
+  $ pgf view ~/OpenFOAM/$USER-v2606/run/main/solidAdvection
+  $ pgf view &lt;caseDir&gt; --png out/  # headless: out/&lt;view&gt;.png
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-shell">pgf help shell<a class="headerlink" href="#pgf-help-shell" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf shell: a shell, or one command, in pgf's clean environment
+
+Usage:
+  pgf shell [options] [-c COMMAND | -- COMMAND ...]
+
+Description:
+  Starts bash with the caller's environment dropped (a small allowlist kept),
+  OpenFOAM's bashrc sourced and the user dirs pointed at the build, with the
+  prompt (pgf:&lt;worktree&gt;@&lt;key&gt;); pgf calls inside it keep that environment.
+  With -- COMMAND it runs that command instead (old name: pgf exec). A build
+  not made from the sources of the checkout pgf runs from is stale: shell warns.
+  --for-tree exits 2 when that checkout is not built. What the environment holds
+  and the MPI modes: pgf help environment. The setup options (--user, --yes,
+  ...) are accepted and ignored.
+
+Options:
+  -c COMMAND          run COMMAND with bash -c instead of an interactive shell
+  -- COMMAND ...      run COMMAND and its arguments as they are
+  --use SEL           the build: key or key prefix, commit, worktree, prefix path or auto (default: auto)
+  --prefix DIR        use this complete prefix as it is; no staleness check
+  --for-tree          same as --use auto
+  --bare              no build: OpenFOAM only
+  --yade              the DEM variant, plus yade, YADE_TRUNK and PYTHONPATH (default: PGF_YADE)
+  --no-yade           the plain variant even when PGF_YADE=1
+  --mpi MODE          Open MPI on lo only (loopback), untouched (default), or auto (default: PGF_MPI, auto)
+  --set KEY=VALUE     override one setting for this call
+  --foam-bashrc FILE  same as --set PGF_FOAM_BASHRC=FILE
+  --yade-bin FILE     same as --set YADE_BIN=FILE
+  --yade-trunk DIR    same as --set YADE_TRUNK=DIR
+
+Examples:
+  $ pgf shell
+  $ pgf shell -- porousGasificationFoam -help
+  $ pgf shell --yade -- yade -v
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-test">pgf help test<a class="headerlink" href="#pgf-help-test" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf test: run a test tier against the checkout's build
+
+Usage:
+  pgf test &lt;tier|all&gt; [--rebuild] [--if-stale AGE] [--run-root DIR]
+  pgf test --status [--if-stale AGE] [tier ...] | --gc
+
+Description:
+  Builds (or reuses) the tier's build, runs its cases and records the outcome
+  in ~/.local/state/pgf/runs/last/&lt;tier&gt;.json. Tiers are in
+  applications/test/tiers.conf: fast, convergence, dem. Exit 0 PASS, 1 FAIL,
+  2 ERROR, 124 TIMEOUT, 128+N CRASH; for all, the first non-zero one.
+
+  dem first checks yade (YADE_BIN, or yade on PATH) and refuses, before the
+  build, one not built at the yade-pgf pin or that does not say which commit
+  built it: its baselines were made with the pin. PGF_YADE_OFF_PIN=1 runs it
+  anyway with a WARN naming both commits.
+
+Options:
+  --rebuild          delete the tier's build first, then build it again
+  --if-stale AGE     run only when the last PASS is older than AGE or of other sources
+  --run-root DIR     the run dir; with all, DIR/&lt;tier&gt; (default: $PGF_RUN_ROOT/pgf-test-&lt;tier&gt;-&lt;time&gt;-&lt;pid&gt;)
+  --status           per tier (or the tiers named): last outcome, when, and whether it is current; with --if-stale, older than AGE is stale
+  --gc               prune old run dirs and builds
+  --keep-runs N      with --gc: run dirs to keep (default: 10)
+  --keep-prefixes M  with --gc: builds to keep (default: 5)
+  --dry-run          with --gc: only list what would go
+
+Examples:
+  $ pgf test fast
+  $ pgf test fast --if-stale 7d
+  $ pgf test --status
+  $ PGF_YADE_OFF_PIN=1 pgf test dem  # with a yade off the pin, on purpose
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-status">pgf help status<a class="headerlink" href="#pgf-help-status" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf status: what pgf uses and where: files, the build, your case copies
+
+Usage:
+  pgf status [PATH] [--json] [options]
+
+Description:
+  One screen: the checkout pgf runs from and its branch, the settings files, the
+  build store, the run records, scratch and the case root, the build pgf would
+  use now and what chose it, that checkout's two builds (non-DEM, DEM), the yade
+  DEM runs would use against the yade-pgf pin (when one is set or on PATH), and your
+  case copies (pgf copy) per branch. With PATH, asks that checkout instead. Every setting
+  with its layer: pgf config. pgf with no command runs status. Old name: where.
+  --bare and the setup options (--user, --yes, ...) are accepted and ignored.
+
+Options:
+  --json              every setting with its layer, and the builds, as JSON
+  --use SEL           the build: key or key prefix, commit, worktree, prefix path or auto (default: auto)
+  --prefix DIR        use this complete prefix as it is; no staleness check
+  --for-tree          same as --use auto
+  --bare              no build: OpenFOAM only
+  --yade              the DEM variant, plus yade, YADE_TRUNK and PYTHONPATH (default: PGF_YADE)
+  --no-yade           the plain variant even when PGF_YADE=1
+  --mpi MODE          Open MPI on lo only (loopback), untouched (default), or auto (default: PGF_MPI, auto)
+  --set KEY=VALUE     override one setting for this call
+  --foam-bashrc FILE  same as --set PGF_FOAM_BASHRC=FILE
+  --yade-bin FILE     same as --set YADE_BIN=FILE
+  --yade-trunk DIR    same as --set YADE_TRUNK=DIR
+
+Examples:
+  $ pgf status
+  $ pgf status ~/Code/pgf-feature  # another checkout
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-pack">pgf help pack<a class="headerlink" href="#pgf-help-pack" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf pack: an Apptainer image of a commit
+
+Usage:
+  pgf pack [BUILD] [--no-yade] [--output FILE] [--dry-run]
+
+Description:
+  Builds a self-contained Apptainer image of one commit: the image compiles the
+  pinned yade-pgf and PGF itself. BUILD (a key, commit or worktree) names the
+  commit; the default is HEAD of the checkout pgf runs from, which must be clean.
+  A yade1 image takes about 30-60 min (yade-pgf is compiled), yade0 a few
+  minutes. In the image, apptainer run IMAGE COMMAND runs a pgf command
+  (status, run, copy ...); anything else is a script of the case in the current
+  directory: apptainer run IMAGE ./Allrun. The build context and its build.log go
+  to ${TMPDIR:-/tmp}/pgf-pack-&lt;commit12&gt;-&lt;variant&gt;, removed after a successful
+  build and kept after a failed one; set PGF_PACK_DIR to use another directory,
+  which is always kept.
+
+Options:
+  --no-yade      the plain variant (no yade in the image)
+  --output FILE  the .sif to write (default: ./pgf-&lt;commit12&gt;-yade&lt;0|1&gt;.sif)
+  --dry-run      write the build context and the image definition; build nothing
+
+Examples:
+  $ pgf pack --dry-run
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-tools">pgf help tools<a class="headerlink" href="#pgf-help-tools" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf tools: every tool at the checkout root: what, why, use instead
+
+Usage:
+  pgf tools
+
+Description:
+  For each executable at the checkout root, what it does, why it exists and
+  what to use instead. The text is the what/why/instead header of each script.
+
+  Old names (#274, #287): pgf-env is gone (pgf shell, pgf setup, ...); pgf where,
+  pgf ls and pgf exec still work as pgf status, pgf builds and pgf shell --. The
+  root pgf-test forwards to pgf test, with a note on stderr, for a deprecation
+  period. Tests for pgf itself are applications/test/tooling/test_*.sh; each runs
+  alone with PGF_FOAM_BASHRC set and builds under PGF_BUILD_ROOT (default
+  $TMPDIR/pgf-tooling-builds).
+
+Examples:
+  $ pgf tools
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-help">pgf help help<a class="headerlink" href="#pgf-help-help" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf help: help about a command or a topic
+
+Usage:
+  pgf help [command | topic | --all]
+
+Description:
+  Prints the help of pgf, of one command or of one topic; pgf &lt;command&gt; --help
+  is the same as pgf help &lt;command&gt;. Topics explain what several commands share;
+  pgf help lists them. --all prints every page in one go, through less on a
+  terminal ($PAGER if set), plain when piped: pgf help --all | grep ...
+
+Options:
+  --all  every page: pgf, each command, each topic
+
+Examples:
+  $ pgf help setup
+  $ pgf help environment  # a topic
+  $ pgf help --all        # everything, paged
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-build-selection">pgf help build-selection<a class="headerlink" href="#pgf-help-build-selection" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf help build-selection: which build a command uses, build keys, stale builds
+
+Builds and keys:
+  pgf build compiles a checkout into the build store (PGF_BUILD_ROOT, default
+  $WM_PROJECT_USER_DIR/pgf-builds), one prefix per key. The key is made of the
+  sources, the variant (yade0 non-DEM, yade1 DEM), the OpenFOAM version and the
+  compiler, so a prefix with the same key is reused without compiling. Each
+  checkout has two keys, non-DEM and DEM; pgf status shows them, pgf builds lists
+  every build. More: doc/build.md, "Where things land".
+
+Choosing a build:
+  Each command uses one build. It comes from, later winning:
+    auto              the build of the sources as they are now in the checkout
+                      pgf runs from (the default)
+    .pgf.conf         PGF_BUILD in the checkout file
+    the terminal      PGF_BUILD in the environment, which pgf use sets
+    --use SEL         on the command line
+  PGF_BUILD is refused in the user file: it is per worktree or terminal.
+
+  SEL is a key or unique key prefix, a commit (the newest build made from it), a
+  worktree name or path (its last build), a prefix path, or auto. --prefix DIR
+  uses that complete prefix as it is (also one built outside the store) and
+  skips the staleness check. eval "$(pgf use SEL)" sets the terminal layer.
+  The banner of pgf shell and pgf run names the layer the build came from.
+
+Stale builds:
+  A selected build that is not of that checkout's current sources is stale:
+  pgf shell warns, pgf run refuses. pgf run --build builds that checkout first
+  (it cannot be combined with a selected build); pgf run --allow-stale runs a
+  stale build anyway. The refusal names the layer that chose the build and its
+  fix: leave out --use; eval "$(pgf use auto)" for the terminal layer;
+  pgf config unset PGF_BUILD --checkout for the checkout file.
+
+  A case made by pgf copy runs with the build of the checkout it came from, unless
+  a build was chosen.
+
+All commands and topics: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-run-record">pgf help run-record<a class="headerlink" href="#pgf-help-run-record" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf help run-record: what pgf run writes about each run, and where
+
+The record:
+  After the script ends, pgf run writes &lt;case&gt;/.pgf-run.json, also after Ctrl-C:
+    case, command            the case directory and the script with its arguments
+    started_utc, finished_utc
+    exit_status              the script's status, which pgf run also exits with
+    build                    key, prefix, variant, git_head (the commit) and
+                             source: the layer that selected it
+    yade                     DEM runs only: the yade binary, its commit and the
+                             yade-pgf pin; null otherwise
+
+The log:
+  The same record is appended as one line to
+  ${XDG_STATE_HOME:-~/.local/state}/pgf/runs/runs.jsonl when that is writable
+  (a read-only home, as in an Apptainer image, keeps only the case's record).
+  Before #274 this log lived under the build root. pgf test keeps its tier
+  results beside it, in last/&lt;tier&gt;.json.
+
+Other files in a case:
+  &lt;case&gt;/.pgf-source.json, written by pgf copy: the checkout and commit the copy
+  came from.
+
+All commands and topics: pgf help.
+</code></pre></div>
+<h2 id="pgf-help-environment">pgf help environment<a class="headerlink" href="#pgf-help-environment" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pgf help environment: the clean environment of pgf shell, run and build
+
+What is kept:
+  pgf drops the caller's environment except HOME USER LANG TERM TMPDIR NO_COLOR
+  WM_PROJECT_DIR XDG_CONFIG_HOME XDG_STATE_HOME and every PGF_* and YADE_*
+  variable. Nested pgf calls inside it skip that step. pgf test keeps the
+  caller's environment (it calls pgf shell itself), and pgf view runs your own
+  ParaView.
+
+Python:
+  Every pgf command except view and dem puts utilities/pgf/python/ first on PATH
+  (dem keeps the PATH of the pgf run or shell it runs in). Its
+  python3 runs $PGF_PYTHON, an absolute path (default /usr/bin/python3, the
+  distro's), so pgf, the cases it runs and a yade built with
+  -DPYTHON_EXECUTABLE=/usr/bin/python3 share one Python, whatever else PATH holds
+  (conda, a venv, pyenv, /usr/local/bin). pgf doctor shows the Python and checks
+  that yade runs on it.
+
+What is set:
+  pgf sources $PGF_FOAM_BASHRC (default $WM_PROJECT_DIR/etc/bashrc) with set +eu.
+  Then it points WM_PROJECT_USER_DIR, FOAM_USER_APPBIN and FOAM_USER_LIBBIN at
+  the build and removes every PATH and LD_LIBRARY_PATH entry under the user dir
+  the bashrc chose. It puts utilities/pgf/shims/ first on PATH. Its wmake
+  refuses to install into the build while WM_PROJECT_USER_DIR, FOAM_USER_APPBIN
+  and FOAM_USER_LIBBIN point at it (edit, then pgf build); a case's dynamicCode/
+  passes. With --bare, wmake is OpenFOAM's own. It also sets UCX_VFS_ENABLE=n
+  UCX_LOG_LEVEL=fatal, FOAM_RUN=$PGF_RUN_ROOT and TMPDIR=$PGF_RUN_ROOT/tmp
+  (PGF_RUN_ROOT default: $TMPDIR/pgf-runs-$USER; pgf run of a DEM case gets its own
+  TMPDIR below it, removed afterwards), and exports PGF_ROOT, so a copied
+  case finds the checkout's shared data. It checks that porousGasificationFoam
+  resolves into the build.
+
+  On stderr it prints what it uses: OpenFOAM, the build and what chose it, and
+  MPI when it restricts it, except on a serial pgf run (a non-DEM case without
+  system/decomposeParDict), where the restriction still applies but is not
+  printed. While it runs, pgf shell or pgf run holds a shared flock on
+  $PGF_BUILD_ROOT/&lt;key&gt;.use.lock, which keeps pgf gc off the build.
+
+  --bare uses no build: OpenFOAM only; pgf build runs the build engine in it.
+
+Yade (--yade):
+  --yade adds YADE_TRUNK (default submodules/yade-pgf), a yade on PATH (from
+  YADE_BIN or the caller's PATH, linked as plain yade) and PYTHONPATH
+  (YADE_PYTHONPATH, or found beside the yade install). It checks the coupling
+  stamp and yade's version against the pin. If /tmp is read-only, it also
+  preloads a small shim that moves yade's /tmp/yade-XXXXXX into $TMPDIR.
+
+MPI (--mpi, PGF_MPI):
+  loopback restricts Open MPI to self,vader,tcp on lo. A DEM run starts Yade and
+  the solver in one mpirun (pgf dem run), so its ranks reach each other over shared
+  memory; loopback keeps Open MPI's TCP off docker or libvirt bridges, which it
+  can hang probing, and lets a host or sandbox whose only interface is lo run
+  at all. The default, auto, applies loopback when a
+  docker*, virbr*, br-* or veth* interface is up or when not exactly one other
+  interface is up, and says so in the banner (MPI: local only (lo), because ...).
+  default leaves Open MPI alone. Runs are single-host; auto does not handle
+  multi-host jobs.
+
+All commands and topics: pgf help.
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../pgf/" class="md-footer__link md-footer__link--prev" aria-label="Previous: The pgf tool">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                The pgf tool
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../theory/" class="md-footer__link md-footer__link--next" aria-label="Next: Theory">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Theory
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.footer", "navigation.top", "navigation.indexes", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

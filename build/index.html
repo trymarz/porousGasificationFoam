@@ -1,0 +1,2043 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="OpenFOAM solver for thermochemical conversion in porous media">
+      
+      
+      
+        <link rel="canonical" href="https://trymarz.github.io/porousGasificationFoam/build/">
+      
+      
+        <link rel="prev" href="../CONTRIBUTING/">
+      
+      
+        <link rel="next" href="../regression-testing/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>The build system - porousGasificationFoam</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#the-build-system" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="porousGasificationFoam" class="md-header__button md-logo" aria-label="porousGasificationFoam" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            porousGasificationFoam
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              The build system
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/trymarz/porousGasificationFoam" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    trymarz/porousGasificationFoam
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="porousGasificationFoam" class="md-nav__button md-logo" aria-label="porousGasificationFoam" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    porousGasificationFoam
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/trymarz/porousGasificationFoam" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    trymarz/porousGasificationFoam
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Installing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installing porousGasificationFoam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../install-dem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installing the DEM coupling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../paraview-vtk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ParaView and YADE's VTK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../containers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apptainer images
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../uninstall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Clean rebuild and uninstall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running cases
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Running cases
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-fields/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case fields and boundaries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-solid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solid and chemistry files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-transport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Heat, flow and radiation files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-dem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DEM case files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../paraview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Viewing a case in ParaView
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The pgf tool
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The pgf tool
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pgf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The pgf tool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pgf-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pgf reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The model
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The model
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory-DEM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DEM coupling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How the code implements it
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    How the code implements it
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../code-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../solid-step/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solid step
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dem-exchange/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DEM exchange
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developing PGF
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developing PGF
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The build system
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The build system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-a-build-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a build works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-things-land" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where things land
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#editing-and-rebuilding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editing and rebuilding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#switching-variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Switching variants
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#yade-dem-coupling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        YADE DEM coupling
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="YADE DEM coupling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The protocol
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-submodule-and-its-pin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The submodule and its pin
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-pin-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The pin checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#yade_trunk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        YADE_TRUNK
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cleaning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cleaning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing targets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apptainer-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Apptainer images
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../regression-testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Regression testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fresh-install-testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing a fresh install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dev-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-a-build-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a build works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-things-land" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where things land
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#editing-and-rebuilding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editing and rebuilding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#switching-variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Switching variants
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#yade-dem-coupling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        YADE DEM coupling
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="YADE DEM coupling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The protocol
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-submodule-and-its-pin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The submodule and its pin
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-pin-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The pin checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#yade_trunk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        YADE_TRUNK
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cleaning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cleaning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing targets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apptainer-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Apptainer images
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="the-build-system">The build system<a class="headerlink" href="#the-build-system" title="Permanent link">&para;</a></h1>
+<p>This page helps you change PGF's code: it explains what a build is, how to edit and rebuild, the DEM variant, and cleaning.</p>
+<p>There is one way to build: <code>pgf build</code> (or <code>./Allwmake</code>, which runs it) compiles PGF into a <em>prefix</em> of its own. To install PGF and YADE on a machine, see <a href="../install/">Installing</a>; for the tool around the build (settings, choosing a build, running cases), see <a href="../pgf/">the pgf tool</a>.</p>
+<h2 id="how-a-build-works">How a build works<a class="headerlink" href="#how-a-build-works" title="Permanent link">&para;</a></h2>
+<p>pgf decides <em>what</em> to build and <em>where</em> it goes; OpenFOAM's own <code>wmake</code> does the compiling:</p>
+<p><img alt="pgf build reuses a build it has, or has wmake compile one into the build folder; pgf run runs cases with that folder" src="../img/build-flow.svg" /></p>
+<ol>
+<li><strong>pgf build</strong> names the build from your sources, the variant (normal or DEM), the OpenFOAM version and the compiler, in a clean shell that loads OpenFOAM.</li>
+<li><strong>Built before?</strong> Then it is reused at once: nothing compiles, the checkout is not touched.</li>
+<li><strong>Variant switched</strong> between normal and DEM since the last build? pgf cleans the two parts that differ (pyrolysis library, solver) so they recompile; you do not clean by hand for this.</li>
+<li><strong>wmake</strong> (OpenFOAM's own tool) compiles each part. It keeps compiled pieces next to the source (the <strong>worktree cache</strong>, which makes the next build quick) and puts the solver and libraries in the <strong>build folder</strong>, <code>pgf-builds/&lt;key&gt;/</code>.</li>
+<li><strong>pgf run</strong> (and <code>pgf shell</code>) run cases with that build folder.</li>
+</ol>
+<p><code>./Allwclean</code> empties the worktree cache; <code>pgf gc</code> removes old build folders.</p>
+<p><code>utilities/pgf/build.sh</code> is the engine behind step 4, not a second way in: called directly, it exits with <code>needs --isolated or --prefix DIR</code> and names the <code>pgf build</code> command to run instead.</p>
+<h2 id="where-things-land">Where things land<a class="headerlink" href="#where-things-land" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>your checkout</td>
+</tr>
+<tr>
+<td><code>lnInclude/</code>, <code>Make/&lt;WM_OPTIONS&gt;/</code></td>
+<td>beside the source, in the checkout: wmake's object cache (git-ignored, never commit)</td>
+</tr>
+<tr>
+<td>Libraries, executables</td>
+<td><code>$PGF_BUILD_ROOT/&lt;build key&gt;/lib</code>, <code>…/bin</code> (the prefix; <code>pgf build --print-prefix</code> names it)</td>
+</tr>
+<tr>
+<td>wmake's output</td>
+<td><code>&lt;prefix&gt;/build.log</code>; <code>pgf build -v</code> streams it instead</td>
+</tr>
+</tbody>
+</table>
+<p><a href="../pgf-reference/#pgf-help-build-selection"><code>pgf help build-selection</code></a> and <a href="../pgf-reference/#pgf-help-config"><code>pgf help config</code></a> explain the build key, the build store <code>PGF_BUILD_ROOT</code> and how a command picks its build.</p>
+<p>A prefix is complete once its <code>.pgf-build.json</code>, written last, exists; a DEM build records <code>"variant": "yade1"</code> there, a normal one <code>"yade0"</code>. That record's fields, the per-key lock and the registry of checkouts are in <code>utilities/pgf/build.sh</code> and <code>utilities/pgf/registry.py</code>.</p>
+<p>OpenFOAM v2606 embeds no RPATH, so a prefix works anywhere as long as its <code>lib/</code> is on <code>LD_LIBRARY_PATH</code>. Nothing goes into OpenFOAM's own user output folders (<code>$FOAM_USER_LIBBIN</code>, <code>$FOAM_USER_APPBIN</code>).</p>
+<h2 id="editing-and-rebuilding">Editing and rebuilding<a class="headerlink" href="#editing-and-rebuilding" title="Permanent link">&para;</a></h2>
+<p>After editing the sources, run <code>pgf build</code> again. The new sources have a new key, so the build goes into a new prefix and recompiles only what wmake finds changed. An unchanged tree is a cache hit and returns at once. The previous prefix stays as it was for whatever still uses it; <code>pgf gc</code> removes old ones.</p>
+<p>Do not run <code>wmake</code> yourself inside <code>pgf shell</code>: there the user output directories point at the active build's prefix, so a <code>wmake</code> would overwrite a build that its key says came from other sources. <code>pgf shell</code> refuses it with <code>pgf: refusing wmake: it would install into the cached build &lt;key&gt;.</code> and a pointer to <code>pgf build</code>. (OpenFOAM's own <code>wmake</code> for coded functions, under a case's <code>dynamicCode/</code>, is not affected.)</p>
+<h2 id="switching-variants">Switching variants<a class="headerlink" href="#switching-variants" title="Permanent link">&para;</a></h2>
+<p><code>wmake</code> recompiles by source timestamp and does not notice that <code>WITH_YADE</code> changed. So the in-tree objects of the targets whose code differs between the variants (the pyrolysis library and the solver) belong to one variant at a time.</p>
+<p><code>pgf build</code> records which variant built them; when you build the other one, it drops those targets' <code>Make/&lt;WM_OPTIONS&gt;/</code> first and says so:</p>
+<div class="highlight"><pre><span></span><code>INFO switching to the DEM variant: cleaned the normal objects of pyrolysisModels porousGasificationFoam; they recompile now
+</code></pre></div>
+<p>So <code>pgf build</code>, <code>pgf build --yade</code>, <code>pgf build</code> works with no clean in between. When the wanted prefix already exists, <code>pgf build</code> reuses it and leaves the objects alone.</p>
+<h2 id="yade-dem-coupling">YADE DEM coupling<a class="headerlink" href="#yade-dem-coupling" title="Permanent link">&para;</a></h2>
+<p><code>--yade</code> turns on the <code>DEM</code> library target and compiles the pyrolysis library and the solver with <code>WITH_YADE=1</code>, which switches on the <code>#ifdef WITH_YADE</code> coupling code. Without it the solver has no DEM support and Yade hangs waiting for MPI communication.</p>
+<p>Building needs no YADE: <code>pgf build --yade</code> compiles nothing from it. The OpenFOAM half of the coupling, <code>pgfDemCoupler</code>, is PGF code that needs only OpenFOAM, MPI and the <code>PgfDemBridge</code> submodule. Running a DEM case needs a YADE built with MPI from yade-pgf at the pin; <a href="../install-dem/">Installing the DEM coupling</a> builds it and checks the coupling.</p>
+<h3 id="the-protocol">The protocol<a class="headerlink" href="#the-protocol" title="Permanent link">&para;</a></h3>
+<p>PGF links nothing from YADE and includes none of its headers. <code>pgfDemCoupler</code> and YADE's <code>PgfCoupling</code> engine (<code>pkg/openfoam/PgfCoupling.cpp</code> in yade-pgf, built into <code>libpkg_openfoam.so</code>) both build the same <code>PgfDemBridge</code> (protocol v2, <a href="https://github.com/trymarz/porousGasificationFoam/issues/328">#328</a>). A startup handshake checks that both sides agree, the buffer layout included, and stops both by name on a mismatch; what it compares: <a href="../dem-exchange/#start-and-stop">DEM exchange → start and stop</a>. This run-time check replaces any build-time check of the buffer layout.</p>
+<h3 id="the-submodule-and-its-pin">The submodule and its pin<a class="headerlink" href="#the-submodule-and-its-pin" title="Permanent link">&para;</a></h3>
+<p>yade-pgf is the submodule <code>submodules/yade-pgf</code> (<code>.gitmodules</code>). The pinned commit is the gitlink in this repository's tree:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>submodule<span class="w"> </span>update<span class="w"> </span>--init<span class="w"> </span>submodules/yade-pgf
+git<span class="w"> </span>ls-tree<span class="w"> </span>HEAD<span class="w"> </span>submodules/yade-pgf<span class="w">     </span><span class="c1"># the pinned commit</span>
+git<span class="w"> </span>submodule<span class="w"> </span>status<span class="w"> </span>submodules/yade-pgf<span class="w"> </span><span class="c1"># a leading '+' means the checkout differs from the pin</span>
+</code></pre></div>
+<p>When the pin moves, rebuild YADE. PGF's <code>--yade</code> build does not depend on the pin, so its key ignores it.</p>
+<p><code>submodules/PgfDemBridge</code> holds the core of coupling v2 (<a href="https://github.com/trymarz/porousGasificationFoam/issues/328">#328</a>, <a href="https://github.com/trymarz/PgfDemBridge">PgfDemBridge</a>, GPL-3.0-or-later). <code>pgf build --yade</code> compiles it into <code>liblambdaDotModel</code> (<code>porousGasificationMedia/DEM/pgfDemCoupler/PgfDemBridge.C</code>), so the submodule must be checked out (<code>git submodule update --init submodules/PgfDemBridge</code>). YADE builds the same checkout (<code>-DPGFDEMBRIDGE_DIR</code>, <a href="../install-dem/">Installing the DEM coupling</a>), so this is the only bridge pin; <code>pgf doctor --yade</code> checks the bridge commit <code>yade -v</code> names against it.</p>
+<h3 id="the-pin-checks">The pin checks<a class="headerlink" href="#the-pin-checks" title="Permanent link">&para;</a></h3>
+<p><code>pgf shell --yade</code> (and <code>run</code>, <code>status</code>, <code>doctor</code>, <code>test dem</code>) checks the yade binary (<code>YADE_BIN</code>, or <code>yade</code> on <code>PATH</code>) against the pin, with three verdicts:</p>
+<ul>
+<li><strong>The pinned commit:</strong> OK.</li>
+<li><strong>Another commit with the same coupling API:</strong> a warning, since it can still give other results.</li>
+<li><strong>Another coupling API:</strong> a failure.</li>
+</ul>
+<p><code>pgf test dem</code> refuses any yade that is not OK, because its baselines were made with the pin (<a href="../pgf-reference/#pgf-help-test"><code>pgf help test</code></a> names the override). <code>pgf doctor --yade</code> shows the verdict with the command that fixes it (<a href="../pgf-reference/#pgf-help-doctor"><code>pgf help doctor</code></a>); the rules are in <code>utilities/pgf/coupling.sh</code>.</p>
+<h3 id="yade_trunk"><code>YADE_TRUNK</code><a class="headerlink" href="#yade_trunk" title="Permanent link">&para;</a></h3>
+<p><code>YADE_TRUNK</code> is the yade-pgf source checkout. The build compiles nothing from it; a DEM build only records it and its coupling API hash in <code>.pgf-build.json</code>. <code>pgf</code> uses it for the pin checks above (its <code>PgfCoupling</code> sources and <code>py/mpy.py</code>).</p>
+<p>With <code>--yade</code>, <code>pgf</code> defaults <code>YADE_TRUNK</code> to <code>submodules/yade-pgf</code>; set it (or <code>pgf setup --yade-trunk DIR</code>) to use another checkout.</p>
+<h2 id="cleaning">Cleaning<a class="headerlink" href="#cleaning" title="Permanent link">&para;</a></h2>
+<p><code>./Allwclean</code> cleans this checkout's in-tree cache: <code>lnInclude/</code> and <code>Make/&lt;WM_OPTIONS&gt;/</code> of every target, through <code>wclean</code>. Built prefixes are not touched; <code>pgf gc</code> removes those. Switching variants does not need it.</p>
+<p><code>wmake</code> does not prune a symlink in <code>lnInclude/</code> whose source you deleted or renamed. It dangles, so an include of it fails loudly instead of picking up stale content. Run <code>./Allwclean</code> after renaming or deleting headers.</p>
+<p>The cache also records the headers of the OpenFOAM tree it was built against. After a change of OpenFOAM tree (another version, a reinstall), <code>make</code> can stop with <code>No rule to make target '…/lnInclude/….H'</code>. <code>pgf build</code> and <code>pgf doctor</code> then name the stale targets; run <code>pgf build clean</code>, then <code>pgf build</code>. pgf does not clean on its own.</p>
+<h2 id="choosing-targets">Choosing targets<a class="headerlink" href="#choosing-targets" title="Permanent link">&para;</a></h2>
+<p><code>pgf build [clean]</code> acts on all active targets, which you switch on or off with flags; later flags override earlier ones. Every option: <a href="../pgf-reference/#pgf-help-build"><code>pgf help build</code></a> and <code>utilities/pgf/build.sh --help</code>.</p>
+<div class="highlight"><pre><span></span><code>pgf<span class="w"> </span>build<span class="w"> </span>--apps-only<span class="w">                          </span><span class="c1"># apps on, libs off</span>
+pgf<span class="w"> </span>build<span class="w"> </span>clean<span class="w"> </span>--reset-all<span class="w"> </span>--radiationModels<span class="w">  </span><span class="c1"># all off, then radiationModels on: clean only that</span>
+pgf<span class="w"> </span>build<span class="w"> </span>--all<span class="w"> </span>--no-DEM<span class="w">                       </span><span class="c1"># everything except DEM</span>
+</code></pre></div>
+<p><code>./Allwmake</code> is <code>pgf build --all --no-DEM</code> and <code>./Allwclean</code> is <code>pgf build clean --all</code> (which cleans DEM too); both forward extra arguments.</p>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Type</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DEM (off unless <code>--yade</code>)</td>
+<td>library</td>
+<td>—</td>
+</tr>
+<tr>
+<td>fieldPorosityModel</td>
+<td>library</td>
+<td>—</td>
+</tr>
+<tr>
+<td>radiationModels</td>
+<td>library</td>
+<td>—</td>
+</tr>
+<tr>
+<td>thermophysicalModels</td>
+<td>3 libraries</td>
+<td>—</td>
+</tr>
+<tr>
+<td>pyrolysisModels</td>
+<td>library</td>
+<td>thermophysicalModels; DEM with <code>--yade</code></td>
+</tr>
+<tr>
+<td>porousGasificationFoam</td>
+<td>executable</td>
+<td>all libraries (DEM with <code>--yade</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="apptainer-images">Apptainer images<a class="headerlink" href="#apptainer-images" title="Permanent link">&para;</a></h2>
+<p><code>pgf pack</code> turns one PGF commit into an Apptainer image; <a href="../containers/">Apptainer images</a> shows how to build and run one. The code is <code>utilities/pgf/pack.sh</code>.</p>
+<p>The image is built from a commit, never from the working tree, and copies nothing from a host build. It compiles PGF with <code>pgf build</code> and, for the DEM variant, yade-pgf at the commit's <a href="#the-submodule-and-its-pin">pin</a>, without a GUI.</p>
+<p>The commit is HEAD, which must be clean, or the commit of an existing build named on the command line; a build made from a dirty tree has no commit and cannot be packed. The pinned yade-pgf source comes from <code>YADE_TRUNK</code> or <code>submodules/yade-pgf</code>, whichever has the pinned commit. <a href="../pgf-reference/#pgf-help-pack"><code>pgf help pack</code></a> gives the selection rules.</p>
+<p>The base image is that of <code>container/pgf-toolchain.def</code> (ESI's OpenFOAM image), with the same <code>openfoam2606-dev</code> package. The image is named by commit, <code>pgf-&lt;commit12&gt;-yade&lt;0|1&gt;.sif</code>, not by build key: the key depends on the compiler, and the image's gcc differs from the host's.</p>
+<p><code>/opt/pgf/manifest.json</code> records the commit, the image's own build key, the yade-pgf pin and coupling API hash, the PgfDemBridge pin, the base image, gcc and the OS; <code>pgf</code> reads the pin from it, so the <a href="#the-pin-checks">pin checks</a> work inside the image.</p>
+<p><code>pgf pack --dry-run</code> writes the build context and the image definition without building, to inspect them. <a href="../pgf-reference/#pgf-help-pack"><code>pgf help pack</code></a> says where the build context goes and covers <code>PGF_PACK_DIR</code>.</p>
+<p><a href="../contents/">← Back to the table of contents</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../CONTRIBUTING/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Contributing">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Contributing
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../regression-testing/" class="md-footer__link md-footer__link--next" aria-label="Next: Regression testing">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Regression testing
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.footer", "navigation.top", "navigation.indexes", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

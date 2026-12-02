@@ -1,0 +1,1991 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="OpenFOAM solver for thermochemical conversion in porous media">
+      
+      
+      
+        <link rel="canonical" href="https://trymarz.github.io/porousGasificationFoam/case-transport/">
+      
+      
+        <link rel="prev" href="../case-solid/">
+      
+      
+        <link rel="next" href="../case-dem/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Heat, flow and radiation files - porousGasificationFoam</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#heat-flow-and-radiation-files" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="porousGasificationFoam" class="md-header__button md-logo" aria-label="porousGasificationFoam" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            porousGasificationFoam
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Heat, flow and radiation files
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/trymarz/porousGasificationFoam" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    trymarz/porousGasificationFoam
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="porousGasificationFoam" class="md-nav__button md-logo" aria-label="porousGasificationFoam" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    porousGasificationFoam
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/trymarz/porousGasificationFoam" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    trymarz/porousGasificationFoam
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Installing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installing porousGasificationFoam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../install-dem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installing the DEM coupling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../paraview-vtk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ParaView and YADE's VTK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../containers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apptainer images
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../uninstall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Clean rebuild and uninstall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running cases
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Running cases
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-fields/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case fields and boundaries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-solid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solid and chemistry files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Heat, flow and radiation files
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Heat, flow and radiation files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#constantheattransferproperties" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constant/heatTransferProperties
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#constantspecietransferproperties" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constant/specieTransferProperties
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#constantporosityproperties-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constant/porosityProperties (optional)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#constantradiationproperties" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constant/radiationProperties
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#system-files-key-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        system/ files: key settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../case-dem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DEM case files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../paraview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Viewing a case in ParaView
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The pgf tool
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The pgf tool
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pgf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The pgf tool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pgf-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pgf reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The model
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The model
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory-DEM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DEM coupling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How the code implements it
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    How the code implements it
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../code-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../solid-step/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solid step
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dem-exchange/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DEM exchange
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developing PGF
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developing PGF
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The build system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../regression-testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Regression testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fresh-install-testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing a fresh install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dev-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#constantheattransferproperties" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constant/heatTransferProperties
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#constantspecietransferproperties" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constant/specieTransferProperties
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#constantporosityproperties-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constant/porosityProperties (optional)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#constantradiationproperties" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constant/radiationProperties
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#system-files-key-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        system/ files: key settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="heat-flow-and-radiation-files">Heat, flow and radiation files<a class="headerlink" href="#heat-flow-and-radiation-files" title="Permanent link">&para;</a></h1>
+<p>This page covers how heat and gas species pass between the gas and the solid, the flow resistance of the bed, radiation, and the <code>system/</code> settings that matter most for PGF. It is part of the <a href="../case-reference/">case reference</a>.</p>
+<p>Each section says what the file is for, shows an example, and lists the keys with their defaults. "Required" in the Default column means the run stops without the key; a model name there means only that model needs it. The last line of each section names a tutorial that uses the file and the source that reads it. Source paths are under <code>porousGasificationMedia/</code> unless they start with <code>porousGasificationFoam/</code>.</p>
+<h2 id="constantheattransferproperties"><code>constant/heatTransferProperties</code><a class="headerlink" href="#constantheattransferproperties" title="Permanent link">&para;</a></h2>
+<p>This file sets how fast heat passes between the gas and the solid: the volumetric coefficient <code>h_v</code> [W/m³/K] in the solid and gas energy equations (<a href="../theory/#energy">theory → energy</a>). Every case needs it.</p>
+<p><code>constCONV</code> takes <code>h_v = h · SAV</code> from two given constants: <code>h</code> per area of solid surface, and <code>SAV</code>, that area per volume. Every tutorial that has this file uses it. The other two models compute both from the geometry: <code>cylinderCONV</code> treats the solid as parallel cylinders, <code>pipeCONV</code> the pores as parallel pipes. They take <code>h</code> from a Nusselt number and <code>SAV</code> from the porosity, so they need only the starting radius.</p>
+<div class="highlight"><pre><span></span><code><span class="n">heatTransferModel</span><span class="w">   </span><span class="n">constCONV</span><span class="p">;</span><span class="w">   </span><span class="c1">// or cylinderCONV, pipeCONV</span>
+
+<span class="n">Parameters</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="c1">// constCONV</span>
+<span class="w">    </span><span class="n">h</span><span class="w">       </span><span class="mi">8</span><span class="p">;</span>
+<span class="w">    </span><span class="n">SAV</span><span class="w">     </span><span class="mi">468</span><span class="p">;</span>
+
+<span class="w">    </span><span class="c1">// cylinderCONV, instead of h and SAV</span>
+<span class="w">    </span><span class="c1">// cylinderRadius  1e-3;</span>
+
+<span class="w">    </span><span class="c1">// pipeCONV, instead of h and SAV</span>
+<span class="w">    </span><span class="c1">// pipeRadius      1e-3;</span>
+<span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it is</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>heatTransferModel</code></td>
+<td>Model name</td>
+<td>required</td>
+</tr>
+<tr>
+<td><code>h</code></td>
+<td>Heat transfer coefficient [W/m²/K]</td>
+<td><code>constCONV</code></td>
+</tr>
+<tr>
+<td><code>SAV</code></td>
+<td>Solid surface area per volume [1/m]</td>
+<td><code>constCONV</code></td>
+</tr>
+<tr>
+<td><code>cylinderRadius</code></td>
+<td>Starting cylinder radius [m]</td>
+<td><code>cylinderCONV</code></td>
+</tr>
+<tr>
+<td><code>pipeRadius</code></td>
+<td>Starting pipe radius [m]</td>
+<td><code>pipeCONV</code></td>
+</tr>
+</tbody>
+</table>
+<p>Example: <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/macroTGA_688K/constant/heatTransferProperties"><code>macroTGA_688K</code></a>. Read by <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/thermophysicalModels/solid/heatTransfer/"><code>thermophysicalModels/solid/heatTransfer/</code></a>.</p>
+<h2 id="constantspecietransferproperties"><code>constant/specieTransferProperties</code><a class="headerlink" href="#constantspecietransferproperties" title="Permanent link">&para;</a></h2>
+<p>This file sets how fast gas species reach the solid surface: the volumetric coefficient <code>h · SAV</code> [1/s] that limits a heterogeneous reaction under <code>diffusionLimitedReactions true</code> in <a href="../case-solid/#constantchemistryproperties"><code>chemistryProperties</code></a> (<a href="../theory/#solid-reaction-rates">theory → solid reaction rates</a>). Without that switch the file is never read.</p>
+<p>The models mirror those for heat. <code>constST</code> takes <code>h</code> and <code>SAV</code> as two given constants. <code>cylinderST</code> treats the solid as parallel cylinders and <code>pipeST</code> the pores as parallel pipes; both compute the coefficient per cell from the porosity, so they need only the starting radius.</p>
+<div class="highlight"><pre><span></span><code><span class="n">specieTransferModel</span><span class="w"> </span><span class="n">constST</span><span class="p">;</span><span class="w">   </span><span class="c1">// or cylinderST, pipeST</span>
+
+<span class="n">Parameters</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="c1">// constST</span>
+<span class="w">    </span><span class="n">h</span><span class="w">       </span><span class="mf">0.017</span><span class="p">;</span>
+<span class="w">    </span><span class="n">SAV</span><span class="w">     </span><span class="mi">468</span><span class="p">;</span>
+
+<span class="w">    </span><span class="c1">// cylinderST, instead of h and SAV</span>
+<span class="w">    </span><span class="c1">// cylinderRadius  1e-3;</span>
+
+<span class="w">    </span><span class="c1">// pipeST, instead of h and SAV</span>
+<span class="w">    </span><span class="c1">// pipeRadius      1e-3;</span>
+<span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it is</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>specieTransferModel</code></td>
+<td>Model name</td>
+<td>required</td>
+</tr>
+<tr>
+<td><code>h</code></td>
+<td>Mass transfer coefficient [m/s]</td>
+<td><code>constST</code></td>
+</tr>
+<tr>
+<td><code>SAV</code></td>
+<td>Solid surface area per volume [1/m]</td>
+<td><code>constST</code></td>
+</tr>
+<tr>
+<td><code>cylinderRadius</code></td>
+<td>Starting cylinder radius [m]</td>
+<td><code>cylinderST</code></td>
+</tr>
+<tr>
+<td><code>pipeRadius</code></td>
+<td>Starting pipe radius [m]</td>
+<td><code>pipeST</code></td>
+</tr>
+</tbody>
+</table>
+<p>Example: <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/solidAdvection/constant/specieTransferProperties"><code>solidAdvection</code></a> uses <code>constST</code> with <code>diffusionLimitedReactions true</code>; no tutorial uses <code>cylinderST</code> or <code>pipeST</code>. Read by <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/thermophysicalModels/solid/specieTransfer/"><code>thermophysicalModels/solid/specieTransfer/</code></a>.</p>
+<h2 id="constantporosityproperties-optional"><code>constant/porosityProperties</code> (optional)<a class="headerlink" href="#constantporosityproperties-optional" title="Permanent link">&para;</a></h2>
+<p>This file adds the Forchheimer term to the gas momentum sink (<a href="../theory/#gas">theory → momentum</a>). Without it only the Darcy term <code>μ·Df·U</code> applies, and the log says so. The term matters for fast flow through coarse beds; for slow flow in a fine porous medium the Darcy term is usually enough.</p>
+<p>The file holds one key, <code>forchheimerCoeff</code> (default 0): one value for the whole mesh, unlike the per-cell <code>Df</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="n">forchheimerCoeff</span><span class="w"> </span><span class="mf">3.21e6</span><span class="p">;</span>
+</code></pre></div>
+<p>Example: <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/biomassPressureDrop/p04/constant/porosityProperties"><code>biomassPressureDrop/p04</code></a>. Read by <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/porousGasificationMedia/fieldPorosityModel/fieldPorosityModel.C"><code>fieldPorosityModel/fieldPorosityModel.C</code></a>.</p>
+<h2 id="constantradiationproperties"><code>constant/radiationProperties</code><a class="headerlink" href="#constantradiationproperties" title="Permanent link">&para;</a></h2>
+<p>This file sets up radiation in the gas and the solid (<a href="../theory/#energy">theory → energy</a>). Every case needs it, and most tutorials set <code>none</code>, which turns radiation off and reads no other key. Of the two radiating models, <code>heterogeneousP1</code> solves the P1 equation for the incident radiation <code>G</code>, and <code>heterogeneousMeanTemp</code> solves no equation: it sets <code>G</code> everywhere from the mean temperature of the boundary.</p>
+<p>Both radiating models need a <code>0/G</code> field, an absorption-emission model and a scatter model. The <a href="../case-guide/#radiation-parameters-are-the-hardest-to-source">case guide</a> says how to source the coefficients, and <a href="../theory/#energy">theory → radiation</a> explains what the gas receives under <code>heterogeneousP1</code> and the role of <code>E</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="n">heterogeneousRadiationModel</span><span class="w">  </span><span class="n">heterogeneousP1</span><span class="p">;</span><span class="w">   </span><span class="c1">// or heterogeneousMeanTemp, none</span>
+
+<span class="c1">// heterogeneousP1 and heterogeneousMeanTemp only</span>
+<span class="n">radiation</span><span class="w">       </span><span class="n">on</span><span class="p">;</span>
+<span class="n">solverFreq</span><span class="w">      </span><span class="mi">1</span><span class="p">;</span>
+
+<span class="n">heterogeneousAbsorptionEmissionModel</span><span class="w"> </span><span class="n">heterogeneousConstantAbsorptionEmission</span><span class="p">;</span>
+<span class="n">heterogeneousConstantAbsorptionEmissionCoeffs</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">a</span><span class="w">               </span><span class="n">a</span><span class="w">        </span><span class="p">[</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">-1</span><span class="w">  </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="n">as</span><span class="w">              </span><span class="n">as</span><span class="w">       </span><span class="p">[</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">-1</span><span class="w">  </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="n">borderAs</span><span class="w">        </span><span class="n">borderAs</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">-1</span><span class="w">  </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="mi">180</span><span class="p">;</span>
+<span class="w">    </span><span class="n">E</span><span class="w">               </span><span class="n">E</span><span class="w">        </span><span class="p">[</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">-1</span><span class="w"> </span><span class="mi">-3</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="n">borderL</span><span class="w">         </span><span class="n">borderL</span><span class="w">  </span><span class="p">[</span><span class="w"> </span><span class="mi">0</span><span class="w">  </span><span class="mi">1</span><span class="w">  </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="mf">1.5e-3</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">scatterModel</span><span class="w">    </span><span class="n">constantScatter</span><span class="p">;</span><span class="w">   </span><span class="c1">// or none</span>
+<span class="n">sigma</span><span class="w">           </span><span class="n">sigma</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">-1</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">   </span><span class="c1">// constantScatter</span>
+<span class="n">C</span><span class="w">               </span><span class="n">C</span><span class="w">     </span><span class="p">[</span><span class="w"> </span><span class="mi">0</span><span class="w">  </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</code></pre></div>
+<p>The coefficients <code>a</code> to <code>borderL</code>, <code>sigma</code> and <code>C</code> are dimensioned values, as shown. "Constant" in the table means <code>heterogeneousConstantAbsorptionEmission</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it is</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>heterogeneousRadiationModel</code></td>
+<td>Model name</td>
+<td>required</td>
+</tr>
+<tr>
+<td><code>radiation</code></td>
+<td>Radiation on or off</td>
+<td><code>on</code></td>
+</tr>
+<tr>
+<td><code>solverFreq</code></td>
+<td>Solve radiation every this many time steps</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>heterogeneousAbsorptionEmissionModel</code></td>
+<td><code>heterogeneousConstantAbsorptionEmission</code> or <code>heterogeneousNoAbsorptionEmission</code></td>
+<td>P1, MeanTemp</td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td>Gas absorption coefficient [1/m]</td>
+<td>constant</td>
+</tr>
+<tr>
+<td><code>as</code></td>
+<td>Solid absorption coefficient [1/m]</td>
+<td>constant</td>
+</tr>
+<tr>
+<td><code>borderAs</code></td>
+<td>Absorption at the solid surface [1/m]</td>
+<td>constant</td>
+</tr>
+<tr>
+<td><code>E</code></td>
+<td>Extra constant gas sink [W/m³]; leave at 0 unless you mean to remove heat</td>
+<td>constant</td>
+</tr>
+<tr>
+<td><code>borderL</code></td>
+<td>Thickness of the surface layer [m]</td>
+<td>constant</td>
+</tr>
+<tr>
+<td><code>scatterModel</code></td>
+<td><code>constantScatter</code> or <code>none</code></td>
+<td>P1, MeanTemp</td>
+</tr>
+<tr>
+<td><code>sigma</code></td>
+<td>Scattering coefficient [1/m]</td>
+<td><code>constantScatter</code></td>
+</tr>
+<tr>
+<td><code>C</code></td>
+<td>Linear-anisotropic phase function coefficient</td>
+<td><code>constantScatter</code></td>
+</tr>
+<tr>
+<td><code>sootModel</code></td>
+<td>OpenFOAM soot model</td>
+<td><code>none</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>sigma</code> and <code>C</code> may also sit in a <code>constantScatterCoeffs</code> subdictionary. A <code>heterogeneousP1Coeffs</code> or <code>heterogeneousMeanTempCoeffs</code> entry, and <code>absorptionEmissionModel</code>, are not used.</p>
+<p>Examples: <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/canonical/radiation/constant/radiationProperties"><code>canonical/radiation</code></a> (P1) and <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/canonical/meanTemp/constant/radiationProperties"><code>canonical/meanTemp</code></a> (MeanTemp). Read by <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/radiationModels/heterogeneousRadiationModels/"><code>radiationModels/heterogeneousRadiationModels/</code></a> and, for the coefficients, <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/radiationModels/heterogeneousAbsorptionEmissionModels/"><code>radiationModels/heterogeneousAbsorptionEmissionModels/</code></a>.</p>
+<h2 id="system-files-key-settings"><code>system/</code> files: key settings<a class="headerlink" href="#system-files-key-settings" title="Permanent link">&para;</a></h2>
+<p>A PGF case uses the usual OpenFOAM <code>system/</code> files. These settings matter most:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// system/fvSolution</span>
+<span class="n">solvers</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">Ts</span><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">solver</span><span class="w"> </span><span class="n">PCG</span><span class="p">;</span><span class="w"> </span><span class="n">preconditioner</span><span class="w"> </span><span class="n">DIC</span><span class="p">;</span><span class="w"> </span><span class="n">tolerance</span><span class="w"> </span><span class="mf">1e-10</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="c1">// tight, for stability</span>
+<span class="w">    </span><span class="n">Ys</span><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">solver</span><span class="w"> </span><span class="n">PBiCG</span><span class="p">;</span><span class="w"> </span><span class="n">preconditioner</span><span class="w"> </span><span class="n">DILU</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w">              </span><span class="c1">// solid species transport</span>
+<span class="p">}</span>
+
+<span class="n">PIMPLE</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">momentumPredictor</span><span class="w">   </span><span class="n">yes</span><span class="p">;</span>
+<span class="w">    </span><span class="n">nOuterCorrectors</span><span class="w">    </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">    </span><span class="n">nCorrectors</span><span class="w">         </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">    </span><span class="n">nNonOrthogonalCorrectors</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">    </span><span class="c1">// required by the solid model</span>
+<span class="p">}</span>
+
+<span class="c1">// system/fvSchemes</span>
+<span class="n">divSchemes</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">div</span><span class="p">(</span><span class="n">phiSolid</span><span class="p">)</span><span class="w"> </span><span class="n">Gauss</span><span class="w"> </span><span class="n">upwind</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// transport of the solid itself</span>
+
+<span class="c1">// system/controlDict</span>
+<span class="n">application</span><span class="w">     </span><span class="n">porousGasificationFoam</span><span class="p">;</span>
+<span class="n">adjustTimeStep</span><span class="w">  </span><span class="n">yes</span><span class="p">;</span>
+<span class="n">maxCo</span><span class="w">           </span><span class="mi">5</span><span class="p">;</span><span class="w">          </span><span class="c1">// Courant number limit (fluid)</span>
+<span class="n">maxDi</span><span class="w">           </span><span class="mi">5000</span><span class="p">;</span><span class="w">       </span><span class="c1">// Diffusion number limit (solid); required</span>
+</code></pre></div>
+<p>The solid model solves <code>Ts</code> and the solid species as <code>Ys</code>, so both need a solver entry in <code>fvSolution</code>, and <code>Ts</code> needs a tight tolerance (1e-10) for stability. A <code>rhos</code> entry, found in some tutorials, is not used.</p>
+<p><code>div(phiSolid)</code> in <code>fvSchemes</code> is the scheme of the solid's own transport, used in <code>pyrolysisModels/pyrolysisModel/volPyrolysis/</code> by <code>porosityRecovery/porosityRecovery.C</code>, <code>solidSpeciesTransport/solidSpeciesTransport.C</code> and <code>solidFluxLimiter/solidFluxLimiter.C</code>. Most tutorials use <code>upwind</code>; others use <code>SuperBee</code> or <code>limitedLinear</code>.</p>
+<p><code>maxDi</code> and <code>nNonOrthogonalCorrectors</code> have no default, so the run stops at start-up without them. Step 1 of the <a href="../code-map/#per-time-step-flow">code map → per-time-step flow</a> explains how <code>maxCo</code> and <code>maxDi</code> set Δt.</p>
+<p>Example: <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/tutorials/cases/canonical/pyrolysis/system/"><code>canonical/pyrolysis/system</code></a>. <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/volPyrolysis.C"><code>volPyrolysis/volPyrolysis.C</code></a> reads <code>maxDi</code> and <code>nNonOrthogonalCorrectors</code>.</p>
+<p><a href="../case-reference/">← Back to the case reference</a> · <a href="../contents/">table of contents</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../case-solid/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Solid and chemistry files">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Solid and chemistry files
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../case-dem/" class="md-footer__link md-footer__link--next" aria-label="Next: DEM case files">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                DEM case files
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.footer", "navigation.top", "navigation.indexes", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
