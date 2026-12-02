@@ -1,6 +1,6 @@
 # DEM exchange
 
-Once per PGF time step, YADE sends PGF where its DEM bodies are and how fast they move, and PGF sends back how each body's λ changes. This page follows that exchange, step 2 of the [per-time-step flow](code-map.md#per-time-step-flow). Why the coupling works this way: [DEM coupling](theory-DEM.md); setting up and running a coupled case: [case guide → Setting up a DEM case](case-guide.md#setting-up-a-dem-case).
+Once per PGF time step, YADE sends PGF where its DEM bodies are and how fast they move, and PGF sends back how each body's λ changes. This page follows that exchange, step 2 of the [per-time-step flow](code-map.md#per-time-step-flow). [DEM coupling](theory-DEM.md) explains why the coupling works this way, and the [case guide → Setting up a DEM case](case-guide.md#setting-up-a-dem-case) how to set up and run a coupled case.
 
 ---
 
@@ -63,6 +63,7 @@ Both sides build the same protocol core, and neither includes the other's header
 ## Limitations
 
 - **Cross-rank springs.** Each YADE rank computes every spring whose two bodies it can see, and remote copies of bodies carry a stale λ. With 2 or more YADE workers, a spring across ranks is counted 0, 1 or 2 times ([#231](https://github.com/trymarz/porousGasificationFoam/issues/231)). The fixtures run one YADE worker, so it does not occur there.
-- Limitations of the coupling itself: [DEM coupling → Limitations](theory-DEM.md#limitations).
+
+[DEM coupling → Limitations](theory-DEM.md#limitations) lists the limits of the coupling itself.
 
 All pages are listed in the [table of contents](README.md).
