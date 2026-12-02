@@ -91,7 +91,7 @@ Pyrolysis pseudo-species, such as a lumped `tar` or `targas`, generally have no 
 
 ### Heat of reaction at reaction temperature
 
-`heatOfReaction` is taken with all participants at `Ts` and is not corrected with temperature. Give the value measured at reaction temperature (for example from a TGA/DSC fit), not a 298 K standard value ([theory → energy](theory.md#energy)).
+`heatOfReaction` is taken with all participants at `Ts` and is not corrected with temperature. Give the value measured at reaction temperature (for example from a TGA/DSC fit), not a 298 K standard value ([theory → reaction heat](theory.md#reaction-heat)).
 
 ### Reaction inputs from before #201
 
