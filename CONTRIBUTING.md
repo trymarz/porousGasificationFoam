@@ -2,6 +2,8 @@
 
 This page explains how to work on PGF: naming branches, tracking work in issues, writing PRs and keeping the documentation right. New contributors should start here.
 
+---
+
 ## Branch naming
 
 A branch that resolves an issue keeps the name GitHub gives it when you create it from the issue ([issue tracking](#issue-tracking)): the issue number and title, e.g. `358-short-invariants`. Any other branch uses a short prefix that signals intent, followed by a kebab-case descriptive name. Six prefixes cover everything:
@@ -19,17 +21,23 @@ Examples: `feature/UsInterp-laplace-smoothing`, `fix/regression-allrun-set-u`, `
 
 A single branch may bundle multiple low-risk meta concerns (e.g. formatter, docs, and dev-workflow changes can ride on one `chore/...` branch). Anything that can affect numerical results stays on its own branch.
 
+---
+
 ## Issue tracking
 
 Each piece of planned work has a public GitHub issue. Its labels and state show where the work stands. The maintainer also tracks the issues on a project board, "PGF development", which is private.
 
 Working detail (files to touch, approach, progress) goes in the PRs that resolve the issue and in its comments. Create the branch from the issue's **Development** panel ("Create a branch"), so GitHub links the two. Put `Closes #<issue>` in the PR body, so merging the PR closes the issue.
 
+---
+
 ## Merge strategy
 
 The repository uses **squash merge** — each PR becomes one commit on `main`, whose message is the PR title followed by the PR body. This keeps `main` linear and easy to scan with `git log --oneline`, while preserving the *why* and verification context inside `git log` / `git show`.
 
 Because the squash commit is permanent and per-branch commits are not, the convention below applies to **PR titles and bodies**, not to individual commits on your working branch. Commit however you like locally; the squash collapses it.
+
+---
 
 ## PR titles
 
@@ -50,6 +58,8 @@ docs(README): clarify default chemistry
 chore: apply clang-format across solver
 ```
 
+---
+
 ## PR body
 
 Opening a PR auto-populates the description from `.github/pull_request_template.md`. Three sections:
@@ -59,6 +69,8 @@ Opening a PR auto-populates the description from `.github/pull_request_template.
 - **Verification** — what you actually ran or checked: build target, tutorial cases, regression suite, residual sanity. Skip if the change cannot affect runtime (README only).
 
 Aim for terse and specific. The body becomes part of `main`'s history once squash-merged, so future-you (and `git log`) benefit from precision now.
+
+---
 
 ## Documentation
 
@@ -89,6 +101,10 @@ Comments follow OpenFOAM style: a `Description` block in the file banner, `//-` 
 
 GitHub is the target. Use what it renders well: colour-coded equations (`\color{...}` in `$$` math, one colour per kind of term), SVG figures in `doc/img/`, mermaid diagrams. Links between pages are relative. Portability to a docs-site generator is not a goal.
 
+### Layout
+
+Each heading level has one job. On a page, `##` sections are its parts; a thin rule (`---`) goes before each. `###` groups related topics, and `####` is one topic, such as one equation or one stage. Inside a topic, a bold run-in label (`**Label.**`) opens a sub-topic paragraph, and a bullet with a bold label is for three or more parallel rules. Issue and PR numbers are links, since GitHub does not link a bare `#123` in a file.
+
 ### Voice
 
 Write short, plain sentences in the simplest words that stay accurate, with one idea per paragraph and the physics before the code names. Start each page and each paragraph with a full sentence that says what the reader gets.
@@ -102,6 +118,8 @@ Write short, plain sentences in the simplest words that stay accurate, with one 
 - **New insight** → if it is *what the code does*, write it in a code comment or `pgf help`. If it is *why*, *how to* or *how the pieces fit*, it belongs in `doc/` or the README.
 - **Heading added, renamed or removed** → run `utilities/gen-doc-toc.py` to refresh the table of contents.
 - **Duplicate found** → reduce it to one home plus links in the same PR. No need to wait for a cleanup branch.
+
+---
 
 ## Private companion repository
 
