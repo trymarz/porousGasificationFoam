@@ -2072,8 +2072,8 @@ doc/                       documentation and Doxygen source
 </tr>
 </tbody>
 </table>
-<p>Examples: <code>feature/UsInterp-laplace-smoothing</code>, <code>fix/regression-allrun-set-u</code>, <code>chore/format-and-docs</code>.</p>
-<p>A single branch may bundle multiple low-risk meta concerns (e.g. formatter, docs, and dev-workflow changes can ride on one <code>chore/...</code> branch). Anything that can affect numerical results stays on its own branch.</p>
+<p>Examples: <code>feature/<wbr>UsInterp-laplace-smoothing</code>, <code>fix/<wbr>regression-allrun-set-u</code>, <code>chore/<wbr>format-and-docs</code>.</p>
+<p>A single branch may bundle multiple low-risk meta concerns (e.g. formatter, docs, and dev-workflow changes can ride on one <code>chore/<wbr>...</code> branch). Anything that can affect numerical results stays on its own branch.</p>
 <h2 id="issue-tracking">Issue tracking<a class="headerlink" href="#issue-tracking" title="Permanent link">&para;</a></h2>
 <p>Each piece of planned work has a public GitHub issue. Its labels and state show where the work stands. The maintainer also tracks the issues on a project board, "PGF development", which is private.</p>
 <p>Working detail (files to touch, approach, progress) goes in the PRs that resolve the issue and in its comments. Create the branch from the issue's <strong>Development</strong> panel ("Create a branch"), so GitHub links the two. Put <code>Closes #&lt;issue&gt;</code> in the PR body, so merging the PR closes the issue.</p>
@@ -2095,7 +2095,7 @@ docs(README): clarify default chemistry
 chore: apply clang-format across solver
 </code></pre></div>
 <h2 id="pr-body">PR body<a class="headerlink" href="#pr-body" title="Permanent link">&para;</a></h2>
-<p>Opening a PR auto-populates the description from <code>.github/pull_request_template.md</code>. Three sections:</p>
+<p>Opening a PR auto-populates the description from <code>.github/<wbr>pull_<wbr>request_<wbr>template.md</code>. Three sections:</p>
 <ul>
 <li><strong>Summary.</strong> One or two sentences on what the PR changes. Always fill this in.</li>
 <li><strong>Why.</strong> The motivation: a symptom, a missing capability or a bug. Skip if the diff is obviously self-justifying (typo fix, formatter run).</li>
@@ -2114,11 +2114,11 @@ chore: apply clang-format across solver
 <h3 id="page-groups">Page groups<a class="headerlink" href="#page-groups" title="Permanent link">&para;</a></h3>
 <p>The pages fall into four kinds, after <a href="https://diataxis.fr/">Diátaxis</a>, plus a group for developers. <em>Getting started</em> teaches step by step, from installing to your own case. <em>How-to guides</em> each solve one task. <em>Reference</em> pages list every input file, key and command, to look things up. <em>Explanation</em> pages give the physics and how the code carries it out. <em>Developing PGF</em> comes last. Inside a group, pages run from overview to detail. The table of contents, <a href="../contents/">doc/README.md</a>, lists every page by group, one line each; each page's sections are in the page itself.</p>
 <p>Getting-started and how-to pages hold workflow and advice; exact flags and keys point to <code>pgf help</code> and the code. Reference pages say which source reads each key. Of the explanation pages, the model pages give the physics, its assumptions and what is left out, with short-form equations and physics before code names; the code pages are mostly maps with pointers into the source.</p>
-<p>A new page joins one group: add its line to <code>doc/README.md</code>. A tooling test (<code>applications/test/tooling/test_docToc.sh</code>, which runs <code>utilities/check-doc-toc.py</code>) fails while a page is missing there. Add the page to the <code>nav</code> in <code>mkdocs.yml</code> too, in the same group; the site build fails on a page left out.</p>
+<p>A new page joins one group: add its line to <code>doc/<wbr>README.md</code>. A tooling test (<code>applications/<wbr>test/<wbr>tooling/<wbr>test_<wbr>docToc.sh</code>, which runs <code>utilities/<wbr>check-doc-toc.py</code>) fails while a page is missing there. Add the page to the <code>nav</code> in <code>mkdocs.yml</code> too, in the same group; the site build fails on a page left out.</p>
 <h3 id="source-comments">Source comments<a class="headerlink" href="#source-comments" title="Permanent link">&para;</a></h3>
-<p>Comments follow OpenFOAM style: a <code>Description</code> block in the file banner, <code>//-</code> briefs above declarations, <code>// ...</code> narrative inside function bodies for non-obvious steps. A comment is at most 3 lines; a longer one signals code that wants a named function, not more prose. The banner <code>Description</code> is exempt, as the one-time design spec of the file, but it should not restate the briefs below it.</p>
+<p>Comments follow OpenFOAM style: a <code>Description</code> block in the file banner, <code>//<wbr>-</code> briefs above declarations, <code>// ...</code> narrative inside function bodies for non-obvious steps. A comment is at most 3 lines; a longer one signals code that wants a named function, not more prose. The banner <code>Description</code> is exempt, as the one-time design spec of the file, but it should not restate the briefs below it.</p>
 <h3 id="rendering">Rendering<a class="headerlink" href="#rendering" title="Permanent link">&para;</a></h3>
-<p>The docs are read mainly on the documentation site, <a href="https://trymarz.github.io/porousGasificationFoam/">https://trymarz.github.io/porousGasificationFoam/</a>. It is built from the same Markdown files by MkDocs Material (<code>mkdocs.yml</code>), and GitHub's own view of the files is the fallback. Use what both render well: colour-coded equations (<code>\color{...}</code> in <code>$$</code> math, one colour per kind of term), SVG figures in <code>doc/img/</code>, mermaid diagrams, and relative links between pages, written as they work on GitHub. The site build maps them: the README becomes the home page, <code>doc/README.md</code> the contents page, and links to files outside <code>doc/</code> (sources, tutorial cases) point to GitHub (<code>utilities/mkdocs_hooks.py</code>).</p>
+<p>The docs are read mainly on the documentation site, <a href="https://trymarz.github.io/porousGasificationFoam/">https://trymarz.github.io/porousGasificationFoam/</a>. It is built from the same Markdown files by MkDocs Material (<code>mkdocs.yml</code>), and GitHub's own view of the files is the fallback. Use what both render well: colour-coded equations (<code>\color{...}</code> in <code>$$</code> math, one colour per kind of term), SVG figures in <code>doc/<wbr>img/</code>, mermaid diagrams, and relative links between pages, written as they work on GitHub. The site build maps them: the README becomes the home page, <code>doc/<wbr>README.md</code> the contents page, and links to files outside <code>doc/</code> (sources, tutorial cases) point to GitHub (<code>utilities/<wbr>mkdocs_<wbr>hooks.py</code>).</p>
 <p>Site-only features, such as note boxes (<code>!!! note</code>) and content tabs, are allowed where they help a reader. GitHub shows them as plain text, so keep them few.</p>
 <p><strong>Previewing the site.</strong> Install MkDocs Material in a Python virtual environment and serve the site from the checkout:</p>
 <div class="highlight"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>~/.venvs/mkdocs<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>~/.venvs/mkdocs/bin/pip<span class="w"> </span>install<span class="w"> </span>mkdocs-material
@@ -2142,9 +2142,9 @@ chore: apply clang-format across solver
 <h3 id="when-you-submit-a-pr">When you submit a PR<a class="headerlink" href="#when-you-submit-a-pr" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Behaviour change</strong> → update the code comment in the same commit, and any doc restatement that points to it.</li>
-<li><strong>Loop structure or step ordering change</strong> → update the per-step flow in <code>doc/code-map.md</code>, and <code>doc/solid-step.md</code> for the solid step.</li>
-<li><strong>Equation change</strong> → update the short-form equation in <code>doc/theory.md</code>.</li>
-<li><strong>New <code>pgf</code> flag or dictionary key</strong> → document it in <code>pgf help</code> or the reader's code first; a doc page links to it or restates it with a pointer. After any change to <code>pgf help</code>, run <code>utilities/gen-pgf-reference.sh</code> to regenerate <code>doc/pgf-reference.md</code>; a tooling test fails until you do.</li>
+<li><strong>Loop structure or step ordering change</strong> → update the per-step flow in <code>doc/<wbr>code-map.md</code>, and <code>doc/<wbr>solid-step.md</code> for the solid step.</li>
+<li><strong>Equation change</strong> → update the short-form equation in <code>doc/<wbr>theory.md</code>.</li>
+<li><strong>New <code>pgf</code> flag or dictionary key</strong> → document it in <code>pgf help</code> or the reader's code first; a doc page links to it or restates it with a pointer. After any change to <code>pgf help</code>, run <code>utilities/<wbr>gen-pgf-reference.sh</code> to regenerate <code>doc/<wbr>pgf-reference.md</code>; a tooling test fails until you do.</li>
 <li><strong>New insight</strong> → if it is <em>what the code does</em>, write it in a code comment or <code>pgf help</code>. If it is <em>why</em>, <em>how to</em> or <em>how the pieces fit</em>, it belongs in <code>doc/</code> or the README.</li>
 <li><strong>Heading renamed or removed</strong> → fix the links to it; <code>grep -rn '&lt;page&gt;.md#&lt;old-anchor&gt;'</code> finds them.</li>
 <li><strong>Duplicate found</strong> → reduce it to one home plus links in the same PR. No need to wait for a cleanup branch.</li>
@@ -2152,9 +2152,9 @@ chore: apply clang-format across solver
 <h2 id="private-companion-repository">Private companion repository<a class="headerlink" href="#private-companion-repository" title="Permanent link">&para;</a></h2>
 <p>The maintainer keeps work not meant for publication (e.g. third-party gasifier campaigns, server runs) in a private repo added as a second remote, <code>private</code>.</p>
 <ul>
-<li>Private branches and issues live on <code>private</code>. Its <code>main</code> is public <code>main</code> plus private-only commits, synced by merging <code>origin/main</code> into it.</li>
-<li>To publish, branch from <code>origin/main</code>, cherry-pick (or <code>git checkout &lt;commit&gt; -- &lt;paths&gt;</code>) only the wanted changes, push to <code>origin</code> and open a public PR.</li>
-<li><code>utilities/githooks/pre-push</code> refuses a push to the public repo when an outgoing commit touches a path listed in <code>utilities/githooks/private-paths</code>; deleting such a path is allowed. It needs the hooks enabled: <a href="../dev-tools/#git-hooks">developer tools → Git hooks</a>.</li>
+<li>Private branches and issues live on <code>private</code>. Its <code>main</code> is public <code>main</code> plus private-only commits, synced by merging <code>origin/<wbr>main</code> into it.</li>
+<li>To publish, branch from <code>origin/<wbr>main</code>, cherry-pick (or <code>git checkout &lt;commit&gt; -- &lt;paths&gt;</code>) only the wanted changes, push to <code>origin</code> and open a public PR.</li>
+<li><code>utilities/<wbr>githooks/<wbr>pre-push</code> refuses a push to the public repo when an outgoing commit touches a path listed in <code>utilities/<wbr>githooks/<wbr>private-paths</code>; deleting such a path is allowed. It needs the hooks enabled: <a href="../dev-tools/#git-hooks">developer tools → Git hooks</a>.</li>
 </ul>
 <p><a href="../contents/">← Back to the table of contents</a></p>
 

@@ -1833,7 +1833,7 @@
 <li><strong><a href="#runs">Runs</a>:</strong> cases and tests, run with a known build (<code>copy</code>, <code>run</code>, <code>dem</code>, <code>shell</code>, <code>view</code>, <code>test</code>).</li>
 <li><strong>Other:</strong> what pgf uses now (<code>status</code>), an image of a commit (<a href="../containers/"><code>pack</code></a>), the root scripts (<code>tools</code>) and help (<code>help</code>).</li>
 </ul>
-<p><code>pgf</code> works on <em>the checkout it runs from</em>: the one <code>pgf setup</code> put on your <code>PATH</code>, or another worktree when you call its <code>./pgf</code>. The directory you run it from does not change which checkout or build pgf uses; it only matters for a path you give, such as a case, which is read relative to it.</p>
+<p><code>pgf</code> works on <em>the checkout it runs from</em>: the one <code>pgf setup</code> put on your <code>PATH</code>, or another worktree when you call its <code>./<wbr>pgf</code>. The directory you run it from does not change which checkout or build pgf uses; it only matters for a path you give, such as a case, which is read relative to it.</p>
 <p><code>pgf status</code> shows what pgf uses now: the checkout, the settings files, the build and your case copies.</p>
 <p><code>pgf help</code> is the reference: it lists the commands and the help topics. <code>pgf help &lt;command&gt;</code> (or <code>pgf &lt;command&gt; --help</code>) explains one command, and <code>pgf help &lt;topic&gt;</code> explains one topic (<code>build-selection</code>, <code>run-record</code>, <code>environment</code>).</p>
 <p><code>pgf help --all</code> shows every page at once, through <code>less</code> on a terminal so you can search it; piped, it prints plain text. The same pages are on one page as the <a href="../pgf-reference/">pgf reference</a>. <code>pgf tools</code> describes the scripts at the top of the checkout.</p>
@@ -1841,11 +1841,11 @@
 <h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>
 <p><em>Settings</em> say which OpenFOAM and yade to use, where builds, scratch and case copies go, and, per checkout, which build to use. They live in two files of <code>KEY=value</code> lines:</p>
 <ul>
-<li><strong>User file:</strong> <code>~/.config/pgf/env.conf</code>, for every checkout. <code>pgf setup</code> writes it.</li>
+<li><strong>User file:</strong> <code>~/<wbr>.config/<wbr>pgf/<wbr>env.conf</code>, for every checkout. <code>pgf setup</code> writes it.</li>
 <li><strong>Checkout file:</strong> <code>.pgf.conf</code> at the top of the checkout pgf runs from, git-ignored, so each worktree has its own.</li>
 </ul>
 <h3 id="setting-up">Setting up<a class="headerlink" href="#setting-up" title="Permanent link">&para;</a></h3>
-<p><code>pgf setup</code> is the first command you run, once per machine. It finds OpenFOAM (and yade, if you have it), saves where they are in the user file, links <code>~/.local/bin/pgf</code> to the checkout and installs Tab completion. Run it again after installing another OpenFOAM or yade, or to put another worktree's <code>pgf</code> on your <code>PATH</code>.</p>
+<p><code>pgf setup</code> is the first command you run, once per machine. It finds OpenFOAM (and yade, if you have it), saves where they are in the user file, links <code>~/<wbr>.local/<wbr>bin/<wbr>pgf</code> to the checkout and installs Tab completion. Run it again after installing another OpenFOAM or yade, or to put another worktree's <code>pgf</code> on your <code>PATH</code>.</p>
 <div class="highlight"><pre><span></span><code>./pgf<span class="w"> </span>setup<span class="w">         </span><span class="c1"># asks, then saves and links</span>
 ./pgf<span class="w"> </span>setup<span class="w"> </span>--yes<span class="w">   </span><span class="c1"># takes what it finds</span>
 
@@ -1853,7 +1853,7 @@
 <span class="c1"># instead of the one pgf setup finds by itself</span>
 ./pgf<span class="w"> </span>setup<span class="w"> </span>--foam-bashrc<span class="w"> </span>~/OpenFOAM/OpenFOAM-v2606/etc/bashrc
 </code></pre></div>
-<p>To make the <code>pgf</code> command run another worktree's pgf, run <code>./pgf setup --link-only --force</code> in that worktree. All options, and where setup looks: <a href="../pgf-reference/#pgf-help-setup"><code>pgf help setup</code></a>.</p>
+<p>To make the <code>pgf</code> command run another worktree's pgf, run <code>./<wbr>pgf setup --link-only --force</code> in that worktree. All options, and where setup looks: <a href="../pgf-reference/#pgf-help-setup"><code>pgf help setup</code></a>.</p>
 <h3 id="viewing-and-changing-settings">Viewing and changing settings<a class="headerlink" href="#viewing-and-changing-settings" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>pgf<span class="w"> </span>config<span class="w"> </span>get<span class="w"> </span>PGF_MPI<span class="w">                       </span><span class="c1"># one value</span>
 pgf<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">PGF_MPI</span><span class="o">=</span>loopback<span class="w"> </span>--checkout<span class="w">   </span><span class="c1"># only for the checkout pgf runs from</span>
@@ -1867,7 +1867,7 @@ pgf<span class="w"> </span>doctor<span class="w"> </span>--yade<span class="w"> 
 </code></pre></div>
 <p>It checks OpenFOAM, the checkout's builds, yade and the DEM coupling, MPI, ParaView, and whether <code>pgf</code> is on your <code>PATH</code>. Each problem gets a <code>fix:</code> line saying what to run. A verdict closes the output, and <code>pgf doctor</code> exits 1 if any check fails. Every check: <a href="../pgf-reference/#pgf-help-doctor"><code>pgf help doctor</code></a>.</p>
 <h2 id="builds">Builds<a class="headerlink" href="#builds" title="Permanent link">&para;</a></h2>
-<p>A <em>build</em> is a compiled solver with its libraries, in a directory of its own under <code>$PGF_BUILD_ROOT</code> (by default <code>~/OpenFOAM/&lt;user&gt;-v2606/pgf-builds</code>). Its key comes from the sources, the variant (with or without DEM), OpenFOAM and the compiler. So each checkout state gets its own build, reused while the key matches and never overwritten.</p>
+<p>A <em>build</em> is a compiled solver with its libraries, in a directory of its own under <code>$PGF_<wbr>BUILD_<wbr>ROOT</code> (by default <code>~/<wbr>OpenFOAM/<wbr>&lt;user&gt;-v2606/<wbr>pgf-builds</code>). Its key comes from the sources, the variant (with or without DEM), OpenFOAM and the compiler. So each checkout state gets its own build, reused while the key matches and never overwritten.</p>
 <p><a href="../install/">Installing</a> covers a first build, <a href="../build/">the build system</a> how builds work, and <a href="../pgf-reference/#pgf-help-config"><code>pgf help config</code></a> every directory setting.</p>
 <div class="highlight"><pre><span></span><code>pgf<span class="w"> </span>build<span class="w">                  </span><span class="c1"># build the checkout pgf runs from; reused if unchanged</span>
 pgf<span class="w"> </span>build<span class="w"> </span>--yade<span class="w">           </span><span class="c1"># the DEM variant, for cases with an active constant/yadeProperties</span>
@@ -1878,9 +1878,9 @@ pgf<span class="w"> </span>gc<span class="w">                     </span><span c
 <h2 id="runs">Runs<a class="headerlink" href="#runs" title="Permanent link">&para;</a></h2>
 <p>A <em>run</em> is a case run with a build, in a clean environment. It leaves things in three places (each setting and its default: <a href="../pgf-reference/#pgf-help-config"><code>pgf help config</code></a>):</p>
 <ul>
-<li><strong>Your cases:</strong> <code>$PGF_CASE_ROOT/&lt;branch&gt;/&lt;case&gt;</code>, by default OpenFOAM's run dir, <code>~/OpenFOAM/&lt;user&gt;-v2606/run</code>.</li>
-<li><strong>Scratch:</strong> <code>$PGF_RUN_ROOT</code>, by default <code>${TMPDIR:-/tmp}/pgf-runs-$USER</code>, for test runs and temporary files. Under <code>/tmp</code> it usually does not survive a reboot.</li>
-<li><strong>Records:</strong> <code>~/.local/state/pgf/runs</code>, a line per run and the last result of each test tier.</li>
+<li><strong>Your cases:</strong> <code>$PGF_<wbr>CASE_<wbr>ROOT/<wbr>&lt;branch&gt;/<wbr>&lt;case&gt;</code>, by default OpenFOAM's run dir, <code>~/<wbr>OpenFOAM/<wbr>&lt;user&gt;-v2606/<wbr>run</code>.</li>
+<li><strong>Scratch:</strong> <code>$PGF_<wbr>RUN_<wbr>ROOT</code>, by default <code>${TMPDIR:-/<wbr>tmp}/<wbr>pgf-runs-$USER</code>, for test runs and temporary files. Under <code>/<wbr>tmp</code> it usually does not survive a reboot.</li>
+<li><strong>Records:</strong> <code>~/<wbr>.local/<wbr>state/<wbr>pgf/<wbr>runs</code>, a line per run and the last result of each test tier.</li>
 </ul>
 <div class="highlight"><pre><span></span><code>pgf<span class="w"> </span>copy<span class="w"> </span>--list<span class="w">                       </span><span class="c1"># the tutorials</span>
 pgf<span class="w"> </span>copy<span class="w"> </span>charOnlyMoveCases/serial<span class="w">     </span><span class="c1"># copy one to $PGF_CASE_ROOT/&lt;branch&gt;/charOnlyMoveCases/serial</span>
@@ -1892,14 +1892,14 @@ pgf<span class="w"> </span><span class="nb">test</span><span class="w"> </span>&
 </code></pre></div>
 <ul>
 <li><strong><code>copy</code></strong> copies the whole tutorial and records the checkout and commit it came from. <code>pgf run</code> then uses the build of that checkout's current sources, unless you select a build. An existing copy is kept unless <code>--force</code>. Run copies, not the tutorials in the checkout.</li>
-<li><strong><code>run</code></strong> runs the script in the case directory and writes <code>&lt;case&gt;/.pgf-run.json</code>: the command, its exit status and the build it used. Details: <a href="../pgf-reference/#pgf-help-run-record"><code>pgf help run-record</code></a>.</li>
+<li><strong><code>run</code></strong> runs the script in the case directory and writes <code>&lt;case&gt;/<wbr>.pgf-run.json</code>: the command, its exit status and the build it used. Details: <a href="../pgf-reference/#pgf-help-run-record"><code>pgf help run-record</code></a>.</li>
 <li><strong><code>dem run</code></strong> starts a coupled DEM run from the case directory: Yade and the solver in one <code>mpirun</code>. The DEM tutorials' <code>Allrun</code> scripts call it, so run them with <code>pgf run</code>. A stall watchdog stops a run that stays silent too long. Details: <a href="../pgf-reference/#pgf-help-dem"><code>pgf help dem</code></a>; the coupled run itself: <a href="../dem-exchange/#start-and-stop">DEM exchange → Start and stop</a>.</li>
 <li><strong><code>shell</code></strong> gives you OpenFOAM and the build on <code>PATH</code>, and little else from your own environment. <code>pgf shell -- &lt;command&gt;</code> runs one command there. Details: <a href="../pgf-reference/#pgf-help-environment"><code>pgf help environment</code></a>.</li>
 <li><strong><code>view</code></strong> opens the case in ParaView (<a href="../paraview/">viewing a case</a>). <strong><code>test</code></strong> runs a regression tier (<a href="../regression-testing/">regression testing</a>).</li>
 </ul>
 <h2 id="output">Output<a class="headerlink" href="#output" title="Permanent link">&para;</a></h2>
 <p>Status lines read <code>OK</code>, <code>WARN</code>, <code>FAIL</code>, <code>SKIP</code>, <code>INFO</code> (<code>PASS</code>/<code>FAIL</code> for tests). <code>setup</code>, <code>build</code>, <code>copy</code>, <code>run</code>, <code>test</code> and <code>pack</code> end with a <code>next:</code> block that suggests the command to run next.</p>
-<p>Colour is on when both stdout and stderr are a terminal: <code>--color=auto|always|never</code> (or <code>PGF_COLOR</code>) and <code>NO_COLOR</code> control it, and log files never get colour codes.</p>
+<p>Colour is on when both stdout and stderr are a terminal: <code>--color=auto|always|never</code> (or <code>PGF_<wbr>COLOR</code>) and <code>NO_<wbr>COLOR</code> control it, and log files never get colour codes.</p>
 <p><a href="../contents/">← Back to the table of contents</a></p>
 
 

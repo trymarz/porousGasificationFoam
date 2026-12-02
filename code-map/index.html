@@ -1748,27 +1748,27 @@
 </tr>
 <tr>
 <td>Darcy–Forchheimer</td>
-<td><code>0/Df</code>, <code>porosityProperties</code></td>
+<td><code>0/<wbr>Df</code>, <code>porosityProperties</code></td>
 <td><code>fieldPorosityModel/</code></td>
 </tr>
 <tr>
 <td>Solid chemistry</td>
 <td><code>chemistryProperties</code>, <code>reactions</code>, <code>solidThermophysicalProperties</code></td>
-<td><code>thermophysicalModels/porousSolidChemistryModel/</code></td>
+<td><code>thermophysicalModels/<wbr>porousSolidChemistryModel/</code></td>
 </tr>
 <tr>
 <td>Diffusion limit</td>
 <td><code>specieTransferProperties</code></td>
-<td><code>thermophysicalModels/solid/specieTransfer/</code></td>
+<td><code>thermophysicalModels/<wbr>solid/<wbr>specieTransfer/</code></td>
 </tr>
 <tr>
 <td>Solid transport, porosity</td>
-<td><code>0/Us</code>, <code>pyrolysisProperties</code>, <code>system/fvSchemes</code></td>
+<td><code>0/<wbr>Us</code>, <code>pyrolysisProperties</code>, <code>system/<wbr>fvSchemes</code></td>
 <td><code>solidSpeciesTransport/</code>, <code>solidFluxLimiter/</code>, <code>porosityRecovery/</code>, <code>bedCollapse/</code></td>
 </tr>
 <tr>
 <td>Solid energy</td>
-<td><code>solidThermophysicalProperties</code>, <code>0/anisotropyK</code></td>
+<td><code>solidThermophysicalProperties</code>, <code>0/<wbr>anisotropyK</code></td>
 <td><code>solidEnergy/</code></td>
 </tr>
 <tr>
@@ -1779,12 +1779,12 @@
 <tr>
 <td>Gas–solid heat</td>
 <td><code>heatTransferProperties</code></td>
-<td><code>thermophysicalModels/solid/heatTransfer/</code>, <code>gasSolidHeatExchange/</code></td>
+<td><code>thermophysicalModels/<wbr>solid/<wbr>heatTransfer/</code>, <code>gasSolidHeatExchange/</code></td>
 </tr>
 <tr>
 <td>Radiation</td>
 <td><code>radiationProperties</code></td>
-<td><code>radiationModels/heterogeneousRadiationModels/</code></td>
+<td><code>radiationModels/<wbr>heterogeneousRadiationModels/</code></td>
 </tr>
 <tr>
 <td>DEM coupling</td>
@@ -1795,13 +1795,13 @@
 </table>
 <ul>
 <li><strong>Paths.</strong> Inputs are in <code>constant/</code> unless they start with <code>0/</code> or <code>system/</code>; their keys are in the <a href="../case-reference/">case reference</a>. The <code>*Eqn.H</code> files are in <code>porousGasificationFoam/</code>, the model folders under <code>porousGasificationMedia/</code>.</li>
-<li><strong>Solid-step folders.</strong> The table's folders from <code>solidSpeciesTransport/</code> to <code>demCoupling/</code> are under <code>porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/</code>, where <code>volPyrolysis.C</code> runs the solid step.</li>
-<li><strong>Optional inputs.</strong> <code>porosityProperties</code> (default Darcy only), <code>0/anisotropyK</code> (default identity), and <code>specieTransferProperties</code>, which is read only when <code>diffusionLimitedReactions</code> is on in <code>chemistryProperties</code>.</li>
-<li><strong>Solid transport.</strong> <code>pyrolysisProperties</code> → <code>pyrolysisCoeffs</code> holds the limiter and bed switches. The <code>div(phiSolid)</code> entry is in <code>system/fvSchemes</code>.</li>
-<li><strong>DEM coupling.</strong> Needs a <code>WITH_YADE</code> build; see <a href="../theory-DEM/">DEM coupling</a>.</li>
+<li><strong>Solid-step folders.</strong> The table's folders from <code>solidSpeciesTransport/</code> to <code>demCoupling/</code> are under <code>porousGasificationMedia/<wbr>pyrolysisModels/<wbr>pyrolysisModel/<wbr>volPyrolysis/</code>, where <code>volPyrolysis.C</code> runs the solid step.</li>
+<li><strong>Optional inputs.</strong> <code>porosityProperties</code> (default Darcy only), <code>0/<wbr>anisotropyK</code> (default identity), and <code>specieTransferProperties</code>, which is read only when <code>diffusionLimitedReactions</code> is on in <code>chemistryProperties</code>.</li>
+<li><strong>Solid transport.</strong> <code>pyrolysisProperties</code> → <code>pyrolysisCoeffs</code> holds the limiter and bed switches. The <code>div(phiSolid)</code> entry is in <code>system/<wbr>fvSchemes</code>.</li>
+<li><strong>DEM coupling.</strong> Needs a <code>WITH_<wbr>YADE</code> build; see <a href="../theory-DEM/">DEM coupling</a>.</li>
 </ul>
 <h2 id="per-time-step-flow">Per-time-step flow<a class="headerlink" href="#per-time-step-flow" title="Permanent link">&para;</a></h2>
-<p>The time loop in <code>porousGasificationFoam/porousGasificationFoam.C</code>:</p>
+<p>The time loop in <code>porousGasificationFoam/<wbr>porousGasificationFoam.C</code>:</p>
 <div class="highlight"><pre><span></span><code>for each time step:
     choose Δt              # gas Courant and solid diffusion limits;
                            # optionally capped by the solid chemistry
@@ -1826,7 +1826,7 @@
 </code></pre></div>
 <ol>
 <li><strong>Time step.</strong> The gas Courant and solid diffusion limits set Δt (<code>setMultiRegionDeltaT.H</code>); with local time stepping (LTS) <code>setRDeltaT.H</code> sets a local Δt instead. With <code>adjustTimeStep</code> and <code>solidChemistryTimeStepControl</code> both on, <code>updateChemistryTimeStep.H</code> also caps Δt by the last solid chemistry solve: by its smallest chemical time scale, or by less where a specie's mass fraction went below 0 or above 1.</li>
-<li><strong>DEM exchange.</strong> <code>lambdaDotModel::updateLambdaDot()</code> (<code>DEM/lambdaDotModel.C</code>) gates the values to send, <code>pgfDemCoupler::exchange()</code> swaps them for the DEM body data, and <code>updateParticleFields()</code> rebuilds <code>Us</code> and <code>lambda</code> from it. PGF sends the rate <code>λ̇</code>, or the factor <code>r</code> under <code>apparentVolume</code>. Step by step: <a href="../dem-exchange/">DEM exchange</a>.</li>
+<li><strong>DEM exchange.</strong> <code>lambdaDotModel::updateLambdaDot()</code> (<code>DEM/<wbr>lambdaDotModel.C</code>) gates the values to send, <code>pgfDemCoupler::exchange()</code> swaps them for the DEM body data, and <code>updateParticleFields()</code> rebuilds <code>Us</code> and <code>lambda</code> from it. PGF sends the rate <code>λ̇</code>, or the factor <code>r</code> under <code>apparentVolume</code>. Step by step: <a href="../dem-exchange/">DEM exchange</a>.</li>
 <li><strong>Radiation.</strong> <code>radiation.H</code> solves the radiation model and takes the solid's radiative source from it.</li>
 <li><strong>Solid step.</strong> <code>pyrolysisZone.evolve()</code> (<code>volPyrolysis::evolveRegion()</code>) runs the stages in the order shown. Each stage, with the fields it reads and writes and its checks: <a href="../solid-step/">solid-step.md</a>.</li>
 <li><strong>Gas continuity.</strong> <code>rhoEqn.H</code> solves it.</li>
@@ -1834,7 +1834,7 @@
 <li><strong>Turbulence.</strong> <code>turbulence-&gt;correct()</code> runs when <code>pimple.turbCorr()</code> allows it.</li>
 </ol>
 <h2 id="gassolid-energy-terms">Gas–solid energy terms<a class="headerlink" href="#gassolid-energy-terms" title="Permanent link">&para;</a></h2>
-<p>This table lists the terms of <a href="../theory/#energy">Gas–solid exchange → Energy</a> and where the code computes them. <code>GasSolidHeatExchange</code> and <code>SolidEnergy</code> are in <code>volPyrolysis/gasSolidHeatExchange/</code> and <code>volPyrolysis/solidEnergy/</code>; their file <code>Description</code> blocks give the formulas as implemented.</p>
+<p>This table lists the terms of <a href="../theory/#energy">Gas–solid exchange → Energy</a> and where the code computes them. <code>GasSolidHeatExchange</code> and <code>SolidEnergy</code> are in <code>volPyrolysis/<wbr>gasSolidHeatExchange/</code> and <code>volPyrolysis/<wbr>solidEnergy/</code>; their file <code>Description</code> blocks give the formulas as implemented.</p>
 <table>
 <thead>
 <tr>
@@ -1844,19 +1844,19 @@
 </thead>
 <tbody>
 <tr>
-<td><code>Q_conv</code>, with or without <code>subintegrateHeatTransfer</code></td>
+<td><code>Q_<wbr>conv</code>, with or without <code>subintegrateHeatTransfer</code></td>
 <td><code>GasSolidHeatExchange::heatTransfer()</code></td>
 </tr>
 <tr>
-<td>Donor choice by the sign of <code>S_ρ,i</code></td>
+<td>Donor choice by the sign of <code>S_<wbr>ρ,i</code></td>
 <td><code>GasSolidHeatExchange::updateInterfaceEnthalpy</code></td>
 </tr>
 <tr>
-<td><code>Q_prod</code>, <code>Q_reac</code> (gas <code>EEqn.H</code>)</td>
+<td><code>Q_<wbr>prod</code>, <code>Q_<wbr>reac</code> (gas <code>EEqn.H</code>)</td>
 <td>fields <code>gasProductEnthalpyAtTs</code>, <code>gasReactantEnthalpyAtTg</code></td>
 </tr>
 <tr>
-<td><code>Q_reac,s</code> (solid energy)</td>
+<td><code>Q_<wbr>reac,s</code> (solid energy)</td>
 <td>field <code>heatUpGasReactantsToTs</code></td>
 </tr>
 <tr>
@@ -1864,7 +1864,7 @@
 <td><code>SolidEnergy::carrierHeatCapacity</code>, <code>SolidEnergy::storeH</code>, in <code>SolidEnergy::solveEnthalpyBalance</code></td>
 </tr>
 <tr>
-<td><code>S_chem</code></td>
+<td><code>S_<wbr>chem</code></td>
 <td><code>chemistrySh</code>, from the solid chemistry's <code>Sh()</code> (<code>volPyrolysis.C</code>); <code>solidReactionEnergyFromEnthalpy</code> is read in <code>ODESolidHeterogeneousChemistryModel</code></td>
 </tr>
 </tbody>

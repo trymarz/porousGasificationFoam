@@ -1936,12 +1936,12 @@
 <h1 id="your-own-case">Your own case<a class="headerlink" href="#your-own-case" title="Permanent link">&para;</a></h1>
 <p>A PGF case is a normal OpenFOAM case plus extra files for the solid and its chemistry. This page walks you through your first case, then a DEM case, and ends with tips on what is easy to get wrong. Every key is explained in the <a href="../case-reference/">case reference</a>; the cases to start from are in <a href="../tutorials/">tutorials</a>.</p>
 <h2 id="your-first-case">Your first case<a class="headerlink" href="#your-first-case" title="Permanent link">&para;</a></h2>
-<p>The easiest start is <code>tutorials/cases/canonical/pyrolysis</code>: one solid (<code>wood</code>), one reaction (<code>wood = targas</code>) and an 8×5×5 box of cells. It simulates 0.5 s and finishes in seconds. Copy it, run it once as it is, then change it step by step.</p>
+<p>The easiest start is <code>tutorials/<wbr>cases/<wbr>canonical/<wbr>pyrolysis</code>: one solid (<code>wood</code>), one reaction (<code>wood = targas</code>) and an 8×5×5 box of cells. It simulates 0.5 s and finishes in seconds. Copy it, run it once as it is, then change it step by step.</p>
 <div class="highlight"><pre><span></span><code>pgf<span class="w"> </span>copy<span class="w"> </span>canonical/pyrolysis<span class="w"> </span>myCase<span class="w">     </span><span class="c1"># prints the copy's path</span>
 pgf<span class="w"> </span>run<span class="w"> </span>&lt;the<span class="w"> </span>copy&gt;
 pgf<span class="w"> </span>view<span class="w"> </span>&lt;the<span class="w"> </span>copy&gt;<span class="w">                      </span><span class="c1"># look at the results in ParaView</span>
 </code></pre></div>
-<p>The copy lands in <code>$PGF_CASE_ROOT/&lt;branch&gt;/myCase</code>, by default <code>~/OpenFOAM/&lt;user&gt;-v2606/run/&lt;branch&gt;/myCase</code>. <code>pgf copy</code> also copies the files the case shares with its <a href="../tutorials/#case-families">family</a>. Its <code>Allrun</code> restores <code>0/</code> from <code>0.orig/</code>, runs <code>blockMesh</code>, then the solver, which writes <code>log.porousGasificationFoam</code>.</p>
+<p>The copy lands in <code>$PGF_<wbr>CASE_<wbr>ROOT/<wbr>&lt;branch&gt;/<wbr>myCase</code>, by default <code>~/<wbr>OpenFOAM/<wbr>&lt;user&gt;-v2606/<wbr>run/<wbr>&lt;branch&gt;/<wbr>myCase</code>. <code>pgf copy</code> also copies the files the case shares with its <a href="../tutorials/#case-families">family</a>. Its <code>Allrun</code> restores <code>0/</code> from <code>0.orig/</code>, runs <code>blockMesh</code>, then the solver, which writes <code>log.porousGasificationFoam</code>.</p>
 <p><em>Run copies, not the cases in <code>tutorials/</code>.</em> A copy records the checkout it came from, and <code>pgf run</code> uses the build of that checkout's current sources, whichever checkout <code>pgf</code> on your <code>PATH</code> points to. If you edited those sources since the last build, <code>pgf run</code> stops and says so; <code>pgf run --build &lt;the copy&gt;</code> builds first. To rerun a case, clean it first with <code>pgf run &lt;the copy&gt; Allclean</code>. <code>pgf status</code> lists your copies and settings.</p>
 <p>Then make the case your own. These are the files you will edit, in the order you will usually need them:</p>
 <table>
@@ -1955,7 +1955,7 @@ pgf<span class="w"> </span>view<span class="w"> </span>&lt;the<span class="w"> <
 <tbody>
 <tr>
 <td>Mesh</td>
-<td><code>system/blockMeshDict</code></td>
+<td><code>system/<wbr>blockMeshDict</code></td>
 <td></td>
 </tr>
 <tr>
@@ -1965,31 +1965,31 @@ pgf<span class="w"> </span>view<span class="w"> </span>&lt;the<span class="w"> <
 </tr>
 <tr>
 <td>Solid components</td>
-<td><code>constant/solidThermophysicalProperties</code></td>
+<td><code>constant/<wbr>solidThermophysicalProperties</code></td>
 <td><a href="#solid-thermophysical-properties-skeletal-density-not-bulk">skeletal density</a></td>
 </tr>
 <tr>
 <td>Gas species, solid reactions</td>
-<td><code>constant/chemistryProperties</code></td>
+<td><code>constant/<wbr>chemistryProperties</code></td>
 <td><a href="../case-solid/#constantchemistryproperties">reference</a></td>
 </tr>
 <tr>
 <td>Gas thermodynamics</td>
-<td><code>constant/thermo.compressibleGas</code></td>
+<td><code>constant/<wbr>thermo.compressibleGas</code></td>
 <td><a href="#gas-species-without-janaf-data">no JANAF data?</a></td>
 </tr>
 </tbody>
 </table>
-<p>In <code>0.orig/</code>, each solid component needs a <code>Y&lt;name&gt;</code> field (<code>Ywood</code>), and each gas species a field of its own name (<code>targas</code>). Without <code>solidReactions</code>, no mass passes between the phases. You can delete <code>reference/</code> and <code>system/regressionFunctions</code>: they are only for the regression tests.</p>
+<p>In <code>0.orig/</code>, each solid component needs a <code>Y&lt;name&gt;</code> field (<code>Ywood</code>), and each gas species a field of its own name (<code>targas</code>). Without <code>solidReactions</code>, no mass passes between the phases. You can delete <code>reference/</code> and <code>system/<wbr>regressionFunctions</code>: they are only for the regression tests.</p>
 <p>If the run is slow, see <a href="#time-step-coupling-between-gas-and-solid-chemistry">time-step coupling</a>. How pgf picks the build and records the run: <a href="../pgf/#runs">the pgf tool → Runs</a>. Every option: <a href="../pgf-reference/#pgf-help-copy"><code>pgf help copy</code></a>, <a href="../pgf-reference/#pgf-help-run"><code>pgf help run</code></a>.</p>
 <details>
 <summary>Copying a case that was already run, and running without pgf</summary>
 <p>If the source case was run in place, the copy carries its output along, and <code>pgf copy</code> warns about it. Clean the copy first with <code>pgf run &lt;the copy&gt; Allclean</code>, because <code>runApplication</code> skips every step whose <code>log.*</code> file exists.</p>
-<p>Every tutorial <code>Allrun</code> and <code>Allclean</code> changes into its own directory first. So <code>/path/to/case/Allrun</code> also works from any directory, in a shell that already has the environment (<code>pgf shell</code>, or a manually sourced OpenFOAM).</p>
+<p>Every tutorial <code>Allrun</code> and <code>Allclean</code> changes into its own directory first. So <code>/<wbr>path/<wbr>to/<wbr>case/<wbr>Allrun</code> also works from any directory, in a shell that already has the environment (<code>pgf shell</code>, or a manually sourced OpenFOAM).</p>
 </details>
 <h2 id="setting-up-a-dem-case">Setting up a DEM case<a class="headerlink" href="#setting-up-a-dem-case" title="Permanent link">&para;</a></h2>
 <p>A DEM case couples the solid to YADE bodies: YADE moves them, and PGF sends back how each body's size changes (<a href="../theory-DEM/#the-idea">the idea</a>). It needs a solver built with <code>pgf build --yade</code> and a YADE built from yade-pgf (<a href="../install-dem/">install</a>); <code>pgf doctor --yade</code> checks both.</p>
-<p>Start from <code>MicroTGA-DEM_lambdaDotApparentVolume</code>. Its <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md">README</a> explains every file, what to change and what to keep, and <code>MicroTGA-DEM_charCO2</code> shows how one variant differs from it. Then check four settings:</p>
+<p>Start from <code>MicroTGA-DEM_<wbr>lambdaDotApparentVolume</code>. Its <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md">README</a> explains every file, what to change and what to keep, and <code>MicroTGA-DEM_<wbr>charCO2</code> shows how one variant differs from it. Then check four settings:</p>
 <table>
 <thead>
 <tr>
@@ -2001,49 +2001,49 @@ pgf<span class="w"> </span>view<span class="w"> </span>&lt;the<span class="w"> <
 <tbody>
 <tr>
 <td><code>active true</code></td>
-<td><code>constant/yadeProperties</code> (<a href="../case-dem/#constantyadeproperties">reference</a>)</td>
+<td><code>constant/<wbr>yadeProperties</code> (<a href="../case-dem/#constantyadeproperties">reference</a>)</td>
 <td>turns the coupling on</td>
 </tr>
 <tr>
 <td><code>lambdaMode</code></td>
-<td><code>constant/lambdaDict</code> (<a href="../case-dem/#constantlambdadict">keys</a>)</td>
+<td><code>constant/<wbr>lambdaDict</code> (<a href="../case-dem/#constantlambdadict">keys</a>)</td>
 <td>how each body's λ changes (<a href="../theory-DEM/">models</a>)</td>
 </tr>
 <tr>
-<td><code>solidRegimes/connectedAboveSolidFraction</code></td>
-<td><code>constant/pyrolysisProperties</code></td>
+<td><code>solidRegimes/<wbr>connectedAboveSolidFraction</code></td>
+<td><code>constant/<wbr>pyrolysisProperties</code></td>
 <td>where the solid counts as connected, and so where <code>lambdaDot</code> is on (<a href="../theory/#solid-regimes">solid regimes</a>)</td>
 </tr>
 <tr>
 <td><code>deltaT</code></td>
-<td><code>system/controlDict</code></td>
+<td><code>system/<wbr>controlDict</code></td>
 <td>the run's time step; the DEM script keeps pace (<a href="../dem-exchange/#keeping-time">keeping time</a>)</td>
 </tr>
 </tbody>
 </table>
 <p><code>apparentVolume</code> needs <code>rhoApparent</code> for every solid specie. For <code>exactDifferential</code>, see <a href="#starting-values-for-exactdifferential">starting values</a>. Each <code>lambdaMode</code> needs its own ratio between YADE's <code>O.dt</code> and <code>deltaT</code>.</p>
-<p>Run the copy with <code>pgf run</code>. For a case with an active <code>constant/yadeProperties</code> it picks the <code>--yade</code> build by itself, and the template's <code>Allrun</code> decomposes the case and calls <code>pgf dem run</code> (<a href="../pgf-reference/#pgf-help-dem"><code>pgf help dem</code></a>, <a href="../dem-exchange/#start-and-stop">start and stop</a>).</p>
+<p>Run the copy with <code>pgf run</code>. For a case with an active <code>constant/<wbr>yadeProperties</code> it picks the <code>--yade</code> build by itself, and the template's <code>Allrun</code> decomposes the case and calls <code>pgf dem run</code> (<a href="../pgf-reference/#pgf-help-dem"><code>pgf help dem</code></a>, <a href="../dem-exchange/#start-and-stop">start and stop</a>).</p>
 <p>The solver always runs with <code>-parallel</code>, so the case must be decomposed into as many <code>processor*</code> directories as OpenFOAM ranks, even a one-piece <code>processor0</code> for one rank; the fixtures use 2. Run straight from a shell that lacks a <code>--yade</code> solver or <code>yade</code>, a DEM <code>Allrun</code> stops with exit 2 and <code>run this via: pgf run &lt;case&gt;</code>.</p>
 <h2 id="tips-for-preparing-new-simulations">Tips for preparing new simulations<a class="headerlink" href="#tips-for-preparing-new-simulations" title="Permanent link">&para;</a></h2>
 <p>These notes cover what most often goes wrong on a first PGF case. Each one stands on its own, so read the ones that match your case.</p>
 <h3 id="biomass-distribution-initial-porosityf">Biomass distribution (initial <code>porosityF</code>)<a class="headerlink" href="#biomass-distribution-initial-porosityf" title="Permanent link">&para;</a></h3>
-<p>The usual way is OpenFOAM's <code>setFields</code>: a <code>setFieldsDict</code> sets <code>porosityF</code> inside a cell zone to the void fraction you want and leaves the rest at <code>1.0</code>. Other fields (<code>T</code>, <code>Ts</code>, the solid mass fractions, …) can be set the same way. For a more involved selection, add <code>setSet</code> in batch mode; <code>buildCase688.sh</code> in <code>tutorials/cases/macroTGA_688K</code>, which its <code>Allrun</code> calls, shows a chain <code>blockMesh</code> → <code>setSet</code> → <code>refineHexMesh</code> → <code>setFields</code>.</p>
+<p>The usual way is OpenFOAM's <code>setFields</code>: a <code>setFieldsDict</code> sets <code>porosityF</code> inside a cell zone to the void fraction you want and leaves the rest at <code>1.0</code>. Other fields (<code>T</code>, <code>Ts</code>, the solid mass fractions, …) can be set the same way. For a more involved selection, add <code>setSet</code> in batch mode; <code>buildCase688.sh</code> in <code>tutorials/<wbr>cases/<wbr>macroTGA_<wbr>688K</code>, which its <code>Allrun</code> calls, shows a chain <code>blockMesh</code> → <code>setSet</code> → <code>refineHexMesh</code> → <code>setFields</code>.</p>
 <p>For a complex bed shape, build an STL of the porous region in Salome or Blender, and pass it to <code>setSet</code> or <code>setFields</code> through a <code>surfaceToCell</code> selector.</p>
 <h3 id="solid-thermophysical-properties-skeletal-density-not-bulk">Solid thermophysical properties: skeletal density, not bulk<a class="headerlink" href="#solid-thermophysical-properties-skeletal-density-not-bulk" title="Permanent link">&para;</a></h3>
-<p>The entries in <code>solidThermophysicalProperties</code> (<code>rho</code>, <code>K</code>, <code>Cp</code>, <code>Hf</code>) describe the <strong>pure solid</strong>, the material at <code>porosityF = 0</code>. Their <code>rho</code> is the <em>skeletal density</em> <code>ρ_s</code>: the material without its pores. PGF gets the bulk density inside the bed from <code>porosityF</code>, as <code>ρ_s · (1 − ε)</code>. The literature often reports bulk values instead, and a bulk density fed into <code>rho</code> understates the solid by a factor of <code>(1 − ε)</code>.</p>
+<p>The entries in <code>solidThermophysicalProperties</code> (<code>rho</code>, <code>K</code>, <code>Cp</code>, <code>Hf</code>) describe the <strong>pure solid</strong>, the material at <code>porosityF = 0</code>. Their <code>rho</code> is the <em>skeletal density</em> <code>ρ_<wbr>s</code>: the material without its pores. PGF gets the bulk density inside the bed from <code>porosityF</code>, as <code>ρ_<wbr>s · (1 − ε)</code>. The literature often reports bulk values instead, and a bulk density fed into <code>rho</code> understates the solid by a factor of <code>(1 − ε)</code>.</p>
 <p><code>rhoApparent</code> is a third, separate quantity: the <em>apparent</em> (envelope) <em>density</em> of <strong>one particle</strong>, its mass over its own volume including internal pores. It lies below the skeletal <code>rho</code>. It is not the bulk density of a packed bed either, which also counts the gaps between particles.</p>
 <p><code>rhoApparent</code> is optional, except under <code>lambdaMode apparentVolume</code>, which needs it for every solid specie and stops at start-up naming any specie without it. Only the ratios between species matter there, so a consistent set matters more than the absolute values. A given value must be positive.</p>
-<p>Material data lives in one database, <code>thermoData/solidThermoData</code>: one entry per material with its source, and a file header stating the basis of each value. A case includes it and maps its reaction names onto entries:</p>
+<p>Material data lives in one database, <code>thermoData/<wbr>solidThermoData</code>: one entry per material with its source, and a file header stating the basis of each value. A case includes it and maps its reaction names onto entries:</p>
 <div class="highlight"><pre><span></span><code>#include "${PGF_ROOT:-../../../..}/thermoData/solidThermoData"
 woodCoeffs { $park2010Wood; }
 </code></pre></div>
-<p>pgf exports <code>PGF_ROOT</code> as the checkout, so a case copied anywhere still finds the database. The fallback after <code>:-</code> is a path relative to the including file, used when the case runs inside the checkout without pgf. Numerical fixtures may keep local values instead.</p>
+<p>pgf exports <code>PGF_<wbr>ROOT</code> as the checkout, so a case copied anywhere still finds the database. The fallback after <code>:-</code> is a path relative to the including file, used when the case runs inside the checkout without pgf. Numerical fixtures may keep local values instead.</p>
 <h3 id="gas-species-without-janaf-data">Gas species without JANAF data<a class="headerlink" href="#gas-species-without-janaf-data" title="Permanent link">&para;</a></h3>
-<p>Pyrolysis pseudo-species, such as a lumped <code>tar</code> or <code>targas</code>, generally have no JANAF coefficients. In <code>thermo.compressibleGas</code>, pick an existing species from <code>$FOAM_ETC/thermoData</code> whose molar mass and <code>Cp(T)</code> are the best available proxy. Note the substitution in the case, so the assumption can be checked later.</p>
+<p>Pyrolysis pseudo-species, such as a lumped <code>tar</code> or <code>targas</code>, generally have no JANAF coefficients. In <code>thermo.compressibleGas</code>, pick an existing species from <code>$FOAM_<wbr>ETC/<wbr>thermoData</code> whose molar mass and <code>Cp(T)</code> are the best available proxy. Note the substitution in the case, so the assumption can be checked later.</p>
 <h3 id="heat-of-reaction-at-reaction-temperature">Heat of reaction at reaction temperature<a class="headerlink" href="#heat-of-reaction-at-reaction-temperature" title="Permanent link">&para;</a></h3>
 <p><code>heatOfReaction</code> is taken with all participants at <code>Ts</code> and is not corrected with temperature. Give the value measured at reaction temperature (for example from a TGA/DSC fit), not a 298 K standard value (<a href="../theory/#energy">theory → energy</a>).</p>
 <h3 id="reaction-inputs-from-before-201">Reaction inputs from before #201<a class="headerlink" href="#reaction-inputs-from-before-201" title="Permanent link">&para;</a></h3>
-<p>Before #201, non-stoichiometric mode divided every coefficient of a solid reaction by the sum of its reactant coefficients, Σ (2.33 in <code>char + 1.33 O2 = 2.33 CO</code>). Inputs written for that rule keep their kinetics with <code>A/Σ</code> and <code>heatOfReaction·Σ</code>, as the bundled tutorials now do. The rule now: <a href="../theory/#solid-reaction-rates">theory → solid reaction rates</a>.</p>
+<p>Before #201, non-stoichiometric mode divided every coefficient of a solid reaction by the sum of its reactant coefficients, Σ (2.33 in <code>char + 1.33 O2 = 2.33 CO</code>). Inputs written for that rule keep their kinetics with <code>A/<wbr>Σ</code> and <code>heatOfReaction·Σ</code>, as the bundled tutorials now do. The rule now: <a href="../theory/#solid-reaction-rates">theory → solid reaction rates</a>.</p>
 <h3 id="radiation-parameters-are-the-hardest-to-source">Radiation parameters are the hardest to source<a class="headerlink" href="#radiation-parameters-are-the-hardest-to-source" title="Permanent link">&para;</a></h3>
 <p>The heterogeneous radiation coefficients (<code>a</code>, <code>as</code>, <code>borderAs</code>, <code>borderL</code>, <code>E</code>) rarely appear in the literature with the right meaning. A workable approach is to tune them on a small TGA-like case until the simulated heating rate matches an experiment. Then reuse the tuned values across geometries with the same surface chemistry and pellet morphology.</p>
 <h3 id="starting-values-for-exactdifferential">Starting values for <code>exactDifferential</code><a class="headerlink" href="#starting-values-for-exactdifferential" title="Permanent link">&para;</a></h3>
@@ -2069,11 +2069,11 @@ woodCoeffs { $park2010Wood; }
 <tr>
 <td>Porosity above 1 or below 0</td>
 <td>bed collapse too aggressive</td>
-<td>reduce <code>deltaT</code>, or adjust <code>solidRegimes/connectedAboveSolidFraction</code></td>
+<td>reduce <code>deltaT</code>, or adjust <code>solidRegimes/<wbr>connectedAboveSolidFraction</code></td>
 </tr>
 <tr>
 <td>Gas mass fractions do not sum to 1</td>
-<td><code>0/Ydefault</code> missing, or a gas species without a <code>0/</code> file</td>
+<td><code>0/<wbr>Ydefault</code> missing, or a gas species without a <code>0/</code> file</td>
 <td>add the missing files</td>
 </tr>
 <tr>

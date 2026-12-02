@@ -1790,7 +1790,7 @@
 
 
 <h1 id="viewing-a-case-in-paraview">Viewing a case in ParaView<a class="headerlink" href="#viewing-a-case-in-paraview" title="Permanent link">&para;</a></h1>
-<p><code>pgf view</code> opens a case in ParaView with its views already set up. It can also save the same views as PNG images, without a screen. The case says which views it wants in <code>system/paraviewViews.py</code>.</p>
+<p><code>pgf view</code> opens a case in ParaView with its views already set up. It can also save the same views as PNG images, without a screen. The case says which views it wants in <code>system/<wbr>paraviewViews.py</code>.</p>
 <h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
 <p><code>pgf view</code> needs a ParaView with Python, and <code>xvfb</code> for PNGs without a screen.</p>
 <ul>
@@ -1809,7 +1809,7 @@ pgf<span class="w"> </span>view<span class="w"> </span><span class="nv">$case</s
 pgf<span class="w"> </span>view<span class="w"> </span><span class="nv">$case</span><span class="w"> </span>--palette<span class="w"> </span>BlackBackground<span class="w">            </span><span class="c1"># any ParaView palette</span>
 </code></pre></div>
 <p>Every option: <a href="../pgf-reference/#pgf-help-view"><code>pgf help view</code></a>.</p>
-<p><code>&lt;case&gt;</code> is a finished copy of a tutorial (<code>pgf copy</code>, then <code>pgf run</code>; the path above is for a checkout on <code>main</code>, <code>pgf copy</code> prints it for yours) or a <code>--keep-runs</code> copy from the regression runner. Give <code>--png</code> a path such as <code>$case/png</code>: a relative <code>out/</code> lands wherever you run the command, the checkout included.</p>
+<p><code>&lt;case&gt;</code> is a finished copy of a tutorial (<code>pgf copy</code>, then <code>pgf run</code>; the path above is for a checkout on <code>main</code>, <code>pgf copy</code> prints it for yours) or a <code>--keep-runs</code> copy from the regression runner. Give <code>--png</code> a path such as <code>$case/<wbr>png</code>: a relative <code>out/</code> lands wherever you run the command, the checkout included.</p>
 <p>The GUI keeps your own ParaView palette (Edit → Settings → Color Palette); <code>--png</code> renders on <code>WhiteBackground</code> unless <code>--palette</code> names another. <code>--palette</code> lasts for that run only (in the GUI it sets the views' backgrounds); your saved ParaView palette is never changed.</p>
 <p><code>pgf view</code> reads a case as decomposed when <code>processor0</code> has more time directories than the case root, so a large case needs no reconstruction. It creates a <code>&lt;case&gt;.foam</code> file in the case on first use.</p>
 <p>In plain ParaView, open <code>&lt;case&gt;.foam</code> with the built-in OpenFOAM reader (<code>paraFoam -builtin</code> uses it) and set its Case Type to Decomposed Case.</p>
@@ -1822,7 +1822,7 @@ pgf<span class="w"> </span>copy<span class="w"> </span>canonical/pyrolysisE<span
 pgf<span class="w"> </span>view<span class="w"> </span><span class="nv">$a</span><span class="w"> </span>--compare<span class="w"> </span><span class="nv">$a</span>/reference<span class="w"> </span>--png<span class="w"> </span><span class="nv">$a</span>/cmp<span class="w">             </span><span class="c1"># run against its reference/</span>
 pgf<span class="w"> </span>view<span class="w"> </span><span class="nv">$a</span><span class="w"> </span>--compare<span class="w"> </span>~/OpenFOAM/<span class="nv">$USER</span>-v2606/run/main/canonical/pyrolysisE<span class="w">   </span><span class="c1"># GUI, panes side by side</span>
 </code></pre></div>
-<p><code>--compare &lt;other&gt;</code> shows the first case's views for both cases. <code>&lt;other&gt;</code> is a second case or run copy, or a <code>postProcessing</code>-only directory such as <code>&lt;case&gt;/reference</code>.</p>
+<p><code>--compare &lt;other&gt;</code> shows the first case's views for both cases. <code>&lt;other&gt;</code> is a second case or run copy, or a <code>postProcessing</code>-only directory such as <code>&lt;case&gt;/<wbr>reference</code>.</p>
 <ul>
 <li><code>overTime</code>: each chart overlays both cases, the first solid and <code>&lt;other&gt;</code> dashed in the same colour, labelled <code>&lt;function&gt; (&lt;case name&gt;)</code>.</li>
 <li>Mesh and DEM views, when <code>&lt;other&gt;</code> has a mesh: panes <code>A | B</code> with linked cameras and one shared colour range. <code>meshFields</code> adds a third pane <code>A - B</code> when both meshes have the same number of cells: the cell-by-cell difference on a colour map symmetric about 0 (the magnitude of the difference for vectors).</li>
@@ -1844,12 +1844,12 @@ pgf<span class="w"> </span>view<span class="w"> </span>~/OpenFOAM/<span class="n
 <h2 id="the-views">The views<a class="headerlink" href="#the-views" title="Permanent link">&para;</a></h2>
 <p>PGF has six kinds of view:</p>
 <ul>
-<li><strong><code>meshFields</code></strong> shows one view per field: <code>Y&lt;specie&gt;</code> for each entry of <code>solidComponents</code> in <code>constant/solidThermophysicalProperties</code>, then <code>porosityF</code>, <code>rhos</code>, <code>Ts</code>, <code>T</code>, <code>lambda</code>, <code>lambdaDot</code>. Fields the case does not write are skipped. Options: <code>fields</code>, <code>slice</code>, <code>ranges</code>, <code>camera</code>.</li>
+<li><strong><code>meshFields</code></strong> shows one view per field: <code>Y&lt;specie&gt;</code> for each entry of <code>solidComponents</code> in <code>constant/<wbr>solidThermophysicalProperties</code>, then <code>porosityF</code>, <code>rhos</code>, <code>Ts</code>, <code>T</code>, <code>lambda</code>, <code>lambdaDot</code>. Fields the case does not write are skipped. Options: <code>fields</code>, <code>slice</code>, <code>ranges</code>, <code>camera</code>.</li>
 <li><strong><code>solidRegime</code></strong> shows <code>solidRegime</code> with fixed categories: empty, trace, dispersed, connected (<code>SolidState::Regime</code>). Options: <code>slice</code>, <code>camera</code>.</li>
 <li><strong><code>porosityThreshold</code></strong> shows the cells with <code>porosityF</code> below <code>below</code> (default 0.999), i.e. where solid is left. Options: <code>below</code>, <code>ranges</code>, <code>camera</code>.</li>
-<li><strong><code>demSpheres</code></strong> shows the YADE spheres (<code>spheres/vtk-spheres_&lt;iter&gt;.pvtu</code>, else <code>spheres/spheres.pvd</code>) as glyphs scaled by <code>radii</code> (or <code>radius</code>), one view per colour field. Fields the spheres do not carry are skipped. Options: <code>colorBy</code> (default <code>["radii", "lambda"]</code>), <code>ranges</code>, <code>camera</code>.</li>
-<li><strong><code>demSprings</code></strong> shows the springs (<code>springs/springs.pvd</code>) coloured by <code>springType</code>, over translucent spheres. Options: <code>ranges</code>, <code>camera</code>.</li>
-<li><strong><code>overTime</code></strong> plots <code>postProcessing/&lt;function&gt;/*/*.dat</code> against time, parsed with the regression runner's own <code>compareScalars.parse_dat</code>. Options: <code>groups</code>, <code>skip</code> (default <code>["residuals"]</code>).</li>
+<li><strong><code>demSpheres</code></strong> shows the YADE spheres (<code>spheres/<wbr>vtk-spheres_<wbr>&lt;iter&gt;.pvtu</code>, else <code>spheres/<wbr>spheres.pvd</code>) as glyphs scaled by <code>radii</code> (or <code>radius</code>), one view per colour field. Fields the spheres do not carry are skipped. Options: <code>colorBy</code> (default <code>["radii", "lambda"]</code>), <code>ranges</code>, <code>camera</code>.</li>
+<li><strong><code>demSprings</code></strong> shows the springs (<code>springs/<wbr>springs.pvd</code>) coloured by <code>springType</code>, over translucent spheres. Options: <code>ranges</code>, <code>camera</code>.</li>
+<li><strong><code>overTime</code></strong> plots <code>postProcessing/<wbr>&lt;function&gt;/<wbr>*/<wbr>*.dat</code> against time, parsed with the regression runner's own <code>compareScalars.parse_<wbr>dat</code>. Options: <code>groups</code>, <code>skip</code> (default <code>["residuals"]</code>).</li>
 </ul>
 <p>Views take these options:</p>
 <ul>
@@ -1858,9 +1858,9 @@ pgf<span class="w"> </span>view<span class="w"> </span>~/OpenFOAM/<span class="n
 <li><code>camera</code>: <code>"+x"</code>, <code>"-y"</code>, … the side to look from (<code>"+z"</code> puts the camera on +z). The default looks along the slice normal (<code>+x</code>, <code>-y</code> or <code>+z</code>, so the remaining axes point right and up); without a slice it looks along the mesh's thinnest axis, so a 2D case is seen face on.</li>
 <li><code>groups</code>: <code>{"chart title": ["functionA", "functionB"]}</code> puts several function objects in one chart; without it each function gets its own chart. With <code>groups</code>, functions not listed are not shown, and a group none of whose functions the case writes is left out, so a family can share one list.</li>
 </ul>
-<p>YADE names sphere frames by iteration. <code>pgfView</code> writes <code>spheres/vtk-spheres_.series</code> that times frame <code>&lt;iter&gt;</code> at <code>iter * deltaT</code> (from <code>system/controlDict</code>), so spheres and mesh share the time bar.</p>
+<p>YADE names sphere frames by iteration. <code>pgfView</code> writes <code>spheres/<wbr>vtk-spheres_<wbr>.series</code> that times frame <code>&lt;iter&gt;</code> at <code>iter * deltaT</code> (from <code>system/<wbr>controlDict</code>), so spheres and mesh share the time bar.</p>
 <h2 id="add-views-to-a-case">Add views to a case<a class="headerlink" href="#add-views-to-a-case" title="Permanent link">&para;</a></h2>
-<p>Create <code>system/paraviewViews.py</code> with a <code>views</code> list; each entry is a view name or <code>(name, options)</code>:</p>
+<p>Create <code>system/<wbr>paraviewViews.py</code> with a <code>views</code> list; each entry is a view name or <code>(name, options)</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">views</span> <span class="o">=</span> <span class="p">[</span>
     <span class="p">(</span><span class="s2">"meshFields"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"slice"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"normal"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]}}),</span>
     <span class="s2">"solidRegime"</span><span class="p">,</span>
@@ -1869,7 +1869,7 @@ pgf<span class="w"> </span>view<span class="w"> </span>~/OpenFOAM/<span class="n
 </code></pre></div>
 <p>A case without the file gets <code>meshFields</code>, <code>solidRegime</code> and <code>overTime</code>. Do not list species or field names that come from the case: <code>meshFields</code> reads <code>solidComponents</code>, so renaming or removing a specie needs no edit to the view file.</p>
 <p>A family of cases shares one <code>paraviewViews.py</code>, linked into each case's <code>system/</code> like its other shared files (<a href="../tutorials/#case-families">tutorials → case families</a>).</p>
-<p>The tool is <code>applications/utilities/paraview/pgfView</code>, and the library <code>pgfViews.py</code> next to it builds the views. To add a new kind of view, write a function <code>(case, opts) -&gt; [(title, view), ...]</code> in <code>pgfViews.py</code> and add it to <code>VIEWS</code>. <code>--compare</code> calls it once per case, so it works there too; pass <code>opts</code> on to <code>_color</code> so the second case grows the first one's colour range.</p>
+<p>The tool is <code>applications/<wbr>utilities/<wbr>paraview/<wbr>pgfView</code>, and the library <code>pgfViews.py</code> next to it builds the views. To add a new kind of view, write a function <code>(case, opts) -&gt; [(title, view), ...]</code> in <code>pgfViews.py</code> and add it to <code>VIEWS</code>. <code>--compare</code> calls it once per case, so it works there too; pass <code>opts</code> on to <code>_<wbr>color</code> so the second case grows the first one's colour range.</p>
 <p><a href="../contents/">← Back to the table of contents</a></p>
 
 

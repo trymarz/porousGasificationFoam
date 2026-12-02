@@ -2109,7 +2109,7 @@
 <p>Each cell holds gas and solid in proportions set by the <em>porosity</em> <code>ε</code> (<code>porosityF</code>): <code>ε = 1</code> is pure gas, <code>ε = 0</code> pure solid, and anything in between is a porous medium.</p>
 <p>Gas and solid exchange mass and energy. The solid reactions can consume and produce both solid and gas species, and release or absorb heat; the two phases also exchange heat by convection, and radiation reaches both.</p>
 <p><em>Momentum goes one way only.</em> The solid slows the gas through the Darcy–Forchheimer resistance, but the gas does not push the solid, and gas released by the solid brings no momentum with it.</p>
-<p>The solid's velocity <code>U_s</code> is given in <code>0/Us</code> or comes from DEM. DEM coupling needs a <code>WITH_YADE</code> build with <code>constant/yadeProperties</code> <code>active true</code>; it replaces the prescribed <code>U_s</code> and nothing else in the equations below. In return PGF sends each DEM body how its length scale λ changes, from the solid chemistry. The idea and the body size models: <a href="../theory-DEM/">DEM coupling</a>; the exchange step: <a href="../dem-exchange/">DEM exchange</a>.</p>
+<p>The solid's velocity <code>U_<wbr>s</code> is given in <code>0/<wbr>Us</code> or comes from DEM. DEM coupling needs a <code>WITH_<wbr>YADE</code> build with <code>constant/<wbr>yadeProperties</code> <code>active true</code>; it replaces the prescribed <code>U_<wbr>s</code> and nothing else in the equations below. In return PGF sends each DEM body how its length scale λ changes, from the solid chemistry. The idea and the body size models: <a href="../theory-DEM/">DEM coupling</a>; the exchange step: <a href="../dem-exchange/">DEM exchange</a>.</p>
 <h2 id="notation">Notation<a class="headerlink" href="#notation" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2126,22 +2126,22 @@
 <td>gas volume fraction</td>
 </tr>
 <tr>
-<td><code>ρ_g</code></td>
+<td><code>ρ_<wbr>g</code></td>
 <td><code>rho</code></td>
 <td>gas density</td>
 </tr>
 <tr>
-<td><code>φ_g</code></td>
+<td><code>φ_<wbr>g</code></td>
 <td><code>phi</code></td>
 <td>gas mass flux</td>
 </tr>
 <tr>
-<td><code>Y_g,i</code></td>
+<td><code>Y_<wbr>g,i</code></td>
 <td><code>&lt;gasName&gt;</code></td>
 <td>gas species mass fractions</td>
 </tr>
 <tr>
-<td><code>T_g</code>, <code>T_s</code></td>
+<td><code>T_<wbr>g</code>, <code>T_<wbr>s</code></td>
 <td><code>T</code>, <code>Ts</code></td>
 <td>gas, solid temperature</td>
 </tr>
@@ -2156,34 +2156,34 @@
 <td>solid mass fractions</td>
 </tr>
 <tr>
-<td><code>ρ_s,k</code></td>
+<td><code>ρ_<wbr>s,k</code></td>
 <td><code>rho</code></td>
 <td>skeletal density of solid specie <code>k</code></td>
 </tr>
 <tr>
-<td><code>ρ_s</code></td>
+<td><code>ρ_<wbr>s</code></td>
 <td><code>rhos</code></td>
 <td>skeletal density of the solid mixture</td>
 </tr>
 <tr>
-<td><code>ρ_app,k</code></td>
+<td><code>ρ_<wbr>app,k</code></td>
 <td><code>rhoApparent</code></td>
 <td>apparent density of solid specie <code>k</code></td>
 </tr>
 <tr>
-<td><code>U_s</code></td>
+<td><code>U_<wbr>s</code></td>
 <td><code>Us</code></td>
 <td>solid velocity</td>
 </tr>
 <tr>
-<td><code>φ_s</code></td>
+<td><code>φ_<wbr>s</code></td>
 <td><code>phiSolid</code></td>
 <td>limited solid volume flux</td>
 </tr>
 </tbody>
 </table>
 <p>The <em>skeletal density</em> counts the material without its pores; the <em>apparent density</em> is a particle's mass over its envelope volume, pores included. Both are per-specie entries in <code>solidThermophysicalProperties</code>; <code>rhoApparent</code> is optional and only <code>lambdaMode apparentVolume</code> reads it.</p>
-<p>The mixture's skeletal density is <code>1/ρ_s = Σₖ Ysₖ/ρ_s,k</code>, and its bulk density <code>ρ_s (1 − ε)</code>.</p>
+<p>The mixture's skeletal density is <code>1/<wbr>ρ_<wbr>s = Σₖ Ysₖ/<wbr>ρ_<wbr>s,k</code>, and its bulk density <code>ρ_<wbr>s (1 − ε)</code>.</p>
 <h2 id="equations">Equations<a class="headerlink" href="#equations" title="Permanent link">&para;</a></h2>
 <p>The equations come in three groups: the <a href="#gas">gas</a>, what the <a href="#gassolid-exchange">gas and solid exchange</a>, and the <a href="#solid">solid</a>. In every equation, colours mark the kind of term: <span class="arithmatex">\({\color{blue}\text{storage}}\)</span>, <span class="arithmatex">\({\color{orange}\text{advection}}\)</span>, <span class="arithmatex">\({\color{green}\text{diffusion}}\)</span>, <span class="arithmatex">\({\color{red}\text{gas–solid exchange}}\)</span>, <span class="arithmatex">\({\color{purple}\text{other sources}}\)</span>.</p>
 <hr />
@@ -2198,7 +2198,7 @@
 <div class="arithmatex">\[
 {\color{blue}\frac{\partial(\varepsilon\rho_g Y_{g,i})}{\partial t}} + {\color{orange}\nabla\cdot(\varphi_g Y_{g,i})} - {\color{green}\nabla\cdot(\mu_{\mathrm{eff}}\nabla Y_{g,i})} = {\color{purple}\varepsilon R_{\mathrm{hom},i}} + {\color{red}S_{\rho,i}}
 \]</div>
-<p><code>R_hom,i</code> is the gas-phase reaction rate per unit gas volume, hence the <code>ε</code> (<a href="https://github.com/trymarz/porousGasificationFoam/issues/226">#226</a>). The interface sources <code>S_ρ</code> and <code>S_ρ,i</code> are per unit total volume and carry none (<a href="https://github.com/trymarz/porousGasificationFoam/issues/125">#125</a>).</p>
+<p><code>R_<wbr>hom,i</code> is the gas-phase reaction rate per unit gas volume, hence the <code>ε</code> (<a href="https://github.com/trymarz/porousGasificationFoam/issues/226">#226</a>). The interface sources <code>S_<wbr>ρ</code> and <code>S_<wbr>ρ,i</code> are per unit total volume and carry none (<a href="https://github.com/trymarz/porousGasificationFoam/issues/125">#125</a>).</p>
 <h4 id="gas-momentum">Gas momentum<a class="headerlink" href="#gas-momentum" title="Permanent link">&para;</a></h4>
 <p>It is solved in <code>UEqn.H</code>, with the resistance from <code>fieldPorosityModel</code> (paper Eq. 2d).</p>
 <div class="arithmatex">\[
@@ -2207,16 +2207,16 @@
 <div class="arithmatex">\[
 C = \left(\mu + \frac{f\rho_g|U_g|\sqrt{3}}{|D_f|}\right) D_f
 \]</div>
-<p><code>U_g</code> is the superficial velocity: <code>φ_g</code> is the face flux of <code>ρ_g U_g</code> (<code>compressibleCreatePhi.H</code>), and <code>rhoEqn.H</code> pairs it with <code>∂(ερ_g)/∂t</code>. <code>D_f</code> is the Darcy resistance tensor (<code>0/Df</code>) and <code>f</code> the Forchheimer coefficient (<code>forchheimerCoeff</code> in <code>constant/porosityProperties</code>, default 0, so Darcy only).</p>
+<p><code>U_<wbr>g</code> is the superficial velocity: <code>φ_<wbr>g</code> is the face flux of <code>ρ_<wbr>g U_<wbr>g</code> (<code>compressibleCreatePhi.H</code>), and <code>rhoEqn.H</code> pairs it with <code>∂(ερ_<wbr>g)/<wbr>∂t</code>. <code>D_<wbr>f</code> is the Darcy resistance tensor (<code>0/<wbr>Df</code>) and <code>f</code> the Forchheimer coefficient (<code>forchheimerCoeff</code> in <code>constant/<wbr>porosityProperties</code>, default 0, so Darcy only).</p>
 <h4 id="gas-energy">Gas energy<a class="headerlink" href="#gas-energy" title="Permanent link">&para;</a></h4>
-<p>It is solved in <code>EEqn.H</code> (paper Eq. 2c), for sensible enthalpy <code>h_g</code> or internal energy, depending on the thermo type. <code>K</code> is kinetic energy.</p>
+<p>It is solved in <code>EEqn.H</code> (paper Eq. 2c), for sensible enthalpy <code>h_<wbr>g</code> or internal energy, depending on the thermo type. <code>K</code> is kinetic energy.</p>
 <div class="arithmatex">\[
 \begin{aligned}
 &amp;{\color{blue}\frac{\partial(\varepsilon\rho_g h_g)}{\partial t} + \frac{\partial(\varepsilon\rho_g K)}{\partial t}} + {\color{orange}\nabla\cdot(\varphi_g h_g) + \nabla\cdot(\varphi_g K)} - {\color{purple}\varepsilon\frac{\partial p}{\partial t}} - {\color{green}\nabla\cdot(\alpha_{\mathrm{eff}}\nabla h_g)} \\
 &amp;\quad = {\color{purple}\varepsilon\dot Q_{\mathrm{chem}}} + {\color{red}Q_{\mathrm{conv}} + Q_{\mathrm{prod}} + Q_{\mathrm{reac}} + S_{\mathrm{rad}}}
 \end{aligned}
 \]</div>
-<p>Solved for internal energy <code>e</code>, the pressure work <code>− ε ∂p/∂t</code> becomes <code>∇·(φ_g/ρ_g p) + p ∂ε/∂t</code> (from <code>h = e + p/ρ</code>; see the <code>EEqn.H</code> Description).</p>
+<p>Solved for internal energy <code>e</code>, the pressure work <code>− ε ∂p/<wbr>∂t</code> becomes <code>∇·(φ_<wbr>g/<wbr>ρ_<wbr>g p) + p ∂ε/<wbr>∂t</code> (from <code>h = e + p/<wbr>ρ</code>; see the <code>EEqn.H</code> Description).</p>
 <hr />
 <h3 id="gassolid-exchange">Gas–solid exchange<a class="headerlink" href="#gassolid-exchange" title="Permanent link">&para;</a></h3>
 <h4 id="mass">Mass<a class="headerlink" href="#mass" title="Permanent link">&para;</a></h4>
@@ -2224,9 +2224,9 @@ C = \left(\mu + \frac{f\rho_g|U_g|\sqrt{3}}{|D_f|}\right) D_f
 <p>For example, in gasification, char reacts with a gasifying agent such as O₂ or CO₂ to give gases; in pyrolysis, wood gives char and volatiles. Each reaction must conserve mass; this is checked when it is read.</p>
 <p>The solid chemistry reports this per cell as three rates, each in kg per m³ of cell per second:</p>
 <ul>
-<li><code>R_k</code> (code: <code>RRs(k)</code>): how fast solid species <code>k</code> is made (&gt; 0) or consumed (&lt; 0). It drives the solid species equation.</li>
-<li><code>S_ρ,i</code> (code: <code>RRg(i)</code>): how fast gas species <code>i</code> enters the gas as a product (&gt; 0) or leaves the gas as a reactant (&lt; 0). It is 0 for gas species that take part in no solid reaction. It drives the gas species equation.</li>
-<li><code>S_ρ = Σᵢ S_ρ,i</code> (code: <code>Srho</code>): the net gas mass gained. It drives the gas continuity equation.</li>
+<li><code>R_<wbr>k</code> (code: <code>RRs(k)</code>): how fast solid species <code>k</code> is made (&gt; 0) or consumed (&lt; 0). It drives the solid species equation.</li>
+<li><code>S_<wbr>ρ,i</code> (code: <code>RRg(i)</code>): how fast gas species <code>i</code> enters the gas as a product (&gt; 0) or leaves the gas as a reactant (&lt; 0). It is 0 for gas species that take part in no solid reaction. It drives the gas species equation.</li>
+<li><code>S_<wbr>ρ = Σᵢ S_<wbr>ρ,i</code> (code: <code>Srho</code>): the net gas mass gained. It drives the gas continuity equation.</li>
 </ul>
 <p>All three come from one chemistry ODE per cell, integrated over the time step at the start of the solid step; they are the mean rates over that step. The gas and solid equations then use the same values, so both sides see one consistent exchange.</p>
 <p>For more detail, such as what each rate is normalised by, how it is split among species and which quantities stay fixed while the ODE is integrated, see the <code>Description</code> at the top of <code>ODESolidHeterogeneousChemistryModel.H</code> (<a href="https://github.com/trymarz/porousGasificationFoam/issues/209">#209</a>; paper Eq. 4–6, 10, 12).</p>
@@ -2238,7 +2238,7 @@ C = \left(\mu + \frac{f\rho_g|U_g|\sqrt{3}}{|D_f|}\right) D_f
 <li><strong>Diffusion limit.</strong> With <code>diffusionLimitedReactions</code>, each gas reactant's resistance in Eq. 10, 1/Ω_diff, is multiplied by its mass coefficient (ξ_a/Σ, e.g. 1.33 for O₂ above). At the diffusion limit the reactant consumed then equals what Eq. 9 delivers. This departs from the literal Eq. 10, under which the consumption would be ξ_a/Σ times the delivery. Stoichiometric mode does the same with the gas reactant's mass coefficient in that mode, e.g. 16/12 = 1.33 kg of O₂ per kg of char in <code>char + 0.5 O2 = CO</code> (<a href="https://github.com/trymarz/porousGasificationFoam/issues/209">#209</a>).</li>
 </ul>
 <h4 id="energy">Energy<a class="headerlink" href="#energy" title="Permanent link">&para;</a></h4>
-<p>Gas and solid each have their own temperature, <code>T_g</code> and <code>T_s</code>. Energy passes between them by convection, with the mass that crosses the interface, and as radiation.</p>
+<p>Gas and solid each have their own temperature, <code>T_<wbr>g</code> and <code>T_<wbr>s</code>. Energy passes between them by convection, with the mass that crosses the interface, and as radiation.</p>
 <p>The convection and interface terms are computed once per step, from the step-start temperatures, in cells whose solid is connected at the start of the step. Gas and solid read the same stored values, so what one phase loses the other gains in the same step. Which code computes each term: <a href="../code-map/#gassolid-energy-terms">code map</a>.</p>
 <table>
 <thead>
@@ -2267,11 +2267,11 @@ C = \left(\mu + \frac{f\rho_g|U_g|\sqrt{3}}{|D_f|}\right) D_f
 </tbody>
 </table>
 <p>With <code>frozenTemperature</code> (formerly <code>equilibrium</code>, in <code>pyrolysisCoeffs</code>) no energy equation is solved at all: both temperatures stay at their initial values, each phase its own, and all exchange terms are zero.</p>
-<p><strong>Convection.</strong> <span class="arithmatex">\(Q_{\mathrm{conv}} = h_v\,(T_s - T_g)\)</span>, where <code>h_v</code> [W/m³/K] is the volumetric heat transfer coefficient from the model chosen in <code>heatTransferProperties</code>; it is zero where there is no solid. With <code>subintegrateHeatTransfer</code> the code uses the exact two-temperature relaxation over the step instead, which stays stable for large <code>h_v</code>.</p>
-<p><strong>Mass crossing the interface.</strong> Gas that crosses carries its sensible enthalpy <code>h_i</code> at the temperature of the phase it leaves, the donor. The sign of <code>S_ρ,i</code> picks the donor:</p>
+<p><strong>Convection.</strong> <span class="arithmatex">\(Q_{\mathrm{conv}} = h_v\,(T_s - T_g)\)</span>, where <code>h_<wbr>v</code> [W/m³/K] is the volumetric heat transfer coefficient from the model chosen in <code>heatTransferProperties</code>; it is zero where there is no solid. With <code>subintegrateHeatTransfer</code> the code uses the exact two-temperature relaxation over the step instead, which stays stable for large <code>h_<wbr>v</code>.</p>
+<p><strong>Mass crossing the interface.</strong> Gas that crosses carries its sensible enthalpy <code>h_<wbr>i</code> at the temperature of the phase it leaves, the donor. The sign of <code>S_<wbr>ρ,i</code> picks the donor:</p>
 <ul>
-<li>A gas product (<code>S_ρ,i &gt; 0</code>) is born in the solid and enters the gas at <code>T_s</code>.</li>
-<li>A gas reactant (<code>S_ρ,i &lt; 0</code>) leaves the gas at <code>T_g</code>. The solid then warms it to <code>T_s</code>, where it reacts.</li>
+<li>A gas product (<code>S_<wbr>ρ,i &gt; 0</code>) is born in the solid and enters the gas at <code>T_<wbr>s</code>.</li>
+<li>A gas reactant (<code>S_<wbr>ρ,i &lt; 0</code>) leaves the gas at <code>T_<wbr>g</code>. The solid then warms it to <code>T_<wbr>s</code>, where it reacts.</li>
 </ul>
 <div class="arithmatex">\[
 Q_{\mathrm{prod}} = \sum_{S_{\rho,i}&gt;0} S_{\rho,i}\,h_i(T_s), \qquad
@@ -2281,14 +2281,14 @@ Q_{\mathrm{reac}} = \sum_{S_{\rho,i}&lt;0} S_{\rho,i}\,h_i(T_g)
 Q_{\mathrm{reac},s} = \sum_{S_{\rho,i}&lt;0} |S_{\rho,i}|\,\bigl(h_i(T_s) - h_i(T_g)\bigr)
 \]</div>
 <ul>
-<li><code>Q_prod</code> and <code>Q_reac</code> go into the gas energy equation. Both are <code>h</code> even when the gas solves for <code>e</code>: entering mass brings its flow work.</li>
-<li><code>Q_reac,s</code> is taken from the solid energy equation.</li>
+<li><code>Q_<wbr>prod</code> and <code>Q_<wbr>reac</code> go into the gas energy equation. Both are <code>h</code> even when the gas solves for <code>e</code>: entering mass brings its flow work.</li>
+<li><code>Q_<wbr>reac,s</code> is taken from the solid energy equation.</li>
 </ul>
-<p><strong>The solid's half of a gas product.</strong> The solid has no explicit product term. Its storage terms use the pre-reaction mass, and <code>H</code> is then stored on the mass that remains. Together they equal <span class="arithmatex">\(\frac{dH}{dt} - \sum_k R_k c_{p,k} T_s\)</span>, so the converted solid leaves with its sensible heat at <code>T_s</code>. An explicit term would count it twice.</p>
-<p><strong>Reaction heat.</strong> It is booked once, in the solid, as <code>S_chem</code>, with every participant at <code>T_s</code>. <code>solidReactionEnergyFromEnthalpy</code> in <code>chemistryProperties</code> (default <code>true</code>) picks how it is computed:</p>
+<p><strong>The solid's half of a gas product.</strong> The solid has no explicit product term. Its storage terms use the pre-reaction mass, and <code>H</code> is then stored on the mass that remains. Together they equal <span class="arithmatex">\(\frac{dH}{dt} - \sum_k R_k c_{p,k} T_s\)</span>, so the converted solid leaves with its sensible heat at <code>T_<wbr>s</code>. An explicit term would count it twice.</p>
+<p><strong>Reaction heat.</strong> It is booked once, in the solid, as <code>S_<wbr>chem</code>, with every participant at <code>T_<wbr>s</code>. <code>solidReactionEnergyFromEnthalpy</code> in <code>chemistryProperties</code> (default <code>true</code>) picks how it is computed:</p>
 <ul>
-<li><code>false</code>: <code>S_chem</code> is each reaction's <code>heatOfReaction</code> times its rate. <code>heatOfReaction</code> must then be the heat of reaction with all participants at <code>T_s</code>; <code>Q_reac,s</code> is what brings the gas reactants there. It is a constant, not corrected with temperature, so give the value at reaction temperature (e.g. from a TGA/DSC fit), not a 298 K standard value (<a href="https://github.com/trymarz/porousGasificationFoam/issues/212">#212</a>).</li>
-<li><code>true</code>: <span class="arithmatex">\(S_{\mathrm{chem}} = -\sum_k R_k\,h_k(T_s) - \sum_i S_{\rho,i}\,h_{a,i}(T_s)\)</span>, with <code>h_a,i</code> the gas absolute enthalpy (formation plus sensible). Then <span class="arithmatex">\(S_{\mathrm{chem}} - Q_{\mathrm{reac},s}\)</span> is the solid's open-system balance, with gas reactants in at <code>T_g</code> and products out at <code>T_s</code>; <code>Q_reac,s</code> only splits it into two terms.</li>
+<li><code>false</code>: <code>S_<wbr>chem</code> is each reaction's <code>heatOfReaction</code> times its rate. <code>heatOfReaction</code> must then be the heat of reaction with all participants at <code>T_<wbr>s</code>; <code>Q_<wbr>reac,s</code> is what brings the gas reactants there. It is a constant, not corrected with temperature, so give the value at reaction temperature (e.g. from a TGA/DSC fit), not a 298 K standard value (<a href="https://github.com/trymarz/porousGasificationFoam/issues/212">#212</a>).</li>
+<li><code>true</code>: <span class="arithmatex">\(S_{\mathrm{chem}} = -\sum_k R_k\,h_k(T_s) - \sum_i S_{\rho,i}\,h_{a,i}(T_s)\)</span>, with <code>h_<wbr>a,i</code> the gas absolute enthalpy (formation plus sensible). Then <span class="arithmatex">\(S_{\mathrm{chem}} - Q_{\mathrm{reac},s}\)</span> is the solid's open-system balance, with gas reactants in at <code>T_<wbr>g</code> and products out at <code>T_<wbr>s</code>; <code>Q_<wbr>reac,s</code> only splits it into two terms.</li>
 </ul>
 <p>For char oxidation, C + ½O₂ → CO, the steps are:</p>
 <pre class="mermaid"><code>flowchart TD
@@ -2296,21 +2296,21 @@ Q_{\mathrm{reac},s} = \sum_{S_{\rho,i}&lt;0} |S_{\rho,i}|\,\bigl(h_i(T_s) - h_i(
     B --&gt;|"Q_reac,s"| C["C + ½O₂ at T_s"]
     C --&gt;|"S_chem (solid)"| D["CO at T_s"]
     D --&gt;|"Q_prod"| E["CO in the gas, T_s"]</code></pre>
-<p>By Hess's law the direct route from O₂ at <code>T_g</code> to CO at <code>T_s</code> gives the same total. The code books it in steps so that each has one sender and one receiver.</p>
-<p><strong>Why the source is at the donor's temperature.</strong> The gas energy equation is conservative: it solves for the energy in the cell, <code>ερ_g h_g</code> (<code>fvm::ddt(porosityRho, he) + fvm::div(phi, he)</code>, <code>EEqn.H</code>).</p>
-<p>Mass added by <code>S_ρ</code> without a matching energy source would arrive with <code>h = 0</code>, which for sensible enthalpy is 298.15 K. That was the case before <a href="https://github.com/trymarz/porousGasificationFoam/issues/213">#213</a>; the old <code>heatUpGas</code> term only partly corrected it. In the non-conservative form, <code>ρ_g Dh_g/Dt</code>, the same omission is silent: new mass takes the cell's <code>h</code>, as if born at <code>T_g</code>. OpenFOAM's compressible solvers (<code>rhoPimpleFoam</code>, <code>reactingFoam</code>) use the conservative form too.</p>
-<p><strong>Reference temperatures.</strong> The gas <code>h_i</code> counts from 298.15 K, the solid <code>H</code> from 0 K. The offset is absorbed in <code>heatOfReaction</code> (it is defined at <code>T_s</code>) or, in enthalpy mode, in the <code>−c_p,k T_std</code> term of the solid <code>h_k(T)</code>; no temperature depends on it. It cancels exactly only for constant <code>c_p</code> (<a href="https://github.com/trymarz/porousGasificationFoam/issues/173">#173</a>).</p>
-<p><strong>Radiation.</strong> <code>S_rad</code> and <code>S_rad,s</code> are the gas and solid radiation sources (<code>radiation.H</code>). With <code>heterogeneousP1</code> the gas receives <code>a·G − 4·a·σ·T⁴ − E</code>: it absorbs <code>a·G</code> and loses its own emission <code>4·a·σ·T⁴</code>, the same term that feeds the <code>G</code> equation, so a gas at <code>G = 4σT⁴</code> has no net source. <code>E</code> is an extra constant sink, not needed for that balance.</p>
+<p>By Hess's law the direct route from O₂ at <code>T_<wbr>g</code> to CO at <code>T_<wbr>s</code> gives the same total. The code books it in steps so that each has one sender and one receiver.</p>
+<p><strong>Why the source is at the donor's temperature.</strong> The gas energy equation is conservative: it solves for the energy in the cell, <code>ερ_<wbr>g h_<wbr>g</code> (<code>fvm::ddt(porosityRho, he) + fvm::div(phi, he)</code>, <code>EEqn.H</code>).</p>
+<p>Mass added by <code>S_<wbr>ρ</code> without a matching energy source would arrive with <code>h = 0</code>, which for sensible enthalpy is 298.15 K. That was the case before <a href="https://github.com/trymarz/porousGasificationFoam/issues/213">#213</a>; the old <code>heatUpGas</code> term only partly corrected it. In the non-conservative form, <code>ρ_<wbr>g Dh_<wbr>g/<wbr>Dt</code>, the same omission is silent: new mass takes the cell's <code>h</code>, as if born at <code>T_<wbr>g</code>. OpenFOAM's compressible solvers (<code>rhoPimpleFoam</code>, <code>reactingFoam</code>) use the conservative form too.</p>
+<p><strong>Reference temperatures.</strong> The gas <code>h_<wbr>i</code> counts from 298.15 K, the solid <code>H</code> from 0 K. The offset is absorbed in <code>heatOfReaction</code> (it is defined at <code>T_<wbr>s</code>) or, in enthalpy mode, in the <code>−c_<wbr>p,k T_<wbr>std</code> term of the solid <code>h_<wbr>k(T)</code>; no temperature depends on it. It cancels exactly only for constant <code>c_<wbr>p</code> (<a href="https://github.com/trymarz/porousGasificationFoam/issues/173">#173</a>).</p>
+<p><strong>Radiation.</strong> <code>S_<wbr>rad</code> and <code>S_<wbr>rad,s</code> are the gas and solid radiation sources (<code>radiation.H</code>). With <code>heterogeneousP1</code> the gas receives <code>a·G − 4·a·σ·T⁴ − E</code>: it absorbs <code>a·G</code> and loses its own emission <code>4·a·σ·T⁴</code>, the same term that feeds the <code>G</code> equation, so a gas at <code>G = 4σT⁴</code> has no net source. <code>E</code> is an extra constant sink, not needed for that balance.</p>
 <hr />
 <h3 id="solid">Solid<a class="headerlink" href="#solid" title="Permanent link">&para;</a></h3>
 <h4 id="solid-motion">Solid motion<a class="headerlink" href="#solid-motion" title="Permanent link">&para;</a></h4>
-<p>No equation solves for the solid velocity <code>U_s</code>. It is prescribed in <code>0/Us</code> (fixed in time) or, with DEM, interpolated from <code>UsDEM</code>, the raw cell mean of the DEM body velocities (<code>interpolationMode</code> in <code>constant/lambdaDict</code>; <a href="../theory-DEM/#the-idea">DEM coupling</a>). The solid actually moves with the limited volume flux</p>
+<p>No equation solves for the solid velocity <code>U_<wbr>s</code>. It is prescribed in <code>0/<wbr>Us</code> (fixed in time) or, with DEM, interpolated from <code>UsDEM</code>, the raw cell mean of the DEM body velocities (<code>interpolationMode</code> in <code>constant/<wbr>lambdaDict</code>; <a href="../theory-DEM/#the-idea">DEM coupling</a>). The solid actually moves with the limited volume flux</p>
 <div class="arithmatex">\[
 \varphi_s = L_f\,(\mathbf{U}_s\cdot\mathbf{S}_f), \qquad 0 \le L_f \le 1
 \]</div>
-<p>where <code>S_f</code> is the face area vector and <code>L_f</code> the factor from <code>solidFluxLimiter</code>, chosen so no cell gives more solid than it holds or takes more than it has room for. This keeps <code>Ym</code> non-negative.</p>
+<p>where <code>S_<wbr>f</code> is the face area vector and <code>L_<wbr>f</code> the factor from <code>solidFluxLimiter</code>, chosen so no cell gives more solid than it holds or takes more than it has room for. This keeps <code>Ym</code> non-negative.</p>
 <h4 id="solid-species">Solid species<a class="headerlink" href="#solid-species" title="Permanent link">&para;</a></h4>
-<p>They are solved in <code>SolidSpeciesTransport::solve</code> (paper Eq. 3a, plus solid advection, which the paper does not have). <code>Ym_k</code> is the mass of solid species <code>k</code> per m³ of cell. It changes through the solid reactions (<code>R_k</code>) and, when the solid moves, through the solid flux <code>φ_s</code>:</p>
+<p>They are solved in <code>SolidSpeciesTransport::solve</code> (paper Eq. 3a, plus solid advection, which the paper does not have). <code>Ym_<wbr>k</code> is the mass of solid species <code>k</code> per m³ of cell. It changes through the solid reactions (<code>R_<wbr>k</code>) and, when the solid moves, through the solid flux <code>φ_<wbr>s</code>:</p>
 <div class="arithmatex">\[
 {\color{blue}\frac{\partial\,\mathrm{Ym}_k}{\partial t}} + {\color{orange}\nabla\cdot(\varphi_s\,\mathrm{Ym}_k)} = {\color{red}R_k}
 \]</div>
@@ -2320,11 +2320,11 @@ Q_{\mathrm{reac},s} = \sum_{S_{\rho,i}&lt;0} |S_{\rho,i}|\,\bigl(h_i(T_s) - h_i(
 1-\varepsilon = \sum_k \frac{\mathrm{Ym}_k}{\rho_{s,k}}
 \]</div>
 <h4 id="solid-energy">Solid energy<a class="headerlink" href="#solid-energy" title="Permanent link">&para;</a></h4>
-<p>It is solved in <code>SolidEnergy::solve</code>, after the species step (paper Eq. 3c). The solid enthalpy <code>H = Σₖ Ym_k c_p,k T_s</code> (<code>solidH</code>) is stored, advected with the solid and conducted through it:</p>
+<p>It is solved in <code>SolidEnergy::solve</code>, after the species step (paper Eq. 3c). The solid enthalpy <code>H = Σₖ Ym_<wbr>k c_<wbr>p,k T_<wbr>s</code> (<code>solidH</code>) is stored, advected with the solid and conducted through it:</p>
 <div class="arithmatex">\[
 {\color{blue}\frac{\partial H}{\partial t}} + {\color{orange}\nabla\cdot\Bigl(\sum_k \varphi_{\mathrm{Ym},k}\,c_{p,k}T_s\Bigr)} - {\color{green}\nabla\cdot\bigl((1-\varepsilon)K_s A\,\nabla T_s\bigr)} = {\color{purple}S_{\mathrm{chem}}} {\color{red}\;-\;Q_{\mathrm{conv}} - Q_{\mathrm{reac},s} + S_{\mathrm{rad},s}}
 \]</div>
-<p><code>A</code> is the optional <code>anisotropyK</code> tensor; <code>S_chem</code> is the solid reaction heat (<code>chemistrySh</code>), with all participants at <code>T_s</code>. The equation is solved for <code>T_s</code>; how the storage term handles this step's composition change: <a href="../solid-step/">solid-step.md</a>, stage 7. Exchange terms and reference temperatures: <a href="#gassolid-exchange">Gas–solid exchange</a>.</p>
+<p><code>A</code> is the optional <code>anisotropyK</code> tensor; <code>S_<wbr>chem</code> is the solid reaction heat (<code>chemistrySh</code>), with all participants at <code>T_<wbr>s</code>. The equation is solved for <code>T_<wbr>s</code>; how the storage term handles this step's composition change: <a href="../solid-step/">solid-step.md</a>, stage 7. Exchange terms and reference temperatures: <a href="#gassolid-exchange">Gas–solid exchange</a>.</p>
 <h4 id="solid-regimes">Solid regimes<a class="headerlink" href="#solid-regimes" title="Permanent link">&para;</a></h4>
 <p>Every cell is in one of four <em>solid regimes</em>, ordered by its solid volume fraction α = 1 − ε. The thresholds (<code>solidRegimes</code> in <code>pyrolysisProperties</code>, <a href="../case-solid/#constantpyrolysisproperties">keys</a>) are solid fractions, and each one ends the regime below it:</p>
 <table>
@@ -2344,7 +2344,7 @@ Q_{\mathrm{reac},s} = \sum_{S_{\rho,i}&lt;0} |S_{\rho,i}|\,\bigl(h_i(T_s) - h_i(
 <tr>
 <td>trace</td>
 <td>α ≤ <code>dispersedAboveSolidFraction</code></td>
-<td>too little solid to trust its own temperature: <code>T_s</code> is the gas temperature</td>
+<td>too little solid to trust its own temperature: <code>T_<wbr>s</code> is the gas temperature</td>
 </tr>
 <tr>
 <td>dispersed</td>
@@ -2360,7 +2360,7 @@ Q_{\mathrm{reac},s} = \sum_{S_{\rho,i}&lt;0} |S_{\rho,i}|\,\bigl(h_i(T_s) - h_i(
 </table>
 <p>The regimes hold at any scale: a cell may be a piece of one pellet, where α counts the pores inside it, or hold many pellets, where α counts the gaps between them too. Only the values are case-specific.</p>
 <ul>
-<li><code>dispersedAboveSolidFraction</code> changes results. Below it, <code>T_s = H/(ρ c_p)</code> is a ratio of two vanishing numbers whose errors do not shrink with them. <code>heterogeneousP1</code> uses the same threshold: only cells above it attenuate radiation as solid.</li>
+<li><code>dispersedAboveSolidFraction</code> changes results. Below it, <code>T_<wbr>s = H/<wbr>(ρ c_<wbr>p)</code> is a ratio of two vanishing numbers whose errors do not shrink with them. <code>heterogeneousP1</code> uses the same threshold: only cells above it attenuate radiation as solid.</li>
 <li><code>connectedAboveSolidFraction</code> is also the threshold of the DEM coupling: where the solid is not connected, <code>lambdaDot</code> is off and the interpolation models treat the cell as outside the solid.</li>
 <li><code>maxSolidFraction</code> is the packing cap: the solid flux limiter refuses any flux that would carry a cell past it. It must stay below 1, since the gas equations divide by the gas volume.</li>
 <li><code>dispersedSolidTemperature gas</code> takes the gas temperature in dispersed cells too. The energy the solid loses that way is not charged anywhere.</li>

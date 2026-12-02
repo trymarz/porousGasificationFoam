@@ -1724,8 +1724,8 @@
 
 
 <h1 id="testing-a-fresh-install">Testing a fresh install<a class="headerlink" href="#testing-a-fresh-install" title="Permanent link">&para;</a></h1>
-<p><a href="../install/">Installing</a> is written for a new user on a clean Ubuntu. On a developer's machine, OpenFOAM, YADE, conda, <code>~/.local</code> and environment variables already exist and can quietly fill gaps in the instructions.</p>
-<p><code>container/pgf-fresh.sh</code> gives you a clean Ubuntu 26.04 instead, in a rootless Podman container, to walk through the install page from step 1 and see what a newcomer sees.</p>
+<p><a href="../install/">Installing</a> is written for a new user on a clean Ubuntu. On a developer's machine, OpenFOAM, YADE, conda, <code>~/<wbr>.local</code> and environment variables already exist and can quietly fill gaps in the instructions.</p>
+<p><code>container/<wbr>pgf-fresh.sh</code> gives you a clean Ubuntu 26.04 instead, in a rootless Podman container, to walk through the install page from step 1 and see what a newcomer sees.</p>
 <div class="highlight"><pre><span></span><code> host (your machine)                         container "pgf-fresh" (Ubuntu 26.04)
  ┌───────────────────────────┐               ┌─────────────────────────────────────┐
  │ ~/pgf-fresh-home  ────────┼── mounted as ─┼─► /home/ubuntu  (user ubuntu, sudo)  │
@@ -1735,12 +1735,12 @@
  └───────────────────────────┘               └─────────────────────────────────────┘
 </code></pre></div>
 <h2 id="use-it">Use it<a class="headerlink" href="#use-it" title="Permanent link">&para;</a></h2>
-<p>You need Podman on the host: <code>sudo apt-get install podman</code> on Debian or Ubuntu. Podman runs rootless, so your user needs <code>/etc/subuid</code> and <code>/etc/subgid</code> entries, which a normal account has. Then, from the checkout:</p>
+<p>You need Podman on the host: <code>sudo apt-get install podman</code> on Debian or Ubuntu. Podman runs rootless, so your user needs <code>/<wbr>etc/<wbr>subuid</code> and <code>/<wbr>etc/<wbr>subgid</code> entries, which a normal account has. Then, from the checkout:</p>
 <div class="highlight"><pre><span></span><code>container/pgf-fresh.sh<span class="w"> </span>create<span class="w">    </span><span class="c1"># pull ubuntu:26.04, make the container and ~/pgf-fresh-home</span>
 container/pgf-fresh.sh<span class="w"> </span>shell<span class="w">     </span><span class="c1"># a login shell inside, as user ubuntu</span>
 </code></pre></div>
-<p>Inside, follow <a href="../install/">Installing</a> from step 1, as written: <code>sudo apt-get …</code>, the clone, <code>./pgf setup</code>, <code>pgf build</code>. <code>sudo</code> there has no password and changes only the container.</p>
-<p>The header of <code>container/pgf-fresh.sh</code> lists every command, the settings (<code>PGF_FRESH_NAME</code>, <code>PGF_FRESH_IMAGE</code>, <code>PGF_FRESH_HOME</code>) and what is shared; <code>container/pgf-fresh.sh help</code> prints the commands.</p>
+<p>Inside, follow <a href="../install/">Installing</a> from step 1, as written: <code>sudo apt-get …</code>, the clone, <code>./<wbr>pgf setup</code>, <code>pgf build</code>. <code>sudo</code> there has no password and changes only the container.</p>
+<p>The header of <code>container/<wbr>pgf-fresh.sh</code> lists every command, the settings (<code>PGF_<wbr>FRESH_<wbr>NAME</code>, <code>PGF_<wbr>FRESH_<wbr>IMAGE</code>, <code>PGF_<wbr>FRESH_<wbr>HOME</code>) and what is shared; <code>container/<wbr>pgf-fresh.sh help</code> prints the commands.</p>
 <p>The install puts its files in these places:</p>
 <div class="highlight"><pre><span></span><code>~/pgf-fresh-home/            (host)  = /home/ubuntu (container)
 ├── porousGasificationFoam/  your clone, from GitHub: only pushed branches exist here
@@ -1767,7 +1767,7 @@ container/pgf-fresh.sh<span class="w"> </span>create<span class="w">        </sp
 <ul>
 <li>It tests the instructions, not the machine: the kernel, CPU count, GPU driver and display server are the host's.</li>
 <li>GUI programs use X11 (XWayland on a Wayland desktop) through the host's <code>xauth</code> cookie, copied in by <code>shell</code> and <code>run</code>.</li>
-<li><code>create</code> hands the host's <code>/dev/dri</code> in, so ParaView can use the GPU. Without <code>/dev/dri</code> it sets <code>LIBGL_ALWAYS_SOFTWARE=1</code>: drawing is slower but works.</li>
+<li><code>create</code> hands the host's <code>/<wbr>dev/<wbr>dri</code> in, so ParaView can use the GPU. Without <code>/<wbr>dev/<wbr>dri</code> it sets <code>LIBGL_<wbr>ALWAYS_<wbr>SOFTWARE=1</code>: drawing is slower but works.</li>
 <li><code>create</code> sets the time zone to UTC, so the first <code>apt-get install</code> does not stop to ask for one.</li>
 <li>The clone comes from GitHub, so test a branch by pushing it first, then <code>git fetch &amp;&amp; git switch &lt;branch&gt;</code> inside.</li>
 <li><a href="../containers/">Apptainer images</a> are the other container in PGF: they run cases on a server, and start from an image that already has OpenFOAM.</li>

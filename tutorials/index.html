@@ -1791,8 +1791,8 @@
 <td>A fixed-bed gasifier: air flows up through a wood bed lit at its top</td>
 </tr>
 <tr>
-<td><code>macroTGA_*</code></td>
-<td>A wood sphere heating up and pyrolysing in a furnace at 688 K or 879 K; <code>_fine</code> on a finer mesh</td>
+<td><code>macroTGA_<wbr>*</code></td>
+<td>A wood sphere heating up and pyrolysing in a furnace at 688 K or 879 K; <code>_<wbr>fine</code> on a finer mesh</td>
 </tr>
 <tr>
 <td><code>microTGA/</code></td>
@@ -1811,10 +1811,10 @@
 <p><strong>Run time.</strong> The gasifier, macroTGA and microTGA cases run on 4 MPI ranks. They simulate 400 s (macroTGA at 879 K) to 4000 s (gasifier, microTGA) of physical time.</p>
 <p><strong>Two radiation models.</strong> <code>microTGA</code> runs twice, once with each radiation model (MeanTemp and P1), so you can compare them.</p>
 <p><strong>Comparing with experiments.</strong> The macroTGA cases reproduce a validation from the <a href="https://doi.org/10.1016/j.cpc.2022.108407">PGF paper</a>: dry maple spheres heated in a furnace, measured by Park, Atreya and Baum (Combustion and Flame 157, 2010).</p>
-<p><code>tutorials/cases/macroTGA_experimentalData/</code> holds their measured surface and centre temperatures and the mass loss, with error bars. The cases write probes at the sphere's centre and near its surface, so you can plot your results against these files; PGF does not plot them for you. The <code>_fine</code> cases run the same setup on a finer mesh.</p>
+<p><code>tutorials/<wbr>cases/<wbr>macroTGA_<wbr>experimentalData/</code> holds their measured surface and centre temperatures and the mass loss, with error bars. The cases write probes at the sphere's centre and near its surface, so you can plot your results against these files; PGF does not plot them for you. The <code>_<wbr>fine</code> cases run the same setup on a finer mesh.</p>
 <hr />
 <h3 id="dem-cases">DEM cases<a class="headerlink" href="#dem-cases" title="Permanent link">&para;</a></h3>
-<p>These cases couple PGF to YADE, which moves the solid as particles. They need a <code>--yade</code> build (<a href="../install-dem/">installing the DEM coupling</a>). To set up your own DEM case, start from <code>MicroTGA-DEM_lambdaDotApparentVolume/</code>.</p>
+<p>These cases couple PGF to YADE, which moves the solid as particles. They need a <code>--yade</code> build (<a href="../install-dem/">installing the DEM coupling</a>). To set up your own DEM case, start from <code>MicroTGA-DEM_<wbr>lambdaDotApparentVolume/</code>.</p>
 <table>
 <thead>
 <tr>
@@ -1824,11 +1824,11 @@
 </thead>
 <tbody>
 <tr>
-<td><code>MicroTGA-DEM_lambdaDot*</code></td>
-<td>A small bed of linked wood particles pyrolysing; one case per setting in <code>constant/lambdaDict</code></td>
+<td><code>MicroTGA-DEM_<wbr>lambdaDot*</code></td>
+<td>A small bed of linked wood particles pyrolysing; one case per setting in <code>constant/<wbr>lambdaDict</code></td>
 </tr>
 <tr>
-<td><code>MicroTGA-DEM_charCO2/</code></td>
+<td><code>MicroTGA-DEM_<wbr>charCO2/</code></td>
 <td>The MicroTGA-DEM bed as char, gasifying in CO₂ at 1273 K</td>
 </tr>
 <tr>
@@ -1837,7 +1837,7 @@
 </tr>
 </tbody>
 </table>
-<p>Two of these cases have a README that explains the setup: <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md">MicroTGA-DEM_lambdaDotApparentVolume</a> and <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/MicroTGA-DEM_charCO2/README.md">MicroTGA-DEM_charCO2</a>. <code>MicroTGA-DEM_lambdaDot_common/</code> and <code>DEM_common/</code> hold files the DEM cases share; they are not cases.</p>
+<p>Two of these cases have a README that explains the setup: <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md">MicroTGA-DEM_lambdaDotApparentVolume</a> and <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/MicroTGA-DEM_charCO2/README.md">MicroTGA-DEM_charCO2</a>. <code>MicroTGA-DEM_<wbr>lambdaDot_<wbr>common/</code> and <code>DEM_<wbr>common/</code> hold files the DEM cases share; they are not cases.</p>
 <hr />
 <h3 id="single-feature-cases">Single-feature cases<a class="headerlink" href="#single-feature-cases" title="Permanent link">&para;</a></h3>
 <p>These cases are small and quick. Each one shows a single part of the solver. PGF's automatic tests run most of them to check that the solver still works (<a href="../regression-testing/">regression testing</a>, for developers).</p>
@@ -1850,7 +1850,7 @@
 </thead>
 <tbody>
 <tr>
-<td><code>canonical/*</code></td>
+<td><code>canonical/<wbr>*</code></td>
 <td>One feature each on a tiny mesh: pyrolysis, gasification, radiation, Darcy and Forchheimer flow, …</td>
 </tr>
 <tr>
@@ -1862,17 +1862,17 @@
 <td>Char moving through the domain without reactions: solid inlets, boundary rules, start-up checks</td>
 </tr>
 <tr>
-<td><code>prescribedUsCases/*</code></td>
+<td><code>prescribedUsCases/<wbr>*</code></td>
 <td>Char moved by a set solid velocity: converging, diverging, shear, vortices, compaction</td>
 </tr>
 </tbody>
 </table>
-<p><code>charOnlyMoveCases/parallel</code> is the exception: it is not quick. It runs on 4 MPI ranks for 10 000 time steps and takes many hours (one test run reached t = 5.7 of 10 after 5 h 40 min). The tests do not run it; see <a href="../regression-testing/#limitations">regression testing → limitations</a> for why.</p>
+<p><code>charOnlyMoveCases/<wbr>parallel</code> is the exception: it is not quick. It runs on 4 MPI ranks for 10 000 time steps and takes many hours (one test run reached t = 5.7 of 10 after 5 h 40 min). The tests do not run it; see <a href="../regression-testing/#limitations">regression testing → limitations</a> for why.</p>
 <hr />
 <h3 id="other-files">Other files<a class="headerlink" href="#other-files" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>tutorials/experimental/</code> holds two DEM cases that are kept but not tested or supported: <code>simple_line_case/</code> (a thin column of particles, pyrolysing) and <code>MicroTGA-DEM_Us_UsInterp/</code> (a long run of the MicroTGA-DEM setup). Both need a <code>--yade</code> build.</li>
-<li><code>tutorials/CleanAllCases.sh</code> runs every case's <code>Allclean</code> and stops with an error if any of them fails.</li>
+<li><code>tutorials/<wbr>experimental/</code> holds two DEM cases that are kept but not tested or supported: <code>simple_<wbr>line_<wbr>case/</code> (a thin column of particles, pyrolysing) and <code>MicroTGA-DEM_<wbr>Us_<wbr>UsInterp/</code> (a long run of the MicroTGA-DEM setup). Both need a <code>--yade</code> build.</li>
+<li><code>tutorials/<wbr>CleanAllCases.sh</code> runs every case's <code>Allclean</code> and stops with an error if any of them fails.</li>
 </ul>
 <h2 id="case-families">Case families<a class="headerlink" href="#case-families" title="Permanent link">&para;</a></h2>
 <p>Some cases share files with the other cases in their directory, their <em>family</em>, through links. Copy them with <code>pgf copy</code>, not <code>cp</code>: it copies the shared files too. How a family shares files: <a href="../regression-testing/#case-families">regression testing → case families</a>.</p>

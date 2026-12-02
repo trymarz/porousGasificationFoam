@@ -1800,14 +1800,14 @@
 <p>On Debian 13, <code>libvtk9-dev</code> cannot be installed beside ParaView's Python package; see <a href="../paraview-vtk/">ParaView and YADE's VTK</a>.</p>
 <details>
 <summary>Why this list and not YADE's own</summary>
-<p>This is the list <code>pgf pack</code> installs (<code>PGF_PACK_YADE_DEPS</code> in <code>utilities/pgf/pack.sh</code>). It is shorter than the one in <a href="https://yade-dem.org/doc/installation.html">YADE's installation guide</a>: no GUI, no documentation build, and no <code>python3-pyqt5.qtwebkit</code>, which Debian 13 and Ubuntu 26.04 no longer have.</p>
+<p>This is the list <code>pgf pack</code> installs (<code>PGF_<wbr>PACK_<wbr>YADE_<wbr>DEPS</code> in <code>utilities/<wbr>pgf/<wbr>pack.sh</code>). It is shorter than the one in <a href="https://yade-dem.org/doc/installation.html">YADE's installation guide</a>: no GUI, no documentation build, and no <code>python3-pyqt5.qtwebkit</code>, which Debian 13 and Ubuntu 26.04 no longer have.</p>
 </details>
 <h2 id="the-pinned-sources">The pinned sources<a class="headerlink" href="#the-pinned-sources" title="Permanent link">&para;</a></h2>
-<p>In the PGF checkout, check out the two submodules. <code>submodules/yade-pgf</code> is the YADE pin. <code>submodules/PgfDemBridge</code> is the coupling core that both YADE and PGF's DEM build compile, so it is pinned only once, here.</p>
+<p>In the PGF checkout, check out the two submodules. <code>submodules/<wbr>yade-pgf</code> is the YADE pin. <code>submodules/<wbr>PgfDemBridge</code> is the coupling core that both YADE and PGF's DEM build compile, so it is pinned only once, here.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>submodule<span class="w"> </span>update<span class="w"> </span>--init<span class="w"> </span>submodules/yade-pgf<span class="w"> </span>submodules/PgfDemBridge
 </code></pre></div>
 <p>Do not use <code>--recursive</code>: yade-pgf's <code>data</code> submodule is private.</p>
-<p>To build from a yade-pgf clone of your own instead, check out the pinned commit (<code>git ls-tree HEAD submodules/yade-pgf</code> prints it) and later pass <code>--yade-trunk DIR</code> to <code>pgf setup</code>.</p>
+<p>To build from a yade-pgf clone of your own instead, check out the pinned commit (<code>git ls-tree HEAD submodules/<wbr>yade-pgf</code> prints it) and later pass <code>--yade-trunk DIR</code> to <code>pgf setup</code>.</p>
 <h2 id="build-yade">Build YADE<a class="headerlink" href="#build-yade" title="Permanent link">&para;</a></h2>
 <p>Run this from the PGF checkout, in a plain shell that has <strong>not</strong> sourced OpenFOAM. YADE, <code>mpi4py</code> and the solver run in one <code>mpirun</code>, so they must all use the system Open MPI that <code>openfoam2606-dev</code> uses; a shell that has sourced OpenFOAM can bring in another one.</p>
 <div class="highlight"><pre><span></span><code><span class="nv">src</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/submodules/yade-pgf"</span><span class="w"> </span><span class="nv">bridge</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/submodules/PgfDemBridge"</span>
@@ -1818,15 +1818,15 @@ make<span class="w"> </span>-j4<span class="w"> </span>install<span class="w">  
 <span class="nb">cd</span><span class="w"> </span>-<span class="w">                    </span><span class="c1"># back to the PGF checkout</span>
 </code></pre></div>
 <p>Each <code>make</code> job needs about 3 GB of memory, so choose <code>-j</code> by your RAM, not your cores: <code>-j4</code> on 16 GB, <code>-j2</code> on 8 GB.</p>
-<p>When it is done, <code>$HOME/.local/opt/yade-pgf/bin/yade -v</code> prints <code>Yade version: 2026.1.0-git-&lt;commit&gt;</code>.</p>
-<p>These are the steps of <a href="https://yade-dem.org/doc/installation.html">YADE's installation guide</a> (<code>submodules/yade-pgf/doc/sphinx/installation.rst</code>), with PGF's CMake flags.</p>
+<p>When it is done, <code>$HOME/<wbr>.local/<wbr>opt/<wbr>yade-pgf/<wbr>bin/<wbr>yade -v</code> prints <code>Yade version: 2026.1.0-git-&lt;commit&gt;</code>.</p>
+<p>These are the steps of <a href="https://yade-dem.org/doc/installation.html">YADE's installation guide</a> (<code>submodules/<wbr>yade-pgf/<wbr>doc/<wbr>sphinx/<wbr>installation.rst</code>), with PGF's CMake flags.</p>
 <details>
 <summary>What each CMake flag is for</summary>
 <ul>
-<li><code>-DENABLE_GUI=OFF</code>: PGF drives YADE from scripts; the GUI needs the Qt packages left out above.</li>
+<li><code>-DENABLE_<wbr>GUI=OFF</code>: PGF drives YADE from scripts; the GUI needs the Qt packages left out above.</li>
 <li><code>-DNOSUFFIX=ON</code>: the binary is <code>yade</code>, not <code>yade-2026.1.0</code>, so its path stays the same when the pin moves.</li>
-<li><code>-DPYTHON_EXECUTABLE=/usr/bin/python3</code>: YADE uses the <code>apt</code> packages of the system Python (Boost.Python, numpy, mpi4py), so it is built with <code>/usr/bin/python3</code> even when conda, a venv or pyenv comes first on <code>PATH</code>. Without the flag, CMake can stop with <code>NOT FOUND:libboost-python</code>. pgf runs on the same Python (<a href="../pgf-reference/#pgf-help-environment"><code>pgf help environment</code></a>), and <code>pgf doctor --yade</code> checks that yade does.</li>
-<li><code>-DPGFDEMBRIDGE_DIR</code>: the coupling core that YADE's <code>PgfCoupling</code> builds; required. <code>yade -v</code> then names its commit (<code>…-bridge-a0c549b</code>), which <code>pgf doctor --yade</code> checks against PGF's pin.</li>
+<li><code>-DPYTHON_<wbr>EXECUTABLE=/<wbr>usr/<wbr>bin/<wbr>python3</code>: YADE uses the <code>apt</code> packages of the system Python (Boost.Python, numpy, mpi4py), so it is built with <code>/<wbr>usr/<wbr>bin/<wbr>python3</code> even when conda, a venv or pyenv comes first on <code>PATH</code>. Without the flag, CMake can stop with <code>NOT FOUND:libboost-python</code>. pgf runs on the same Python (<a href="../pgf-reference/#pgf-help-environment"><code>pgf help environment</code></a>), and <code>pgf doctor --yade</code> checks that yade does.</li>
+<li><code>-DPGFDEMBRIDGE_<wbr>DIR</code>: the coupling core that YADE's <code>PgfCoupling</code> builds; required. <code>yade -v</code> then names its commit (<code>…-bridge-a0c549b</code>), which <code>pgf doctor --yade</code> checks against PGF's pin.</li>
 </ul>
 <p>The <code>&lt;commit&gt;</code> in <code>yade -v</code> is there because yade-pgf, built in a git checkout, puts its commit into its version; <code>pgf doctor</code> reads it from there.</p>
 </details>
@@ -1836,7 +1836,7 @@ make<span class="w"> </span>-j4<span class="w"> </span>install<span class="w">  
 <li><strong>CMake prints <code>MPI NOT FOUND, YADE-OpenFOAM coupling disabled</code>.</strong> YADE did not find the system Open MPI. Start again in a shell that has not sourced OpenFOAM, and without a ThirdParty or conda MPI first on <code>PATH</code>.</li>
 <li><strong>The compiler is killed</strong> (<code>Killed signal terminated program cc1plus</code>). It ran out of memory. Close other large programs and rerun <code>make</code> with a lower <code>-j</code>; it resumes where it stopped.</li>
 </ul>
-<p>The build tree <code>~/.cache/yade-pgf-build</code> can be deleted after <code>make install</code>; keeping it makes a rebuild faster when the pin moves.</p>
+<p>The build tree <code>~/<wbr>.cache/<wbr>yade-pgf-build</code> can be deleted after <code>make install</code>; keeping it makes a rebuild faster when the pin moves.</p>
 </details>
 <h2 id="build-pgf-for-dem">Build PGF for DEM<a class="headerlink" href="#build-pgf-for-dem" title="Permanent link">&para;</a></h2>
 <p>Back in the PGF checkout, tell pgf where YADE is, build the DEM variant and check it:</p>
@@ -1849,21 +1849,21 @@ pgf<span class="w"> </span>doctor<span class="w"> </span>--yade
 <div class="highlight"><pre><span></span><code>pgf<span class="w"> </span>copy<span class="w"> </span>MicroTGA-DEM_lambdaDotOff
 pgf<span class="w"> </span>run<span class="w"> </span>~/OpenFOAM/<span class="nv">$USER</span>-v2606/run/main/MicroTGA-DEM_lambdaDotOff<span class="w">   </span><span class="c1"># the path pgf copy printed</span>
 </code></pre></div>
-<p><code>pgf run</code> sees the copy's active <code>constant/yadeProperties</code> and picks the DEM build by itself. The case's <code>Allrun</code> starts 2 YADE and 2 solver ranks in one <code>mpirun</code> (<code>pgf dem run</code>), and the run takes a few minutes.</p>
+<p><code>pgf run</code> sees the copy's active <code>constant/<wbr>yadeProperties</code> and picks the DEM build by itself. The case's <code>Allrun</code> starts 2 YADE and 2 solver ranks in one <code>mpirun</code> (<code>pgf dem run</code>), and the run takes a few minutes.</p>
 <p>The coupling works when the case's <code>log.yade</code> holds the solver's <code>DEM coupling: active</code> and the handshake on both sides: <code>pgfDemCoupler: handshake ok, protocol v2</code> and <code>PgfCoupling: handshake ok, protocol v2</code>. What else the two sides print: <a href="../dem-exchange/#start-and-stop">DEM exchange → Start and stop</a>.</p>
 <details>
 <summary>Checking the build without running a case</summary>
 <p>A <code>--yade</code> solver links <code>liblambdaDotModel</code> (which holds <code>pgfDemCoupler</code>); a normal build does not. The solver is on <code>PATH</code> only in pgf's environment, so check it there:</p>
 <div class="highlight"><pre><span></span><code>pgf<span class="w"> </span>shell<span class="w"> </span>--yade<span class="w"> </span>--<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'ldd "$(command -v porousGasificationFoam)" | grep liblambdaDotModel'</span>
 </code></pre></div>
-<p>It must print a path. <code>not found</code> means the directory holding the library is not on <code>LD_LIBRARY_PATH</code>.</p>
+<p>It must print a path. <code>not found</code> means the directory holding the library is not on <code>LD_<wbr>LIBRARY_<wbr>PATH</code>.</p>
 </details>
 <details>
 <summary>If the coupled run hangs</summary>
-<p>On a host whose only network is <code>lo</code>, or one with docker or libvirt bridges, Open MPI can hang the coupled run. pgf restricts it to loopback by itself (<code>PGF_MPI=auto</code>; <a href="../pgf-reference/#pgf-help-config"><code>pgf help config</code></a>).</p>
+<p>On a host whose only network is <code>lo</code>, or one with docker or libvirt bridges, Open MPI can hang the coupled run. pgf restricts it to loopback by itself (<code>PGF_<wbr>MPI=auto</code>; <a href="../pgf-reference/#pgf-help-config"><code>pgf help config</code></a>).</p>
 </details>
 <h2 id="when-the-pin-moves">When the pin moves<a class="headerlink" href="#when-the-pin-moves" title="Permanent link">&para;</a></h2>
-<p>After a <code>git pull</code> that moves <code>submodules/yade-pgf</code> or <code>submodules/PgfDemBridge</code>, rerun <code>git submodule update submodules/yade-pgf submodules/PgfDemBridge</code> and rebuild YADE. <code>pgf doctor --yade</code> names the commits when they differ.</p>
+<p>After a <code>git pull</code> that moves <code>submodules/<wbr>yade-pgf</code> or <code>submodules/<wbr>PgfDemBridge</code>, rerun <code>git submodule update submodules/<wbr>yade-pgf submodules/<wbr>PgfDemBridge</code> and rebuild YADE. <code>pgf doctor --yade</code> names the commits when they differ.</p>
 <p><a href="../install/">← Back to Installing</a> · <a href="../contents/">table of contents</a></p>
 
 

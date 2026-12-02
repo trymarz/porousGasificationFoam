@@ -2237,7 +2237,7 @@
 
 <h1 id="solid-step">Solid step<a class="headerlink" href="#solid-step" title="Permanent link">&para;</a></h1>
 <p>This page follows what <code>volPyrolysis::evolveRegion()</code> does in one time step, stage by stage, in the order the code runs them. It is step 4 of the <a href="../code-map/#per-time-step-flow">per-time-step flow</a>.</p>
-<p>The source is <code>porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/volPyrolysis.C</code>; each module lives in a subdirectory next to it.</p>
+<p>The source is <code>porousGasificationMedia/<wbr>pyrolysisModels/<wbr>pyrolysisModel/<wbr>volPyrolysis/<wbr>volPyrolysis.C</code>; each module lives in a subdirectory next to it.</p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
 <p>The solid step runs in five groups of stages:</p>
 <ol>
@@ -2275,7 +2275,7 @@
 <h4 id="4-exchangeheatwithgas">4. <code>exchangeHeatWithGas()</code><a class="headerlink" href="#4-exchangeheatwithgas" title="Permanent link">&para;</a></h4>
 <p>Kind: model (<code>GasSolidHeatExchange</code>).</p>
 <ul>
-<li>Reads: <code>Ts</code>, <code>rho</code>, <code>porosity</code>, <code>porosityF0</code>, the gas <code>T</code> and <code>hs_i</code>, the gate, and this step's <code>Srho_i</code>, the same per-species sources that <code>rhoEqn.H</code> and <code>YEqn.H</code> read.</li>
+<li>Reads: <code>Ts</code>, <code>rho</code>, <code>porosity</code>, <code>porosityF0</code>, the gas <code>T</code> and <code>hs_<wbr>i</code>, the gate, and this step's <code>Srho_<wbr>i</code>, the same per-species sources that <code>rhoEqn.H</code> and <code>YEqn.H</code> read.</li>
 <li>Writes: only what it owns: <code>gasProductEnthalpyAtTs</code>, <code>gasReactantEnthalpyAtTg</code>, <code>heatUpGasReactantsToTs</code>, and the gas-solid heat transfer (unless in <code>frozenTemperature</code> or inactive).</li>
 <li>Checks: none.</li>
 </ul>
@@ -2292,8 +2292,8 @@
 <p>Kind: equation.</p>
 <ul>
 <li>Reads: <code>phiSolid</code>, the chemistry's <code>RRs</code>; <code>Us</code> and <code>porosity</code> only for the abort report.</li>
-<li>Writes: <code>Ym</code> (solved, clipped, then its patches corrected), <code>Ys</code> from <code>Ym</code>, and the per-specie mass fluxes <code>phiYm</code> for the energy step. Through <code>DemCoupling</code> it resets <code>lambdaDot</code> and adds the chemistry term, with <code>Ym_i</code> taken before it is solved.</li>
-<li>Checks, per specie after its solve: <strong><code>checkSpecieMass()</code></strong> aborts on an impossible <code>Ym_i</code>; then negative mass is clipped to 0 and booked in <code>clippedMass</code>.</li>
+<li>Writes: <code>Ym</code> (solved, clipped, then its patches corrected), <code>Ys</code> from <code>Ym</code>, and the per-specie mass fluxes <code>phiYm</code> for the energy step. Through <code>DemCoupling</code> it resets <code>lambdaDot</code> and adds the chemistry term, with <code>Ym_<wbr>i</code> taken before it is solved.</li>
+<li>Checks, per specie after its solve: <strong><code>checkSpecieMass()</code></strong> aborts on an impossible <code>Ym_<wbr>i</code>; then negative mass is clipped to 0 and booked in <code>clippedMass</code>.</li>
 </ul>
 <h4 id="7-solidenergysolvephiym">7. <code>SolidEnergy::solve(phiYm)</code><a class="headerlink" href="#7-solidenergysolvephiym" title="Permanent link">&para;</a></h4>
 <p>Kind: equation.</p>
@@ -2302,7 +2302,7 @@
 <li>Writes: <code>Ts</code> (the unknown), the solid thermo through <code>solidThermo.correct()</code> (which sets the <code>rho</code> read by stages 7a and 9), and its own <code>radiationSh</code>. Under <code>frozenTemperature</code> it sets only <code>radiationSh</code>, and stage 7b does nothing.</li>
 <li>Checks: <strong><code>abortOnInvalidTs</code></strong> after the enthalpy balance, on cells holding more than trace mass.</li>
 <li>Discretisation (<a href="../theory/#solid-energy">theory</a>):</li>
-<li>Storage: with Euler the two storage terms are <code>(ρc_p* T_s − H⁰)/Δt</code>, i.e. <code>∂H/∂t − Σₖ R_k c_p,k T_s</code>. The first follows the case's <code>ddtSchemes</code>; the second is zero unless transport changed the mass.</li>
+<li>Storage: with Euler the two storage terms are <code>(ρc_<wbr>p* T_<wbr>s − H⁰)/<wbr>Δt</code>, i.e. <code>∂H/<wbr>∂t − Σₖ R_<wbr>k c_<wbr>p,k T_<wbr>s</code>. The first follows the case's <code>ddtSchemes</code>; the second is zero unless transport changed the mass.</li>
 <li>Advection: explicit, upwind on each specie's own mass flux <code>phiYm</code> (<code>advectiveEnthalpyFlux</code>).</li>
 <li>Conduction: implicit, cut at the bed border (<code>conductionWithinSolid</code>): coefficients are zeroed on every internal, processor and cyclic face where the interpolated <code>solidPresent</code> lies strictly between 0 and 1. No non-orthogonal correction.</li>
 </ul>
@@ -2332,7 +2332,7 @@
 <p>Kind: state update.</p>
 <ul>
 <li>Reads: <code>Ym</code>, <code>rho</code> (from stage 7), and the chemistry's <code>RRpor</code> at this step's <code>Ts</code>.</li>
-<li>Writes: <code>porosity</code> on the internal field, from <code>1 − porosity = Σᵢ Ymᵢ/ρᵢ</code> (a fixedValue patch keeps its value); and its own porosity source from <code>RRpor</code>, which is reported and never applied.</li>
+<li>Writes: <code>porosity</code> on the internal field, from <code>1 − porosity = Σᵢ Ymᵢ/<wbr>ρᵢ</code> (a fixedValue patch keeps its value); and its own porosity source from <code>RRpor</code>, which is reported and never applied.</li>
 <li>Checks: <strong><code>guardPorosity()</code></strong> aborts if any cell's solid fraction leaves <code>[0, maxSolidFraction]</code>.</li>
 </ul>
 <h4 id="10-movebed">10. <code>moveBed()</code><a class="headerlink" href="#10-movebed" title="Permanent link">&para;</a></h4>
@@ -2351,7 +2351,7 @@
 <ul>
 <li>Reads: <code>porosity</code>, <code>Ym</code>, <code>rho</code>, <code>solidPresent</code>.</li>
 <li>Writes: nothing.</li>
-<li>Checks: <strong><code>guardPorosity()</code></strong> again, after the bed motion; <strong><code>SolidDiagnostics::checkConsistency()</code></strong> prints the worst cell violating <code>1 − porosity = Σᵢ Ymᵢ/ρᵢ</code> and warns past tolerance.</li>
+<li>Checks: <strong><code>guardPorosity()</code></strong> again, after the bed motion; <strong><code>SolidDiagnostics::checkConsistency()</code></strong> prints the worst cell violating <code>1 − porosity = Σᵢ Ymᵢ/<wbr>ρᵢ</code> and warns past tolerance.</li>
 </ul>
 <h4 id="12-updatesolidstate">12. <code>updateSolidState()</code><a class="headerlink" href="#12-updatesolidstate" title="Permanent link">&para;</a></h4>
 <p>Kind: state update.</p>

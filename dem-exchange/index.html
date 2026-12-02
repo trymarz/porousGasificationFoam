@@ -1795,30 +1795,30 @@
 <h2 id="one-exchange-step-by-step">One exchange, step by step<a class="headerlink" href="#one-exchange-step-by-step" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Bodies go up.</strong> YADE sends each body's position, velocity and λ to every OpenFOAM rank whose mesh bounding box holds the body's centre.</li>
-<li><strong>Bodies land on the mesh.</strong> Each rank finds the cell holding each body and averages the bodies per cell into <code>UsDEM</code> and <code>lambdaDEM</code>. These are smoothed over the solid region into <code>Us</code> and <code>lambda</code> (<a href="../case-dem/#constantlambdadict"><code>constant/lambdaDict</code></a>). <code>Us</code> then moves the solid in this step's solid transport; <code>lambda</code> is output only, since YADE owns each body's λ.</li>
+<li><strong>Bodies land on the mesh.</strong> Each rank finds the cell holding each body and averages the bodies per cell into <code>UsDEM</code> and <code>lambdaDEM</code>. These are smoothed over the solid region into <code>Us</code> and <code>lambda</code> (<a href="../case-dem/#constantlambdadict"><code>constant/<wbr>lambdaDict</code></a>). <code>Us</code> then moves the solid in this step's solid transport; <code>lambda</code> is output only, since YADE owns each body's λ.</li>
 <li><strong>λ values go down.</strong> Each rank returns one value per body: the rate <code>λ̇</code> or the factor <code>r</code>, depending on the <a href="../theory-DEM/#body-size-models">body size model</a>. It is the value the solid step assembled in the previous time step, because this step's solid step has not run yet. Cells that are almost all gas (<code>porosityF ≥ 1 − connectedAboveSolidFraction</code>, from <code>solidRegimes</code> in <code>pyrolysisProperties</code>) send the neutral value, 0 for a rate and 1 for <code>r</code>.</li>
 <li><strong>YADE applies them.</strong> A body near a rank boundary may be sent to several ranks. Only the ranks that found it in their cells answer, and YADE takes the lowest such rank's value (<a href="https://github.com/trymarz/porousGasificationFoam/issues/229">#229</a>). A body no rank found keeps its previous value and is counted in <code>PgfCoupling.nLost</code>. A rate is then integrated by YADE every DEM step; <code>r</code> multiplies λ once, here.</li>
 <li><strong>YADE runs to the next exchange.</strong> The solver tells YADE its <code>deltaT</code> and whether this was its last step. YADE moves the bodies until the next exchange.</li>
 </ol>
 <h2 id="keeping-time">Keeping time<a class="headerlink" href="#keeping-time" title="Permanent link">&para;</a></h2>
-<p>The solver's <code>system/controlDict</code> alone sets the run's time. The YADE script reads <code>deltaT</code> and <code>writeInterval</code> from it through <code>tutorials/cases/DEM_common/foamTime.py</code> and sets no step count of its own: the solver's last step ends YADE (<a href="#start-and-stop">Start and stop</a>).</p>
-<p>YADE runs several DEM steps per PGF step, set by <code>O.dt = deltaT / DEM_SUBSTEPS</code> with a whole number of substeps.</p>
+<p>The solver's <code>system/<wbr>controlDict</code> alone sets the run's time. The YADE script reads <code>deltaT</code> and <code>writeInterval</code> from it through <code>tutorials/<wbr>cases/<wbr>DEM_<wbr>common/<wbr>foamTime.py</code> and sets no step count of its own: the solver's last step ends YADE (<a href="#start-and-stop">Start and stop</a>).</p>
+<p>YADE runs several DEM steps per PGF step, set by <code>O.dt = deltaT / DEM_<wbr>SUBSTEPS</code> with a whole number of substeps.</p>
 <ul>
 <li><strong>Rate modes</strong> (<code>constant</code>, <code>exactDifferential</code>). YADE integrates <code>λ̇</code> every DEM step, so λ advances by <code>λ̇ · deltaT</code> per exchange only when the DEM steps fill the PGF step exactly. The run stops unless YADE's <code>dt</code> divides <code>deltaT</code> to within 10⁻⁶ (<a href="https://github.com/trymarz/porousGasificationFoam/issues/230">#230</a>).</li>
 <li><strong><code>apparentVolume</code>.</strong> <code>r</code> is applied once per exchange, so the ratio of the steps does not change λ, and no exact ratio is needed: YADE exchanges every <code>int(deltaT / dt)</code> DEM steps, or every step when <code>dt ≥ deltaT</code>.</li>
 </ul>
-<p>Both rules are in <code>PgfCoupling::setExchangeInterval</code> (yade-pgf <code>pkg/openfoam/PgfCoupling.cpp</code>).</p>
+<p>Both rules are in <code>PgfCoupling::setExchangeInterval</code> (yade-pgf <code>pkg/<wbr>openfoam/<wbr>PgfCoupling.cpp</code>).</p>
 <h2 id="start-and-stop">Start and stop<a class="headerlink" href="#start-and-stop" title="Permanent link">&para;</a></h2>
-<p>At startup a <code>WITH_YADE</code> solver prints <code>DEM coupling: active</code>, or <code>inactive (yadeProperties absent or active=false)</code> (<code>createDEMFields.H</code>); a normal build prints no such line. <code>pgf dem run</code> prints <code>pgf dem run: N Yade + M OpenFOAM rank(s)</code> before its <code>mpirun</code>. The solver always runs with <code>-parallel</code>, so the case must be decomposed, into one <code>processor0</code> for one OpenFOAM rank.</p>
+<p>At startup a <code>WITH_<wbr>YADE</code> solver prints <code>DEM coupling: active</code>, or <code>inactive (yadeProperties absent or active=false)</code> (<code>createDEMFields.H</code>); a normal build prints no such line. <code>pgf dem run</code> prints <code>pgf dem run: N Yade + M OpenFOAM rank(s)</code> before its <code>mpirun</code>. The solver always runs with <code>-parallel</code>, so the case must be decomposed, into one <code>processor0</code> for one OpenFOAM rank.</p>
 <p>Once both sides agree, the solver prints <code>pgfDemCoupler: handshake ok, protocol v2, lambdaMode …, N DEM rank(s)</code> and YADE prints <code>PgfCoupling: handshake ok, protocol v2, lambdaMode …, M OpenFOAM rank(s)</code>; a tutorial's <code>Allrun</code> keeps both in <code>log.yade</code>.</p>
 <p>To agree, the two sides compare the protocol version, the buffer layout, the MPI thread level and <code>lambdaMode</code>, and both stop with a message naming the mismatch. They also stop if the OpenFOAM ranks disagree on <code>lambdaMode</code>, or if <code>PgfCoupling.expectLambdaMode</code> in the YADE script differs from the case's. A YADE script without the <code>PgfCoupling</code> engine leaves the solver waiting at startup; <code>runDEMCase.sh</code>'s timeout ends such a run.</p>
 <p>The solver's last step ends YADE, with <code>PgfCoupling: OpenFOAM ran its last step</code> in the log. A YADE run that ends first stops the solver, and an MPI error on either side aborts both.</p>
 <h2 id="the-fixtures-spring-model">The fixtures' spring model<a class="headerlink" href="#the-fixtures-spring-model" title="Permanent link">&para;</a></h2>
 <p>What a body does with λ is up to the DEM script (<a href="../theory-DEM/#pgf--dem-the-body-length-scale-λ">DEM coupling</a>); YADE itself only updates λ, sends it to PGF and writes it to its VTK output (<a href="https://github.com/trymarz/porousGasificationFoam/issues/206">#206</a>).</p>
-<p>In the DEM regression fixtures the script sets the rest length of springs, written in Python in their shared script <code>tutorials/cases/MicroTGA-DEM_lambdaDot_common/MPI_lambda.py</code>. The <code>shrinkingBedDEM</code> tutorial instead sets each sphere's radius to λ times its initial radius.</p>
+<p>In the DEM regression fixtures the script sets the rest length of springs, written in Python in their shared script <code>tutorials/<wbr>cases/<wbr>MicroTGA-DEM_<wbr>lambdaDot_<wbr>common/<wbr>MPI_<wbr>lambda.py</code>. The <code>shrinkingBedDEM</code> tutorial instead sets each sphere's radius to λ times its initial radius.</p>
 <p>Each sphere is joined to its 6 nearest neighbours. A spring's rest length is its initial length times the mean λ of its two ends, so a growing λ pushes the spheres apart and a shrinking one pulls them together. The force is linear in the stretch; very compressed springs go slack and very stretched ones break. Parameters: <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md">the reference DEM-spring case</a>.</p>
 <p>The springs must add their forces between <code>ForceResetter</code> and <code>NewtonIntegrator</code> in the engine list (the fixtures run them right after <code>PgfCoupling</code>): YADE resets forces every step, so a force added after <code>NewtonIntegrator</code> is lost (<a href="https://github.com/trymarz/porousGasificationFoam/issues/231">#231</a>).</p>
-<p>The <code>springForceAtNewton</code> output records the spring force <code>NewtonIntegrator</code> actually integrates, and most fixtures assert in <code>system/regressionInvariants</code> that it is positive.</p>
+<p>The <code>springForceAtNewton</code> output records the spring force <code>NewtonIntegrator</code> actually integrates, and most fixtures assert in <code>system/<wbr>regressionInvariants</code> that it is positive.</p>
 <h2 id="where-it-lives-in-the-code">Where it lives in the code<a class="headerlink" href="#where-it-lives-in-the-code" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1830,19 +1830,19 @@
 <tbody>
 <tr>
 <td>PGF side of the exchange</td>
-<td><code>porousGasificationMedia/DEM/pgfDemCoupler/</code></td>
+<td><code>porousGasificationMedia/<wbr>DEM/<wbr>pgfDemCoupler/</code></td>
 </tr>
 <tr>
 <td>Bodies to <code>Us</code> and <code>lambda</code>, gating</td>
-<td><code>porousGasificationMedia/DEM/lambdaDotModel.C</code>, smoothing in <code>interpolationModels/</code></td>
+<td><code>porousGasificationMedia/<wbr>DEM/<wbr>lambdaDotModel.C</code>, smoothing in <code>interpolationModels/</code></td>
 </tr>
 <tr>
 <td>The body size models</td>
-<td><code>porousGasificationMedia/DEM/lambdaDotModels/</code></td>
+<td><code>porousGasificationMedia/<wbr>DEM/<wbr>lambdaDotModels/</code></td>
 </tr>
 <tr>
 <td>YADE side</td>
-<td><code>PgfCoupling</code> engine, <code>pkg/openfoam/PgfCoupling.cpp</code> in <a href="https://github.com/trymarz/yade-pgf">yade-pgf</a> (<code>submodules/yade-pgf</code>)</td>
+<td><code>PgfCoupling</code> engine, <code>pkg/<wbr>openfoam/<wbr>PgfCoupling.cpp</code> in <a href="https://github.com/trymarz/yade-pgf">yade-pgf</a> (<code>submodules/<wbr>yade-pgf</code>)</td>
 </tr>
 <tr>
 <td>λ integration in YADE</td>
@@ -1850,7 +1850,7 @@
 </tr>
 <tr>
 <td>Shared protocol</td>
-<td><a href="https://github.com/trymarz/PgfDemBridge">PgfDemBridge</a> (<code>submodules/PgfDemBridge</code>), described in <code>src/PgfDemBridge.hpp</code></td>
+<td><a href="https://github.com/trymarz/PgfDemBridge">PgfDemBridge</a> (<code>submodules/<wbr>PgfDemBridge</code>), described in <code>src/<wbr>PgfDemBridge.hpp</code></td>
 </tr>
 </tbody>
 </table>

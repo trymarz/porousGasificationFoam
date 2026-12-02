@@ -1726,9 +1726,9 @@
 <h1 id="solid-and-chemistry-files">Solid and chemistry files<a class="headerlink" href="#solid-and-chemistry-files" title="Permanent link">&para;</a></h1>
 <p>This page covers the three files that define the solid: what it is made of, how it reacts, and how the solid model treats it during the run. It is part of the <a href="../case-reference/">case reference</a>.</p>
 <p>Each section says what the file is for, shows an example, and lists the keys with their defaults. "Required" in the Default column means the run stops without the key; a model name there means only that model needs it. The last line of each section names a tutorial that uses the file and the source that reads it. Source paths are under <code>porousGasificationMedia/</code> unless they start with <code>porousGasificationFoam/</code>.</p>
-<h2 id="constantsolidthermophysicalproperties"><code>constant/solidThermophysicalProperties</code><a class="headerlink" href="#constantsolidthermophysicalproperties" title="Permanent link">&para;</a></h2>
+<h2 id="constantsolidthermophysicalproperties"><code>constant/<wbr>solidThermophysicalProperties</code><a class="headerlink" href="#constantsolidthermophysicalproperties" title="Permanent link">&para;</a></h2>
 <p>This file lists the solid components and the properties of each pure material. Every case needs it. Each name in <code>solidComponents</code> gets a <code>&lt;name&gt;Coeffs</code> dictionary here and a <code>Y&lt;name&gt;</code> field in <code>0/</code>.</p>
-<p><code>thermoType</code> picks how Cp and the conductivity K depend on temperature. <code>constHeterogeneous</code> keeps both constant; it is the simplest, and enough for most cases. <code>expoHeterogeneous</code> makes both a power of temperature, <code>Cp = C0·(T/Tref)^n0</code> and <code>K = K0·(T/Tref)^n0</code>, each with its own <code>n0</code> and <code>Tref</code>. <code>linearHeterogeneous</code> keeps Cp constant and makes <code>K = K0 + A·T</code>.</p>
+<p><code>thermoType</code> picks how Cp and the conductivity K depend on temperature. <code>constHeterogeneous</code> keeps both constant; it is the simplest, and enough for most cases. <code>expoHeterogeneous</code> makes both a power of temperature, <code>Cp = C0·(T/<wbr>Tref)^n0</code> and <code>K = K0·(T/<wbr>Tref)^n0</code>, each with its own <code>n0</code> and <code>Tref</code>. <code>linearHeterogeneous</code> keeps Cp constant and makes <code>K = K0 + A·T</code>.</p>
 <p><code>rho</code> and <code>rhoApparent</code> are different densities (<a href="../theory/#notation">theory → notation</a>), and mixing them up is a common error (<a href="../case-guide/#solid-thermophysical-properties-skeletal-density-not-bulk">why it matters</a>). <code>rhoApparent</code> is used only by DEM cases with <code>lambdaMode apparentVolume</code>, which need it for every component.</p>
 <div class="highlight"><pre><span></span><code><span class="n">thermoType</span><span class="w"> </span><span class="n">solidMixtureThermo</span><span class="o">&lt;</span><span class="n">constHeterogeneous</span><span class="o">&gt;</span><span class="p">;</span><span class="w">   </span><span class="c1">// or expoHeterogeneous, linearHeterogeneous</span>
 
@@ -1843,12 +1843,12 @@
 </tr>
 </tbody>
 </table>
-<p>Example: <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/canonical/pyrolysis/constant/solidThermophysicalProperties"><code>canonical/pyrolysis</code></a>. Read by <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/thermophysicalModels/HGSSolidThermo/"><code>thermophysicalModels/HGSSolidThermo/</code></a> (the component list) and <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/thermophysicalModels/solid/"><code>thermophysicalModels/solid/</code></a> (each component's keys).</p>
-<h2 id="constantchemistryproperties"><code>constant/chemistryProperties</code><a class="headerlink" href="#constantchemistryproperties" title="Permanent link">&para;</a></h2>
+<p>Example: <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/canonical/pyrolysis/constant/solidThermophysicalProperties"><code>canonical/<wbr>pyrolysis</code></a>. Read by <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/thermophysicalModels/HGSSolidThermo/"><code>thermophysicalModels/<wbr>HGSSolidThermo/</code></a> (the component list) and <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/thermophysicalModels/solid/"><code>thermophysicalModels/<wbr>solid/</code></a> (each component's keys).</p>
+<h2 id="constantchemistryproperties"><code>constant/<wbr>chemistryProperties</code><a class="headerlink" href="#constantchemistryproperties" title="Permanent link">&para;</a></h2>
 <p>This file sets the solid chemistry: the gas species the solid exchanges, the solid reactions, and how they are solved. Every case needs it. With <code>chemistry off</code> the solid does not react.</p>
 <p>Rates are per kg of solid substrate, and every coefficient is a mass per kg of solid substrate. <a href="../theory/#solid-reaction-rates">Theory → solid reaction rates</a> explains what that means for a coefficient on a lone solid, for gas substrates and under <code>diffusionLimitedReactions</code>, which also needs <a href="../case-transport/#constantspecietransferproperties"><code>specieTransferProperties</code></a>.</p>
 <p>The reaction heat comes either from the components' <code>Hf</code> or from each reaction's <code>heatOfReaction</code>, as <code>solidReactionEnergyFromEnthalpy</code> picks (<a href="../theory/#energy">theory → reaction heat</a>). The tutorials mostly set <code>false</code>, and <a href="../case-guide/#heat-of-reaction-at-reaction-temperature">case guide → heat of reaction</a> says which <code>heatOfReaction</code> value to give. <code>solidChemistryTimeStepControl</code> lets the solid chemistry shorten the time step when <code>adjustTimeStep</code> is on; step 1 of the <a href="../code-map/#per-time-step-flow">code map</a> says what the cap does.</p>
-<p>Gas reactions are separate from all of this. They go through OpenFOAM's <code>CombustionModel</code>, set up by <code>chemistryType</code>, <code>odeCoeffs</code>, the gas <code>reactions</code> and, where a case has one, <code>constant/combustionProperties</code>. Their keys are OpenFOAM's, as in its <code>reactingFoam</code> tutorials.</p>
+<p>Gas reactions are separate from all of this. They go through OpenFOAM's <code>CombustionModel</code>, set up by <code>chemistryType</code>, <code>odeCoeffs</code>, the gas <code>reactions</code> and, where a case has one, <code>constant/<wbr>combustionProperties</code>. Their keys are OpenFOAM's, as in its <code>reactingFoam</code> tutorials.</p>
 <div class="highlight"><pre><span></span><code><span class="n">chemistry</span><span class="w">           </span><span class="n">on</span><span class="p">;</span>
 
 <span class="n">solidChemistryType</span>
@@ -1927,12 +1927,12 @@
 <td><code>false</code></td>
 </tr>
 <tr>
-<td><code>solidOdeCoeffs/solver</code></td>
+<td><code>solidOdeCoeffs/<wbr>solver</code></td>
 <td>OpenFOAM ODE integrator</td>
 <td>required</td>
 </tr>
 <tr>
-<td><code>solidOdeCoeffs/maxSteps</code></td>
+<td><code>solidOdeCoeffs/<wbr>maxSteps</code></td>
 <td>Most integration steps</td>
 <td>10000</td>
 </tr>
@@ -1965,7 +1965,7 @@
 </tr>
 <tr>
 <td><code>Ta</code></td>
-<td>Activation temperature <code>Ea/R</code></td>
+<td>Activation temperature <code>Ea/<wbr>R</code></td>
 <td>K</td>
 </tr>
 <tr>
@@ -1985,13 +1985,13 @@
 </tr>
 </tbody>
 </table>
-<p><code>species</code> and <code>solidReactions</code> may also sit in a file that <code>chemistryProperties</code> pulls in with <code>#include</code>; some tutorials keep them in <code>constant/reactions</code> this way.</p>
+<p><code>species</code> and <code>solidReactions</code> may also sit in a file that <code>chemistryProperties</code> pulls in with <code>#include</code>; some tutorials keep them in <code>constant/<wbr>reactions</code> this way.</p>
 <details>
 <summary>Old keys</summary>
 <p><code>chemistrySolver</code> is an older name for <code>solver</code>. <code>gasChemistryTimeStepControl</code>, <code>maxChemicalTimeStep</code> and <code>Treact</code> are read, but no code uses them.</p>
 </details>
-<p>Example: <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/canonical/pyrolysis/constant/chemistryProperties"><code>canonical/pyrolysis</code></a>, which takes <code>species</code> from an included <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/canonical/pyrolysis/constant/reactions"><code>constant/reactions</code></a>. Read by <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/thermophysicalModels/porousSolidChemistryModel/"><code>thermophysicalModels/porousSolidChemistryModel/</code></a>; the reactions by <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/thermophysicalModels/solid/reaction/"><code>thermophysicalModels/solid/reaction/</code></a>, the time-step key by <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/porousGasificationFoam/readChemistryTimeControls.H"><code>readChemistryTimeControls.H</code></a>.</p>
-<h2 id="constantpyrolysisproperties"><code>constant/pyrolysisProperties</code><a class="headerlink" href="#constantpyrolysisproperties" title="Permanent link">&para;</a></h2>
+<p>Example: <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/canonical/pyrolysis/constant/chemistryProperties"><code>canonical/<wbr>pyrolysis</code></a>, which takes <code>species</code> from an included <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/canonical/pyrolysis/constant/reactions"><code>constant/<wbr>reactions</code></a>. Read by <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/thermophysicalModels/porousSolidChemistryModel/"><code>thermophysicalModels/<wbr>porousSolidChemistryModel/</code></a>; the reactions by <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/thermophysicalModels/solid/reaction/"><code>thermophysicalModels/<wbr>solid/<wbr>reaction/</code></a>, the time-step key by <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/porousGasificationFoam/readChemistryTimeControls.H"><code>readChemistryTimeControls.H</code></a>.</p>
+<h2 id="constantpyrolysisproperties"><code>constant/<wbr>pyrolysisProperties</code><a class="headerlink" href="#constantpyrolysisproperties" title="Permanent link">&para;</a></h2>
 <p>This file turns the solid model on and sets how the solid exchanges heat, moves, and is checked during the run. Only <code>active</code> and <code>heterogeneousPyrolysisModel</code> are required; every key in <code>pyrolysisCoeffs</code> has a default.</p>
 <p>The gas and the solid exchange heat at the rate the <a href="../case-transport/#constantheattransferproperties">heat transfer model</a> gives. With <code>subintegrateHeatTransfer</code> the exchange is the exact relaxation of the two temperatures over the time step, which stays stable when the exchange is fast. <code>frozenTemperature true</code> solves no energy equation at all (<a href="../theory/#energy">theory</a>).</p>
 <p>Each cell's solid fraction puts it in one of four <em>solid regimes</em>, and each regime switches parts of the model on or off (<a href="../theory/#solid-regimes">theory → solid regimes</a>). The thresholds in <code>solidRegimes</code> must nest, <code>dispersedAboveSolidFraction</code> &lt; <code>connectedAboveSolidFraction</code> &lt; <code>maxSolidFraction</code> &lt; 1, or the run stops at start-up. DEM cases must set <code>connectedAboveSolidFraction</code>; without it they stop at start-up. The log prints the regimes with their values at start-up. Every write time holds <code>solidRegime</code> (0 empty, 1 trace, 2 dispersed, 3 connected) and <code>solidPresent</code> (1 where α &gt; 0), both as at the start of the step; colour by <code>solidRegime</code> in ParaView to see the regimes.</p>
@@ -2141,7 +2141,7 @@
 <summary>Old keys</summary>
 <p><code>equilibrium</code> still works as <code>frozenTemperature</code> but prints a warning. <code>criticalPorosity</code>, <code>minPorosity</code>, <code>solidStateTolerance</code> and <code>gasTemperatureBelowCriticalPorosity</code> stop the run and name their replacement in <code>solidRegimes</code>; <code>connectedAboveSolidFraction</code> is 1 − <code>criticalPorosity</code>, and <code>maxSolidFraction</code> is 1 − <code>minPorosity</code>. <code>reactionDeltaMin</code> is read, but no code uses it.</p>
 </details>
-<p>Example: <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/canonical/pyrolysis/constant/pyrolysisProperties"><code>canonical/pyrolysis</code></a>. Read by <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/pyrolysisModels/pyrolysisModel/"><code>pyrolysisModels/pyrolysisModel/</code></a>; <code>solidRegimes</code> by <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/solidState/solidState.C"><code>volPyrolysis/solidState/solidState.C</code></a>, and with DEM by <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/porousGasificationMedia/DEM/connectedBelowPorosity.H"><code>DEM/connectedBelowPorosity.H</code></a>.</p>
+<p>Example: <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/tutorials/cases/canonical/pyrolysis/constant/pyrolysisProperties"><code>canonical/<wbr>pyrolysis</code></a>. Read by <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/pyrolysisModels/pyrolysisModel/"><code>pyrolysisModels/<wbr>pyrolysisModel/</code></a>; <code>solidRegimes</code> by <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/solidState/solidState.C"><code>volPyrolysis/<wbr>solidState/<wbr>solidState.C</code></a>, and with DEM by <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/porousGasificationMedia/DEM/connectedBelowPorosity.H"><code>DEM/<wbr>connectedBelowPorosity.H</code></a>.</p>
 <p><a href="../case-reference/">← Back to the case reference</a> · <a href="../contents/">table of contents</a></p>
 
 

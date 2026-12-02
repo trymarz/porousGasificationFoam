@@ -1760,7 +1760,7 @@
 </tbody>
 </table>
 <p>All of them are <code>volScalarField</code>, except <code>U</code> (<code>volVectorField</code>) and <code>Df</code> (<code>volTensorField</code>). Solid species have no default field: every solid component needs its own <code>Y&lt;solidName&gt;</code> (<code>basicSolidMixture.C</code>).</p>
-<p>The <em>Darcy resistance</em> <code>Df</code> sets how hard it is for the gas to flow through the solid: it is the inverse of the solid's permeability [1/m²]. For an isotropic bed, use a diagonal tensor such as <code>(1e9 0 0 0 1e9 0 0 0 1e9)</code>; the tutorials use <code>1e9</code> to <code>1.6e11</code>. <code>Df</code> acts only in cells that hold solid (<code>porosityF</code> below 1), so its value in gas-only cells does not matter. It does not scale with porosity, so a nearly empty cell gets the full resistance, and it does not change in time (<code>fieldPorosityModel/fieldPorosityModel.C</code>). Set it uniform, or with <code>setFields</code> for zones of different permeability (<a href="../case-guide/#biomass-distribution-initial-porosityf">case guide → initial porosity</a>).</p>
+<p>The <em>Darcy resistance</em> <code>Df</code> sets how hard it is for the gas to flow through the solid: it is the inverse of the solid's permeability [1/m²]. For an isotropic bed, use a diagonal tensor such as <code>(1e9 0 0 0 1e9 0 0 0 1e9)</code>; the tutorials use <code>1e9</code> to <code>1.6e11</code>. <code>Df</code> acts only in cells that hold solid (<code>porosityF</code> below 1), so its value in gas-only cells does not matter. It does not scale with porosity, so a nearly empty cell gets the full resistance, and it does not change in time (<code>fieldPorosityModel/<wbr>fieldPorosityModel.C</code>). Set it uniform, or with <code>setFields</code> for zones of different permeability (<a href="../case-guide/#biomass-distribution-initial-porosityf">case guide → initial porosity</a>).</p>
 <p>A few fields are optional, and each has a fallback:</p>
 <table>
 <thead>
@@ -1783,13 +1783,13 @@
 </tr>
 <tr>
 <td><code>anisotropyK</code> (<code>volTensorField</code>)</td>
-<td>Multiplier on the solid conductivity, <code>K_eff = K · (1−φ) · anisotropyK</code></td>
+<td>Multiplier on the solid conductivity, <code>K_<wbr>eff = K · (1−φ) · anisotropyK</code></td>
 <td>the unit tensor</td>
 </tr>
 </tbody>
 </table>
 <p>A case with radiation also needs <code>G</code>. For a DEM case, start from the template case (<a href="../case-guide/#setting-up-a-dem-case">case guide → a DEM case</a>).</p>
-<p>Read by <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/porousGasificationFoam/createFields.H"><code>porousGasificationFoam/createFields.H</code></a> and the models that own each field.</p>
+<p>Read by <a href="https://github.com/trymarz/porousGasificationFoam/blob/main/porousGasificationFoam/createFields.H"><code>porousGasificationFoam/<wbr>createFields.H</code></a> and the models that own each field.</p>
 <h2 id="solid-boundary-conditions">Solid boundary conditions<a class="headerlink" href="#solid-boundary-conditions" title="Permanent link">&para;</a></h2>
 <p>The solid's boundary conditions decide where solid may enter or leave the domain. Solid crossing a patch carries mass (<code>Ym</code>, from the <code>Y&lt;solidName&gt;</code> boundary conditions) and enthalpy (<code>solidH</code>, from the <code>Ts</code> boundary condition). So a patch either <strong>declares</strong> the solid state or <strong>inherits</strong> it from the face cell:</p>
 <table>
@@ -1830,7 +1830,7 @@
 <summary>When a crossing counts and is reported</summary>
 <p>A crossing counts once it exceeds <code>solidStateCheckTolerance</code> of the face cell's volume in a step. Solid moving in from a trace or empty face cell carries no mass, so through an inheriting patch it is not reported. Through a declaring patch whose fixed <code>Yi</code> sum to zero, or through a wall that declares, it is reported whatever the face cell holds.</p>
 </details>
-<p>Checked at start-up and during the run by <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/solidDiagnostics/"><code>pyrolysisModels/pyrolysisModel/volPyrolysis/solidDiagnostics/</code></a>.</p>
+<p>Checked at start-up and during the run by <a href="https://github.com/trymarz/porousGasificationFoam/tree/main/porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/solidDiagnostics/"><code>pyrolysisModels/<wbr>pyrolysisModel/<wbr>volPyrolysis/<wbr>solidDiagnostics/</code></a>.</p>
 <p><a href="../case-reference/">← Back to the case reference</a> · <a href="../contents/">table of contents</a></p>
 
 

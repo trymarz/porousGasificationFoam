@@ -1935,7 +1935,7 @@
 
 <h1 id="the-build-system">The build system<a class="headerlink" href="#the-build-system" title="Permanent link">&para;</a></h1>
 <p>This page helps you change PGF's code: it explains what a build is, how to edit and rebuild, the DEM variant, and cleaning.</p>
-<p>There is one way to build: <code>pgf build</code> (or <code>./Allwmake</code>, which runs it) compiles PGF into a <em>prefix</em> of its own. To install PGF and YADE on a machine, see <a href="../install/">Installing</a>; for the tool around the build (settings, choosing a build, running cases), see <a href="../pgf/">the pgf tool</a>.</p>
+<p>There is one way to build: <code>pgf build</code> (or <code>./<wbr>Allwmake</code>, which runs it) compiles PGF into a <em>prefix</em> of its own. To install PGF and YADE on a machine, see <a href="../install/">Installing</a>; for the tool around the build (settings, choosing a build, running cases), see <a href="../pgf/">the pgf tool</a>.</p>
 <h2 id="how-a-build-works">How a build works<a class="headerlink" href="#how-a-build-works" title="Permanent link">&para;</a></h2>
 <p>pgf decides <em>what</em> to build and <em>where</em> it goes; OpenFOAM's own <code>wmake</code> does the compiling:</p>
 <p><img alt="pgf build reuses a build it has, or has wmake compile one into the build folder; pgf run runs cases with that folder" src="../img/build-flow.svg" /></p>
@@ -1943,11 +1943,11 @@
 <li><strong>pgf build</strong> names the build from your sources, the variant (normal or DEM), the OpenFOAM version and the compiler, in a clean shell that loads OpenFOAM.</li>
 <li><strong>Built before?</strong> Then it is reused at once: nothing compiles, the checkout is not touched.</li>
 <li><strong>Variant switched</strong> between normal and DEM since the last build? pgf cleans the two parts that differ (pyrolysis library, solver) so they recompile; you do not clean by hand for this.</li>
-<li><strong>wmake</strong> (OpenFOAM's own tool) compiles each part. It keeps compiled pieces next to the source (the <strong>worktree cache</strong>, which makes the next build quick) and puts the solver and libraries in the <strong>build folder</strong>, <code>pgf-builds/&lt;key&gt;/</code>.</li>
+<li><strong>wmake</strong> (OpenFOAM's own tool) compiles each part. It keeps compiled pieces next to the source (the <strong>worktree cache</strong>, which makes the next build quick) and puts the solver and libraries in the <strong>build folder</strong>, <code>pgf-builds/<wbr>&lt;key&gt;/</code>.</li>
 <li><strong>pgf run</strong> (and <code>pgf shell</code>) run cases with that build folder.</li>
 </ol>
-<p><code>./Allwclean</code> empties the worktree cache; <code>pgf gc</code> removes old build folders.</p>
-<p><code>utilities/pgf/build.sh</code> is the engine behind step 4, not a second way in: called directly, it exits with <code>needs --isolated or --prefix DIR</code> and names the <code>pgf build</code> command to run instead.</p>
+<p><code>./<wbr>Allwclean</code> empties the worktree cache; <code>pgf gc</code> removes old build folders.</p>
+<p><code>utilities/<wbr>pgf/<wbr>build.sh</code> is the engine behind step 4, not a second way in: called directly, it exits with <code>needs --isolated or --prefix DIR</code> and names the <code>pgf build</code> command to run instead.</p>
 <h2 id="where-things-land">Where things land<a class="headerlink" href="#where-things-land" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1962,66 +1962,66 @@
 <td>your checkout</td>
 </tr>
 <tr>
-<td><code>lnInclude/</code>, <code>Make/&lt;WM_OPTIONS&gt;/</code></td>
+<td><code>lnInclude/</code>, <code>Make/<wbr>&lt;WM_<wbr>OPTIONS&gt;/</code></td>
 <td>beside the source, in the checkout: wmake's object cache (git-ignored, never commit)</td>
 </tr>
 <tr>
 <td>Libraries, executables</td>
-<td><code>$PGF_BUILD_ROOT/&lt;build key&gt;/lib</code>, <code>…/bin</code> (the prefix; <code>pgf build --print-prefix</code> names it)</td>
+<td><code>$PGF_<wbr>BUILD_<wbr>ROOT/<wbr>&lt;build key&gt;/<wbr>lib</code>, <code>…/<wbr>bin</code> (the prefix; <code>pgf build --print-prefix</code> names it)</td>
 </tr>
 <tr>
 <td>wmake's output</td>
-<td><code>&lt;prefix&gt;/build.log</code>; <code>pgf build -v</code> streams it instead</td>
+<td><code>&lt;prefix&gt;/<wbr>build.log</code>; <code>pgf build -v</code> streams it instead</td>
 </tr>
 </tbody>
 </table>
-<p><a href="../pgf-reference/#pgf-help-build-selection"><code>pgf help build-selection</code></a> and <a href="../pgf-reference/#pgf-help-config"><code>pgf help config</code></a> explain the build key, the build store <code>PGF_BUILD_ROOT</code> and how a command picks its build.</p>
-<p>A prefix is complete once its <code>.pgf-build.json</code>, written last, exists; a DEM build records <code>"variant": "yade1"</code> there, a normal one <code>"yade0"</code>. That record's fields, the per-key lock and the registry of checkouts are in <code>utilities/pgf/build.sh</code> and <code>utilities/pgf/registry.py</code>.</p>
-<p>OpenFOAM v2606 embeds no RPATH, so a prefix works anywhere as long as its <code>lib/</code> is on <code>LD_LIBRARY_PATH</code>. Nothing goes into OpenFOAM's own user output folders (<code>$FOAM_USER_LIBBIN</code>, <code>$FOAM_USER_APPBIN</code>).</p>
+<p><a href="../pgf-reference/#pgf-help-build-selection"><code>pgf help build-selection</code></a> and <a href="../pgf-reference/#pgf-help-config"><code>pgf help config</code></a> explain the build key, the build store <code>PGF_<wbr>BUILD_<wbr>ROOT</code> and how a command picks its build.</p>
+<p>A prefix is complete once its <code>.pgf-build.json</code>, written last, exists; a DEM build records <code>"variant": "yade1"</code> there, a normal one <code>"yade0"</code>. That record's fields, the per-key lock and the registry of checkouts are in <code>utilities/<wbr>pgf/<wbr>build.sh</code> and <code>utilities/<wbr>pgf/<wbr>registry.py</code>.</p>
+<p>OpenFOAM v2606 embeds no RPATH, so a prefix works anywhere as long as its <code>lib/</code> is on <code>LD_<wbr>LIBRARY_<wbr>PATH</code>. Nothing goes into OpenFOAM's own user output folders (<code>$FOAM_<wbr>USER_<wbr>LIBBIN</code>, <code>$FOAM_<wbr>USER_<wbr>APPBIN</code>).</p>
 <h2 id="editing-and-rebuilding">Editing and rebuilding<a class="headerlink" href="#editing-and-rebuilding" title="Permanent link">&para;</a></h2>
 <p>After editing the sources, run <code>pgf build</code> again. The new sources have a new key, so the build goes into a new prefix and recompiles only what wmake finds changed. An unchanged tree is a cache hit and returns at once. The previous prefix stays as it was for whatever still uses it; <code>pgf gc</code> removes old ones.</p>
 <p>Do not run <code>wmake</code> yourself inside <code>pgf shell</code>: there the user output directories point at the active build's prefix, so a <code>wmake</code> would overwrite a build that its key says came from other sources. <code>pgf shell</code> refuses it with <code>pgf: refusing wmake: it would install into the cached build &lt;key&gt;.</code> and a pointer to <code>pgf build</code>. (OpenFOAM's own <code>wmake</code> for coded functions, under a case's <code>dynamicCode/</code>, is not affected.)</p>
 <h2 id="switching-variants">Switching variants<a class="headerlink" href="#switching-variants" title="Permanent link">&para;</a></h2>
-<p><code>wmake</code> recompiles by source timestamp and does not notice that <code>WITH_YADE</code> changed. So the in-tree objects of the targets whose code differs between the variants (the pyrolysis library and the solver) belong to one variant at a time.</p>
-<p><code>pgf build</code> records which variant built them; when you build the other one, it drops those targets' <code>Make/&lt;WM_OPTIONS&gt;/</code> first and says so:</p>
+<p><code>wmake</code> recompiles by source timestamp and does not notice that <code>WITH_<wbr>YADE</code> changed. So the in-tree objects of the targets whose code differs between the variants (the pyrolysis library and the solver) belong to one variant at a time.</p>
+<p><code>pgf build</code> records which variant built them; when you build the other one, it drops those targets' <code>Make/<wbr>&lt;WM_<wbr>OPTIONS&gt;/</code> first and says so:</p>
 <div class="highlight"><pre><span></span><code>INFO switching to the DEM variant: cleaned the normal objects of pyrolysisModels porousGasificationFoam; they recompile now
 </code></pre></div>
 <p>So <code>pgf build</code>, <code>pgf build --yade</code>, <code>pgf build</code> works with no clean in between. When the wanted prefix already exists, <code>pgf build</code> reuses it and leaves the objects alone.</p>
 <h2 id="yade-dem-coupling">YADE DEM coupling<a class="headerlink" href="#yade-dem-coupling" title="Permanent link">&para;</a></h2>
-<p><code>--yade</code> turns on the <code>DEM</code> library target and compiles the pyrolysis library and the solver with <code>WITH_YADE=1</code>, which switches on the <code>#ifdef WITH_YADE</code> coupling code. Without it the solver has no DEM support and Yade hangs waiting for MPI communication.</p>
+<p><code>--yade</code> turns on the <code>DEM</code> library target and compiles the pyrolysis library and the solver with <code>WITH_<wbr>YADE=1</code>, which switches on the <code>#ifdef WITH_<wbr>YADE</code> coupling code. Without it the solver has no DEM support and Yade hangs waiting for MPI communication.</p>
 <p>Building needs no YADE: <code>pgf build --yade</code> compiles nothing from it. The OpenFOAM half of the coupling, <code>pgfDemCoupler</code>, is PGF code that needs only OpenFOAM, MPI and the <code>PgfDemBridge</code> submodule. Running a DEM case needs a YADE built with MPI from yade-pgf at the pin; <a href="../install-dem/">Installing the DEM coupling</a> builds it and checks the coupling.</p>
 <h3 id="the-protocol">The protocol<a class="headerlink" href="#the-protocol" title="Permanent link">&para;</a></h3>
-<p>PGF links nothing from YADE and includes none of its headers. <code>pgfDemCoupler</code> and YADE's <code>PgfCoupling</code> engine (<code>pkg/openfoam/PgfCoupling.cpp</code> in yade-pgf, built into <code>libpkg_openfoam.so</code>) both build the same <code>PgfDemBridge</code> (protocol v2, <a href="https://github.com/trymarz/porousGasificationFoam/issues/328">#328</a>). A startup handshake checks that both sides agree, the buffer layout included, and stops both by name on a mismatch; what it compares: <a href="../dem-exchange/#start-and-stop">DEM exchange → start and stop</a>. This run-time check replaces any build-time check of the buffer layout.</p>
+<p>PGF links nothing from YADE and includes none of its headers. <code>pgfDemCoupler</code> and YADE's <code>PgfCoupling</code> engine (<code>pkg/<wbr>openfoam/<wbr>PgfCoupling.cpp</code> in yade-pgf, built into <code>libpkg_<wbr>openfoam.so</code>) both build the same <code>PgfDemBridge</code> (protocol v2, <a href="https://github.com/trymarz/porousGasificationFoam/issues/328">#328</a>). A startup handshake checks that both sides agree, the buffer layout included, and stops both by name on a mismatch; what it compares: <a href="../dem-exchange/#start-and-stop">DEM exchange → start and stop</a>. This run-time check replaces any build-time check of the buffer layout.</p>
 <h3 id="the-submodule-and-its-pin">The submodule and its pin<a class="headerlink" href="#the-submodule-and-its-pin" title="Permanent link">&para;</a></h3>
-<p>yade-pgf is the submodule <code>submodules/yade-pgf</code> (<code>.gitmodules</code>). The pinned commit is the gitlink in this repository's tree:</p>
+<p>yade-pgf is the submodule <code>submodules/<wbr>yade-pgf</code> (<code>.gitmodules</code>). The pinned commit is the gitlink in this repository's tree:</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>submodule<span class="w"> </span>update<span class="w"> </span>--init<span class="w"> </span>submodules/yade-pgf
 git<span class="w"> </span>ls-tree<span class="w"> </span>HEAD<span class="w"> </span>submodules/yade-pgf<span class="w">     </span><span class="c1"># the pinned commit</span>
 git<span class="w"> </span>submodule<span class="w"> </span>status<span class="w"> </span>submodules/yade-pgf<span class="w"> </span><span class="c1"># a leading '+' means the checkout differs from the pin</span>
 </code></pre></div>
 <p>When the pin moves, rebuild YADE. PGF's <code>--yade</code> build does not depend on the pin, so its key ignores it.</p>
-<p><code>submodules/PgfDemBridge</code> holds the core of coupling v2 (<a href="https://github.com/trymarz/porousGasificationFoam/issues/328">#328</a>, <a href="https://github.com/trymarz/PgfDemBridge">PgfDemBridge</a>, GPL-3.0-or-later). <code>pgf build --yade</code> compiles it into <code>liblambdaDotModel</code> (<code>porousGasificationMedia/DEM/pgfDemCoupler/PgfDemBridge.C</code>), so the submodule must be checked out (<code>git submodule update --init submodules/PgfDemBridge</code>). YADE builds the same checkout (<code>-DPGFDEMBRIDGE_DIR</code>, <a href="../install-dem/">Installing the DEM coupling</a>), so this is the only bridge pin; <code>pgf doctor --yade</code> checks the bridge commit <code>yade -v</code> names against it.</p>
+<p><code>submodules/<wbr>PgfDemBridge</code> holds the core of coupling v2 (<a href="https://github.com/trymarz/porousGasificationFoam/issues/328">#328</a>, <a href="https://github.com/trymarz/PgfDemBridge">PgfDemBridge</a>, GPL-3.0-or-later). <code>pgf build --yade</code> compiles it into <code>liblambdaDotModel</code> (<code>porousGasificationMedia/<wbr>DEM/<wbr>pgfDemCoupler/<wbr>PgfDemBridge.C</code>), so the submodule must be checked out (<code>git submodule update --init submodules/<wbr>PgfDemBridge</code>). YADE builds the same checkout (<code>-DPGFDEMBRIDGE_<wbr>DIR</code>, <a href="../install-dem/">Installing the DEM coupling</a>), so this is the only bridge pin; <code>pgf doctor --yade</code> checks the bridge commit <code>yade -v</code> names against it.</p>
 <h3 id="the-pin-checks">The pin checks<a class="headerlink" href="#the-pin-checks" title="Permanent link">&para;</a></h3>
-<p><code>pgf shell --yade</code> (and <code>run</code>, <code>status</code>, <code>doctor</code>, <code>test dem</code>) checks the yade binary (<code>YADE_BIN</code>, or <code>yade</code> on <code>PATH</code>) against the pin, with three verdicts:</p>
+<p><code>pgf shell --yade</code> (and <code>run</code>, <code>status</code>, <code>doctor</code>, <code>test dem</code>) checks the yade binary (<code>YADE_<wbr>BIN</code>, or <code>yade</code> on <code>PATH</code>) against the pin, with three verdicts:</p>
 <ul>
 <li><strong>The pinned commit:</strong> OK.</li>
 <li><strong>Another commit with the same coupling API:</strong> a warning, since it can still give other results.</li>
 <li><strong>Another coupling API:</strong> a failure.</li>
 </ul>
-<p><code>pgf test dem</code> refuses any yade that is not OK, because its baselines were made with the pin (<a href="../pgf-reference/#pgf-help-test"><code>pgf help test</code></a> names the override). <code>pgf doctor --yade</code> shows the verdict with the command that fixes it (<a href="../pgf-reference/#pgf-help-doctor"><code>pgf help doctor</code></a>); the rules are in <code>utilities/pgf/coupling.sh</code>.</p>
-<h3 id="yade_trunk"><code>YADE_TRUNK</code><a class="headerlink" href="#yade_trunk" title="Permanent link">&para;</a></h3>
-<p><code>YADE_TRUNK</code> is the yade-pgf source checkout. The build compiles nothing from it; a DEM build only records it and its coupling API hash in <code>.pgf-build.json</code>. <code>pgf</code> uses it for the pin checks above (its <code>PgfCoupling</code> sources and <code>py/mpy.py</code>).</p>
-<p>With <code>--yade</code>, <code>pgf</code> defaults <code>YADE_TRUNK</code> to <code>submodules/yade-pgf</code>; set it (or <code>pgf setup --yade-trunk DIR</code>) to use another checkout.</p>
+<p><code>pgf test dem</code> refuses any yade that is not OK, because its baselines were made with the pin (<a href="../pgf-reference/#pgf-help-test"><code>pgf help test</code></a> names the override). <code>pgf doctor --yade</code> shows the verdict with the command that fixes it (<a href="../pgf-reference/#pgf-help-doctor"><code>pgf help doctor</code></a>); the rules are in <code>utilities/<wbr>pgf/<wbr>coupling.sh</code>.</p>
+<h3 id="yade_trunk"><code>YADE_<wbr>TRUNK</code><a class="headerlink" href="#yade_trunk" title="Permanent link">&para;</a></h3>
+<p><code>YADE_<wbr>TRUNK</code> is the yade-pgf source checkout. The build compiles nothing from it; a DEM build only records it and its coupling API hash in <code>.pgf-build.json</code>. <code>pgf</code> uses it for the pin checks above (its <code>PgfCoupling</code> sources and <code>py/<wbr>mpy.py</code>).</p>
+<p>With <code>--yade</code>, <code>pgf</code> defaults <code>YADE_<wbr>TRUNK</code> to <code>submodules/<wbr>yade-pgf</code>; set it (or <code>pgf setup --yade-trunk DIR</code>) to use another checkout.</p>
 <h2 id="cleaning">Cleaning<a class="headerlink" href="#cleaning" title="Permanent link">&para;</a></h2>
-<p><code>./Allwclean</code> cleans this checkout's in-tree cache: <code>lnInclude/</code> and <code>Make/&lt;WM_OPTIONS&gt;/</code> of every target, through <code>wclean</code>. Built prefixes are not touched; <code>pgf gc</code> removes those. Switching variants does not need it.</p>
-<p><code>wmake</code> does not prune a symlink in <code>lnInclude/</code> whose source you deleted or renamed. It dangles, so an include of it fails loudly instead of picking up stale content. Run <code>./Allwclean</code> after renaming or deleting headers.</p>
-<p>The cache also records the headers of the OpenFOAM tree it was built against. After a change of OpenFOAM tree (another version, a reinstall), <code>make</code> can stop with <code>No rule to make target '…/lnInclude/….H'</code>. <code>pgf build</code> and <code>pgf doctor</code> then name the stale targets; run <code>pgf build clean</code>, then <code>pgf build</code>. pgf does not clean on its own.</p>
+<p><code>./<wbr>Allwclean</code> cleans this checkout's in-tree cache: <code>lnInclude/</code> and <code>Make/<wbr>&lt;WM_<wbr>OPTIONS&gt;/</code> of every target, through <code>wclean</code>. Built prefixes are not touched; <code>pgf gc</code> removes those. Switching variants does not need it.</p>
+<p><code>wmake</code> does not prune a symlink in <code>lnInclude/</code> whose source you deleted or renamed. It dangles, so an include of it fails loudly instead of picking up stale content. Run <code>./<wbr>Allwclean</code> after renaming or deleting headers.</p>
+<p>The cache also records the headers of the OpenFOAM tree it was built against. After a change of OpenFOAM tree (another version, a reinstall), <code>make</code> can stop with <code>No rule to make target '…/<wbr>lnInclude/<wbr>….H'</code>. <code>pgf build</code> and <code>pgf doctor</code> then name the stale targets; run <code>pgf build clean</code>, then <code>pgf build</code>. pgf does not clean on its own.</p>
 <h2 id="choosing-targets">Choosing targets<a class="headerlink" href="#choosing-targets" title="Permanent link">&para;</a></h2>
-<p><code>pgf build [clean]</code> acts on all active targets, which you switch on or off with flags; later flags override earlier ones. Every option: <a href="../pgf-reference/#pgf-help-build"><code>pgf help build</code></a> and <code>utilities/pgf/build.sh --help</code>.</p>
+<p><code>pgf build [clean]</code> acts on all active targets, which you switch on or off with flags; later flags override earlier ones. Every option: <a href="../pgf-reference/#pgf-help-build"><code>pgf help build</code></a> and <code>utilities/<wbr>pgf/<wbr>build.sh --help</code>.</p>
 <div class="highlight"><pre><span></span><code>pgf<span class="w"> </span>build<span class="w"> </span>--apps-only<span class="w">                          </span><span class="c1"># apps on, libs off</span>
 pgf<span class="w"> </span>build<span class="w"> </span>clean<span class="w"> </span>--reset-all<span class="w"> </span>--radiationModels<span class="w">  </span><span class="c1"># all off, then radiationModels on: clean only that</span>
 pgf<span class="w"> </span>build<span class="w"> </span>--all<span class="w"> </span>--no-DEM<span class="w">                       </span><span class="c1"># everything except DEM</span>
 </code></pre></div>
-<p><code>./Allwmake</code> is <code>pgf build --all --no-DEM</code> and <code>./Allwclean</code> is <code>pgf build clean --all</code> (which cleans DEM too); both forward extra arguments.</p>
+<p><code>./<wbr>Allwmake</code> is <code>pgf build --all --no-DEM</code> and <code>./<wbr>Allwclean</code> is <code>pgf build clean --all</code> (which cleans DEM too); both forward extra arguments.</p>
 <table>
 <thead>
 <tr>
@@ -2064,12 +2064,12 @@ pgf<span class="w"> </span>build<span class="w"> </span>--all<span class="w"> </
 </tbody>
 </table>
 <h2 id="apptainer-images">Apptainer images<a class="headerlink" href="#apptainer-images" title="Permanent link">&para;</a></h2>
-<p><code>pgf pack</code> turns one PGF commit into an Apptainer image; <a href="../containers/">Apptainer images</a> shows how to build and run one. The code is <code>utilities/pgf/pack.sh</code>.</p>
+<p><code>pgf pack</code> turns one PGF commit into an Apptainer image; <a href="../containers/">Apptainer images</a> shows how to build and run one. The code is <code>utilities/<wbr>pgf/<wbr>pack.sh</code>.</p>
 <p>The image is built from a commit, never from the working tree, and copies nothing from a host build. It compiles PGF with <code>pgf build</code> and, for the DEM variant, yade-pgf at the commit's <a href="#the-submodule-and-its-pin">pin</a>, without a GUI.</p>
-<p>The commit is HEAD, which must be clean, or the commit of an existing build named on the command line; a build made from a dirty tree has no commit and cannot be packed. The pinned yade-pgf source comes from <code>YADE_TRUNK</code> or <code>submodules/yade-pgf</code>, whichever has the pinned commit. <a href="../pgf-reference/#pgf-help-pack"><code>pgf help pack</code></a> gives the selection rules.</p>
-<p>The base image is that of <code>container/pgf-toolchain.def</code> (ESI's OpenFOAM image), with the same <code>openfoam2606-dev</code> package. The image is named by commit, <code>pgf-&lt;commit12&gt;-yade&lt;0|1&gt;.sif</code>, not by build key: the key depends on the compiler, and the image's gcc differs from the host's.</p>
-<p><code>/opt/pgf/manifest.json</code> records the commit, the image's own build key, the yade-pgf pin and coupling API hash, the PgfDemBridge pin, the base image, gcc and the OS; <code>pgf</code> reads the pin from it, so the <a href="#the-pin-checks">pin checks</a> work inside the image.</p>
-<p><code>pgf pack --dry-run</code> writes the build context and the image definition without building, to inspect them. <a href="../pgf-reference/#pgf-help-pack"><code>pgf help pack</code></a> says where the build context goes and covers <code>PGF_PACK_DIR</code>.</p>
+<p>The commit is HEAD, which must be clean, or the commit of an existing build named on the command line; a build made from a dirty tree has no commit and cannot be packed. The pinned yade-pgf source comes from <code>YADE_<wbr>TRUNK</code> or <code>submodules/<wbr>yade-pgf</code>, whichever has the pinned commit. <a href="../pgf-reference/#pgf-help-pack"><code>pgf help pack</code></a> gives the selection rules.</p>
+<p>The base image is that of <code>container/<wbr>pgf-toolchain.def</code> (ESI's OpenFOAM image), with the same <code>openfoam2606-dev</code> package. The image is named by commit, <code>pgf-&lt;commit12&gt;-yade&lt;0|1&gt;.sif</code>, not by build key: the key depends on the compiler, and the image's gcc differs from the host's.</p>
+<p><code>/<wbr>opt/<wbr>pgf/<wbr>manifest.json</code> records the commit, the image's own build key, the yade-pgf pin and coupling API hash, the PgfDemBridge pin, the base image, gcc and the OS; <code>pgf</code> reads the pin from it, so the <a href="#the-pin-checks">pin checks</a> work inside the image.</p>
+<p><code>pgf pack --dry-run</code> writes the build context and the image definition without building, to inspect them. <a href="../pgf-reference/#pgf-help-pack"><code>pgf help pack</code></a> says where the build context goes and covers <code>PGF_<wbr>PACK_<wbr>DIR</code>.</p>
 <p><a href="../contents/">← Back to the table of contents</a></p>
 
 

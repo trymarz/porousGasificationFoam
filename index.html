@@ -1707,11 +1707,11 @@ Local thermal non-equilibrium · Compressible species transport · Generalized s
 <span class="nb">cd</span><span class="w"> </span>porousGasificationFoam
 ./pgf<span class="w"> </span>setup<span class="w"> </span>--yes
 </code></pre></div>
-<p><code>pgf setup</code> looks for your OpenFOAM installation (and yade, needed only for the optional DEM coupling), saves where they are in <code>~/.config/pgf/env.conf</code>, and links <code>~/.local/bin/pgf</code> to this checkout's <code>pgf</code>, with Tab completion. <code>--yes</code> takes what it finds without asking. From now on <code>pgf</code> works in any directory.</p>
+<p><code>pgf setup</code> looks for your OpenFOAM installation (and yade, needed only for the optional DEM coupling), saves where they are in <code>~/<wbr>.config/<wbr>pgf/<wbr>env.conf</code>, and links <code>~/<wbr>.local/<wbr>bin/<wbr>pgf</code> to this checkout's <code>pgf</code>, with Tab completion. <code>--yes</code> takes what it finds without asking. From now on <code>pgf</code> works in any directory.</p>
 <p><strong>2. Build the solver.</strong></p>
 <div class="highlight"><pre><span></span><code>pgf<span class="w"> </span>build
 </code></pre></div>
-<p><code>pgf build</code> builds the libraries and the solver into a build of their own: about 1.5 min the first time, and reused as long as the sources don't change. <code>./Allwmake</code> is the same (a wrapper around <code>pgf build</code>).</p>
+<p><code>pgf build</code> builds the libraries and the solver into a build of their own: about 1.5 min the first time, and reused as long as the sources don't change. <code>./<wbr>Allwmake</code> is the same (a wrapper around <code>pgf build</code>).</p>
 <p><strong>3. Copy a tutorial</strong> out of the repository:</p>
 <div class="highlight"><pre><span></span><code>pgf<span class="w"> </span>copy<span class="w"> </span>charOnlyMoveCases/serial
 </code></pre></div>
@@ -1755,7 +1755,7 @@ pgf<span class="w"> </span>view<span class="w"> </span>.
 <ul>
 <li>OpenFOAM 8: <a href="https://github.com/btuznik/porousGasificationFoam">btuznik/porousGasificationFoam</a>, no longer maintained.</li>
 <li>foam-extend 4.1: <a href="https://github.com/pjzuk/porousGasificationFoam">pjzuk/porousGasificationFoam</a>, no longer maintained.</li>
-<li>OpenFOAM v2406: frozen at tag <code>v2406-final</code> and branch <code>maint/of2406</code>, with the legacy <code>foamYade</code> coupler and trymarz/Foam-Yade branch <code>legacy-2406</code>.</li>
+<li>OpenFOAM v2406: frozen at tag <code>v2406-final</code> and branch <code>maint/<wbr>of2406</code>, with the legacy <code>foamYade</code> coupler and trymarz/Foam-Yade branch <code>legacy-2406</code>.</li>
 </ul>
 <h3 id="citation">Citation<a class="headerlink" href="#citation" title="Permanent link">&para;</a></h3>
 <p>If you use this solver, please cite:</p>

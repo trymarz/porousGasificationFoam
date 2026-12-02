@@ -1614,7 +1614,7 @@
 
 <h1 id="paraview-and-yades-vtk">ParaView and YADE's VTK<a class="headerlink" href="#paraview-and-yades-vtk" title="Permanent link">&para;</a></h1>
 <p>This page shows how to have both ParaView, for viewing results, and the VTK packages that building YADE needs (<a href="../install-dem/">Installing the DEM coupling</a>).</p>
-<p>YADE needs VTK: DEM cases such as <code>MicroTGA-DEM_lambdaDot_common</code> write their sphere output with <code>VTKRecorder</code> (C++, in <code>libpost_vtk.so</code>). <a href="../paraview/"><code>pgf view</code></a> needs ParaView with Python, <code>python3-paraview</code>.</p>
+<p>YADE needs VTK: DEM cases such as <code>MicroTGA-DEM_<wbr>lambdaDot_<wbr>common</code> write their sphere output with <code>VTKRecorder</code> (C++, in <code>libpost_<wbr>vtk.so</code>). <a href="../paraview/"><code>pgf view</code></a> needs ParaView with Python, <code>python3-paraview</code>.</p>
 <p>On <strong>Ubuntu 26.04</strong>, install both; there is nothing more to do.</p>
 <p>On <strong>Debian 13</strong>, the two clash. Building YADE needs <code>libvtk9-dev</code>, which depends on <code>python3-vtk9</code>; <code>python3-vtk9</code> and <code>python3-paraview</code> both ship the Python package <code>vtkmodules</code>, so apt installs only one of them. Running YADE needs only the runtime library <code>libvtk9.3</code>, which does not clash. So keep ParaView day to day, and swap in the VTK headers only while you build YADE:</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt-mark<span class="w"> </span>manual<span class="w"> </span>libvtk9.3<span class="w">      </span><span class="c1"># once: keep apt autoremove from taking the runtime library</span>
@@ -1622,15 +1622,15 @@ sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> <
 <span class="c1">#   ... build YADE ...</span>
 sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>python3-paraview<span class="w">   </span><span class="c1"># removes libvtk9-dev and python3-vtk9 again</span>
 </code></pre></div>
-<p>The installed YADE keeps working: <code>ldd &lt;yade lib dir&gt;/libpost_vtk.so | grep 'not found'</code> should print nothing. If you need both at once, use a Kitware ParaView binary (its own Python and VTK, no apt packages) with its <code>bin/</code> first on <code>PATH</code>, and keep <code>libvtk9-dev</code>.</p>
+<p>The installed YADE keeps working: <code>ldd &lt;yade lib dir&gt;/<wbr>libpost_<wbr>vtk.so | grep 'not found'</code> should print nothing. If you need both at once, use a Kitware ParaView binary (its own Python and VTK, no apt packages) with its <code>bin/</code> first on <code>PATH</code>, and keep <code>libvtk9-dev</code>.</p>
 <p><code>pgf doctor</code> reports, under "ParaView", whether the ParaView on your <code>PATH</code> has Python.</p>
 <details>
 <summary>What each VTK package is for</summary>
 <ul>
-<li><code>libvtk9-dev</code> gives the headers and <code>VTK_DIR=/usr/lib/x86_64-linux-gnu/cmake/vtk-9.3</code>, for configuring and compiling YADE.</li>
-<li><code>libvtk9.3</code> gives the <code>libvtk*-9.3.so.1</code> that <code>libyade.so</code>, <code>libpost_vtk.so</code> and others link at run time.</li>
+<li><code>libvtk9-dev</code> gives the headers and <code>VTK_<wbr>DIR=/<wbr>usr/<wbr>lib/<wbr>x86_<wbr>64-linux-gnu/<wbr>cmake/<wbr>vtk-9.3</code>, for configuring and compiling YADE.</li>
+<li><code>libvtk9.3</code> gives the <code>libvtk*-9.3.so.1</code> that <code>libyade.so</code>, <code>libpost_<wbr>vtk.so</code> and others link at run time.</li>
 </ul>
-<p>On Ubuntu 26.04, read <code>9.5</code> for <code>9.3</code>. Neither YADE's Python modules nor PGF's DEM scripts import the <code>vtk</code> Python module: <code>yade.export.VTKExporter</code> and the cases' <code>MPI_lambda.py</code> write VTK files as text. <code>pgf build --yade</code> does not need VTK either.</p>
+<p>On Ubuntu 26.04, read <code>9.5</code> for <code>9.3</code>. Neither YADE's Python modules nor PGF's DEM scripts import the <code>vtk</code> Python module: <code>yade.export.VTKExporter</code> and the cases' <code>MPI_<wbr>lambda.py</code> write VTK files as text. <code>pgf build --yade</code> does not need VTK either.</p>
 </details>
 <p><a href="../install-dem/">← Back to Installing the DEM coupling</a> · <a href="../contents/">table of contents</a></p>
 

@@ -1749,7 +1749,7 @@
 apptainer<span class="w"> </span>run<span class="w"> </span>pgf-&lt;commit&gt;-yade1.sif<span class="w"> </span>status<span class="w">       </span><span class="c1"># what the image contains</span>
 apptainer<span class="w"> </span>run<span class="w"> </span>pgf-&lt;commit&gt;-yade1.sif<span class="w"> </span>doctor<span class="w">       </span><span class="c1"># check it works</span>
 </code></pre></div>
-<p>A <code>pgf</code> command (<code>status</code>, <code>doctor</code>, <code>run</code>, <code>help</code>, …) runs that command. Anything else, such as <code>./Allrun</code>, runs as a case with <code>pgf run</code>, so the run is recorded in the case's <code>.pgf-run.json</code>. The image's home is read-only, so pgf's run log outside the case is not written.</p>
+<p>A <code>pgf</code> command (<code>status</code>, <code>doctor</code>, <code>run</code>, <code>help</code>, …) runs that command. Anything else, such as <code>./<wbr>Allrun</code>, runs as a case with <code>pgf run</code>, so the run is recorded in the case's <code>.pgf-run.json</code>. The image's home is read-only, so pgf's run log outside the case is not written.</p>
 <p>How the image is made: <a href="../build/#apptainer-images">The build system → Apptainer images</a>.</p>
 <p><a href="../contents/">← Back to the table of contents</a></p>
 
