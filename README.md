@@ -81,19 +81,11 @@ Run such copies, not the cases in `tutorials/`. A copy records the checkout it c
 
 ## Next steps
 
-**To run more cases**, try the [tutorials](doc/tutorials.md) (`pgf copy --list` lists them) and look at the results in [ParaView](doc/paraview.md). When you are ready to build your own case, the [case guide](doc/case-guide.md#your-first-case) walks you through it.
-
-**To see a full reactive-flow demo**, copy the fixed-bed gasifier with `pgf copy gasifier`. It runs for hours on 4 MPI ranks.
-
-**To couple PGF to DEM (YADE)**, read the idea in [DEM coupling](doc/theory-DEM.md) first. Then follow [install step 3](doc/install.md#3-dem-coupling-optional): it builds YADE from trymarz/yade-pgf at the pinned commit, then runs `pgf build --yade`, `pgf doctor --yade` and `pgf copy MicroTGA-DEM_lambdaDotOff`. The [case guide](doc/case-guide.md#setting-up-a-dem-case) shows how to set up your own DEM case, and [DEM exchange](doc/dem-exchange.md) how the two codes talk.
-
-**To understand the physics**, read the [theory](doc/theory.md), then the [code map](doc/code-map.md), which shows where each piece lives in the source.
-
-**To change the code**, read [Contributing](CONTRIBUTING.md), [the build system](doc/build.md) and [regression testing](doc/regression-testing.md).
-
-## Table of contents
-
-The rest of the documentation is in the [table of contents](doc/README.md).
+- **Run more cases:** [tutorials](doc/tutorials.md) (the gasifier is the full reactive-flow demo), [ParaView](doc/paraview.md), [case guide](doc/case-guide.md).
+- **Couple PGF to DEM (YADE):** [DEM coupling](doc/theory-DEM.md), [install step 3](doc/install.md#3-dem-coupling-optional), [setting up a DEM case](doc/case-guide.md#setting-up-a-dem-case), [DEM exchange](doc/dem-exchange.md).
+- **Understand the physics:** [theory](doc/theory.md), [code map](doc/code-map.md).
+- **Change the code:** [Contributing](CONTRIBUTING.md), [build system](doc/build.md), [regression testing](doc/regression-testing.md).
+- **Find any page:** the [table of contents](doc/README.md).
 
 ## About the project
 
