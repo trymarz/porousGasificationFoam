@@ -28,7 +28,6 @@ A case needs these fields in `0/` (`0.orig/` in the tutorials).
 | `Y<solidName>` (e.g. `Ywood`, `Yash`) | volScalarField | Solid species mass fractions, one per `solidComponents` name |
 | `Ydefault` | volScalarField | Default field for unmatched gas species (set to 0) |
 | `Y0Default` | volScalarField | Template for `Y<solidName>0` |
-| `YsDefault` | volScalarField | Not read by PGF |
 
 The gas fields are the usual OpenFOAM ones. The solid needs its own temperature `Ts`, its composition `Y<solidName>`, and the porosity `porosityF`, which sets each phase's share of a cell. `Df` sets how hard it is for the gas to flow through the solid: it is the inverse of the solid's permeability [1/m²]. For an isotropic bed, use a diagonal tensor such as `(1e9 0 0 0 1e9 0 0 0 1e9)`; the tutorials use `1e9` to `1.6e11`. `Df` acts only in cells that hold solid (`porosityF` below 1), so its value in gas-only cells does not matter. It does not scale with porosity, so a nearly empty cell gets the full resistance, and it does not change in time (`fieldPorosityModel/fieldPorosityModel.C`). Set it uniform, or with `setFields` for zones of different permeability ([case guide → initial porosity](case-guide.md#biomass-distribution-initial-porosityf)).
 
@@ -39,7 +38,7 @@ Each optional field has a fallback:
 - `anisotropyK` is the unit tensor when the file is absent. It scales the solid conductivity: `K_eff = K · (1−φ) · anisotropyK`.
 - `Y0Default` is read only when a `Y<solidName>0` file is absent; its values are recomputed at start-up (`ODESolidHeterogeneousChemistryModel.C`).
 
-`YsDefault` is not read: every solid component needs its own `Y<solidName>` (`basicSolidMixture.C`). Many tutorials still ship one.
+Solid species have no default field: every solid component needs its own `Y<solidName>` (`basicSolidMixture.C`).
 
 A case with radiation also needs `G`. For a DEM case, start from the template case ([case guide → a DEM case](case-guide.md#setting-up-a-dem-case)).
 
