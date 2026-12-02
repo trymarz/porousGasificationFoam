@@ -2092,8 +2092,16 @@
 <h1 id="regression-testing">Regression testing<a class="headerlink" href="#regression-testing" title="Permanent link">&para;</a></h1>
 <p>The regression tests catch changes in results that nobody intended, for example during a refactor. They run selected tutorial cases, take summary numbers from them (OpenFOAM function objects such as <code>volFieldValue</code>) and compare these with a committed <em>baseline</em>, within a tolerance.</p>
 <p>The framework lives in <code>applications/<wbr>test/<wbr>regression/</code> and needs only bash, <code>python3</code> and the OpenFOAM environment.</p>
+<p>Most readers need only <a href="#run-the-tests">Run the tests</a> and <a href="#outcomes">Outcomes</a>. <a href="#add-a-case">Add a case</a> hooks a new case and captures its baseline. <a href="#ci-and-other-toolchains">CI and other toolchains</a> says what runs on GitHub Actions, and <a href="#reference">Reference</a> is for running the drivers by hand, reading their output in detail, or changing the framework.</p>
 <h2 id="run-the-tests">Run the tests<a class="headerlink" href="#run-the-tests" title="Permanent link">&para;</a></h2>
-<p><code>pgf test &lt;tier&gt;</code> builds the solver if needed, runs one tier of cases against the build of the checkout pgf runs from (<a href="../pgf/#builds">the pgf tool → Builds</a>), and remembers the result. <em>Tiers</em> are groups of cases, defined in <code>applications/<wbr>test/<wbr>tiers.conf</code>:</p>
+<p><code>pgf test &lt;tier&gt;</code> builds the solver if needed, runs one tier of cases against the build of the checkout pgf runs from (<a href="../pgf/#builds">the pgf tool → Builds</a>), and remembers the result.</p>
+<div class="highlight"><pre><span></span><code>./pgf<span class="w"> </span><span class="nb">test</span><span class="w"> </span>fast<span class="w">                        </span><span class="c1"># build or reuse the prefix, run the tier, record it</span>
+./pgf<span class="w"> </span><span class="nb">test</span><span class="w"> </span>convergence<span class="w"> </span>--if-stale<span class="w"> </span>7d<span class="w">   </span><span class="c1"># run only if the last PASS is for other sources or older than 7 days</span>
+./pgf<span class="w"> </span><span class="nb">test</span><span class="w"> </span>all<span class="w">                         </span><span class="c1"># every tier in order; exits with the first non-zero status</span>
+./pgf<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--status<span class="w">                    </span><span class="c1"># per tier: last outcome, when, tested key, current or stale</span>
+./pgf<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--gc<span class="w"> </span>--keep-runs<span class="w"> </span><span class="m">10</span><span class="w"> </span>--keep-prefixes<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="o">[</span>--dry-run<span class="o">]</span>
+</code></pre></div>
+<p><em>Tiers</em> are groups of cases, defined in <code>applications/<wbr>test/<wbr>tiers.conf</code>:</p>
 <table>
 <thead>
 <tr>
@@ -2129,12 +2137,6 @@
 </tbody>
 </table>
 <p><code>fast</code> runs in CI on every PR and push to <code>main</code> (<a href="#ci-on-github-actions">CI</a>). <code>convergence</code> is a mesh-refinement study. The <code>fast</code> and <code>convergence</code> cases are tagged in <code>cases.list</code>; the <code>dem</code> cases are listed in <code>cases_<wbr>yade.list</code>.</p>
-<div class="highlight"><pre><span></span><code>./pgf<span class="w"> </span><span class="nb">test</span><span class="w"> </span>fast<span class="w">                        </span><span class="c1"># build or reuse the prefix, run the tier, record it</span>
-./pgf<span class="w"> </span><span class="nb">test</span><span class="w"> </span>convergence<span class="w"> </span>--if-stale<span class="w"> </span>7d<span class="w">   </span><span class="c1"># run only if the last PASS is for other sources or older than 7 days</span>
-./pgf<span class="w"> </span><span class="nb">test</span><span class="w"> </span>all<span class="w">                         </span><span class="c1"># every tier in order; exits with the first non-zero status</span>
-./pgf<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--status<span class="w">                    </span><span class="c1"># per tier: last outcome, when, tested key, current or stale</span>
-./pgf<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--gc<span class="w"> </span>--keep-runs<span class="w"> </span><span class="m">10</span><span class="w"> </span>--keep-prefixes<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="o">[</span>--dry-run<span class="o">]</span>
-</code></pre></div>
 <p><code>pgf test --status</code> shows, per tier, the last outcome and whether it still matches your sources. Each run keeps its logs and failed case copies in a run directory under <code>$PGF_<wbr>RUN_<wbr>ROOT</code> (<a href="#run-records-and-clean-up">run records</a>). Every option: <a href="../pgf-reference/#pgf-help-test"><code>pgf help test</code></a>.</p>
 <h2 id="outcomes">Outcomes<a class="headerlink" href="#outcomes" title="Permanent link">&para;</a></h2>
 <p>Each case ends in one outcome, taken from its exit status; the summary and suite exit code both reflect it.</p>
@@ -2174,9 +2176,13 @@
 </tr>
 </tbody>
 </table>
+<details>
+<summary>Other ways a case fails or errors, and which suite has a timeout</summary>
 <p>A case also FAILs when a reference file is missing from its output, when it breaks an <a href="#invariants">invariant</a>, or when its own <code>Allrun</code> exits 1. Any exit code not in the table is an <code>ERROR</code>. Only the DEM suite has a timeout; the serial runner has none.</p>
+</details>
 <p>The suite is green only if at least one case ran and every case passed. There is no skip: a case without a baseline, an empty or unreadable case list, or a <code>--tag</code>/<code>--case</code> filter matching nothing is an <code>ERROR</code> (exit 2). To skip a suite, don't invoke its driver.</p>
 <h2 id="add-a-case">Add a case<a class="headerlink" href="#add-a-case" title="Permanent link">&para;</a></h2>
+<p>To add a tutorial case to the tests, hook up its metrics, list it, and capture its baseline:</p>
 <ol>
 <li>Add <code>system/<wbr>regressionFunctions</code> with the metrics to extract (example: <code>tutorials/<wbr>cases/<wbr>charOnlyMoveCases/<wbr>serial/<wbr>system/<wbr>regressionFunctions</code>), and <code>#includeIfPresent "regressionFunctions"</code> inside <code>functions { … }</code> at the bottom of <code>system/<wbr>controlDict</code>.</li>
 <li>Add the case path (and optional tag) to <code>applications/<wbr>test/<wbr>regression/<wbr>cases.list</code>.</li>
@@ -2187,11 +2193,14 @@
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="nv">$case</span>/reference<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cp<span class="w"> </span>-r<span class="w"> </span>/scratch/r/<span class="nv">$case</span>/postProcessing<span class="w"> </span><span class="nv">$case</span>/reference/
 git<span class="w"> </span>add<span class="w"> </span><span class="nv">$case</span>/reference<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Capture charOnlyMoveCases/serial regression baseline"</span>
 </code></pre></div>
-<p>The baseline is only as correct as the run that made it. After an intentional model change, recapture it from a kept run with <code>tools/<wbr>captureBaseline.sh</code>, and say why in the commit message:</p>
+<p><strong>Recapture after a model change.</strong> The baseline is only as correct as the run that made it. After an intentional model change, recapture it from a kept run with <code>tools/<wbr>captureBaseline.sh</code>, and say why in the commit message:</p>
 <div class="highlight"><pre><span></span><code>applications/test/regression/tools/captureBaseline.sh<span class="w"> </span><span class="nv">$case</span><span class="w"> </span>--run-dir<span class="w"> </span>/scratch/r/<span class="si">${</span><span class="nv">case</span><span class="p">//</span><span class="se">\/</span><span class="p">/__</span><span class="si">}</span>/<span class="nv">$case</span><span class="w"> </span><span class="o">[</span>--dry-run<span class="o">]</span><span class="w"> </span><span class="o">[</span>--all-files<span class="o">]</span>
 </code></pre></div>
+<details>
+<summary>What <code>captureBaseline.sh</code> copies, prints and refuses</summary>
 <p>By default it copies only the reference files that fail the comparison, so files still within tolerance are not rewritten. <code>--all-files</code> copies every reference file, and <code>--dry-run</code> copies nothing.</p>
 <p>It never adds a file that is not already in <code>reference/</code>. For each file it prints the first, middle and last sample before and after. It refuses (exit 1) a run that breaks the case's invariants.</p>
+</details>
 <h3 id="case-families">Case families<a class="headerlink" href="#case-families" title="Permanent link">&para;</a></h3>
 <p>A <em>family</em> is a directory of cases that share files through symlinks, the way they share dicts:</p>
 <ul>
@@ -2199,7 +2208,10 @@ git<span class="w"> </span>add<span class="w"> </span><span class="nv">$case</sp
 <li><code>charOnlyMoveCases</code>, <code>canonical</code>, <code>canonical/<wbr>conservation</code> and <code>prescribedUsCases</code> keep one <code>paraviewViews.py</code> in the family directory, which most of their cases link as <code>system/<wbr>paraviewViews.py</code>.</li>
 </ul>
 <p>The regression runner's run copy follows these links too. Copy such a case with <code>pgf copy</code>, which copies the linked files instead of links that dangle outside the family.</p>
+<details>
+<summary>Helper scripts a family shares</summary>
 <p>Helper scripts a family shares (<code>canonical/<wbr>solveForE</code>, <code>canonical/<wbr>solidRates/<wbr>solidRates.py</code>, <code>solidBoundaryPolicy/<wbr>copyBase</code>) are called through <code>${PGF_<wbr>ROOT:-…}</code>, whose fallback is the <code>../</code> path up to the checkout root, so a copy finds them in the checkout; <code>pgf copy</code> refuses a case whose <code>Allrun</code> or <code>Allclean</code> still reaches a bare <code>../</code>.</p>
+</details>
 <h3 id="invariants">Invariants<a class="headerlink" href="#invariants" title="Permanent link">&para;</a></h3>
 <p>The baseline says a column reproduced itself. An invariant says what the column must be, whatever the baseline holds: a conserved total, an exact zero, a bound, a prescribed value. Declare them in the case's <code>system/<wbr>regressionInvariants</code>, one per line, with <code>#</code> comments:</p>
 <div class="highlight"><pre><span></span><code># &lt;functionObject&gt;        &lt;column&gt;               &lt;check&gt;   &lt;args&gt;
@@ -2210,7 +2222,10 @@ regressionPorosityMin      min(porosityF)         &gt;=        0.3 1e-9  # every
 regressionTsMax            max(Ts)                ==        300 1e-6  # every |x - 300| &lt;= 1e-6
 </code></pre></div>
 <p><code>&lt;column&gt;</code> is the name in the <code>.dat</code> header. <code>tools/<wbr>checkInvariants.py</code> checks every row of every start time. <code>runCase.sh</code> runs it before the baseline comparison: a broken invariant is a FAIL, and an unknown function object or column is an ERROR.</p>
+<details>
+<summary>Invariant columns in the baseline</summary>
 <p>Invariant columns stay in the baseline too. A run that breaks one has a bug, and <code>captureBaseline.sh</code> refuses it; a recapture only rewrites them inside their tolerance, when other columns of the same file moved.</p>
+</details>
 <h3 id="expected-failures-and-log-checks">Expected failures and log checks<a class="headerlink" href="#expected-failures-and-log-checks" title="Permanent link">&para;</a></h3>
 <p>A case that checks how the solver reacts to a bad input has no baseline. In <code>cases.list</code>, give it a third column after the tag: <code>expectFail</code> or <code>expectLog</code>, then an extended regex (the rest of the line), matched against the case's <code>log.*</code> files.</p>
 <ul>
@@ -2231,6 +2246,7 @@ regressionTsMax            max(Ts)                ==        300 1e-6  # every |x
 <li>The pilot <code>charOnlyMoveCases/<wbr>serial</code> is serial (1 proc) by design, so no baseline exercises the parallel path. <code>charOnlyMoveCases/<wbr>parallel</code> is not a baseline because its 4-proc run hits a processor-boundary breakdown in the moving-solid immersed boundary.</li>
 </ul>
 <h2 id="ci-and-other-toolchains">CI and other toolchains<a class="headerlink" href="#ci-and-other-toolchains" title="Permanent link">&para;</a></h2>
+<p>This part says which tier runs on GitHub Actions and what it leaves out, and how to check the baselines on another compiler and OpenFOAM build.</p>
 <h3 id="ci-on-github-actions">CI on GitHub Actions<a class="headerlink" href="#ci-on-github-actions" title="Permanent link">&para;</a></h3>
 <p><code>.github/<wbr>workflows/<wbr>regression.yml</code> runs one tier with <code>pgf test</code> on the same base image as <code>container/<wbr>pgf-toolchain.def</code>. The job installs <code>openfoam2606-dev</code>, <code>python3</code>, <code>git</code> and a few tools as root, then builds and runs the cases as an unprivileged user <code>pgf</code>: OpenFOAM refuses to compile coded boundary conditions (<code>codedFixedValue</code>, used by the <code>tetrisCompaction</code> cases) as root.</p>
 <table>
@@ -2257,16 +2273,24 @@ regressionTsMax            max(Ts)                ==        300 1e-6  # every |x
 </table>
 <ul>
 <li><strong>Image.</strong> The <code>From:</code> line of <code>container/<wbr>pgf-toolchain.def</code> is the only place the image is pinned. A first job reads it and the test job runs in it, so changing that line changes both the local container and CI. The job fails unless the line is a digest-pinned <code>opencfd/<wbr>openfoam-run</code> image.</li>
-<li><strong>Build cache.</strong> The job computes the build key (<code>utilities/<wbr>pgf/<wbr>build.sh --print-key</code>), restores <code>pgf-builds/<wbr>&lt;key&gt;</code> from the Actions cache, builds with <code>build.sh --isolated</code> (a no-op on a hit) and saves the prefix on a miss. A change to any source under the build targets, the OpenFOAM version or the compiler gives a new key; a change to cases, baselines or scripts reuses the prefix.</li>
-<li><strong>Artifacts</strong> (<code>regression-&lt;tier&gt;-&lt;run id&gt;-&lt;attempt&gt;</code>, kept 14 days): <code>ci-build.log</code>, the run's <code>build.log</code> and <code>driver.log</code>, the record <code>state/<wbr>pgf/<wbr>runs/<wbr>last/<wbr>&lt;tier&gt;.json</code> (CI sets <code>XDG_<wbr>STATE_<wbr>HOME</code> under the run root), the run's whole <code>state/</code> dir (<code>result.json</code> and every case's logs and <code>compare.log</code>), and for each failed case the <code>postProcessing/</code> and <code>log.*</code> files of its kept copy. Only regular files are collected, because the copies symlink back into the source tree.</li>
-<li><strong>Jobs.</strong> <code>--jobs</code> comes from <code>applications/<wbr>test/<wbr>tiers.conf</code>, as locally. A hosted <code>ubuntu-24.04</code> runner has 4 cores for a public repository and 2 for a private one.</li>
 <li><strong>Not covered: DEM runs.</strong> The <code>dem</code> tier is local-only. A separate job, <code>build-yade</code>, compiles the Yade variant on PRs and pushes, but runs no case: the image has no Yade, so run <code>./<wbr>pgf test dem</code> before DEM-touching merges. That tier needs a yade built at the yade-pgf pin and refuses another before building (<code>PGF_<wbr>YADE_<wbr>OFF_<wbr>PIN=1</code> overrides; see <a href="../build/#yade-dem-coupling">build → YADE DEM coupling</a>).</li>
 <li><strong>Not covered: parallel runs.</strong> No case in <code>cases.list</code> runs in parallel past start-up (<code>startupChecks/<wbr>staleDecomposition</code> decomposes only to check the start-up refusal).</li>
 <li><strong>Baselines.</strong> CI only compares against the committed <code>reference/</code>; it never captures one.</li>
 </ul>
+<details>
+<summary>How the CI job builds, how many jobs it runs, and what it keeps</summary>
+<ul>
+<li><strong>Build cache.</strong> The job computes the build key (<code>utilities/<wbr>pgf/<wbr>build.sh --print-key</code>), restores <code>pgf-builds/<wbr>&lt;key&gt;</code> from the Actions cache, builds with <code>build.sh --isolated</code> (a no-op on a hit) and saves the prefix on a miss. A change to any source under the build targets, the OpenFOAM version or the compiler gives a new key; a change to cases, baselines or scripts reuses the prefix.</li>
+<li><strong>Artifacts</strong> (<code>regression-&lt;tier&gt;-&lt;run id&gt;-&lt;attempt&gt;</code>, kept 14 days): <code>ci-build.log</code>, the run's <code>build.log</code> and <code>driver.log</code>, the record <code>state/<wbr>pgf/<wbr>runs/<wbr>last/<wbr>&lt;tier&gt;.json</code> (CI sets <code>XDG_<wbr>STATE_<wbr>HOME</code> under the run root), the run's whole <code>state/</code> dir (<code>result.json</code> and every case's logs and <code>compare.log</code>), and for each failed case the <code>postProcessing/</code> and <code>log.*</code> files of its kept copy. Only regular files are collected, because the copies symlink back into the source tree.</li>
+<li><strong>Jobs.</strong> <code>--jobs</code> comes from <code>applications/<wbr>test/<wbr>tiers.conf</code>, as locally. A hosted <code>ubuntu-24.04</code> runner has 4 cores for a public repository and 2 for a private one.</li>
+</ul>
+</details>
 <h3 id="baselines-on-another-toolchain">Baselines on another toolchain<a class="headerlink" href="#baselines-on-another-toolchain" title="Permanent link">&para;</a></h3>
 <p>Baselines are captured with one compiler and OpenFOAM build, and nothing guarantees another toolchain reproduces them within <code>rtol</code>.</p>
+<details>
+<summary>What the toolchain image holds</summary>
 <p><code>container/<wbr>pgf-toolchain.def</code> pins one toolchain: ESI's <code>opencfd/<wbr>openfoam-run:2606</code> image (Ubuntu 26.04, system gcc and Open MPI) by digest, plus <code>openfoam2606-dev</code> from ESI's apt repository (pinned by version, at present a release candidate) and <code>python3</code>; ESI publishes no <code>openfoam-dev:2606</code> image. PGF is not built into the image; <code>pgf test</code> builds whatever tree it is given.</p>
+</details>
 <p><code>container/<wbr>compareToolchains.sh</code> runs the same commit natively and in the image and prints each case's outcome on both sides:</p>
 <div class="highlight"><pre><span></span><code>apptainer<span class="w"> </span>build<span class="w"> </span>--fakeroot<span class="w"> </span>/scratch/pgf-toolchain.sif<span class="w"> </span>container/pgf-toolchain.def
 container/compareToolchains.sh<span class="w"> </span>--image<span class="w"> </span>/scratch/pgf-toolchain.sif<span class="w"> </span><span class="o">[</span>--tiers<span class="w"> </span><span class="s2">"fast convergence"</span><span class="o">]</span><span class="w"> </span><span class="o">[</span>--work<span class="w"> </span>DIR<span class="o">]</span>
@@ -2299,6 +2323,8 @@ container/compareToolchains.sh<span class="w"> </span>--image<span class="w"> </
 <p>Exit <code>0</code> = every case passed; non-zero = at least one did not. A single case without the suite: <code>tools/<wbr>runCase.sh tutorials/<wbr>cases/<wbr>canonical/<wbr>pyrolysis [--no-run] [--run-dir D] [--rtol R] [--atol A]</code>. Run it with the checkout's build by prefixing the command with <code>./<wbr>pgf shell --</code> (<a href="../pgf/#builds">the pgf tool → Builds</a>).</p>
 <p><code>--case</code> accepts the <code>cases.list</code> path, a trailing part of it or the basename, and selects every tag unless <code>--tag</code> is also given.</p>
 <p><strong>Cases run from a copy.</strong> Each case is copied to <code>&lt;run root&gt;/<wbr>&lt;case path with / as __<wbr>&gt;/<wbr>&lt;case path&gt;</code>, then cleaned, run and compared there against the source tree's <code>reference/</code>. So the source tree never gets logs, time directories, <code>processor*/</code> or <code>postProcessing/</code>.</p>
+<details>
+<summary>How the copy resolves links, where it goes, and when it is kept</summary>
 <ul>
 <li>Links inside the case are copied as real files. Every sibling directory on the way up (including <code>applications/</code>) is a symlink back into the source tree, so <code>../<wbr>MicroTGA-DEM_<wbr>lambdaDot_<wbr>common/<wbr>…</code> and <code>../<wbr>../<wbr>../<wbr>applications/<wbr>…</code> resolve as usual.</li>
 <li>The run root defaults to <code>${PGF_<wbr>RUN_<wbr>ROOT:-${TMPDIR:-/<wbr>tmp}/<wbr>pgf-runs-$USER}/<wbr>regression-&lt;time&gt;-&lt;pid&gt;</code>.</li>
@@ -2306,14 +2332,21 @@ container/compareToolchains.sh<span class="w"> </span>--image<span class="w"> </
 <li>With <code>--no-run</code>, the copy includes whatever output is already in the source case.</li>
 <li>The DEM driver (<code>Allrun.yade</code>) does the same (<a href="#dem-yade-suite">DEM suite</a>).</li>
 </ul>
+</details>
 <h3 id="concurrency---jobs-is-not-case-decomposition">Concurrency (<code>--jobs</code>) is not case decomposition<a class="headerlink" href="#concurrency---jobs-is-not-case-decomposition" title="Permanent link">&para;</a></h3>
 <p><code>--jobs N</code> is how many <strong>cases</strong> the driver runs at once. It does not become <code>-np N</code> and does not touch <code>decomposeParDict</code>. Whether a case runs serially, calls <code>decomposePar</code>, uses <code>runParallel</code>, launches <code>mpirun</code> or starts Yade is part of the procedure under test and lives in the case's own <code>Allrun</code>. Budget cores accordingly: <code>--jobs 4</code> over four 2-rank cases needs eight.</p>
-<p><code>--jobs 1</code> is the default sequential run, unchanged. With <code>N &gt; 1</code>:
-- each case's output goes to a file and is replayed for failing cases after the run, in <code>cases.list</code> order;
-- a one-line verdict prints as each case finishes;
-- without <code>--state-dir</code>, a temporary capture directory is created and removed on exit.</p>
+<details>
+<summary>What changes in the output with more than one job</summary>
+<p><code>--jobs 1</code> is the default sequential run, unchanged. With <code>N &gt; 1</code>:</p>
+<ul>
+<li>each case's output goes to a file and is replayed for failing cases after the run, in <code>cases.list</code> order;</li>
+<li>a one-line verdict prints as each case finishes;</li>
+<li>without <code>--state-dir</code>, a temporary capture directory is created and removed on exit.</li>
+</ul>
 <p>A zero, negative or non-numeric <code>--jobs</code> is an <code>ERROR</code> (exit 2).</p>
+</details>
 <h3 id="dem-yade-suite">DEM (Yade) suite<a class="headerlink" href="#dem-yade-suite" title="Permanent link">&para;</a></h3>
+<p>The DEM suite runs the coupled OpenFOAM–Yade cases with its own driver, <code>Allrun.yade</code>:</p>
 <div class="highlight"><pre><span></span><code>applications/test/regression/Allrun.yade<span class="w"> </span>--short<span class="w">   </span><span class="c1"># smoke: 50 solver steps, no baseline</span>
 applications/test/regression/Allrun.yade<span class="w">           </span><span class="c1"># full run (hours)</span>
 applications/test/regression/Allrun.yade<span class="w"> </span>--list<span class="w">    </span><span class="c1"># selection only</span>
@@ -2326,6 +2359,10 @@ tools/runDEMCase.sh<span class="w"> </span>tutorials/cases/MicroTGA-DEM_lambdaDo
 <li><strong>Run length.</strong> The run length comes from the solver's <code>controlDict</code>. Each case's Yade script follows it (<code>tutorials/<wbr>cases/<wbr>DEM_<wbr>common/<wbr>foamTime.py</code>; see <a href="../dem-exchange/#keeping-time">DEM exchange → Keeping time</a>) and sets no step count of its own: the solver's last step ends Yade. A run whose log lacks <code>PgfCoupling: OpenFOAM ran its last step</code> is a <code>FAIL</code>.</li>
 <li><strong><code>--short</code>.</strong> It sets each copy's <code>endTime</code> to <code>YADE_<wbr>SHORT_<wbr>STEPS</code> solver steps (default 50, about 5 min per fixture on a loaded machine) and its <code>writeInterval</code> to half that. Yade follows the shortened <code>controlDict</code> by itself. <code>YADE_<wbr>TIMEOUT</code> defaults to 900 s under <code>--short</code> and to 3600 s otherwise.</li>
 <li><strong>What <code>--short</code> shows.</strong> A green <code>--short</code> run shows that the coupling handshake works, that both sides exit cleanly and that output and invariants hold. It is not a numerical or physical result: it skips the baseline comparison, whose rows are full-length.</li>
+</ul>
+<details>
+<summary>What each DEM case is checked for</summary>
+<ul>
 <li><strong>Invariants under <code>--short</code>.</strong> Invariant bounds are calibrated for the full-length run, so under <code>--short</code> a <code>&gt;=</code> bound above 0 is checked as <code>&gt; 0</code> and a <code>&lt;=</code> bound below 0 as <code>&lt; 0</code> (<code>checkInvariants.py --short</code>). The direction holds; the full-run magnitude is not checked.</li>
 <li><strong>Checks.</strong> Each case is checked for:</li>
 <li><code>RUN FINISH</code>, the solver's <code>End</code> and an active coupling handshake;</li>
@@ -2333,10 +2370,16 @@ tools/runDEMCase.sh<span class="w"> </span>tutorials/cases/MicroTGA-DEM_lambdaDo
 <li>a sphere VTK frame at every solver write time (frame <code>&lt;iter&gt;</code> at <code>iter * deltaT</code>, start and end included), and no frame off a write time except the last;</li>
 <li>spring VTK output, and a positive PGF time step in <code>dtInfo.txt</code>.</li>
 </ul>
-<p>A case's <code>system/<wbr>regressionInvariants</code> is then checked as in the serial suite, before the baseline comparison.
-- <strong>Flags.</strong> It takes the same <code>--list</code>, <code>--json</code>, <code>--state-dir</code> and <code>--jobs</code> flags, but defaults to <strong>one</strong> case at a time and warns if you raise it: concurrent DEM runs are unverified, and each starts its own <code>mpirun</code> of Yade and solver ranks (<code>pgf dem run</code>).
-- <strong>Watchdog.</strong> A run that goes silent is stopped first by the stall watchdog of <code>pgf dem run</code> (<code>PGF_<wbr>DEM_<wbr>STALL_<wbr>TIMEOUT</code>, default 600 s) with exit 124, a <code>TIMEOUT</code>. <code>YADE_<wbr>TIMEOUT</code> stays the outer bound: it kills the case by signalling only its own process group (<code>setsid</code> + <code>timeout --kill-after</code>). There is no host-wide <code>pkill</code>, which would kill unrelated solver runs.
-- <strong>TMPDIR.</strong> Each run gets its own <code>TMPDIR</code> (<code>$TMPDIR/<wbr>pgf-dem-XXXXXX</code>, removed when the case finishes). A killed <code>mpirun</code> leaves its <code>prterun.&lt;host&gt;.&lt;pid&gt;.&lt;uid&gt;</code> session dir behind, and in a PID namespace the next <code>mpirun</code> often gets the same pid and fails with <code>PMIX_<wbr>ERR_<wbr>EXISTS</code> / <code>prte_<wbr>session_<wbr>dir failed</code>.</p>
+<p>A case's <code>system/<wbr>regressionInvariants</code> is then checked as in the serial suite, before the baseline comparison.</p>
+</details>
+<details>
+<summary>Jobs, timeouts and the per-run <code>TMPDIR</code></summary>
+<ul>
+<li><strong>Flags.</strong> It takes the same <code>--list</code>, <code>--json</code>, <code>--state-dir</code> and <code>--jobs</code> flags, but defaults to <strong>one</strong> case at a time and warns if you raise it: concurrent DEM runs are unverified, and each starts its own <code>mpirun</code> of Yade and solver ranks (<code>pgf dem run</code>).</li>
+<li><strong>Watchdog.</strong> A run that goes silent is stopped first by the stall watchdog of <code>pgf dem run</code> (<code>PGF_<wbr>DEM_<wbr>STALL_<wbr>TIMEOUT</code>, default 600 s) with exit 124, a <code>TIMEOUT</code>. <code>YADE_<wbr>TIMEOUT</code> stays the outer bound: it kills the case by signalling only its own process group (<code>setsid</code> + <code>timeout --kill-after</code>). There is no host-wide <code>pkill</code>, which would kill unrelated solver runs.</li>
+<li><strong>TMPDIR.</strong> Each run gets its own <code>TMPDIR</code> (<code>$TMPDIR/<wbr>pgf-dem-XXXXXX</code>, removed when the case finishes). A killed <code>mpirun</code> leaves its <code>prterun.&lt;host&gt;.&lt;pid&gt;.&lt;uid&gt;</code> session dir behind, and in a PID namespace the next <code>mpirun</code> often gets the same pid and fails with <code>PMIX_<wbr>ERR_<wbr>EXISTS</code> / <code>prte_<wbr>session_<wbr>dir failed</code>.</li>
+</ul>
+</details>
 <h3 id="scripts">Scripts<a class="headerlink" href="#scripts" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Serial suite: <code>Allrun</code>/<code>Allclean</code>, <code>cases.list</code>, <code>tools/<wbr>runCase.sh</code>, <code>tools/<wbr>compareScalars.py</code>, <code>tools/<wbr>captureBaseline.sh</code>. DEM suite: <code>Allrun.yade</code>, <code>cases_<wbr>yade.list</code>, <code>tools/<wbr>runDEMCase.sh</code>.</li>
@@ -2350,6 +2393,8 @@ tools/runDEMCase.sh<span class="w"> </span>tutorials/cases/MicroTGA-DEM_lambdaDo
 <div class="highlight"><pre><span></span><code>./Allrun<span class="w"> </span>--list<span class="w"> </span>--json<span class="w"> </span>--tag<span class="w"> </span>fast
 ./Allrun.yade<span class="w"> </span>--list<span class="w"> </span>--json
 </code></pre></div>
+<details>
+<summary>Example listing</summary>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"record"</span><span class="p">:</span><span class="w"> </span><span class="s2">"listing"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"suite"</span><span class="p">:</span><span class="w"> </span><span class="s2">"regression"</span><span class="p">,</span><span class="w"> </span><span class="nt">"driver"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allrun"</span><span class="p">,</span>
@@ -2361,6 +2406,7 @@ tools/runDEMCase.sh<span class="w"> </span>tutorials/cases/MicroTGA-DEM_lambdaDo
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
+</details>
 <p>A case <code>id</code> is its <code>cases.list</code>-relative path, not its basename, so same-named cases cannot be confused. <code>cases.list</code> is whitespace-delimited, so case paths cannot contain spaces.</p>
 <p><strong>Run state.</strong> <code>--state-dir DIR</code> records the run under a directory you own, outside the cases so a case's <code>Allclean</code> cannot delete it.</p>
 <div class="highlight"><pre><span></span><code>&lt;state-dir&gt;/
@@ -2378,9 +2424,11 @@ tools/runDEMCase.sh<span class="w"> </span>tutorials/cases/MicroTGA-DEM_lambdaDo
 <li>Events: <code>suite_<wbr>started</code>, <code>case_<wbr>queued</code>, <code>case_<wbr>started</code>, <code>case_<wbr>phase</code>, <code>case_<wbr>finished</code>, <code>suite_<wbr>finished</code>. Phases: <code>queued</code>, <code>clean</code>, <code>shorten</code> (DEM <code>--short</code> only), <code>run</code>, <code>assert</code>, <code>invariants</code>, <code>compare</code>.</li>
 <li>A terminal result holds the status, <strong>raw exit code</strong>, signal number and name, timestamps, elapsed time, the phase it failed in, a message, artifact paths and comparator file counts.</li>
 </ul>
-<p>Two invariants:
-- <strong>The exit code is the contract.</strong> JSON is another view of the same outcome, and a failed state write never changes a result.
-- <strong>No result is never a pass.</strong> If a runner dies before writing one, the driver builds the outcome from the wait status it observed. If a case's <code>result.json</code> disagrees with that status, the observed status wins and the mismatch is recorded (<code>result_<wbr>mismatch</code>), so a stale file cannot turn a crash green.</p>
+<p>Two invariants:</p>
+<ul>
+<li><strong>The exit code is the contract.</strong> JSON is another view of the same outcome, and a failed state write never changes a result.</li>
+<li><strong>No result is never a pass.</strong> If a runner dies before writing one, the driver builds the outcome from the wait status it observed. If a case's <code>result.json</code> disagrees with that status, the observed status wins and the mismatch is recorded (<code>result_<wbr>mismatch</code>), so a stale file cannot turn a crash green.</li>
+</ul>
 <p><a href="../contents/">← Back to the table of contents</a></p>
 
 

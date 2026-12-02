@@ -1724,8 +1724,8 @@
 
 
 <h1 id="testing-a-fresh-install">Testing a fresh install<a class="headerlink" href="#testing-a-fresh-install" title="Permanent link">&para;</a></h1>
-<p><a href="../install/">Installing</a> is written for a new user on a clean Ubuntu. On a developer's machine, OpenFOAM, YADE, conda, <code>~/<wbr>.local</code> and environment variables already exist and can quietly fill gaps in the instructions.</p>
-<p><code>container/<wbr>pgf-fresh.sh</code> gives you a clean Ubuntu 26.04 instead, in a rootless Podman container, to walk through the install page from step 1 and see what a newcomer sees.</p>
+<p>This page shows how to test the install instructions as a newcomer meets them. <code>container/<wbr>pgf-fresh.sh</code> gives you a clean Ubuntu 26.04, in a rootless Podman container, to walk through the install page from step 1 and see what a newcomer sees.</p>
+<p><strong>Why a container.</strong> <a href="../install/">Installing</a> is written for a new user on a clean Ubuntu. On a developer's machine, OpenFOAM, YADE, conda, <code>~/<wbr>.local</code> and environment variables already exist and can quietly fill gaps in the instructions.</p>
 <div class="highlight"><pre><span></span><code> host (your machine)                         container "pgf-fresh" (Ubuntu 26.04)
  ┌───────────────────────────┐               ┌─────────────────────────────────────┐
  │ ~/pgf-fresh-home  ────────┼── mounted as ─┼─► /home/ubuntu  (user ubuntu, sudo)  │
@@ -1741,6 +1741,8 @@ container/pgf-fresh.sh<span class="w"> </span>shell<span class="w">     </span><
 </code></pre></div>
 <p>Inside, follow <a href="../install/">Installing</a> from step 1, as written: <code>sudo apt-get …</code>, the clone, <code>./<wbr>pgf setup</code>, <code>pgf build</code>. <code>sudo</code> there has no password and changes only the container.</p>
 <p>The header of <code>container/<wbr>pgf-fresh.sh</code> lists every command, the settings (<code>PGF_<wbr>FRESH_<wbr>NAME</code>, <code>PGF_<wbr>FRESH_<wbr>IMAGE</code>, <code>PGF_<wbr>FRESH_<wbr>HOME</code>) and what is shared; <code>container/<wbr>pgf-fresh.sh help</code> prints the commands.</p>
+<details>
+<summary>Where the install puts its files, on the host and in the container</summary>
 <p>The install puts its files in these places:</p>
 <div class="highlight"><pre><span></span><code>~/pgf-fresh-home/            (host)  = /home/ubuntu (container)
 ├── porousGasificationFoam/  your clone, from GitHub: only pushed branches exist here
@@ -1751,6 +1753,7 @@ container/pgf-fresh.sh<span class="w"> </span>shell<span class="w">     </span><
 └── .cache/                  YADE build tree
 container only (gone with rm): /usr/lib/openfoam/openfoam2606, apt packages, /tmp (pgf's run root)
 </code></pre></div>
+</details>
 <h2 id="reset">Reset<a class="headerlink" href="#reset" title="Permanent link">&para;</a></h2>
 <p>These commands remove the container, the home or both, so you can start again:</p>
 <div class="highlight"><pre><span></span><code>container/pgf-fresh.sh<span class="w"> </span>rm<span class="w">            </span><span class="c1"># drop the system side (OpenFOAM, apt packages); keep the home</span>
@@ -1758,11 +1761,14 @@ container/pgf-fresh.sh<span class="w"> </span>rm<span class="w"> </span>--home<s
 container/pgf-fresh.sh<span class="w"> </span>create<span class="w">        </span><span class="c1"># start again</span>
 </code></pre></div>
 <p>Removing both leaves the host as it was, apart from Podman's downloaded image (<code>podman rmi ubuntu:26.04</code> drops it).</p>
+<details>
+<summary>Skip a long step on later runs with a saved image</summary>
 <p>To skip a long step on later runs, save the container after it as an image, for example once OpenFOAM is in:</p>
 <div class="highlight"><pre><span></span><code>podman<span class="w"> </span>container<span class="w"> </span>commit<span class="w"> </span>pgf-fresh<span class="w"> </span>localhost/pgf-fresh:openfoam
 <span class="nv">PGF_FRESH_IMAGE</span><span class="o">=</span>localhost/pgf-fresh:openfoam<span class="w"> </span>container/pgf-fresh.sh<span class="w"> </span>create
 </code></pre></div>
 <p>The image holds the system side only; the home is kept separately.</p>
+</details>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <ul>
 <li>It tests the instructions, not the machine: the kernel, CPU count, GPU driver and display server are the host's.</li>

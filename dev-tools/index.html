@@ -1754,9 +1754,13 @@ utilities/gen-compile-commands.py<span class="w"> </span>--all-worktrees<span cl
 <p>It writes a gitignored <code>compile_<wbr>commands.json</code> at each tree's root, so rerun it per machine and per worktree. It reads the <code>lnInclude/</code> directories, so build (or run <code>wmakeLnInclude</code>) first. The C++ standard comes from OpenFOAM's <code>wmake/<wbr>rules</code>, as in a real build.</p>
 <p><code>--with-yade</code> also indexes the <code>WITH_<wbr>YADE</code> code paths; without it that code is greyed out.</p>
 <p>Rerun it after adding, removing or renaming a <code>.C</code> file or a header, or after editing a <code>Make/<wbr>files</code> or <code>Make/<wbr>options</code>. clangd picks up edits to existing files by itself, but not a changed list of files.</p>
-<p><code>utilities/<wbr>gen-compile-commands.py --if-stale</code> does that only when needed. It regenerates the database (in well under a second) when the list of sources or a <code>Make/<wbr>files</code>/<code>Make/<wbr>options</code> changed since its last run, warns when an <code>lnInclude/</code> lacks a link for a new or renamed file, and is silent otherwise.</p>
+<p><code>utilities/<wbr>gen-compile-commands.py --if-stale</code> does that only when needed.</p>
+<details>
+<summary>What <code>--if-stale</code> checks, who runs it, and missing <code>lnInclude/</code> links</summary>
+<p>It regenerates the database (in well under a second) when the list of sources or a <code>Make/<wbr>files</code>/<code>Make/<wbr>options</code> changed since its last run, warns when an <code>lnInclude/</code> lacks a link for a new or renamed file, and is silent otherwise.</p>
 <p>Claude Code runs it at session start and after each edit of a <code>.C</code>, <code>.H</code> or <code>Make/</code> file (<code>.claude/<wbr>settings.json</code>). Git runs it after checkout, merge and rebase once the repository's <a href="#git-hooks">git hooks</a> are enabled.</p>
 <p><code>pgf build</code> relinks <code>lnInclude/</code>, except a cached build, which compiles nothing and leaves it alone. Then <code>./<wbr>pgf shell --bare -- wmakeLnInclude -update &lt;component dir&gt;</code> adds the missing links.</p>
+</details>
 <h2 id="agent-navigation-serena">Agent navigation (Serena)<a class="headerlink" href="#agent-navigation-serena" title="Permanent link">&para;</a></h2>
 <p>Claude Code sessions in this repository also start <a href="https://github.com/oraios/serena">Serena</a> (<code>.mcp.json</code>, <code>.serena/<wbr>project.yml</code>), which gives the agent symbol lookups over the same database. One command sets it up; rerun it in any worktree that was never built or indexed:</p>
 <div class="highlight"><pre><span></span><code>utilities/serena-setup<span class="w">                                  </span><span class="c1"># this worktree</span>
@@ -1765,13 +1769,22 @@ utilities/serena-setup<span class="w"> </span>--with<span class="w"> </span>yade
 utilities/serena-setup<span class="w"> </span>--with-submodules<span class="w">                </span><span class="c1"># also submodules/yade-pgf, if checked out</span>
 </code></pre></div>
 <p>It installs Serena with <code>uv tool install</code> into <code>~/<wbr>.local</code> when missing, enables the <a href="#git-hooks">git hooks</a> unless <code>core.hooksPath</code> is already set, links <code>lnInclude/</code> without compiling, writes <code>compile_<wbr>commands.json</code> and indexes the worktree (minutes on a first run).</p>
+<details>
+<summary>Faster indexing of a new worktree</summary>
 <p>A new worktree's index starts from the newest one among the other worktrees when their files share the same compile flags, so only the files that differ are indexed (seconds instead of minutes). <code>--fresh</code> rebuilds an index from scratch.</p>
+</details>
+<details>
+<summary>Sibling repositories and submodules (<code>--with</code>, <code>--with-submodules</code>)</summary>
 <p>Sibling repositories are set up only when named with <code>--with</code>, or given by path. They get a local Serena config (<code>.serena/</code>, <code>.mcp.json</code>, kept out of git through <code>.git/<wbr>info/<wbr>exclude</code>) and an index. A Python repository needs nothing else.</p>
 <p>A CMake repository such as yade-pgf gets a configure-only CMake run (no compile, about 10 s) in <code>~/<wbr>.cache/<wbr>serena-setup/</code>; its compile database goes to the repository's root without the GCC-only flags clangd rejects. YADE is configured as in the container recipe (<code>-DENABLE_<wbr>GUI=OFF</code>); <code>SERENA_<wbr>CMAKE_<wbr>ARGS</code> adds options. These repositories have no freshness hooks, so rerun the command after adding or removing sources there.</p>
 <p><code>--with-submodules</code> treats each PGF worktree's checked-out <code>submodules/<wbr>yade-pgf</code> the same way, as a project of its own (its excludes go to the submodule's git directory); a submodule that is not checked out is skipped with a note. The worktree's own index still ignores <code>submodules/</code>, so a session started in the worktree does not see YADE symbols; start one in the submodule for that.</p>
+</details>
 <p>Serena runs locally and calls no AI service; it hands clangd's answers to the agent. Its first start downloads clangd into <code>~/<wbr>.serena</code>.</p>
+<details>
+<summary>Serena's dashboard and usage ping, approving the server, and several worktrees at once</summary>
 <p><code>.mcp.json</code> turns off its anonymous usage ping and keeps its web dashboard from opening a browser; the dashboard (logs and tool calls) stays reachable on 127.0.0.1 and checks for Serena updates.</p>
 <p><code>.mcp.json</code> finds <code>serena</code> on <code>PATH</code> or in <code>~/<wbr>.local/<wbr>bin</code>. Claude Code asks once per project to approve the server. A session opened at the bare repository's root, outside every worktree, has no <code>.mcp.json</code> and so no Serena. Every worktree's project is named <code>porousGasificationFoam</code>; Serena finds it by path, so worktrees can be open side by side.</p>
+</details>
 <h2 id="git-hooks">Git hooks<a class="headerlink" href="#git-hooks" title="Permanent link">&para;</a></h2>
 <p>The repository's hooks are in <code>utilities/<wbr>githooks/</code>. Enable them once per clone; this covers all its worktrees:</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>config<span class="w"> </span>core.hooksPath<span class="w"> </span>utilities/githooks

@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#viewing-a-case-in-paraview" class="md-skip">
+        <a href="#view-results-in-paraview" class="md-skip">
           Skip to content
         </a>
       
@@ -1789,17 +1789,32 @@
   
 
 
-<h1 id="viewing-a-case-in-paraview">Viewing a case in ParaView<a class="headerlink" href="#viewing-a-case-in-paraview" title="Permanent link">&para;</a></h1>
+<h1 id="view-results-in-paraview">View results in ParaView<a class="headerlink" href="#view-results-in-paraview" title="Permanent link">&para;</a></h1>
 <p><code>pgf view</code> opens a case in ParaView with its views already set up. It can also save the same views as PNG images, without a screen. The case says which views it wants in <code>system/<wbr>paraviewViews.py</code>.</p>
 <h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
 <p><code>pgf view</code> needs a ParaView with Python, and <code>xvfb</code> for PNGs without a screen.</p>
 <ul>
-<li><strong>ParaView with Python.</strong> Install it with <code>sudo apt install paraview python3-paraview</code> on Debian or Ubuntu. Debian 13 gives ParaView 5.13, which this page was written against; Ubuntu 26.04 gives 6.0, which works too. <code>pgf view</code> uses <code>paraview.simple</code> only.</li>
+<li><strong>ParaView with Python.</strong> Install it with <code>sudo apt install paraview python3-paraview</code> on Debian or Ubuntu. <code>pgf doctor</code> checks this under "ParaView".</li>
+<li><strong><code>xvfb</code>, for PNGs without a screen (<code>--png</code>).</strong> Install it with <code>apt install xvfb</code>.</li>
 </ul>
-<p><code>paraview</code> alone has no Python: without <code>python3-paraview</code> there is no <code>pvpython</code>, and <code>pgfView</code> fails with <code>ModuleNotFoundError: paraview</code>. <code>pgf doctor</code> checks this under "ParaView".
-- <strong>YADE's VTK on Debian.</strong> On Debian 13, <code>python3-paraview</code> conflicts with <code>python3-vtk9</code>, which <code>libvtk9-dev</code> depends on. So installing it removes the VTK headers that building YADE needs; running YADE does not need them. Ubuntu 26.04 has no such conflict. How to have both: <a href="../paraview-vtk/">ParaView and YADE's VTK</a>.
-- <strong>Which ParaView.</strong> <code>pgfView</code> runs the <code>paraview</code>, <code>pvbatch</code> and <code>xvfb-run</code> it finds on your <code>PATH</code> (not pgf's clean environment). To use another ParaView, such as a Kitware binary, put its <code>bin/</code> first on <code>PATH</code>.
-- <strong>PNGs without a screen (<code>--png</code>).</strong> Debian's ParaView renders through X only (no EGL or OSMesa), so without a display <code>pgfView</code> runs <code>pvbatch</code> under <code>xvfb-run</code> (<code>apt install xvfb</code>). Pass <code>--xvfb</code> to force that when <code>DISPLAY</code> is set but unusable (for example in a sandbox or over SSH).</p>
+<p>The boxes below hold the details: versions, a package conflict on Debian 13, using another ParaView, and how PNGs render without a screen.</p>
+<details>
+<summary>Which ParaView versions work, and the error without Python</summary>
+<p>Debian 13 gives ParaView 5.13, which this page was written against; Ubuntu 26.04 gives 6.0, which works too. <code>pgf view</code> uses <code>paraview.simple</code> only.</p>
+<p><code>paraview</code> alone has no Python: without <code>python3-paraview</code> there is no <code>pvpython</code>, and <code>pgfView</code> fails with <code>ModuleNotFoundError: paraview</code>.</p>
+</details>
+<details>
+<summary>YADE's VTK on Debian 13: a package conflict</summary>
+<p><strong>YADE's VTK on Debian.</strong> On Debian 13, <code>python3-paraview</code> conflicts with <code>python3-vtk9</code>, which <code>libvtk9-dev</code> depends on. So installing it removes the VTK headers that building YADE needs; running YADE does not need them. Ubuntu 26.04 has no such conflict. How to have both: <a href="../paraview-vtk/">ParaView and YADE's VTK</a>.</p>
+</details>
+<details>
+<summary>Which ParaView runs, and how to use another one</summary>
+<p><strong>Which ParaView.</strong> <code>pgfView</code> runs the <code>paraview</code>, <code>pvbatch</code> and <code>xvfb-run</code> it finds on your <code>PATH</code> (not pgf's clean environment). To use another ParaView, such as a Kitware binary, put its <code>bin/</code> first on <code>PATH</code>.</p>
+</details>
+<details>
+<summary>How PNGs render without a screen, and when to pass <code>--xvfb</code></summary>
+<p>Debian's ParaView renders through X only (no EGL or OSMesa), so without a display <code>pgfView</code> runs <code>pvbatch</code> under <code>xvfb-run</code>. Pass <code>--xvfb</code> to force that when <code>DISPLAY</code> is set but unusable (for example in a sandbox or over SSH).</p>
+</details>
 <h2 id="use-it">Use it<a class="headerlink" href="#use-it" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>pgf<span class="w"> </span>copy<span class="w"> </span>solidAdvection<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pgf<span class="w"> </span>run<span class="w"> </span>~/OpenFOAM/<span class="nv">$USER</span>-v2606/run/main/solidAdvection<span class="w">   </span><span class="c1"># a copy with results</span>
 <span class="k">case</span><span class="o">=</span>~/OpenFOAM/<span class="nv">$USER</span>-v2606/run/main/solidAdvection
@@ -1809,12 +1824,15 @@ pgf<span class="w"> </span>view<span class="w"> </span><span class="nv">$case</s
 pgf<span class="w"> </span>view<span class="w"> </span><span class="nv">$case</span><span class="w"> </span>--palette<span class="w"> </span>BlackBackground<span class="w">            </span><span class="c1"># any ParaView palette</span>
 </code></pre></div>
 <p>Every option: <a href="../pgf-reference/#pgf-help-view"><code>pgf help view</code></a>.</p>
-<p><code>&lt;case&gt;</code> is a finished copy of a tutorial (<code>pgf copy</code>, then <code>pgf run</code>; the path above is for a checkout on <code>main</code>, <code>pgf copy</code> prints it for yours) or a <code>--keep-runs</code> copy from the regression runner. Give <code>--png</code> a path such as <code>$case/<wbr>png</code>: a relative <code>out/</code> lands wherever you run the command, the checkout included.</p>
-<p>The GUI keeps your own ParaView palette (Edit → Settings → Color Palette); <code>--png</code> renders on <code>WhiteBackground</code> unless <code>--palette</code> names another. <code>--palette</code> lasts for that run only (in the GUI it sets the views' backgrounds); your saved ParaView palette is never changed.</p>
-<p><code>pgf view</code> reads a case as decomposed when <code>processor0</code> has more time directories than the case root, so a large case needs no reconstruction. It creates a <code>&lt;case&gt;.foam</code> file in the case on first use.</p>
+<p><strong>Which case.</strong> <code>&lt;case&gt;</code> is a finished copy of a tutorial (<code>pgf copy</code>, then <code>pgf run</code>; the path above is for a checkout on <code>main</code>, <code>pgf copy</code> prints it for yours) or a <code>--keep-runs</code> copy from the regression runner. <code>pgf view</code> also works inside <code>pgf shell</code>.</p>
+<p><strong>Where the PNGs go.</strong> Give <code>--png</code> a path such as <code>$case/<wbr>png</code>: a relative <code>out/</code> lands wherever you run the command, the checkout included. Each view becomes one PNG named after it.</p>
+<p><strong>Which time.</strong> Both the GUI and <code>--png</code> show the last written time unless <code>--time T</code> is given. When T is not a written time, the time at or before it is shown (the first one if T is earlier) with a <code>WARN</code> naming the nearest written times; the closing <code>OK</code> line names the time shown.</p>
+<p><strong>Colours.</strong> The GUI keeps your own ParaView palette (Edit → Settings → Color Palette); <code>--png</code> renders on <code>WhiteBackground</code> unless <code>--palette</code> names another. <code>--palette</code> lasts for that run only (in the GUI it sets the views' backgrounds); your saved ParaView palette is never changed.</p>
+<p><strong>Decomposed cases.</strong> <code>pgf view</code> reads a case as decomposed when <code>processor0</code> has more time directories than the case root, so a large case needs no reconstruction. It creates a <code>&lt;case&gt;.foam</code> file in the case on first use.</p>
+<details>
+<summary>Open the case in plain ParaView instead</summary>
 <p>In plain ParaView, open <code>&lt;case&gt;.foam</code> with the built-in OpenFOAM reader (<code>paraFoam -builtin</code> uses it) and set its Case Type to Decomposed Case.</p>
-<p>Both the GUI and <code>--png</code> show the last written time unless <code>--time T</code> is given.</p>
-<p>When T is not a written time, the time at or before it is shown (the first one if T is earlier) with a <code>WARN</code> naming the nearest written times; the closing <code>OK</code> line names the time shown. Each view becomes one PNG named after it. <code>pgf view</code> also works inside <code>pgf shell</code>.</p>
+</details>
 <h2 id="compare-two-cases">Compare two cases<a class="headerlink" href="#compare-two-cases" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>pgf<span class="w"> </span>copy<span class="w"> </span>canonical/pyrolysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pgf<span class="w"> </span>run<span class="w"> </span>~/OpenFOAM/<span class="nv">$USER</span>-v2606/run/main/canonical/pyrolysis
 pgf<span class="w"> </span>copy<span class="w"> </span>canonical/pyrolysisE<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pgf<span class="w"> </span>run<span class="w"> </span>~/OpenFOAM/<span class="nv">$USER</span>-v2606/run/main/canonical/pyrolysisE
@@ -1843,22 +1861,58 @@ pgf<span class="w"> </span>view<span class="w"> </span>~/OpenFOAM/<span class="n
 </ul>
 <h2 id="the-views">The views<a class="headerlink" href="#the-views" title="Permanent link">&para;</a></h2>
 <p>PGF has six kinds of view:</p>
-<ul>
-<li><strong><code>meshFields</code></strong> shows one view per field: <code>Y&lt;specie&gt;</code> for each entry of <code>solidComponents</code> in <code>constant/<wbr>solidThermophysicalProperties</code>, then <code>porosityF</code>, <code>rhos</code>, <code>Ts</code>, <code>T</code>, <code>lambda</code>, <code>lambdaDot</code>. Fields the case does not write are skipped. Options: <code>fields</code>, <code>slice</code>, <code>ranges</code>, <code>camera</code>.</li>
-<li><strong><code>solidRegime</code></strong> shows <code>solidRegime</code> with fixed categories: empty, trace, dispersed, connected (<code>SolidState::Regime</code>). Options: <code>slice</code>, <code>camera</code>.</li>
-<li><strong><code>porosityThreshold</code></strong> shows the cells with <code>porosityF</code> below <code>below</code> (default 0.999), i.e. where solid is left. Options: <code>below</code>, <code>ranges</code>, <code>camera</code>.</li>
-<li><strong><code>demSpheres</code></strong> shows the YADE spheres (<code>spheres/<wbr>vtk-spheres_<wbr>&lt;iter&gt;.pvtu</code>, else <code>spheres/<wbr>spheres.pvd</code>) as glyphs scaled by <code>radii</code> (or <code>radius</code>), one view per colour field. Fields the spheres do not carry are skipped. Options: <code>colorBy</code> (default <code>["radii", "lambda"]</code>), <code>ranges</code>, <code>camera</code>.</li>
-<li><strong><code>demSprings</code></strong> shows the springs (<code>springs/<wbr>springs.pvd</code>) coloured by <code>springType</code>, over translucent spheres. Options: <code>ranges</code>, <code>camera</code>.</li>
-<li><strong><code>overTime</code></strong> plots <code>postProcessing/<wbr>&lt;function&gt;/<wbr>*/<wbr>*.dat</code> against time, parsed with the regression runner's own <code>compareScalars.parse_<wbr>dat</code>. Options: <code>groups</code>, <code>skip</code> (default <code>["residuals"]</code>).</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>What it shows</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>meshFields</code></strong></td>
+<td>One view per field: <code>Y&lt;specie&gt;</code> for each entry of <code>solidComponents</code> in <code>constant/<wbr>solidThermophysicalProperties</code>, then <code>porosityF</code>, <code>rhos</code>, <code>Ts</code>, <code>T</code>, <code>lambda</code>, <code>lambdaDot</code>. Fields the case does not write are skipped</td>
+<td><code>fields</code>, <code>slice</code>, <code>ranges</code>, <code>camera</code></td>
+</tr>
+<tr>
+<td><strong><code>solidRegime</code></strong></td>
+<td><code>solidRegime</code> with fixed categories: empty, trace, dispersed, connected (<code>SolidState::Regime</code>)</td>
+<td><code>slice</code>, <code>camera</code></td>
+</tr>
+<tr>
+<td><strong><code>porosityThreshold</code></strong></td>
+<td>The cells with <code>porosityF</code> below <code>below</code> (default 0.999), i.e. where solid is left</td>
+<td><code>below</code>, <code>ranges</code>, <code>camera</code></td>
+</tr>
+<tr>
+<td><strong><code>demSpheres</code></strong></td>
+<td>The YADE spheres (<code>spheres/<wbr>vtk-spheres_<wbr>&lt;iter&gt;.pvtu</code>, else <code>spheres/<wbr>spheres.pvd</code>) as glyphs scaled by <code>radii</code> (or <code>radius</code>), one view per colour field. Fields the spheres do not carry are skipped</td>
+<td><code>colorBy</code> (default <code>["radii", "lambda"]</code>), <code>ranges</code>, <code>camera</code></td>
+</tr>
+<tr>
+<td><strong><code>demSprings</code></strong></td>
+<td>The springs (<code>springs/<wbr>springs.pvd</code>) coloured by <code>springType</code>, over translucent spheres</td>
+<td><code>ranges</code>, <code>camera</code></td>
+</tr>
+<tr>
+<td><strong><code>overTime</code></strong></td>
+<td><code>postProcessing/<wbr>&lt;function&gt;/<wbr>*/<wbr>*.dat</code> against time, parsed with the regression runner's own <code>compareScalars.parse_<wbr>dat</code></td>
+<td><code>groups</code>, <code>skip</code> (default <code>["residuals"]</code>)</td>
+</tr>
+</tbody>
+</table>
 <p>Views take these options:</p>
 <ul>
-<li><code>slice</code>: <code>{"normal": [0, 1, 0], "origin": [x, y, z]}</code>; the origin defaults to the mesh centre. Without <code>slice</code> the whole mesh surface is shown (right for 2D cases).</li>
-<li><code>ranges</code>: <code>{"porosityF": [0, 1]}</code> fixes a colour range; otherwise it fits the data.</li>
-<li><code>camera</code>: <code>"+x"</code>, <code>"-y"</code>, … the side to look from (<code>"+z"</code> puts the camera on +z). The default looks along the slice normal (<code>+x</code>, <code>-y</code> or <code>+z</code>, so the remaining axes point right and up); without a slice it looks along the mesh's thinnest axis, so a 2D case is seen face on.</li>
-<li><code>groups</code>: <code>{"chart title": ["functionA", "functionB"]}</code> puts several function objects in one chart; without it each function gets its own chart. With <code>groups</code>, functions not listed are not shown, and a group none of whose functions the case writes is left out, so a family can share one list.</li>
+<li><strong><code>slice</code>:</strong> <code>{"normal": [0, 1, 0], "origin": [x, y, z]}</code>; the origin defaults to the mesh centre. Without <code>slice</code> the whole mesh surface is shown (right for 2D cases).</li>
+<li><strong><code>ranges</code>:</strong> <code>{"porosityF": [0, 1]}</code> fixes a colour range; otherwise it fits the data.</li>
+<li><strong><code>camera</code>:</strong> <code>"+x"</code>, <code>"-y"</code>, … the side to look from (<code>"+z"</code> puts the camera on +z). The default looks along the slice normal (<code>+x</code>, <code>-y</code> or <code>+z</code>, so the remaining axes point right and up); without a slice it looks along the mesh's thinnest axis, so a 2D case is seen face on.</li>
+<li><strong><code>groups</code>:</strong> <code>{"chart title": ["functionA", "functionB"]}</code> puts several function objects in one chart; without it each function gets its own chart. With <code>groups</code>, functions not listed are not shown, and a group none of whose functions the case writes is left out, so a family can share one list.</li>
 </ul>
+<details>
+<summary>How sphere frames share the time bar with the mesh</summary>
 <p>YADE names sphere frames by iteration. <code>pgfView</code> writes <code>spheres/<wbr>vtk-spheres_<wbr>.series</code> that times frame <code>&lt;iter&gt;</code> at <code>iter * deltaT</code> (from <code>system/<wbr>controlDict</code>), so spheres and mesh share the time bar.</p>
+</details>
 <h2 id="add-views-to-a-case">Add views to a case<a class="headerlink" href="#add-views-to-a-case" title="Permanent link">&para;</a></h2>
 <p>Create <code>system/<wbr>paraviewViews.py</code> with a <code>views</code> list; each entry is a view name or <code>(name, options)</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">views</span> <span class="o">=</span> <span class="p">[</span>
@@ -1869,7 +1923,16 @@ pgf<span class="w"> </span>view<span class="w"> </span>~/OpenFOAM/<span class="n
 </code></pre></div>
 <p>A case without the file gets <code>meshFields</code>, <code>solidRegime</code> and <code>overTime</code>. Do not list species or field names that come from the case: <code>meshFields</code> reads <code>solidComponents</code>, so renaming or removing a specie needs no edit to the view file.</p>
 <p>A family of cases shares one <code>paraviewViews.py</code>, linked into each case's <code>system/</code> like its other shared files (<a href="../tutorials/#case-families">tutorials → case families</a>).</p>
-<p>The tool is <code>applications/<wbr>utilities/<wbr>paraview/<wbr>pgfView</code>, and the library <code>pgfViews.py</code> next to it builds the views. To add a new kind of view, write a function <code>(case, opts) -&gt; [(title, view), ...]</code> in <code>pgfViews.py</code> and add it to <code>VIEWS</code>. <code>--compare</code> calls it once per case, so it works there too; pass <code>opts</code> on to <code>_<wbr>color</code> so the second case grows the first one's colour range.</p>
+<p>The tool is <code>applications/<wbr>utilities/<wbr>paraview/<wbr>pgfView</code>, and the library <code>pgfViews.py</code> next to it builds the views.</p>
+<details>
+<summary>For developers: add a new kind of view</summary>
+<ol>
+<li>Write a function <code>(case, opts) -&gt; [(title, view), ...]</code> in <code>pgfViews.py</code>.</li>
+<li>Add it to <code>VIEWS</code>.</li>
+<li>Pass <code>opts</code> on to <code>_<wbr>color</code>, so the second case grows the first one's colour range.</li>
+</ol>
+<p><code>--compare</code> calls the function once per case, so the new view works there too.</p>
+</details>
 <p><a href="../contents/">← Back to the table of contents</a></p>
 
 

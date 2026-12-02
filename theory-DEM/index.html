@@ -1875,7 +1875,11 @@
 <p>Body positions only decide which cell each body belongs to: the body anchors <code>U_<wbr>s</code> there and gets that cell's λ̇ or <code>r</code>. Positions enter no PGF equation.</p>
 <h3 id="pgf--dem-the-body-length-scale-λ">PGF → DEM: the body length scale λ<a class="headerlink" href="#pgf--dem-the-body-length-scale-λ" title="Permanent link">&para;</a></h3>
 <p>The solid changes as it reacts: it shrinks as it burns out, or swells as it heats. That chemistry lives on the mesh, so only PGF knows it. The bodies learn it through one number each, a <em>length scale</em> λ (<code>State::lambda_</code> in YADE, starting at 1).</p>
-<p>PGF tells each body how its λ changes, in one of two ways. In the rate modes (<code>constant</code>, <code>exactDifferential</code>) it sends a rate λ̇, which YADE integrates every DEM step. Under <code>apparentVolume</code> it sends a factor <code>r</code>, which YADE applies to λ once per exchange.</p>
+<p>PGF tells each body how its λ changes, in one of two ways:</p>
+<ul>
+<li>In the rate modes (<code>constant</code>, <code>exactDifferential</code>) it sends a rate λ̇, which YADE integrates every DEM step.</li>
+<li>Under <code>apparentVolume</code> it sends a factor <code>r</code>, which YADE applies to λ once per exchange.</li>
+</ul>
 <p>What a body does with λ is up to the DEM script; YADE only stores and updates it. In the regression fixtures the spring model stretches its rest length by it (<a href="../dem-exchange/#the-fixtures-spring-model">DEM exchange</a>), and in <code>shrinkingBedDEM</code> it scales each sphere's radius. The resulting shape change drives the bodies' motion, which comes back to PGF as <code>UsDEM</code> for the advection step of the solid transport equation.</p>
 <h3 id="consistency">Consistency<a class="headerlink" href="#consistency" title="Permanent link">&para;</a></h3>
 <p><strong>One-way, in cycles.</strong> Each side takes the other's latest data as it is, updates its own state and sends its new fields back. PGF does not correct the body velocities, and YADE does not correct λ̇ or <code>r</code>.</p>
@@ -1926,6 +1930,7 @@ r = \sqrt[3]{1 + \Delta V_{\mathrm{chem}}/V_{\mathrm{old}}}, \qquad \lambda \lef
 <li><strong>One value per cell.</strong> Every body in a cell gets the cell's <code>λ̇</code> or <code>r</code>, whatever its own composition.</li>
 <li><strong>Units of λ.</strong> <code>lambda</code> and <code>lambdaDEM</code> are declared in m, and <code>lambdaDot</code> in m/s. Under <code>apparentVolume</code>, <code>lambdaDot</code> holds <code>r</code> and has no unit. In the fixtures' spring model λ starts at 1 and multiplies a rest length, so it acts as a stretch ratio.</li>
 </ul>
+<p>How the data passes between the two codes in each time step: <a href="../dem-exchange/">DEM exchange</a>. The <code>lambdaDict</code> keys: <a href="../case-dem/#constantlambdadict">DEM case files → <code>constant/<wbr>lambdaDict</code></a>.</p>
 <p><a href="../contents/">← Back to the table of contents</a></p>
 
 

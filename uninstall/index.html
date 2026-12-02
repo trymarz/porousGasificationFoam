@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#clean-rebuild-and-uninstall" class="md-skip">
+        <a href="#rebuild-or-uninstall" class="md-skip">
           Skip to content
         </a>
       
@@ -1745,7 +1745,7 @@
   
 
 
-<h1 id="clean-rebuild-and-uninstall">Clean rebuild and uninstall<a class="headerlink" href="#clean-rebuild-and-uninstall" title="Permanent link">&para;</a></h1>
+<h1 id="rebuild-or-uninstall">Rebuild or uninstall<a class="headerlink" href="#rebuild-or-uninstall" title="Permanent link">&para;</a></h1>
 <p>This page undoes what <a href="../install/">Installing</a> and <code>pgf</code> set up: first a clean rebuild that keeps PGF, then removing PGF, YADE and OpenFOAM.</p>
 <h2 id="clean-rebuild">Clean rebuild<a class="headerlink" href="#clean-rebuild" title="Permanent link">&para;</a></h2>
 <p>PGF's <em>in-tree build cache</em> (<code>lnInclude/</code> and <code>Make/<wbr>&lt;WM_<wbr>OPTIONS&gt;/</code> in each library and the solver) remembers the OpenFOAM tree it was built with. So after you switch to another OpenFOAM, or install it elsewhere, the next build can stop with <code>No rule to make target …/<wbr>lnInclude/<wbr>…</code> (<a href="https://github.com/trymarz/porousGasificationFoam/issues/360">#360</a>).</p>

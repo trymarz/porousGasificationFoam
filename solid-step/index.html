@@ -2285,7 +2285,7 @@
 <ul>
 <li>Reads: <code>Us</code>, <code>Ym</code>, <code>rho</code>, <code>Ts</code>, the chemistry's <code>RRs</code> and <code>RRpor</code>, the SolidState thresholds.</li>
 <li>Writes: nothing itself; <code>limit()</code> returns the flux, which volPyrolysis stores in <code>phiSolid</code>. Before that, when limiting is on, volPyrolysis refreshes the <code>Ym</code> patches, since the bed motion and <code>updateSolidState()</code> of the last step changed what they depend on.</li>
-<li>Checks, right after: <strong><code>SolidDiagnostics::checkSolidCrossing()</code></strong> (diagnostics) on the limited flux, before any solid field moves. It applies <code>solidBoundaryPolicy</code> (by default <code>error</code>: the run stops) to solid entering an inheriting patch, solid entering declaring faces whose <code>Yi</code> sum to zero, and solid crossing a wall-type patch (<a href="../case-fields/#solid-boundary-conditions">case reference → solid boundary conditions</a>).</li>
+<li>Checks, right after: <strong><code>SolidDiagnostics::checkSolidCrossing()</code></strong> (diagnostics) on the limited flux, before any solid field moves. It applies <code>solidBoundaryPolicy</code> (by default <code>error</code>: the run stops) to solid entering an inheriting patch, solid entering declaring faces whose <code>Yi</code> sum to zero, and solid crossing a wall-type patch (<a href="../case-fields/#solid-boundary-conditions">case fields → solid boundary conditions</a>).</li>
 </ul>
 <h3 id="species-then-energy">Species, then energy<a class="headerlink" href="#species-then-energy" title="Permanent link">&para;</a></h3>
 <h4 id="6-solidspeciestransportsolve">6. <code>SolidSpeciesTransport::solve()</code><a class="headerlink" href="#6-solidspeciestransportsolve" title="Permanent link">&para;</a></h4>
@@ -2301,11 +2301,16 @@
 <li>Reads: <code>Ym</code>, <code>rho</code>, <code>K</code>, the <code>phiYm</code> from stage 6, the radiation, reaction and exchange sources, the gas <code>T</code>, the SolidState masks and gate; <code>Us</code> and <code>porosity</code> only for the abort report.</li>
 <li>Writes: <code>Ts</code> (the unknown), the solid thermo through <code>solidThermo.correct()</code> (which sets the <code>rho</code> read by stages 7a and 9), and its own <code>radiationSh</code>. Under <code>frozenTemperature</code> it sets only <code>radiationSh</code>, and stage 7b does nothing.</li>
 <li>Checks: <strong><code>abortOnInvalidTs</code></strong> after the enthalpy balance, on cells holding more than trace mass.</li>
-<li>Discretisation (<a href="../theory/#solid-energy">theory</a>):</li>
+</ul>
+<details>
+<summary>How stage 7 discretises storage, advection and conduction</summary>
+<p>Discretisation (<a href="../theory/#solid-energy">theory</a>):</p>
+<ul>
 <li>Storage: with Euler the two storage terms are <code>(ρc_<wbr>p* T_<wbr>s − H⁰)/<wbr>Δt</code>, i.e. <code>∂H/<wbr>∂t − Σₖ R_<wbr>k c_<wbr>p,k T_<wbr>s</code>. The first follows the case's <code>ddtSchemes</code>; the second is zero unless transport changed the mass.</li>
 <li>Advection: explicit, upwind on each specie's own mass flux <code>phiYm</code> (<code>advectiveEnthalpyFlux</code>).</li>
 <li>Conduction: implicit, cut at the bed border (<code>conductionWithinSolid</code>): coefficients are zeroed on every internal, processor and cyclic face where the interpolated <code>solidPresent</code> lies strictly between 0 and 1. No non-orthogonal correction.</li>
 </ul>
+</details>
 <h4 id="7a-classifypoststep">7a. <code>classifyPostStep()</code><a class="headerlink" href="#7a-classifypoststep" title="Permanent link">&para;</a></h4>
 <p>Kind: state update (<code>SolidState::classify()</code>).</p>
 <ul>
@@ -2401,11 +2406,16 @@
 </tr>
 </tbody>
 </table>
-<p>Four exceptions to these rules are recorded in <a href="https://github.com/trymarz/porousGasificationFoam/pull/249">#249</a>:
-- volPyrolysis refreshes the <code>Ym</code> patches before the limiter (stage 5), because the bed motion writes <code>Ym</code> after the species stage.
-- <code>BedCollapse</code> also writes <code>porosityF0</code>, <code>rho</code> and the <code>solidPresent</code> patches.
-- <code>PorosityRecovery</code> is both a state update (stages 9 and 12) and a constraint (stage 10).
-- <code>SolidEnergy</code> keeps a writable solid thermo for <code>correct()</code>.</p>
+<p>Four exceptions to these rules are recorded in <a href="https://github.com/trymarz/porousGasificationFoam/pull/249">#249</a>.</p>
+<details>
+<summary>The four exceptions</summary>
+<ul>
+<li>volPyrolysis refreshes the <code>Ym</code> patches before the limiter (stage 5), because the bed motion writes <code>Ym</code> after the species stage.</li>
+<li><code>BedCollapse</code> also writes <code>porosityF0</code>, <code>rho</code> and the <code>solidPresent</code> patches.</li>
+<li><code>PorosityRecovery</code> is both a state update (stages 9 and 12) and a constraint (stage 10).</li>
+<li><code>SolidEnergy</code> keeps a writable solid thermo for <code>correct()</code>.</li>
+</ul>
+</details>
 <p><a href="../contents/">← Back to the table of contents</a></p>
 
 

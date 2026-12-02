@@ -1811,7 +1811,10 @@
 <p><strong>Run time.</strong> The gasifier, macroTGA and microTGA cases run on 4 MPI ranks. They simulate 400 s (macroTGA at 879 K) to 4000 s (gasifier, microTGA) of physical time.</p>
 <p><strong>Two radiation models.</strong> <code>microTGA</code> runs twice, once with each radiation model (MeanTemp and P1), so you can compare them.</p>
 <p><strong>Comparing with experiments.</strong> The macroTGA cases reproduce a validation from the <a href="https://doi.org/10.1016/j.cpc.2022.108407">PGF paper</a>: dry maple spheres heated in a furnace, measured by Park, Atreya and Baum (Combustion and Flame 157, 2010).</p>
+<details>
+<summary>Where the measured data are, and how to compare with them</summary>
 <p><code>tutorials/<wbr>cases/<wbr>macroTGA_<wbr>experimentalData/</code> holds their measured surface and centre temperatures and the mass loss, with error bars. The cases write probes at the sphere's centre and near its surface, so you can plot your results against these files; PGF does not plot them for you. The <code>_<wbr>fine</code> cases run the same setup on a finer mesh.</p>
+</details>
 <hr />
 <h3 id="dem-cases">DEM cases<a class="headerlink" href="#dem-cases" title="Permanent link">&para;</a></h3>
 <p>These cases couple PGF to YADE, which moves the solid as particles. They need a <code>--yade</code> build (<a href="../install-dem/">installing the DEM coupling</a>). To set up your own DEM case, start from <code>MicroTGA-DEM_<wbr>lambdaDotApparentVolume/</code>.</p>

@@ -1833,9 +1833,9 @@
 <li><strong><a href="#runs">Runs</a>:</strong> cases and tests, run with a known build (<code>copy</code>, <code>run</code>, <code>dem</code>, <code>shell</code>, <code>view</code>, <code>test</code>).</li>
 <li><strong>Other:</strong> what pgf uses now (<code>status</code>), an image of a commit (<a href="../containers/"><code>pack</code></a>), the root scripts (<code>tools</code>) and help (<code>help</code>).</li>
 </ul>
-<p><code>pgf</code> works on <em>the checkout it runs from</em>: the one <code>pgf setup</code> put on your <code>PATH</code>, or another worktree when you call its <code>./<wbr>pgf</code>. The directory you run it from does not change which checkout or build pgf uses; it only matters for a path you give, such as a case, which is read relative to it.</p>
-<p><code>pgf status</code> shows what pgf uses now: the checkout, the settings files, the build and your case copies.</p>
-<p><code>pgf help</code> is the reference: it lists the commands and the help topics. <code>pgf help &lt;command&gt;</code> (or <code>pgf &lt;command&gt; --help</code>) explains one command, and <code>pgf help &lt;topic&gt;</code> explains one topic (<code>build-selection</code>, <code>run-record</code>, <code>environment</code>).</p>
+<p><strong>Which checkout.</strong> <code>pgf</code> works on <em>the checkout it runs from</em>: the one <code>pgf setup</code> put on your <code>PATH</code>, or another worktree when you call its <code>./<wbr>pgf</code>. The directory you run it from does not change which checkout or build pgf uses; it only matters for a path you give, such as a case, which is read relative to it.</p>
+<p><strong>Status.</strong> <code>pgf status</code> shows what pgf uses now: the checkout, the settings files, the build and your case copies.</p>
+<p><strong>Help.</strong> <code>pgf help</code> is the reference: it lists the commands and the help topics. <code>pgf help &lt;command&gt;</code> (or <code>pgf &lt;command&gt; --help</code>) explains one command, and <code>pgf help &lt;topic&gt;</code> explains one topic (<code>build-selection</code>, <code>run-record</code>, <code>environment</code>).</p>
 <p><code>pgf help --all</code> shows every page at once, through <code>less</code> on a terminal so you can search it; piped, it prints plain text. The same pages are on one page as the <a href="../pgf-reference/">pgf reference</a>. <code>pgf tools</code> describes the scripts at the top of the checkout.</p>
 <p>To set pgf up and run a first case, follow the <a href="../#quick-start">quick start</a>.</p>
 <h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>
@@ -1874,7 +1874,7 @@ pgf<span class="w"> </span>build<span class="w"> </span>--yade<span class="w">  
 pgf<span class="w"> </span>builds<span class="w">                 </span><span class="c1"># every build, the checkout that made it, the existing checkouts whose last build it is</span>
 pgf<span class="w"> </span>gc<span class="w">                     </span><span class="c1"># remove old builds no checkout uses</span>
 </code></pre></div>
-<p>By default every command uses the build of the checkout pgf runs from. To use another, say an older commit's or another worktree's, select it: <code>--use SEL</code> for one command, or <code>eval "$(pgf use SEL)"</code> for the terminal. <code>pgf run</code> refuses a selected build that is not of that checkout's current sources, unless you add <code>--allow-stale</code>. Details: <a href="../pgf-reference/#pgf-help-build-selection"><code>pgf help build-selection</code></a>.</p>
+<p><strong>Using another build.</strong> By default every command uses the build of the checkout pgf runs from. To use another, say an older commit's or another worktree's, select it: <code>--use SEL</code> for one command, or <code>eval "$(pgf use SEL)"</code> for the terminal. <code>pgf run</code> refuses a selected build that is not of that checkout's current sources, unless you add <code>--allow-stale</code>. Details: <a href="../pgf-reference/#pgf-help-build-selection"><code>pgf help build-selection</code></a>.</p>
 <h2 id="runs">Runs<a class="headerlink" href="#runs" title="Permanent link">&para;</a></h2>
 <p>A <em>run</em> is a case run with a build, in a clean environment. It leaves things in three places (each setting and its default: <a href="../pgf-reference/#pgf-help-config"><code>pgf help config</code></a>):</p>
 <ul>
@@ -1895,11 +1895,12 @@ pgf<span class="w"> </span><span class="nb">test</span><span class="w"> </span>&
 <li><strong><code>run</code></strong> runs the script in the case directory and writes <code>&lt;case&gt;/<wbr>.pgf-run.json</code>: the command, its exit status and the build it used. Details: <a href="../pgf-reference/#pgf-help-run-record"><code>pgf help run-record</code></a>.</li>
 <li><strong><code>dem run</code></strong> starts a coupled DEM run from the case directory: Yade and the solver in one <code>mpirun</code>. The DEM tutorials' <code>Allrun</code> scripts call it, so run them with <code>pgf run</code>. A stall watchdog stops a run that stays silent too long. Details: <a href="../pgf-reference/#pgf-help-dem"><code>pgf help dem</code></a>; the coupled run itself: <a href="../dem-exchange/#start-and-stop">DEM exchange → Start and stop</a>.</li>
 <li><strong><code>shell</code></strong> gives you OpenFOAM and the build on <code>PATH</code>, and little else from your own environment. <code>pgf shell -- &lt;command&gt;</code> runs one command there. Details: <a href="../pgf-reference/#pgf-help-environment"><code>pgf help environment</code></a>.</li>
-<li><strong><code>view</code></strong> opens the case in ParaView (<a href="../paraview/">viewing a case</a>). <strong><code>test</code></strong> runs a regression tier (<a href="../regression-testing/">regression testing</a>).</li>
+<li><strong><code>view</code></strong> opens the case in ParaView (<a href="../paraview/">View results in ParaView</a>).</li>
+<li><strong><code>test</code></strong> runs a regression tier (<a href="../regression-testing/">regression testing</a>).</li>
 </ul>
 <h2 id="output">Output<a class="headerlink" href="#output" title="Permanent link">&para;</a></h2>
-<p>Status lines read <code>OK</code>, <code>WARN</code>, <code>FAIL</code>, <code>SKIP</code>, <code>INFO</code> (<code>PASS</code>/<code>FAIL</code> for tests). <code>setup</code>, <code>build</code>, <code>copy</code>, <code>run</code>, <code>test</code> and <code>pack</code> end with a <code>next:</code> block that suggests the command to run next.</p>
-<p>Colour is on when both stdout and stderr are a terminal: <code>--color=auto|always|never</code> (or <code>PGF_<wbr>COLOR</code>) and <code>NO_<wbr>COLOR</code> control it, and log files never get colour codes.</p>
+<p><strong>Status lines.</strong> They read <code>OK</code>, <code>WARN</code>, <code>FAIL</code>, <code>SKIP</code>, <code>INFO</code> (<code>PASS</code>/<code>FAIL</code> for tests). <code>setup</code>, <code>build</code>, <code>copy</code>, <code>run</code>, <code>test</code> and <code>pack</code> end with a <code>next:</code> block that suggests the command to run next.</p>
+<p><strong>Colour.</strong> It is on when both stdout and stderr are a terminal: <code>--color=auto|always|never</code> (or <code>PGF_<wbr>COLOR</code>) and <code>NO_<wbr>COLOR</code> control it, and log files never get colour codes.</p>
 <p><a href="../contents/">← Back to the table of contents</a></p>
 
 

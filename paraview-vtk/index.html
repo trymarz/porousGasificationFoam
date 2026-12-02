@@ -1613,7 +1613,7 @@
 
 
 <h1 id="paraview-and-yades-vtk">ParaView and YADE's VTK<a class="headerlink" href="#paraview-and-yades-vtk" title="Permanent link">&para;</a></h1>
-<p>This page shows how to have both ParaView, for viewing results, and the VTK packages that building YADE needs (<a href="../install-dem/">Installing the DEM coupling</a>).</p>
+<p>This page shows how to have both ParaView, for viewing results, and the VTK packages that building YADE needs (<a href="../install-dem/">Install the DEM coupling</a>).</p>
 <p>YADE needs VTK: DEM cases such as <code>MicroTGA-DEM_<wbr>lambdaDot_<wbr>common</code> write their sphere output with <code>VTKRecorder</code> (C++, in <code>libpost_<wbr>vtk.so</code>). <a href="../paraview/"><code>pgf view</code></a> needs ParaView with Python, <code>python3-paraview</code>.</p>
 <p>On <strong>Ubuntu 26.04</strong>, install both; there is nothing more to do.</p>
 <p>On <strong>Debian 13</strong>, the two clash. Building YADE needs <code>libvtk9-dev</code>, which depends on <code>python3-vtk9</code>; <code>python3-vtk9</code> and <code>python3-paraview</code> both ship the Python package <code>vtkmodules</code>, so apt installs only one of them. Running YADE needs only the runtime library <code>libvtk9.3</code>, which does not clash. So keep ParaView day to day, and swap in the VTK headers only while you build YADE:</p>
@@ -1632,7 +1632,7 @@ sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> <
 </ul>
 <p>On Ubuntu 26.04, read <code>9.5</code> for <code>9.3</code>. Neither YADE's Python modules nor PGF's DEM scripts import the <code>vtk</code> Python module: <code>yade.export.VTKExporter</code> and the cases' <code>MPI_<wbr>lambda.py</code> write VTK files as text. <code>pgf build --yade</code> does not need VTK either.</p>
 </details>
-<p><a href="../install-dem/">← Back to Installing the DEM coupling</a> · <a href="../contents/">table of contents</a></p>
+<p><a href="../install-dem/">← Back to Install the DEM coupling</a> · <a href="../contents/">table of contents</a></p>
 
 
 

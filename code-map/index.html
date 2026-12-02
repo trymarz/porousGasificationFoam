@@ -1793,6 +1793,7 @@
 </tr>
 </tbody>
 </table>
+<p>How to read the table:</p>
 <ul>
 <li><strong>Paths.</strong> Inputs are in <code>constant/</code> unless they start with <code>0/</code> or <code>system/</code>; their keys are in the <a href="../case-reference/">case reference</a>. The <code>*Eqn.H</code> files are in <code>porousGasificationFoam/</code>, the model folders under <code>porousGasificationMedia/</code>.</li>
 <li><strong>Solid-step folders.</strong> The table's folders from <code>solidSpeciesTransport/</code> to <code>demCoupling/</code> are under <code>porousGasificationMedia/<wbr>pyrolysisModels/<wbr>pyrolysisModel/<wbr>volPyrolysis/</code>, where <code>volPyrolysis.C</code> runs the solid step.</li>
@@ -1824,6 +1825,7 @@
         pressure correctors
     turbulence
 </code></pre></div>
+<p>What each step calls:</p>
 <ol>
 <li><strong>Time step.</strong> The gas Courant and solid diffusion limits set Δt (<code>setMultiRegionDeltaT.H</code>); with local time stepping (LTS) <code>setRDeltaT.H</code> sets a local Δt instead. With <code>adjustTimeStep</code> and <code>solidChemistryTimeStepControl</code> both on, <code>updateChemistryTimeStep.H</code> also caps Δt by the last solid chemistry solve: by its smallest chemical time scale, or by less where a specie's mass fraction went below 0 or above 1.</li>
 <li><strong>DEM exchange.</strong> <code>lambdaDotModel::updateLambdaDot()</code> (<code>DEM/<wbr>lambdaDotModel.C</code>) gates the values to send, <code>pgfDemCoupler::exchange()</code> swaps them for the DEM body data, and <code>updateParticleFields()</code> rebuilds <code>Us</code> and <code>lambda</code> from it. PGF sends the rate <code>λ̇</code>, or the factor <code>r</code> under <code>apparentVolume</code>. Step by step: <a href="../dem-exchange/">DEM exchange</a>.</li>

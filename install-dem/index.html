@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#installing-the-dem-coupling" class="md-skip">
+        <a href="#install-the-dem-coupling" class="md-skip">
           Skip to content
         </a>
       
@@ -1789,7 +1789,7 @@
   
 
 
-<h1 id="installing-the-dem-coupling">Installing the DEM coupling<a class="headerlink" href="#installing-the-dem-coupling" title="Permanent link">&para;</a></h1>
+<h1 id="install-the-dem-coupling">Install the DEM coupling<a class="headerlink" href="#install-the-dem-coupling" title="Permanent link">&para;</a></h1>
 <p>This page adds the optional DEM coupling to a working PGF: it builds YADE from PGF's fork and the <code>--yade</code> solver, then runs a first coupled case. Do steps 1 and 2 of <a href="../install/">Installing</a> first.</p>
 <p>DEM cases need YADE built from <a href="https://github.com/trymarz/yade-pgf">trymarz/yade-pgf</a>, at the commit PGF pins. Upstream YADE does not work: the per-particle <code>lambda</code> state and the <code>PgfCoupling</code> engine exist only in this fork (branch <code>pgf-main</code>, YADE 2026.1.0). How the pin works: <a href="../build/#yade-dem-coupling">the build system → YADE DEM coupling</a>.</p>
 <p>The setup has five parts, and a last note for when PGF moves the pin. Building YADE takes 30–60 minutes; the rest takes a few minutes.</p>
