@@ -9,7 +9,7 @@
 - **ParaView with Python.** Install it with `sudo apt install paraview python3-paraview` on Debian or Ubuntu. Debian 13 gives ParaView 5.13, which this page was written against; Ubuntu 26.04 gives 6.0, which works too. `pgf view` uses `paraview.simple` only.
 
   `paraview` alone has no Python: without `python3-paraview` there is no `pvpython`, and `pgfView` fails with `ModuleNotFoundError: paraview`. `pgf doctor` checks this under "ParaView".
-- **YADE's VTK on Debian.** On Debian 13, `python3-paraview` conflicts with `python3-vtk9`, which `libvtk9-dev` depends on. So installing it removes the VTK headers that building YADE needs; running YADE does not need them. Ubuntu 26.04 has no such conflict. How to have both: [Installing → ParaView and YADE's VTK](install.md#paraview-and-yades-vtk).
+- **YADE's VTK on Debian.** On Debian 13, `python3-paraview` conflicts with `python3-vtk9`, which `libvtk9-dev` depends on. So installing it removes the VTK headers that building YADE needs; running YADE does not need them. Ubuntu 26.04 has no such conflict. How to have both: [ParaView and YADE's VTK](paraview-vtk.md).
 - **Which ParaView.** `pgfView` runs the `paraview`, `pvbatch` and `xvfb-run` it finds on your `PATH` (not pgf's clean environment). To use another ParaView, such as a Kitware binary, put its `bin/` first on `PATH`.
 - **PNGs without a screen (`--png`).** Debian's ParaView renders through X only (no EGL or OSMesa), so without a display `pgfView` runs `pvbatch` under `xvfb-run` (`apt install xvfb`). Pass `--xvfb` to force that when `DISPLAY` is set but unusable (for example in a sandbox or over SSH).
 

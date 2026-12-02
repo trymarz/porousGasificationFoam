@@ -10,11 +10,18 @@ Where a doc page and the source code file disagree, the source code wins.
 
 How do I get PGF onto a machine?
 
-- [Installing](install.md): OpenFOAM, PGF and the optional YADE on a clean machine
+- [Installing](install.md): OpenFOAM and PGF on a clean machine
   - [1. OpenFOAM v2606](install.md#1-openfoam-v2606)
   - [2. PGF](install.md#2-pgf)
   - [3. DEM coupling (optional)](install.md#3-dem-coupling-optional)
-  - [ParaView and YADE's VTK](install.md#paraview-and-yades-vtk)
+- [Installing the DEM coupling](install-dem.md): YADE and the `--yade` solver, for DEM cases
+  - [System packages](install-dem.md#system-packages)
+  - [The pinned sources](install-dem.md#the-pinned-sources)
+  - [Build YADE](install-dem.md#build-yade)
+  - [Build PGF for DEM](install-dem.md#build-pgf-for-dem)
+  - [A first DEM run](install-dem.md#a-first-dem-run)
+  - [When the pin moves](install-dem.md#when-the-pin-moves)
+- [ParaView and YADE's VTK](paraview-vtk.md): have both on Debian 13
 - [Apptainer images](containers.md): run PGF on a server from one image file
   - [What you need](containers.md#what-you-need)
   - [Building an image](containers.md#building-an-image)
@@ -35,19 +42,23 @@ How do I set up and run a case?
   - [Your first case](case-guide.md#your-first-case)
   - [Setting up a DEM case](case-guide.md#setting-up-a-dem-case)
   - [Tips for preparing new simulations](case-guide.md#tips-for-preparing-new-simulations)
-- [Case reference](case-reference.md): every field and input file of a case
-  - [Required initial fields](case-reference.md#required-initial-fields)
-  - [Solid boundary conditions](case-reference.md#solid-boundary-conditions)
-  - [`constant/solidThermophysicalProperties`](case-reference.md#constantsolidthermophysicalproperties)
-  - [`constant/chemistryProperties`](case-reference.md#constantchemistryproperties)
-  - [`constant/pyrolysisProperties`](case-reference.md#constantpyrolysisproperties)
-  - [`constant/heatTransferProperties`](case-reference.md#constantheattransferproperties)
-  - [`constant/specieTransferProperties`](case-reference.md#constantspecietransferproperties)
-  - [`constant/porosityProperties` (optional)](case-reference.md#constantporosityproperties-optional)
-  - [`constant/radiationProperties`](case-reference.md#constantradiationproperties)
-  - [`system/` files: key settings](case-reference.md#system-files-key-settings)
-  - [`constant/yadeProperties`](case-reference.md#constantyadeproperties)
-  - [`constant/lambdaDict`](case-reference.md#constantlambdadict)
+- [Case reference](case-reference.md): a map of every field and input file of a case
+- [Case fields and boundaries](case-fields.md): the fields in `0/` and the solid's boundary conditions
+  - [Required initial fields](case-fields.md#required-initial-fields)
+  - [Solid boundary conditions](case-fields.md#solid-boundary-conditions)
+- [Solid and chemistry files](case-solid.md): solid components, reactions and the solid model
+  - [`constant/solidThermophysicalProperties`](case-solid.md#constantsolidthermophysicalproperties)
+  - [`constant/chemistryProperties`](case-solid.md#constantchemistryproperties)
+  - [`constant/pyrolysisProperties`](case-solid.md#constantpyrolysisproperties)
+- [Heat, flow and radiation files](case-transport.md): heat and species transfer, flow resistance, radiation, `system/`
+  - [`constant/heatTransferProperties`](case-transport.md#constantheattransferproperties)
+  - [`constant/specieTransferProperties`](case-transport.md#constantspecietransferproperties)
+  - [`constant/porosityProperties` (optional)](case-transport.md#constantporosityproperties-optional)
+  - [`constant/radiationProperties`](case-transport.md#constantradiationproperties)
+  - [`system/` files: key settings](case-transport.md#system-files-key-settings)
+- [DEM case files](case-dem.md): `yadeProperties` and `lambdaDict`
+  - [`constant/yadeProperties`](case-dem.md#constantyadeproperties)
+  - [`constant/lambdaDict`](case-dem.md#constantlambdadict)
 - [Viewing a case in ParaView](paraview.md): look at results and compare cases
   - [Requirements](paraview.md#requirements)
   - [Use it](paraview.md#use-it)

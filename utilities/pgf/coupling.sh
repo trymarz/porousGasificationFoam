@@ -97,11 +97,11 @@ pgf_yade_bridge_check() {
   if [ -z "$pin" ]; then
     echo "WARN pgf does not know the PgfDemBridge pin here, so it cannot check yade $b's bridge"
   elif [ -z "$have" ]; then
-    echo "WARN yade $b does not name its PgfDemBridge (yade -v: no bridge-…); it predates PGFDEMBRIDGE_DIR (#354); fix: rebuild yade with -DPGFDEMBRIDGE_DIR=$PGF_ROOT/submodules/PgfDemBridge (doc/install.md, 3. DEM coupling)"
+    echo "WARN yade $b does not name its PgfDemBridge (yade -v: no bridge-…); it predates PGFDEMBRIDGE_DIR (#354); fix: rebuild yade with -DPGFDEMBRIDGE_DIR=$PGF_ROOT/submodules/PgfDemBridge (doc/install-dem.md)"
   elif [[ "$pin" == "$have"* ]]; then
     echo "OK   yade $b was built against PGF's PgfDemBridge ${pin:0:10}"
   else
-    echo "FAIL yade $b was built against PgfDemBridge $have, PGF pins ${pin:0:10}; fix: git submodule update submodules/PgfDemBridge, then rebuild yade with -DPGFDEMBRIDGE_DIR=$PGF_ROOT/submodules/PgfDemBridge (doc/install.md, 3. DEM coupling)"
+    echo "FAIL yade $b was built against PgfDemBridge $have, PGF pins ${pin:0:10}; fix: git submodule update submodules/PgfDemBridge, then rebuild yade with -DPGFDEMBRIDGE_DIR=$PGF_ROOT/submodules/PgfDemBridge (doc/install-dem.md)"
   fi
 }
 
@@ -149,7 +149,7 @@ pgf_yade_check() {
   commit="$(pgf_yade_commit "$bin")"
   pin="$(pgf_coupling_pin)"
   b="${bin/#"$HOME"/\~}" t="${trunk/#"$HOME"/\~}"
-  fix="build yade at yade-pgf ${pin:0:10} (doc/install.md, 3. DEM coupling), then pgf config set YADE_BIN=<that yade>"
+  fix="build yade at yade-pgf ${pin:0:10} (doc/install-dem.md), then pgf config set YADE_BIN=<that yade>"
   if [ -z "$pin" ] && [ -z "$commit" ]; then
     echo "WARN yade $b does not say which yade-pgf commit built it (yade -v), and pgf does not know the pin here"
     return 0

@@ -46,13 +46,13 @@ rm -rf <checkout>           # the git clone, with its submodules
 
 ## Removing YADE (DEM coupling)
 
-The YADE built for [DEM coupling](install.md#3-dem-coupling-optional) lives in its install prefix and its build tree:
+The YADE built for [DEM coupling](install-dem.md) lives in its install prefix and its build tree:
 
 ```bash
 rm -rf ~/.local/opt/yade-pgf ~/.cache/yade-pgf-build
 ```
 
-The system packages it needed stay; remove them with `apt` if nothing else uses them. If you swapped VTK packages for the build ([ParaView and YADE's VTK](install.md#paraview-and-yades-vtk)), `sudo apt-mark auto libvtk9.3` lets `apt autoremove` take the runtime library again.
+The system packages it needed stay; remove them with `apt` if nothing else uses them. If you swapped VTK packages for the build ([ParaView and YADE's VTK](paraview-vtk.md)), `sudo apt-mark auto libvtk9.3` lets `apt autoremove` take the runtime library again.
 
 ## Removing OpenFOAM
 

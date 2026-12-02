@@ -57,7 +57,7 @@ So `pgf build`, `pgf build --yade`, `pgf build` works with no clean in between. 
 
 `--yade` turns on the `DEM` library target and compiles the pyrolysis library and the solver with `WITH_YADE=1`, which switches on the `#ifdef WITH_YADE` coupling code. Without it the solver has no DEM support and Yade hangs waiting for MPI communication.
 
-Building needs no YADE: `pgf build --yade` compiles nothing from it. The OpenFOAM half of the coupling, `pgfDemCoupler`, is PGF code that needs only OpenFOAM, MPI and the `PgfDemBridge` submodule. Running a DEM case needs a YADE built with MPI from yade-pgf at the pin; [install.md](install.md#3-dem-coupling-optional) builds it and checks the coupling.
+Building needs no YADE: `pgf build --yade` compiles nothing from it. The OpenFOAM half of the coupling, `pgfDemCoupler`, is PGF code that needs only OpenFOAM, MPI and the `PgfDemBridge` submodule. Running a DEM case needs a YADE built with MPI from yade-pgf at the pin; [Installing the DEM coupling](install-dem.md) builds it and checks the coupling.
 
 ### The protocol
 
@@ -75,7 +75,7 @@ git submodule status submodules/yade-pgf # a leading '+' means the checkout diff
 
 When the pin moves, rebuild YADE. PGF's `--yade` build does not depend on the pin, so its key ignores it.
 
-`submodules/PgfDemBridge` holds the core of coupling v2 ([#328](https://github.com/trymarz/porousGasificationFoam/issues/328), [PgfDemBridge](https://github.com/trymarz/PgfDemBridge), GPL-3.0-or-later). `pgf build --yade` compiles it into `liblambdaDotModel` (`porousGasificationMedia/DEM/pgfDemCoupler/PgfDemBridge.C`), so the submodule must be checked out (`git submodule update --init submodules/PgfDemBridge`). YADE builds the same checkout (`-DPGFDEMBRIDGE_DIR`, [install.md](install.md#3-dem-coupling-optional)), so this is the only bridge pin; `pgf doctor --yade` checks the bridge commit `yade -v` names against it.
+`submodules/PgfDemBridge` holds the core of coupling v2 ([#328](https://github.com/trymarz/porousGasificationFoam/issues/328), [PgfDemBridge](https://github.com/trymarz/PgfDemBridge), GPL-3.0-or-later). `pgf build --yade` compiles it into `liblambdaDotModel` (`porousGasificationMedia/DEM/pgfDemCoupler/PgfDemBridge.C`), so the submodule must be checked out (`git submodule update --init submodules/PgfDemBridge`). YADE builds the same checkout (`-DPGFDEMBRIDGE_DIR`, [Installing the DEM coupling](install-dem.md)), so this is the only bridge pin; `pgf doctor --yade` checks the bridge commit `yade -v` names against it.
 
 ### The pin checks
 

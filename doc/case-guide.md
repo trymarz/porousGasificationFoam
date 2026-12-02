@@ -19,9 +19,9 @@ Then make the case your own. These are the files you will edit, in the order you
 | What | File | Details |
 |---|---|---|
 | Mesh | `system/blockMeshDict` | |
-| Initial fields | `0.orig/` | [required fields](case-reference.md#required-initial-fields); a partial bed: [porosity](#biomass-distribution-initial-porosityf) |
+| Initial fields | `0.orig/` | [required fields](case-fields.md#required-initial-fields); a partial bed: [porosity](#biomass-distribution-initial-porosityf) |
 | Solid components | `constant/solidThermophysicalProperties` | [skeletal density](#solid-thermophysical-properties-skeletal-density-not-bulk) |
-| Gas species, solid reactions | `constant/chemistryProperties` | [reference](case-reference.md#constantchemistryproperties) |
+| Gas species, solid reactions | `constant/chemistryProperties` | [reference](case-solid.md#constantchemistryproperties) |
 | Gas thermodynamics | `constant/thermo.compressibleGas` | [no JANAF data?](#gas-species-without-janaf-data) |
 
 In `0.orig/`, each solid component needs a `Y<name>` field (`Ywood`), and each gas species a field of its own name (`targas`). Without `solidReactions`, no mass passes between the phases. You can delete `reference/` and `system/regressionFunctions`: they are only for the regression tests.
@@ -39,14 +39,14 @@ Every tutorial `Allrun` and `Allclean` changes into its own directory first. So 
 
 ## Setting up a DEM case
 
-A DEM case couples the solid to YADE bodies: YADE moves them, and PGF sends back how each body's size changes ([the idea](theory-DEM.md#the-idea)). It needs a solver built with `pgf build --yade` and a YADE built from yade-pgf ([install](install.md#3-dem-coupling-optional)); `pgf doctor --yade` checks both.
+A DEM case couples the solid to YADE bodies: YADE moves them, and PGF sends back how each body's size changes ([the idea](theory-DEM.md#the-idea)). It needs a solver built with `pgf build --yade` and a YADE built from yade-pgf ([install](install-dem.md)); `pgf doctor --yade` checks both.
 
 Start from `MicroTGA-DEM_lambdaDotApparentVolume`. Its [README](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md) explains every file, what to change and what to keep, and `MicroTGA-DEM_charCO2` shows how one variant differs from it. Then check four settings:
 
 | Setting | Where | What it does |
 |---|---|---|
-| `active true` | `constant/yadeProperties` ([reference](case-reference.md#constantyadeproperties)) | turns the coupling on |
-| `lambdaMode` | `constant/lambdaDict` ([keys](case-reference.md#constantlambdadict)) | how each body's λ changes ([models](theory-DEM.md)) |
+| `active true` | `constant/yadeProperties` ([reference](case-dem.md#constantyadeproperties)) | turns the coupling on |
+| `lambdaMode` | `constant/lambdaDict` ([keys](case-dem.md#constantlambdadict)) | how each body's λ changes ([models](theory-DEM.md)) |
 | `solidRegimes/connectedAboveSolidFraction` | `constant/pyrolysisProperties` | where the solid counts as connected, and so where `lambdaDot` is on ([solid regimes](theory.md#solid-regimes)) |
 | `deltaT` | `system/controlDict` | the run's time step; the DEM script keeps pace ([keeping time](dem-exchange.md#keeping-time)) |
 

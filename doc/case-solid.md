@@ -1,0 +1,224 @@
+# Solid and chemistry files
+
+This page covers the three files that define the solid: what it is made of, how it reacts, and how the solid model treats it during the run. It is part of the [case reference](case-reference.md).
+
+Each section says what the file is for, shows an example, and lists the keys with their defaults. "Required" in the Default column means the run stops without the key; a model name there means only that model needs it. The last line of each section names a tutorial that uses the file and the source that reads it. Source paths are under `porousGasificationMedia/` unless they start with `porousGasificationFoam/`.
+
+## `constant/solidThermophysicalProperties`
+
+This file lists the solid components and the properties of each pure material. Every case needs it. Each name in `solidComponents` gets a `<name>Coeffs` dictionary here and a `Y<name>` field in `0/`.
+
+`thermoType` picks how Cp and the conductivity K depend on temperature. `constHeterogeneous` keeps both constant; it is the simplest, and enough for most cases. `expoHeterogeneous` makes both a power of temperature, `Cp = C0·(T/Tref)^n0` and `K = K0·(T/Tref)^n0`, each with its own `n0` and `Tref`. `linearHeterogeneous` keeps Cp constant and makes `K = K0 + A·T`.
+
+`rho` and `rhoApparent` are different densities ([theory → notation](theory.md#notation)), and mixing them up is a common error ([why it matters](case-guide.md#solid-thermophysical-properties-skeletal-density-not-bulk)). `rhoApparent` is used only by DEM cases with `lambdaMode apparentVolume`, which need it for every component.
+
+```cpp
+thermoType solidMixtureThermo<constHeterogeneous>;   // or expoHeterogeneous, linearHeterogeneous
+
+solidComponents (ash wood);
+
+woodCoeffs              // one per component
+{
+    // constHeterogeneous
+    transport       { K  0.341; }
+    thermodynamics  { Cp 1800; Hf -1.04e6; }
+
+    // expoHeterogeneous, instead
+    // transport       { K0 0.341; n0 0.5; Tref 300; }
+    // thermodynamics  { C0 1800;  n0 1;   Tref 300; Hf -1.04e6; }
+
+    // linearHeterogeneous, instead of K
+    // transport       { K0 0.2; A 5e-4; }
+
+    density         { rho 1050; rhoApparent 630; }
+
+    kappa       0;
+    sigmaS      0;
+    emissivity  0;
+}
+
+ashCoeffs { ... }
+```
+
+In the table, `const`, `expo` and `linear` stand for the three models.
+
+| Key | What it is | Default |
+|---|---|---|
+| `thermoType` | Property model | required |
+| `solidComponents` | Component names | required |
+| `K` | Conductivity [W/m/K] | `const` |
+| `Cp` | Heat capacity [J/kg/K] | `const`, `linear` |
+| `Hf` | Heat of formation [J/kg] | required |
+| `K0` | Conductivity at `Tref`, or at 0 K [W/m/K] | `expo`, `linear` |
+| `C0` | Heat capacity at `Tref` [J/kg/K] | `expo` |
+| `n0` | Exponent | `expo` |
+| `Tref` | Reference temperature [K] | `expo` |
+| `A` | Conductivity slope [W/m/K²] | `linear` |
+| `rho` | Skeletal density [kg/m³] | required |
+| `rhoApparent` | Density of one particle with its pores [kg/m³] | 0; `apparentVolume` |
+| `kappa` | Radiation absorption | 0 |
+| `sigmaS` | Radiation scattering | 0 |
+| `emissivity` | Emissivity | 0 |
+
+Example: [`canonical/pyrolysis`](../tutorials/cases/canonical/pyrolysis/constant/solidThermophysicalProperties). Read by [`thermophysicalModels/HGSSolidThermo/`](../porousGasificationMedia/thermophysicalModels/HGSSolidThermo/) (the component list) and [`thermophysicalModels/solid/`](../porousGasificationMedia/thermophysicalModels/solid/) (each component's keys).
+
+## `constant/chemistryProperties`
+
+This file sets the solid chemistry: the gas species the solid exchanges, the solid reactions, and how they are solved. Every case needs it. With `chemistry off` the solid does not react.
+
+Rates are per kg of solid substrate, and every coefficient is a mass per kg of solid substrate. [Theory → solid reaction rates](theory.md#solid-reaction-rates) explains what that means for a coefficient on a lone solid, for gas substrates and under `diffusionLimitedReactions`, which also needs [`specieTransferProperties`](case-transport.md#constantspecietransferproperties).
+
+The reaction heat comes either from the components' `Hf` or from each reaction's `heatOfReaction`, as `solidReactionEnergyFromEnthalpy` picks ([theory → reaction heat](theory.md#energy)). The tutorials mostly set `false`, and [case guide → heat of reaction](case-guide.md#heat-of-reaction-at-reaction-temperature) says which `heatOfReaction` value to give. `solidChemistryTimeStepControl` lets the solid chemistry shorten the time step when `adjustTimeStep` is on; step 1 of the [code map](code-map.md#per-time-step-flow) says what the cap does.
+
+Gas reactions are separate from all of this. They go through OpenFOAM's `CombustionModel`, set up by `chemistryType`, `odeCoeffs`, the gas `reactions` and, where a case has one, `constant/combustionProperties`. Their keys are OpenFOAM's, as in its `reactingFoam` tutorials.
+
+```cpp
+chemistry           on;
+
+solidChemistryType
+{
+    solver              solidOde;
+    method              ODESolidHeterogeneousChemistryModel;
+    solidThermoType     const<constRad<constThermo<constRho>>>;
+}
+
+initialChemicalTimeStep         1e-5;
+
+solidReactionEnergyFromEnthalpy false;
+stoichiometricReactions         false;
+diffusionLimitedReactions       false;
+showRelativeReactionRates       false;
+solidChemistryTimeStepControl   false;
+
+solidOdeCoeffs
+{
+    solver      seulex;
+    maxSteps    10000;
+}
+
+species (CO N2 O2);
+
+solidReactions
+(
+    irreversibleSolidArrheniusHeterogeneousReaction
+    wood + 1.25 O2 = 0.5 ash + 1.75 CO
+    (5.61e9 1.96e4 300 -6.22e6 1.0 1.0)
+);
+```
+
+The three entries of `solidChemistryType` are required and have only one valid value each, the one shown.
+
+| Key | What it does | Default |
+|---|---|---|
+| `chemistry` | Turn the solid chemistry on | required |
+| `initialChemicalTimeStep` | First chemistry sub-step [s] | required |
+| `solidReactionEnergyFromEnthalpy` | `true`: heat from `Hf`; `false`: from `heatOfReaction` | `true` |
+| `stoichiometricReactions` | Mass-conserving stoichiometry | `false` |
+| `diffusionLimitedReactions` | Limit rates by mass transfer | `false` |
+| `showRelativeReactionRates` | Print the relative reaction rates | `false` |
+| `solidChemistryTimeStepControl` | Let the solid chemistry cap Δt | `false` |
+| `solidOdeCoeffs/solver` | OpenFOAM ODE integrator | required |
+| `solidOdeCoeffs/maxSteps` | Most integration steps | 10000 |
+| `species` | Gas species the solid exchanges | required |
+| `solidReactions` | The reactions | required |
+
+Each reaction takes three lines: its type, its equation, and its parameters in brackets, `(A Ta Tcrit heatOfReaction n1 n2 …)`. The type is `irreversibleSolidArrheniusHeterogeneousReaction`, `irreversibleSolidTemperatureArrheniusHeterogeneousReaction`, `irreversibleSolidModArrHeterogeneousReaction` or `irreversibleSolidConstHeterogeneousReaction`. Each name in the equation must be in `solidComponents` or `species`.
+
+| Parameter | What it is | Unit |
+|---|---|---|
+| `A` | Pre-exponential factor | varies |
+| `Ta` | Activation temperature `Ea/R` | K |
+| `Tcrit` | Lowest temperature at which it runs | K |
+| `heatOfReaction` | Heat per kg of solid substrate, < 0 exothermic | J/kg |
+| `n1, n2, …` | Order for each left-hand species, in order | - |
+
+`species` and `solidReactions` may also sit in a file that `chemistryProperties` pulls in with `#include`; some tutorials keep them in `constant/reactions` this way.
+
+<details>
+<summary>Old keys</summary>
+
+`chemistrySolver` is an older name for `solver`. `gasChemistryTimeStepControl`, `maxChemicalTimeStep` and `Treact` are read, but no code uses them.
+
+</details>
+
+Example: [`canonical/pyrolysis`](../tutorials/cases/canonical/pyrolysis/constant/chemistryProperties), which takes `species` from an included [`constant/reactions`](../tutorials/cases/canonical/pyrolysis/constant/reactions). Read by [`thermophysicalModels/porousSolidChemistryModel/`](../porousGasificationMedia/thermophysicalModels/porousSolidChemistryModel/); the reactions by [`thermophysicalModels/solid/reaction/`](../porousGasificationMedia/thermophysicalModels/solid/reaction/), the time-step key by [`readChemistryTimeControls.H`](../porousGasificationFoam/readChemistryTimeControls.H).
+
+## `constant/pyrolysisProperties`
+
+This file turns the solid model on and sets how the solid exchanges heat, moves, and is checked during the run. Only `active` and `heterogeneousPyrolysisModel` are required; every key in `pyrolysisCoeffs` has a default.
+
+The gas and the solid exchange heat at the rate the [heat transfer model](case-transport.md#constantheattransferproperties) gives. With `subintegrateHeatTransfer` the exchange is the exact relaxation of the two temperatures over the time step, which stays stable when the exchange is fast. `frozenTemperature true` solves no energy equation at all ([theory](theory.md#energy)).
+
+Each cell's solid fraction puts it in one of four *solid regimes*, and each regime switches parts of the model on or off ([theory → solid regimes](theory.md#solid-regimes)). The thresholds in `solidRegimes` must nest, `dispersedAboveSolidFraction` < `connectedAboveSolidFraction` < `maxSolidFraction` < 1, or the run stops at start-up. DEM cases must set `connectedAboveSolidFraction`; without it they stop at start-up. The log prints the regimes with their values at start-up. Every write time holds `solidRegime` (0 empty, 1 trace, 2 dispersed, 3 connected) and `solidPresent` (1 where α > 0), both as at the start of the step; colour by `solidRegime` in ParaView to see the regimes.
+
+The solver checks the solid state as it goes. `solidStateCheckTolerance` is the slack, in solid fraction, that these checks and the limiter report allow. It changes no result, only whether a run warns or aborts. `solidBoundaryPolicy` covers solid crossing a patch it should not ([solid boundary conditions](case-fields.md#solid-boundary-conditions)): `error` stops the run, `warn` reports it once per patch, and `ignore` says nothing.
+
+```cpp
+active                      true;
+heterogeneousPyrolysisModel volPyrolysis;
+
+pyrolysisCoeffs
+{
+    // heat
+    subintegrateHeatTransfer    true;
+    frozenTemperature           false;
+
+    // solid movement
+    advectSolidFields           true;
+    nSolidFluxLimiterCorrectors 3;
+    bedCollapse                 false;
+    replenish                   false;
+    collapseMovesSolidMass      false;
+
+    // cells that lose their solid
+    emptyFlippedCells           false;
+    poroProtectSolidInflowFluxTolerance 1e-12;
+
+    solidRegimes
+    {
+        dispersedAboveSolidFraction 1e-8;
+        connectedAboveSolidFraction 1e-4;
+        maxSolidFraction            0.9999;
+        dispersedSolidTemperature   solid;   // or gas
+    }
+
+    // checks
+    solidStateCheckTolerance    1e-8;
+    solidBoundaryPolicy         error;   // or warn, ignore
+    failOnInvalidSolidState     true;
+    maxSolidTemperature         1e5;
+}
+```
+
+| Key | What it does | Default |
+|---|---|---|
+| `active` | Turn the solid model on | required |
+| `heterogeneousPyrolysisModel` | Model name; only `volPyrolysis` | required |
+| `subintegrateHeatTransfer` | Exact heat relaxation over Δt | `false` |
+| `frozenTemperature` | Solve no energy equation | `false` |
+| `advectSolidFields` | Move the solid; `false`: chemistry only | `true` |
+| `nSolidFluxLimiterCorrectors` | Limiter sweeps; 0 turns it off | 3 |
+| `bedCollapse` | Solid above an emptied cell falls into it | `false` |
+| `replenish` | Collapse keeps the top full: fresh fuel | `false` |
+| `collapseMovesSolidMass` | Collapse moves the mass, not only the porosity | `false` |
+| `emptyFlippedCells` | Empty a flipped cell, destroying its solid | `false` |
+| `poroProtectSolidInflowFluxTolerance` | Solid inflow [kg/m³/s] above which a cell is not emptied | 1e-12 |
+| `dispersedAboveSolidFraction` | Trace below, dispersed above | 1e-8 |
+| `connectedAboveSolidFraction` | Dispersed below, connected above | 1e-4; required for DEM |
+| `maxSolidFraction` | Packing cap | 0.9999 |
+| `dispersedSolidTemperature` | Temperature of dispersed solid | `solid` |
+| `solidStateCheckTolerance` | Slack of the checks [solid fraction] | 1e-8 |
+| `solidBoundaryPolicy` | What a wrong crossing does | `error` |
+| `failOnInvalidSolidState` | Abort on an impossible solid state | `true` |
+| `maxSolidTemperature` | Highest credible `Ts` [K] | 1e5 |
+
+<details>
+<summary>Old keys</summary>
+
+`equilibrium` still works as `frozenTemperature` but prints a warning. `criticalPorosity`, `minPorosity`, `solidStateTolerance` and `gasTemperatureBelowCriticalPorosity` stop the run and name their replacement in `solidRegimes`; `connectedAboveSolidFraction` is 1 − `criticalPorosity`, and `maxSolidFraction` is 1 − `minPorosity`. `reactionDeltaMin` is read, but no code uses it.
+
+</details>
+
+Example: [`canonical/pyrolysis`](../tutorials/cases/canonical/pyrolysis/constant/pyrolysisProperties). Read by [`pyrolysisModels/pyrolysisModel/`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/); `solidRegimes` by [`volPyrolysis/solidState/solidState.C`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/solidState/solidState.C), and with DEM by [`DEM/connectedBelowPorosity.H`](../porousGasificationMedia/DEM/connectedBelowPorosity.H).
+
+[← Back to the case reference](case-reference.md) · [table of contents](README.md)

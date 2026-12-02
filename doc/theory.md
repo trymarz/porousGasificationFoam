@@ -220,7 +220,7 @@ $$
 
 #### Solid regimes
 
-Every cell is in one of four *solid regimes*, ordered by its solid volume fraction α = 1 − ε. The thresholds (`solidRegimes` in `pyrolysisProperties`, [keys](case-reference.md#constantpyrolysisproperties)) are solid fractions, and each one ends the regime below it:
+Every cell is in one of four *solid regimes*, ordered by its solid volume fraction α = 1 − ε. The thresholds (`solidRegimes` in `pyrolysisProperties`, [keys](case-solid.md#constantpyrolysisproperties)) are solid fractions, and each one ends the regime below it:
 
 | Regime | Solid fraction | What the solver does |
 |---|---|---|

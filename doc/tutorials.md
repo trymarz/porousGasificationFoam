@@ -34,7 +34,7 @@ Some cases have a README with more detail; the text under each table links to it
 
 ### DEM cases
 
-These cases couple PGF to YADE, which moves the solid as particles. They need a `--yade` build ([installing → DEM coupling](install.md#3-dem-coupling-optional)). To set up your own DEM case, start from `MicroTGA-DEM_lambdaDotApparentVolume/`.
+These cases couple PGF to YADE, which moves the solid as particles. They need a `--yade` build ([installing the DEM coupling](install-dem.md)). To set up your own DEM case, start from `MicroTGA-DEM_lambdaDotApparentVolume/`.
 
 | Case | What it models |
 |---|---|

@@ -119,15 +119,15 @@ When you need a load-bearing fact, go to `README.md` and `doc/` rather than re-d
 |---|---|
 | Per-time-step flow / which source file implements each model and step | `doc/code-map.md` (follow its pointers into source comments — the code wins); short-form equations in `doc/theory.md` |
 | Branch naming, PR titles, PR body, doc-strategy rule | `CONTRIBUTING.md` |
-| Per-case input dictionaries (`chemistryProperties`, `solidThermophysicalProperties`, `radiationProperties`, `pyrolysisProperties`, `lambdaDict`, `heatTransferProperties`, `specieTransferProperties`, `porosityProperties`) | `doc/case-reference.md` (each section names the source that reads it) |
-| DEM `lambdaDict` keys | `doc/case-reference.md` → "`constant/lambdaDict`" |
+| Per-case input dictionaries (`chemistryProperties`, `solidThermophysicalProperties`, `radiationProperties`, `pyrolysisProperties`, `lambdaDict`, `heatTransferProperties`, `specieTransferProperties`, `porosityProperties`) | `doc/case-reference.md` (a map to `case-solid.md`, `case-transport.md`, `case-dem.md`; each section names the source that reads it) |
+| DEM `lambdaDict` keys | `doc/case-dem.md` → "`constant/lambdaDict`" |
 | Which side owns `λ` and what PGF sends back (`λ̇` or `r`) | `doc/theory-DEM.md` → "The idea"; the exchange itself in `doc/dem-exchange.md` |
-| Required `0/` fields and their meaning | `doc/case-reference.md` → "Required initial fields" |
+| Required `0/` fields and their meaning | `doc/case-fields.md` → "Required initial fields" |
 | Practical pitfalls (true vs bulk density, JANAF substitution, radiation calibration, time-step coupling, numerics symptoms) | `doc/case-guide.md` → "Tips for preparing new simulations" |
 | Tutorial cases and what each one models | `doc/tutorials.md` (also parsed by `pgf copy --list`) |
 | Which test tier runs each case | `applications/test/regression/cases.list`, `cases_yade.list`; tiers in `doc/regression-testing.md` → "Run the tests" |
 | Every `pgf` command, flag and setting | `pgf help`, or the generated `doc/pgf-reference.md` |
-| Installing OpenFOAM, PGF and YADE; checking the DEM coupling | `doc/install.md` |
+| Installing OpenFOAM, PGF and YADE; checking the DEM coupling | `doc/install.md`; DEM in `doc/install-dem.md`, VTK on Debian in `doc/paraview-vtk.md` |
 | Build store, variants, targets and dependencies, yade-pgf pin | `doc/build.md` |
 | Clean rebuild after switching OpenFOAM; removing PGF, YADE, OpenFOAM | `doc/uninstall.md` |
 | Apptainer images: packing and running (internals in `doc/build.md` → "Apptainer images") | `doc/containers.md` |
