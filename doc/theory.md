@@ -1,6 +1,6 @@
 # Theory
 
-This page describes what the solver models: the physics, its assumptions and the equations. The equations are short summaries, checked against the code. The model was first described in [Żuk et al. 2022](https://doi.org/10.1016/j.cpc.2022.108407) (CPC 278, 108407). The paper (§2.2–2.4) and the source also cover reaction kinetics, diffusive resistance, reaction enthalpies, heat-transfer correlations and the radiation models. Where each piece lives in the source, and the order the solver runs them, is in the [code map](code-map.md).
+This page describes what the solver models: the physics, its assumptions and the equations, checked against the code. The model was first described in [Żuk et al. 2022](https://doi.org/10.1016/j.cpc.2022.108407) (CPC 278, 108407); its §2.2–2.4 also cover reaction kinetics, diffusive resistance, reaction enthalpies, heat-transfer correlations and the radiation models. The [code map](code-map.md) shows where each piece lives in the source and the order the solver runs them.
 
 In the paper the solid stays in place, and its porosity changes through a chemistry source term. Here the solid can move with the velocity `Us`, and porosity is recomputed each step from the solid mass in the cell. The solid equations below therefore differ from the paper's (3a–3c).
 
