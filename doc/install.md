@@ -60,7 +60,7 @@ DEM cases need YADE from [trymarz/yade-pgf](https://github.com/trymarz/yade-pgf)
 sudo apt-get install cmake git g++ python3-dev python3-numpy python3-scipy python3-mpi4py python3-mpmath python3-matplotlib python3-ipython python3-pygraphviz python3-xlib python3-sphinx python3-tk libboost-all-dev libeigen3-dev libgts-dev libcgal-dev libvtk9-dev libsqlite3-dev libbz2-dev zlib1g-dev libopenblas-dev libsuitesparse-dev libmetis-dev coinor-libclp-dev libmpfr-dev libmpfrc++-dev libmpc-dev
 ```
 
-On Debian 13, `libvtk9-dev` cannot be installed beside `python3-paraview` ([ParaView and Yade's VTK](#paraview-and-yades-vtk)).
+On Debian 13, `libvtk9-dev` cannot be installed beside `python3-paraview` ([ParaView and Yade's VTK](#paraview-and-yades-vtk)). On Ubuntu 26.04 the two install side by side.
 
 **yade-pgf at the pin.** The pin is the submodule `submodules/yade-pgf`. YADE and PGF's DEM build both compile the coupling core from `submodules/PgfDemBridge`, PGF's only pin of it, so check out both (not `--recursive`: yade-pgf's `data` submodule is private):
 
@@ -129,7 +129,7 @@ The run's output, kept in the case's `log.yade`, shows the solver's `DEM couplin
 
 ## ParaView and Yade's VTK
 
-YADE is configured with `ENABLE_VTK=ON` for `VTKRecorder` (C++, in `libpost_vtk.so`), which DEM cases such as `MicroTGA-DEM_lambdaDot_common` use for their sphere output. On Debian 13 that means two packages with different jobs:
+YADE is configured with `ENABLE_VTK=ON` for `VTKRecorder` (C++, in `libpost_vtk.so`), which DEM cases such as `MicroTGA-DEM_lambdaDot_common` use for their sphere output. That means two packages with different jobs. The names below are Debian 13's, with VTK 9.3; Ubuntu 26.04 ships VTK 9.5, so there read `9.5` for `9.3`:
 
 | Package | Needed for |
 |---|---|
@@ -138,7 +138,7 @@ YADE is configured with `ENABLE_VTK=ON` for `VTKRecorder` (C++, in `libpost_vtk.
 
 Neither YADE's Python modules nor PGF's DEM scripts import the `vtk` Python module: `yade.export.VTKExporter` and the cases' `MPI_lambda.py` write VTK files as text. `pgf build --yade` does not need VTK either.
 
-`python3-paraview`, which [`pgf view`](paraview.md) needs, conflicts with `python3-vtk9` (both ship the `vtkmodules` Python package), so `libvtk9-dev` and `python3-paraview` cannot be installed together. The route that works:
+On Debian 13, `python3-paraview`, which [`pgf view`](paraview.md) needs, conflicts with `python3-vtk9` (both ship the `vtkmodules` Python package), so `libvtk9-dev` and `python3-paraview` cannot be installed together. Ubuntu 26.04 has no such conflict: install both and skip the steps below. On Debian, the route that works:
 
 1. Day to day, keep `paraview python3-paraview` and the runtime `libvtk9.3`. `libvtk9.3` is usually marked as automatically installed, so keep `apt autoremove` from taking it: `sudo apt-mark manual libvtk9.3`.
 2. To build or rebuild YADE (for example when the pin moves), swap: `sudo apt install libvtk9-dev` (removes `python3-paraview`), build YADE, then `sudo apt install python3-paraview` (removes `libvtk9-dev` and `python3-vtk9` again). The installed YADE keeps working; `ldd <yade lib dir>/libpost_vtk.so | grep 'not found'` should print nothing.
