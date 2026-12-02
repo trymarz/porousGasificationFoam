@@ -34,9 +34,10 @@ Description
     numbered cells, then each rank walks the part of each route it holds,
     pulling the solid of the cell above into the cell below.
 
-    Under collapseMovesSolidMass the mass fields (Ym, solid enthalpy)
-    move with the porosity and the foot's mass leaves the domain, charged
-    to collapsedMass(). Unset, only porosity, T and rho move. Under
+    Porosity, porosityArch, T and rho always move. Under
+    collapseMovesSolidMass Ym and solidH are scaled by the cell-volume
+    ratio and the foot's mass leaves the domain, charged to
+    collapsedMass(). Unset, Ym is copied unscaled and solidH stays. Under
     replenish the top keeps its solid (fresh solid enters from above);
     otherwise it is emptied. A route spanning processors can create mass
     that collapsedMass() does not charge - see walkCollapseRoute().
@@ -48,7 +49,8 @@ Description
 
     Field access (constraint, called by volPyrolysis::moveBed()):
       reads   solidPresent;
-      writes  porosity, Ts, Ym, Ys, solidH, and also porosityF0, rho and
+      writes  porosity, porosityArch, Ts, Ym, Ys, solidH, and also
+              porosityF0, rho and
               the solidPresent patches, which move with the column.
 
 SourceFiles
@@ -91,8 +93,8 @@ class BedCollapse
         Switch replenishSwitch_;
 
         //- Switch for bed motion that moves the solid rather than the porosity
-        //  Set, bed motion moves Ym_/solidH_ down the route by the same
-        //  cell-volume ratio it applies to porosity; unset, only porosity moves.
+        //  Set, Ym_/solidH_ move down the route scaled by the cell-volume
+        //  ratio; unset, Ym_ is copied unscaled and solidH_ stays.
         Switch collapseMovesSolidMass_;
 
         //- Porosity of the owning model

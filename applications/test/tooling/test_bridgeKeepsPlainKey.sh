@@ -1,7 +1,7 @@
 #!/bin/bash
 # The PgfDemBridge sources are part of the DEM build key only: a change under
 # submodules/PgfDemBridge/src keeps the non-DEM key and changes the --yade key,
-# so checking out the submodule (doc/install.md, step 3) does not orphan the
+# so checking out the submodule (doc/install-dem.md) does not orphan the
 # plain build. The change is an untracked probe file, removed on exit.
 
 . "$(dirname "${BASH_SOURCE[0]}")/toolingLib.sh"

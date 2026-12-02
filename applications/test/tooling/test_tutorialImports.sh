@@ -2,7 +2,7 @@
 # Fresh-install Python modules (#371): every module a tutorial script imports
 # is in the standard library, the tutorials themselves, yade, or
 # PGF_YADE_PY_MODULES (pack.sh), whose packages are installed by pgf pack and
-# listed in doc/install.md.
+# listed in doc/install-dem.md.
 
 . "$(dirname "${BASH_SOURCE[0]}")/toolingLib.sh"
 . "$PGF_ROOT/utilities/pgf/pack.sh"
@@ -29,7 +29,7 @@ check "tutorial imports are in PGF_YADE_PY_MODULES${missing:+ (missing:$missing)
 
 for m in $PGF_YADE_PY_MODULES; do
   check "${m#*:} is in PGF_PACK_YADE_DEPS" grep -qw -- "${m#*:}" <<<"$PGF_PACK_YADE_DEPS"
-  check "${m#*:} is in doc/install.md" grep -qw -- "${m#*:}" "$PGF_ROOT/doc/install.md"
+  check "${m#*:} is in doc/install-dem.md" grep -qw -- "${m#*:}" "$PGF_ROOT/doc/install-dem.md"
 done
 
 finish

@@ -72,7 +72,7 @@ Description
       underflows (#200). Other ODE solvers run ODESolver::solve unchanged.
 
 SourceFiles
-    StandardChemistryModelI.H
+    ODESolidHeterogeneousChemistryModelI.H
     ODESolidHeterogeneousChemistryModel.C
 
 \*---------------------------------------------------------------------------*/
@@ -205,10 +205,12 @@ private:
         //- cellVolume
         volScalarField V_;
 
-        //- Choose source of information about solid chemistry reaction energy
+        //- Reaction heat from the species enthalpies rather than the
+        //  reaction's hf (solidReactionEnergyFromEnthalpy, default true)
         Switch solidReactionEnergyFromEnthalpy_;
 
-        //- Choose source of information about solid chemistry reaction energy
+        //- Split r by molar-mass stoichiometry rather than by mass
+        //  (stoichiometricReactions, default false)
         Switch stoichiometricReactions_;
 
         Switch diffusionLimitedReactions_;

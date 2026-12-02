@@ -1,0 +1,103 @@
+# DEM case files
+
+This page covers the two files a DEM case adds: one turns the coupling to YADE on, the other sets what PGF sends back about each body. It is part of the [case reference](case-reference.md); how to set up a DEM case is in the [case guide](case-guide.md#setting-up-a-dem-case).
+
+Each section says what the file is for, shows an example, and lists the keys with their defaults. "Required" in the Default column means the run stops without the key; a model name there means only that model needs it. The last line of each section names a tutorial that uses the file and the source that reads it. Source paths are under `porousGasificationMedia/` unless they start with `porousGasificationFoam/`.
+
+## `constant/yadeProperties`
+
+This file turns the DEM coupling on ([DEM coupling](theory-DEM.md#the-idea)). It is optional: without it, or with `active false`, the case runs without DEM. `active true` needs a `WITH_YADE` build (`pgf build --yade`), and `pgf run` then picks that build without asking. A build without YADE runs the case without DEM and gives no error.
+
+```cpp
+active          true;
+coupler         pgf;
+```
+
+`active` defaults to `false`. `coupler` defaults to `pgf`, the only coupler; any other value stops the run.
+
+Example: [`MicroTGA-DEM_lambdaDotApparentVolume`](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/constant/yadeProperties), and the other DEM cases in [tutorials](tutorials.md). Read by [`porousGasificationFoam/createDEMFields.H`](../porousGasificationFoam/createDEMFields.H) and [`volPyrolysis/demCoupling/demCoupling.C`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/demCoupling/demCoupling.C).
+
+## `constant/lambdaDict`
+
+This file sets what PGF sends back to YADE about each body's size, and how the DEM data are smoothed onto the mesh. It is read only when the DEM coupling is active. [DEM coupling](theory-DEM.md) explains what each mode sends and why, and [DEM exchange](dem-exchange.md) describes the exchange. `system/controlDict` alone sets a coupled run's time; [DEM exchange → Keeping time](dem-exchange.md#keeping-time) gives the step ratio each `lambdaMode` needs.
+
+`lambdaMode` picks one of three models, and its keys are read only under that mode:
+
+- `constant` sends a fixed `lambdaDot` everywhere.
+- `exactDifferential` sends `lambdaDot` from how fast `Ts` and each solid specie's mass change. With both coefficients at their `0.0` default it sends `lambdaDot = 0`, so there is no separate "off" mode. The comment above the class in `DEM/lambdaDotModels/exactDifferentialLambdaDot/exactDifferentialLambdaDot.H` gives the equations, and the [case guide](case-guide.md#starting-values-for-exactdifferential) helps you choose a value.
+- `apparentVolume` sends the factor `r` that YADE multiplies λ by once per exchange (1 = no change). It needs `rhoApparent` for every solid specie, and counts all species as structural.
+
+Where the solid counts as connected is set in `pyrolysisProperties` by `solidRegimes/connectedAboveSolidFraction`, which a DEM case needs.
+
+```cpp
+lambdaMode      exactDifferential;   // or constant, apparentVolume
+
+// constant
+lambdaValue     0.0;
+
+// exactDifferential
+dlambdaOverDTs  1e-6;
+dlambdaOverDYmi 2.5e-6;
+// or per specie, species left out read 0.0:
+// dlambdaOverDYmi { char 2.5e-6; wood 1e-6; }
+
+// apparentVolume
+minSolidVolume  1e-6;
+minVolumeRatio  1e-6;
+```
+
+| Key | What it is | Default |
+|---|---|---|
+| `lambdaMode` | Model name | `constant` |
+| `lambdaValue` | Fixed `lambdaDot` [m/s] | 0 |
+| `dlambdaOverDTs` | dλ/dTs [m/K], either sign | 0 |
+| `dlambdaOverDYmi` | dλ/dYm_i [m⁴/kg], either sign; one value for every solid specie, or a dictionary keyed by `solidComponents` name | 0 |
+| `minSolidVolume` | Below this old solid volume, `r = 1` | 1e-6 |
+| `minVolumeRatio` | Floor on `1 + dV/V_old`; must be > 0 | 1e-6 |
+
+YADE gives a velocity and a size only in cells that hold bodies. Two interpolation solves fill the solid cells between them, so `Us` and `lambda` are continuous over the solid. `laplaceSetValues` pins the cells with bodies and the cells outside the solid to their values; `laplaceAnchored` ties them there with the anchor coefficients instead. Each solve takes its linear-solver controls from the `Us` or `lambda` entry under `solvers` in `system/fvSolution`. Without that entry it uses `smoothSolver`/`symGaussSeidel`, `tolerance 1e-6`, `relTol 0.01`; the DEM tutorials have a `Us` entry but no `lambda` entry.
+
+<details>
+<summary>The smoothing keys</summary>
+
+```cpp
+// Us smoothing (UsDEM -> Us)
+interpolateUs               true;
+interpolationMode           laplaceSetValues;   // or laplaceAnchored
+nLaplaceSetValuesCorrectors 0;                  // laplaceSetValues
+demVelocityAnchorCoeff      1e6;                // laplaceAnchored
+backgroundUsAnchorCoeff     1e-12;
+nUsInterpolationCorrectors  1;
+
+// lambda smoothing (lambdaDEM -> lambda), the same two strategies
+interpolateLambda           true;
+lambdaInterpolationMode     laplaceSetValues;
+lambdaBackgroundValue       1.0;
+nLaplaceSetValuesLambdaCorrectors 0;
+demLambdaAnchorCoeff        1e6;
+backgroundLambdaAnchorCoeff 1e-12;
+nLambdaInterpolationCorrectors 1;
+```
+
+| Key | What it does | Default |
+|---|---|---|
+| `interpolateUs` | Smooth `UsDEM` into `Us` | `true` |
+| `interpolationMode` | `laplaceSetValues` or `laplaceAnchored` | `laplaceSetValues` |
+| `solidPorosityCutoff` | With `interpolateUs false`: `Us = 0` where `porosityF` is at or above it | 1 |
+| `nLaplaceSetValuesCorrectors` | Extra solves, `laplaceSetValues` | 0 |
+| `demVelocityAnchorCoeff` | Anchor in cells with bodies, `laplaceAnchored` | 1e6 |
+| `backgroundUsAnchorCoeff` | Anchor outside the solid, `laplaceAnchored` | 1e-12 |
+| `nUsInterpolationCorrectors` | Solves, `laplaceAnchored` | 1 |
+| `interpolateLambda` | Smooth `lambdaDEM` into `lambda` | `true` |
+| `lambdaInterpolationMode` | As `interpolationMode`, for `lambda` | `laplaceSetValues` |
+| `lambdaBackgroundValue` | `lambda` held outside the solid [m] | 1.0 |
+| `nLaplaceSetValuesLambdaCorrectors` | As above, for `lambda` | 0 |
+| `demLambdaAnchorCoeff` | As above, for `lambda` | 1e6 |
+| `backgroundLambdaAnchorCoeff` | As above, for `lambda` | 1e-12 |
+| `nLambdaInterpolationCorrectors` | As above, for `lambda` | 1 |
+
+</details>
+
+Example: [`MicroTGA-DEM_lambdaDotApparentVolume`](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/constant/lambdaDict); the other `MicroTGA-DEM_*` cases use `exactDifferential`. Read by [`DEM/lambdaDotModel.C`](../porousGasificationMedia/DEM/lambdaDotModel.C) (the mode and the smoothing switches), [`DEM/lambdaDotModels/`](../porousGasificationMedia/DEM/lambdaDotModels/) (the mode keys), [`DEM/interpolationModels/`](../porousGasificationMedia/DEM/interpolationModels/) (the smoothing keys), [`porousGasificationFoam/createYadeCoupling.H`](../porousGasificationFoam/createYadeCoupling.H) and [`volPyrolysis/demCoupling/`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/demCoupling/).
+
+[← Back to the case reference](case-reference.md) · [table of contents](README.md)

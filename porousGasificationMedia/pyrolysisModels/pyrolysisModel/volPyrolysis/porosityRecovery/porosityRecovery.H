@@ -143,11 +143,13 @@ class PorosityRecovery
         const Switch& infoOutput_;
 
         //- Switch for emptying a flipped cell rather than leaving its solid
+        //  (emptyFlippedCells, default false).
         //  A flip candidate: dispersed or trace, inside or on a receding edge. Set,
         //  it is emptied for real; mass destroyed, charged to cumulativeFlipMass_.
         Switch emptyFlippedCells_;
 
         //- Absolute tolerance for detecting incoming solid flux [kg/m3/s]
+        //  (poroProtectSolidInflowFluxTolerance, default 1e-12)
         scalar poroProtectSolidInflowFluxTolerance_;
 
         //- Porosity growth from chemistry [1/s], diagnostic only

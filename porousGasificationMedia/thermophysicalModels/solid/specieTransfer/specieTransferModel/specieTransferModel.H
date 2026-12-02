@@ -21,22 +21,15 @@ License
     You should have received a copy of the GNU General Public License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
-Namespace
-    Foam::incompressible::specieTransferModels
-
-Description
-    Namespace for incompressible specieTransfer specieTransfer models.
-
 Class
-    Foam::incompressible::specieTransferModel
+    Foam::specieTransferModel
 
 Description
-    Abstract base class for incompressible specieTransfer models
-    (RAS, LES and laminar).
+    Abstract base class for the gas-solid specie transfer coefficient
+    ST() [1/s], selected at run time.
 
 SourceFiles
     specieTransferModel.C
-    newTurbulenceModel.C
 
 \*---------------------------------------------------------------------------*/
 

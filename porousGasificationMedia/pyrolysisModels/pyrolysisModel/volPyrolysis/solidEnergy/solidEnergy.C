@@ -248,14 +248,14 @@ Foam::tmp<Foam::volScalarField> SolidEnergy::solidSources()
     const volScalarField& heatUpGasReactantsToTs =
         heatExchange_.heatUpGasReactantsToTs();
 
-    // radiationSh_ carries no connected gate of its own: as a cell
-    // empties, rhoCp collapses toward its SMALL floor while the T^4
-    // radiative sink stays full strength.
+    // Both radiation models already gate their solid source by
+    // connectedAtStepStart, so this product repeats that gate; it is kept
+    // as a guard for a model that does not.
     volScalarField solidRadiationSource = connectedAtStepStart*radiationSh_;
 
-    // Same collapsing-rhoCp gap as solidRadiationSource, for the
-    // reaction heat: chemistrySh_ is set from RRs_/RRg_ (nonzero
-    // wherever there is solid) with no connected gate of its own.
+    // chemistrySh_ is set from RRs_/RRg_ (nonzero wherever there is solid)
+    // with no connected gate of its own; as a cell empties, rhoCp falls to
+    // its SMALL floor, so ungated reaction heat would blow Ts up.
     volScalarField solidChemistrySource = connectedAtStepStart*chemistrySh_;
 
     return

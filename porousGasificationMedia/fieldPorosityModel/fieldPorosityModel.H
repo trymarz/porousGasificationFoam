@@ -22,28 +22,15 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::porosityModel
+    Foam::fieldPorosityModel
 
 Description
-    Porous zone definition based on cell zones.
-
-    Porous zone definition based on cell zones and parameters obtained from a
-    control dictionary constructed from the given stream. The orientation of
-    the porous region is defined with the same notation as a coordinateSystem,
-    but only a Cartesian coordinate system is valid.
-
-    Implemented porosity models:
-
-    Darcy (@e d parameter)
+    Darcy-Forchheimer resistance in every cell with 0 <= porosityF < 1,
+    taken from the cell field Df (no cell zones). Forchheimer term only
+    when constant/porosityProperties gives forchheimerCoeff (default 0).
     @f[
-        S = - (\mu \, d ) U
+        S = - (\mu + f \rho |U| \sqrt{3}/|D_f|) D_f U
     @f]
-
-    Since negative Darcy/Forchheimer parameters are invalid, they can be used
-    to specify a multiplier (of the max component).
-
-    The porousReactingZones method porousReactingZones::ddt() mirrors the normal fvm::ddt()
-    method, but accounts for the effective volume of the cells.
 
 SourceFiles
    fieldPorosityModel.C
@@ -94,7 +81,7 @@ protected:
         //- Reference to the mesh database
         const fvMesh& mesh_;
 
-        //- Forchheimer coefficient
+        //- Forchheimer coefficient (forchheimerCoeff, default 0)
         scalar f_;
 
         //- porosity Field

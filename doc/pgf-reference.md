@@ -75,7 +75,7 @@ Help Topics:
   environment      the clean environment of pgf shell, run and build
 
 Options:
-  --color WHEN  colour: auto (when output goes to a terminal and NO_COLOR is unset), always, never (default: auto)
+  --color WHEN  colour: auto (when stdout and stderr are terminals, TERM is not dumb and NO_COLOR is unset), always, never (default: auto)
   -h, --help    this help, or a command's
 
 Examples:
@@ -114,7 +114,8 @@ Description:
   It looks for OpenFOAM at $WM_PROJECT_DIR/etc/bashrc, ~/OpenFOAM/*/etc/bashrc,
   /opt/openfoam* and /usr/lib/openfoam/* (v2606 first), and for yade or a
   suffixed yade-* on your PATH. Values given with --foam-bashrc, --yade-bin,
-  --yade-trunk or --set win, and keys already in the file are kept. --checkout
+  --yade-trunk or --set win, and keys already in the file are kept; --yade,
+  --no-yade and --mpi are saved too (PGF_YADE, PGF_MPI). --checkout
   also records submodules/yade-pgf as YADE_TRUNK when it is checked out.
 
   The link step refuses to replace a link to another checkout without --force.
@@ -206,15 +207,20 @@ Usage:
   pgf doctor [options]
 
 Description:
-  Read-only checks in groups: OpenFOAM, the builds of the checkout pgf runs
-  from, yade and DEM, MPI, ParaView, and pgf on PATH. Each check is one OK, WARN or FAIL line; under a WARN
-  or FAIL, the detail and the command that fixes it. It ends with a one-line
+  Read-only checks in groups: OpenFOAM, Python, the builds of the checkout pgf
+  runs from, yade and DEM, MPI, ParaView, and PATH. Each check is one OK, WARN
+  or FAIL line; under a WARN or FAIL, the detail and the command that fixes it. It ends with a one-line
   verdict and exits 1 when a check fails. The settings themselves: pgf config.
 
-  It checks the OpenFOAM bashrc and version, the build of the checkout pgf runs
-  from, yade (the binary, its version against the yade-pgf pin, MPI among its
-  features), the coupling stamp, the MPI decision and the interfaces it saw, whether
-  the ParaView on your PATH has Python for pgf view, and whether pgf is on PATH.
+  It checks the OpenFOAM bashrc and version, pgf's python3, the builds of the
+  checkout pgf runs from (skipped after a FAIL), yade (the binary, MPI among its
+  features, its Python and modules, its version against the yade-pgf pin, that
+  it was built against PGF's PgfDemBridge), the coupling sources, the MPI
+  decision, whether the ParaView on your PATH has Python for pgf view, whether
+  pgf is on PATH and whether the installed bash completion is current.
+  With --yade it always checks the DEM build, and a missing yade, a PgfDemBridge
+  mismatch or missing yade-pgf sources is a FAIL, not a WARN. --use, --prefix,
+  --for-tree, --bare and the setup options are accepted and ignored.
 
 Options:
   --use SEL           the build: key or key prefix, commit, worktree, prefix path or auto (default: auto)
@@ -231,7 +237,7 @@ Options:
 
 Examples:
   $ pgf doctor
-  $ pgf doctor --yade  # also check the DEM build
+  $ pgf doctor --yade  # when DEM runs must work
 
 Global options: --color WHEN, -h/--help. All commands: pgf help.
 ```
@@ -254,12 +260,15 @@ Description:
   sources, run pgf build again; wmake inside pgf shell is refused.
 
 Options:
-  --yade          the DEM variant (WITH_YADE=1)
-  -v, --verbose   stream wmake's output instead of logging it
-  --libs-only     only the libraries
-  --dry-run       show what would be built; build nothing
-  --print-prefix  print the prefix the checkout builds into
-  clean           clean the in-tree cache (lnInclude/, Make/<WM_OPTIONS>/); prefixes stay
+  --yade              the DEM variant (WITH_YADE=1)
+  -v, --verbose       stream wmake's output instead of logging it
+  --libs-only         only the libraries
+  --dry-run           show what would be built; build nothing
+  --print-prefix      print the prefix the checkout builds into
+  --set KEY=VALUE     override one setting for this build
+  --foam-bashrc FILE  same as --set PGF_FOAM_BASHRC=FILE
+  --mpi MODE          same as --set PGF_MPI=MODE
+  clean               clean the in-tree cache (lnInclude/, Make/<WM_OPTIONS>/); prefixes stay
 
 Examples:
   $ pgf build
@@ -411,7 +420,8 @@ Description:
   that chose it and the fix. run exits with the script's status.
 
   The run record: pgf help run-record. The environment: pgf help environment.
-  Choosing a build and staleness: pgf help build-selection.
+  Choosing a build and staleness: pgf help build-selection. The setup options
+  (--user, --yes, ...) are accepted and ignored.
 
 Options:
   --build             build the checkout pgf runs from first
@@ -452,11 +462,11 @@ Description:
   Open MPI gets --oversubscribe; PGF_MPIRUN_FLAGS adds mpirun options. Exit 2 on
   a usage or case error, otherwise mpirun's status.
 
-  A stall watchdog runs mpirun in its own process group. When the run prints
-  nothing for S seconds, it TERMs that group, KILLs it 10 s later
+  Unless S is 0, a stall watchdog runs mpirun in its own process group. When
+  the run prints nothing for S seconds, it TERMs that group, KILLs it 10 s later
   (PGF_DEM_KILL_GRACE), prints the last output line and exits 124, the TIMEOUT
-  of pgf test. A run that keeps printing is never stopped. stdout and stderr
-  are merged. INT, TERM and HUP are passed on to the group.
+  of pgf test. A run that keeps printing is never stopped. Under the watchdog
+  stdout and stderr are merged and INT, TERM and HUP are passed on to the group.
   tutorials/cases/DEM_common/pgfDemRun is its old name.
 
 Options:
@@ -477,18 +487,21 @@ Global options: --color WHEN, -h/--help. All commands: pgf help.
 pgf view: look at a case's results in ParaView (pgfView)
 
 Usage:
-  pgf view <caseDir> [--png DIR [--time T] [--size WxH] [--xvfb]] [--compare OTHER] [--palette NAME]
+  pgf view <caseDir> [--time T] [--png DIR [--size WxH] [--xvfb]] [--compare OTHER] [--palette NAME]
 
 Description:
   Opens the case in ParaView with the views its system/paraviewViews.py asks for,
   one layout tab each, or with --png renders them to PNGs without a screen. The
-  GUI keeps your ParaView palette; --png uses WhiteBackground. ParaView comes
+  GUI keeps your ParaView palette; --png uses WhiteBackground; --palette sets
+  it for both. Both show the last written time common to the cases, or the
+  written time at or before --time T (with a warning if T was not written).
+  ParaView comes
   from your PATH, not pgf's clean environment. This is
   applications/utilities/paraview/pgfView; more in doc/paraview.md.
 
 Options:
   --png DIR        write DIR/<view>.png instead of opening the GUI
-  --time T         with --png: this time (default: the last mesh time)
+  --time T         the written time at or before T (default: the last common written time)
   --size WxH       with --png: the image size (default: 1000x750)
   --xvfb           with --png: render under xvfb-run (also when DISPLAY is unset)
   --compare OTHER  the case, OTHER and their difference, side by side
@@ -516,7 +529,8 @@ Description:
   With -- COMMAND it runs that command instead (old name: pgf exec). A build
   not made from the sources of the checkout pgf runs from is stale: shell warns.
   --for-tree exits 2 when that checkout is not built. What the environment holds
-  and the MPI modes: pgf help environment.
+  and the MPI modes: pgf help environment. The setup options (--user, --yes,
+  ...) are accepted and ignored.
 
 Options:
   -c COMMAND          run COMMAND with bash -c instead of an interactive shell
@@ -547,13 +561,14 @@ Global options: --color WHEN, -h/--help. All commands: pgf help.
 pgf test: run a test tier against the checkout's build
 
 Usage:
-  pgf test <tier|all> [--rebuild] [--if-stale AGE] [--run-root DIR] | --status | --gc
+  pgf test <tier|all> [--rebuild] [--if-stale AGE] [--run-root DIR]
+  pgf test --status [--if-stale AGE] [tier ...] | --gc
 
 Description:
   Builds (or reuses) the tier's build, runs its cases and records the outcome
   in ~/.local/state/pgf/runs/last/<tier>.json. Tiers are in
   applications/test/tiers.conf: fast, convergence, dem. Exit 0 PASS, 1 FAIL,
-  2 ERROR, 124 TIMEOUT.
+  2 ERROR, 124 TIMEOUT, 128+N CRASH; for all, the first non-zero one.
 
   dem first checks yade (YADE_BIN, or yade on PATH) and refuses, before the
   build, one not built at the yade-pgf pin or that does not say which commit
@@ -563,8 +578,8 @@ Description:
 Options:
   --rebuild          delete the tier's build first, then build it again
   --if-stale AGE     run only when the last PASS is older than AGE or of other sources
-  --run-root DIR     the run dir (default: $PGF_RUN_ROOT/pgf-test-<tier>-<time>-<pid>)
-  --status           per tier: last outcome, when, and whether it is current
+  --run-root DIR     the run dir; with all, DIR/<tier> (default: $PGF_RUN_ROOT/pgf-test-<tier>-<time>-<pid>)
+  --status           per tier (or the tiers named): last outcome, when, and whether it is current; with --if-stale, older than AGE is stale
   --gc               prune old run dirs and builds
   --keep-runs N      with --gc: run dirs to keep (default: 10)
   --keep-prefixes M  with --gc: builds to keep (default: 5)
@@ -594,6 +609,7 @@ Description:
   DEM runs would use against the yade-pgf pin (when one is set or on PATH), and your
   case copies (pgf copy) per branch. With PATH, asks that checkout instead. Every setting
   with its layer: pgf config. pgf with no command runs status. Old name: where.
+  --bare and the setup options (--user, --yes, ...) are accepted and ignored.
 
 Options:
   --json              every setting with its layer, and the builds, as JSON
@@ -781,7 +797,8 @@ What is kept:
   ParaView.
 
 Python:
-  Every pgf command except view puts utilities/pgf/python/ first on PATH. Its
+  Every pgf command except view and dem puts utilities/pgf/python/ first on PATH
+  (dem keeps the PATH of the pgf run or shell it runs in). Its
   python3 runs $PGF_PYTHON, an absolute path (default /usr/bin/python3, the
   distro's), so pgf, the cases it runs and a yade built with
   -DPYTHON_EXECUTABLE=/usr/bin/python3 share one Python, whatever else PATH holds

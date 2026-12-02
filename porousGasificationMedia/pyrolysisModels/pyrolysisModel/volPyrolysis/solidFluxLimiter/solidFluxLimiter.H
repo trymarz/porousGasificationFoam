@@ -30,7 +30,7 @@ Description
     (receiver limit). See solidDonorLimit(), solidReceiverLimit() and
     sweepFluxScale() for the two bounds and how the sweeps combine them.
 
-    Owned directly by volPyrolysis (like specieTransfer_, HTmodel_) - no runtime
+    Owned directly by volPyrolysis (like BedCollapse, SolidEnergy) - no runtime
     selection, since only one limiter algorithm exists.
 
     Field access (model):
@@ -96,12 +96,12 @@ class SolidFluxLimiter
         //- Owning model's active flag, re-read each call
         const Switch& active_;
 
-        //- Switch for advecting the solid fields by Us
-        //  False zeroes the solid flux, so Ym/enthalpy/porosity change
+        //- Switch for advecting the solid fields by Us (advectSolidFields,
+        //  default true). False zeroes the solid flux, so Ym/enthalpy/porosity change
         //  by chemistry only.
         Switch advectSolidFields_;
 
-        //- Number of limiter sweeps [-]
+        //- Number of limiter sweeps (nSolidFluxLimiterCorrectors, default 3)
         //  Each sweep re-reads the last one's budgets (see sweepFluxScale()).
         //  Zero disables limiting.
         label nSolidFluxLimiterCorrectors_;

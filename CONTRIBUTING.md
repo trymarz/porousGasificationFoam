@@ -1,8 +1,25 @@
 # Contributing
 
-This page explains how to work on PGF: naming branches, tracking work in issues, writing PRs and keeping the documentation right. New contributors should start here.
+This page explains how to work on PGF: where things are in the repository, naming branches, tracking work in issues, writing PRs and keeping the documentation right. New contributors should start here.
 
----
+## Repository layout
+
+```
+porousGasificationFoam/    main solver source (time loop, equations)
+porousGasificationMedia/   libraries (pyrolysis, chemistry, radiation, DEM)
+tutorials/cases/           tutorial cases
+utilities/                 helper scripts (pgf internals, Python tools, compile_commands)
+utilities/pgf/             pgf's parts: build driver, test tiers, settings, registry
+applications/test/         regression framework, tooling tests, test tiers (tiers.conf)
+applications/utilities/    pgfView, the ParaView viewer behind pgf view
+thermoData/                solid thermophysical data for cases
+submodules/                yade-pgf and PgfDemBridge, for DEM builds
+container/                 toolchain container recipe
+pgf                        the pgf command: settings, builds, runs, tests (pgf help)
+Allwmake                   build everything except DEM, via pgf build
+Allwclean                  clean the in-tree build cache of every target; builds stay (pgf gc removes them)
+doc/                       documentation and Doxygen source
+```
 
 ## Branch naming
 
@@ -21,23 +38,17 @@ Examples: `feature/UsInterp-laplace-smoothing`, `fix/regression-allrun-set-u`, `
 
 A single branch may bundle multiple low-risk meta concerns (e.g. formatter, docs, and dev-workflow changes can ride on one `chore/...` branch). Anything that can affect numerical results stays on its own branch.
 
----
-
 ## Issue tracking
 
 Each piece of planned work has a public GitHub issue. Its labels and state show where the work stands. The maintainer also tracks the issues on a project board, "PGF development", which is private.
 
 Working detail (files to touch, approach, progress) goes in the PRs that resolve the issue and in its comments. Create the branch from the issue's **Development** panel ("Create a branch"), so GitHub links the two. Put `Closes #<issue>` in the PR body, so merging the PR closes the issue.
 
----
-
 ## Merge strategy
 
 The repository uses **squash merge** — each PR becomes one commit on `main`, whose message is the PR title followed by the PR body. This keeps `main` linear and easy to scan with `git log --oneline`, while preserving the *why* and verification context inside `git log` / `git show`.
 
 Because the squash commit is permanent and per-branch commits are not, the convention below applies to **PR titles and bodies**, not to individual commits on your working branch. Commit however you like locally; the squash collapses it.
-
----
 
 ## PR titles
 
@@ -58,8 +69,6 @@ docs(README): clarify default chemistry
 chore: apply clang-format across solver
 ```
 
----
-
 ## PR body
 
 Opening a PR auto-populates the description from `.github/pull_request_template.md`. Three sections:
@@ -69,8 +78,6 @@ Opening a PR auto-populates the description from `.github/pull_request_template.
 - **Verification.** What you actually ran or checked: build target, tutorial cases, regression suite, residual sanity. Skip if the change cannot affect runtime (README only).
 
 Aim for terse and specific. The body becomes part of `main`'s history once squash-merged, so future-you (and `git log`) benefit from precision now.
-
----
 
 ## Documentation
 
@@ -87,11 +94,11 @@ Other pages link to that home instead of repeating the fact. Where the home is d
 
 ### Page groups
 
-The pages fall into six groups. Each group answers one question, and inside a group pages run from overview to detail. The [README](README.md) quick start comes before all groups; development and contribution come last. The groups, their questions and their pages are in the table of contents, [doc/README.md](doc/README.md).
+The pages fall into four kinds, after [Diátaxis](https://diataxis.fr/), plus a group for developers. *Getting started* teaches step by step, from installing to your own case. *How-to guides* each solve one task. *Reference* pages list every input file, key and command, to look things up. *Explanation* pages give the physics and how the code carries it out. *Developing PGF* comes last. Inside a group, pages run from overview to detail. The table of contents, [doc/README.md](doc/README.md), lists every page by group, one line each; each page's sections are in the page itself.
 
-Task pages (installing, running cases, the pgf tool) hold workflow and advice; exact flags and keys point to `pgf help` and the code. Model pages give the physics, its assumptions and what is left out, with short-form equations and physics before code names. Code pages are mostly maps with pointers into the source.
+Getting-started and how-to pages hold workflow and advice; exact flags and keys point to `pgf help` and the code. Reference pages say which source reads each key. Of the explanation pages, the model pages give the physics, its assumptions and what is left out, with short-form equations and physics before code names; the code pages are mostly maps with pointers into the source.
 
-A new page joins one group: add its line to `doc/README.md`, then run `utilities/gen-doc-toc.py`, which writes the section links under each page. A tooling test (`applications/test/tooling/test_docToc.sh`) fails while they are stale.
+A new page joins one group: add its line to `doc/README.md`. A tooling test (`applications/test/tooling/test_docToc.sh`, which runs `utilities/check-doc-toc.py`) fails while a page is missing there.
 
 ### Source comments
 
@@ -103,11 +110,21 @@ GitHub is the target. Use what it renders well: colour-coded equations (`\color{
 
 ### Layout
 
-Each heading level has one job. On a page, `##` sections are its parts; a thin rule (`---`) goes before each. `###` groups related topics, and `####` is one topic, such as one equation or one stage. Inside a topic, a bold run-in label (`**Label.**`) opens a sub-topic paragraph, and a bullet with a bold label is for three or more parallel rules. Issue and PR numbers are links, since GitHub does not link a bare `#123` in a file.
+Each heading level has one job. On a page, `##` sections are its parts; GitHub draws a line under each, so add no rule (`---`) of your own. `###` groups related topics; a rule before each `###` group helps on a long page whose groups the reader scans, such as the tutorial list. `####` is one topic, such as one equation or one stage. Inside a topic, a bold run-in label (`**Label.**`) opens a sub-topic paragraph, and a bullet with a bold label is for three or more parallel rules. Issue and PR numbers are links, since GitHub does not link a bare `#123` in a file.
 
 ### Voice
 
 Write short, plain sentences in the simplest words that stay accurate, with one idea per paragraph and the physics before the code names. Start each page and each paragraph with a full sentence that says what the reader gets.
+
+The docs should read like a book: a reader can follow a page from start to end, stop, and later find their place again. In practice:
+
+- **Exact, never loose.** Friendlier wording must keep every fact. If a sentence can be read two ways, rewrite it.
+- **The rule first, then the exception.** Say what holds in general, then name what differs ("PGF solves its transport equations with … The one field it does not solve for is …").
+- **No restating.** Drop a clause that only repeats what the sentence before already implies.
+- **Use the field's own terms** (homogeneous and heterogeneous reactions, skeletal and bulk density), each explained once where it first appears.
+- **Mark the key term.** Put the one term a paragraph is about in italics where it is introduced, so a returning reader can spot it.
+- **What the solver does, not every edge case.** A page for new users says what PGF does; caveats that only matter to developers or to unusual setups go on the detail pages, linked.
+- **End with where to read more**, as a link to the page or section, not a vague pointer.
 
 ### When you submit a PR
 
@@ -116,10 +133,8 @@ Write short, plain sentences in the simplest words that stay accurate, with one 
 - **Equation change** → update the short-form equation in `doc/theory.md`.
 - **New `pgf` flag or dictionary key** → document it in `pgf help` or the reader's code first; a doc page links to it or restates it with a pointer. After any change to `pgf help`, run `utilities/gen-pgf-reference.sh` to regenerate `doc/pgf-reference.md`; a tooling test fails until you do.
 - **New insight** → if it is *what the code does*, write it in a code comment or `pgf help`. If it is *why*, *how to* or *how the pieces fit*, it belongs in `doc/` or the README.
-- **Heading added, renamed or removed** → run `utilities/gen-doc-toc.py` to refresh the table of contents.
+- **Heading renamed or removed** → fix the links to it; `grep -rn '<page>.md#<old-anchor>'` finds them.
 - **Duplicate found** → reduce it to one home plus links in the same PR. No need to wait for a cleanup branch.
-
----
 
 ## Private companion repository
 
@@ -129,4 +144,4 @@ The maintainer keeps work not meant for publication (e.g. third-party gasifier c
 - To publish, branch from `origin/main`, cherry-pick (or `git checkout <commit> -- <paths>`) only the wanted changes, push to `origin` and open a public PR.
 - `utilities/githooks/pre-push` refuses a push to the public repo when an outgoing commit touches a path listed in `utilities/githooks/private-paths`; deleting such a path is allowed. It needs the hooks enabled: [developer tools → Git hooks](doc/dev-tools.md#git-hooks).
 
-All pages are listed in the [table of contents](doc/README.md).
+[← Back to the table of contents](doc/README.md)

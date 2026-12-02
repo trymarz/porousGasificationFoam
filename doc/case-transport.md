@@ -1,0 +1,197 @@
+# Heat, flow and radiation files
+
+This page covers how heat and gas species pass between the gas and the solid, the flow resistance of the bed, radiation, and the `system/` settings that matter most for PGF. It is part of the [case reference](case-reference.md).
+
+Each section says what the file is for, shows an example, and lists the keys with their defaults. "Required" in the Default column means the run stops without the key; a model name there means only that model needs it. The last line of each section names a tutorial that uses the file and the source that reads it. Source paths are under `porousGasificationMedia/` unless they start with `porousGasificationFoam/`.
+
+## `constant/heatTransferProperties`
+
+This file sets how fast heat passes between the gas and the solid: the volumetric coefficient `h_v` [W/m³/K] in the solid and gas energy equations ([theory → energy](theory.md#energy)). Every case needs it.
+
+The file picks one of three models:
+
+- **`constCONV`** takes `h_v = h · SAV` from two given constants: `h` per area of solid surface, and `SAV`, that area per volume. Every tutorial that has this file uses it.
+- **`cylinderCONV`** treats the solid as parallel cylinders.
+- **`pipeCONV`** treats the pores as parallel pipes.
+
+The other two models compute both from the geometry: they take `h` from a Nusselt number and `SAV` from the porosity, so they need only the starting radius.
+
+```cpp
+heatTransferModel   constCONV;   // or cylinderCONV, pipeCONV
+
+Parameters
+{
+    // constCONV
+    h       8;
+    SAV     468;
+
+    // cylinderCONV, instead of h and SAV
+    // cylinderRadius  1e-3;
+
+    // pipeCONV, instead of h and SAV
+    // pipeRadius      1e-3;
+}
+```
+
+| Key | What it is | Default |
+|---|---|---|
+| `heatTransferModel` | Model name | required |
+| `h` | Heat transfer coefficient [W/m²/K] | `constCONV` |
+| `SAV` | Solid surface area per volume [1/m] | `constCONV` |
+| `cylinderRadius` | Starting cylinder radius [m] | `cylinderCONV` |
+| `pipeRadius` | Starting pipe radius [m] | `pipeCONV` |
+
+Example: [`macroTGA_688K`](../tutorials/cases/macroTGA_688K/constant/heatTransferProperties). Read by [`thermophysicalModels/solid/heatTransfer/`](../porousGasificationMedia/thermophysicalModels/solid/heatTransfer/).
+
+## `constant/specieTransferProperties`
+
+This file sets how fast gas species reach the solid surface: the volumetric coefficient `h · SAV` [1/s] that limits a heterogeneous reaction under `diffusionLimitedReactions true` in [`chemistryProperties`](case-solid.md#constantchemistryproperties) ([theory → solid reaction rates](theory.md#solid-reaction-rates)). Without that switch the file is never read.
+
+The models mirror those for heat:
+
+- **`constST`** takes `h` and `SAV` as two given constants.
+- **`cylinderST`** treats the solid as parallel cylinders.
+- **`pipeST`** treats the pores as parallel pipes.
+
+`cylinderST` and `pipeST` both compute the coefficient per cell from the porosity, so they need only the starting radius.
+
+```cpp
+specieTransferModel constST;   // or cylinderST, pipeST
+
+Parameters
+{
+    // constST
+    h       0.017;
+    SAV     468;
+
+    // cylinderST, instead of h and SAV
+    // cylinderRadius  1e-3;
+
+    // pipeST, instead of h and SAV
+    // pipeRadius      1e-3;
+}
+```
+
+| Key | What it is | Default |
+|---|---|---|
+| `specieTransferModel` | Model name | required |
+| `h` | Mass transfer coefficient [m/s] | `constST` |
+| `SAV` | Solid surface area per volume [1/m] | `constST` |
+| `cylinderRadius` | Starting cylinder radius [m] | `cylinderST` |
+| `pipeRadius` | Starting pipe radius [m] | `pipeST` |
+
+Example: [`solidAdvection`](../tutorials/cases/solidAdvection/constant/specieTransferProperties) uses `constST` with `diffusionLimitedReactions true`; no tutorial uses `cylinderST` or `pipeST`. Read by [`thermophysicalModels/solid/specieTransfer/`](../porousGasificationMedia/thermophysicalModels/solid/specieTransfer/).
+
+## `constant/porosityProperties` (optional)
+
+This file adds the Forchheimer term to the gas momentum sink ([theory → momentum](theory.md#gas)). Without it only the Darcy term `μ·Df·U` applies, and the log says so. The term matters for fast flow through coarse beds; for slow flow in a fine porous medium the Darcy term is usually enough.
+
+The file holds one key, `forchheimerCoeff` (default 0): one value for the whole mesh, unlike the per-cell `Df`.
+
+```cpp
+forchheimerCoeff 3.21e6;
+```
+
+Example: [`biomassPressureDrop/p04`](../tutorials/cases/biomassPressureDrop/p04/constant/porosityProperties). Read by [`fieldPorosityModel/fieldPorosityModel.C`](../porousGasificationMedia/fieldPorosityModel/fieldPorosityModel.C).
+
+## `constant/radiationProperties`
+
+This file sets up radiation in the gas and the solid ([theory → energy](theory.md#energy)). Every case needs it, and most tutorials set `none`, which turns radiation off and reads no other key. Of the two radiating models, `heterogeneousP1` solves the P1 equation for the incident radiation `G`, and `heterogeneousMeanTemp` solves no equation: it sets `G` everywhere from the mean temperature of the boundary.
+
+Both radiating models need a `0/G` field, an absorption-emission model and a scatter model. The [case guide](case-guide.md#radiation-parameters-are-the-hardest-to-source) says how to source the coefficients, and [theory → radiation](theory.md#energy) explains what the gas receives under `heterogeneousP1` and the role of `E`.
+
+```cpp
+heterogeneousRadiationModel  heterogeneousP1;   // or heterogeneousMeanTemp, none
+
+// heterogeneousP1 and heterogeneousMeanTemp only
+radiation       on;
+solverFreq      1;
+
+heterogeneousAbsorptionEmissionModel heterogeneousConstantAbsorptionEmission;
+heterogeneousConstantAbsorptionEmissionCoeffs
+{
+    a               a        [ 0 -1  0 0 0 0 0 ] 0;
+    as              as       [ 0 -1  0 0 0 0 0 ] 0;
+    borderAs        borderAs [ 0 -1  0 0 0 0 0 ] 180;
+    E               E        [ 1 -1 -3 0 0 0 0 ] 0;
+    borderL         borderL  [ 0  1  0 0 0 0 0 ] 1.5e-3;
+}
+
+scatterModel    constantScatter;   // or none
+sigma           sigma [ 0 -1 0 0 0 0 0 ] 1;   // constantScatter
+C               C     [ 0  0 0 0 0 0 0 ] 1;
+```
+
+The coefficients `a` to `borderL`, `sigma` and `C` are dimensioned values, as shown. "Constant" in the table means `heterogeneousConstantAbsorptionEmission`.
+
+| Key | What it is | Default |
+|---|---|---|
+| `heterogeneousRadiationModel` | Model name | required |
+| `radiation` | Radiation on or off | `on` |
+| `solverFreq` | Solve radiation every this many time steps | 1 |
+| `heterogeneousAbsorptionEmissionModel` | `heterogeneousConstantAbsorptionEmission` or `heterogeneousNoAbsorptionEmission` | P1, MeanTemp |
+| `a` | Gas absorption coefficient [1/m] | constant |
+| `as` | Solid absorption coefficient [1/m] | constant |
+| `borderAs` | Absorption at the solid surface [1/m] | constant |
+| `E` | Extra constant gas sink [W/m³]; leave at 0 unless you mean to remove heat | constant |
+| `borderL` | Thickness of the surface layer [m] | constant |
+| `scatterModel` | `constantScatter` or `none` | P1, MeanTemp |
+| `sigma` | Scattering coefficient [1/m] | `constantScatter` |
+| `C` | Linear-anisotropic phase function coefficient | `constantScatter` |
+| `sootModel` | OpenFOAM soot model | `none` |
+
+<details>
+<summary>Another place for <code>sigma</code> and <code>C</code>, and entries that are not used</summary>
+
+`sigma` and `C` may also sit in a `constantScatterCoeffs` subdictionary. A `heterogeneousP1Coeffs` or `heterogeneousMeanTempCoeffs` entry, and `absorptionEmissionModel`, are not used.
+
+</details>
+
+Examples: [`canonical/radiation`](../tutorials/cases/canonical/radiation/constant/radiationProperties) (P1) and [`canonical/meanTemp`](../tutorials/cases/canonical/meanTemp/constant/radiationProperties) (MeanTemp). Read by [`radiationModels/heterogeneousRadiationModels/`](../porousGasificationMedia/radiationModels/heterogeneousRadiationModels/) and, for the coefficients, [`radiationModels/heterogeneousAbsorptionEmissionModels/`](../porousGasificationMedia/radiationModels/heterogeneousAbsorptionEmissionModels/).
+
+## `system/` files: key settings
+
+A PGF case uses the usual OpenFOAM `system/` files. These settings matter most:
+
+```cpp
+// system/fvSolution
+solvers
+{
+    Ts    { solver PCG; preconditioner DIC; tolerance 1e-10; } // tight, for stability
+    Ys    { solver PBiCG; preconditioner DILU; }              // solid species transport
+}
+
+PIMPLE
+{
+    momentumPredictor   yes;
+    nOuterCorrectors    2;
+    nCorrectors         2;
+    nNonOrthogonalCorrectors 0;    // required by the solid model
+}
+
+// system/fvSchemes
+divSchemes { div(phiSolid) Gauss upwind; }   // transport of the solid itself
+
+// system/controlDict
+application     porousGasificationFoam;
+adjustTimeStep  yes;
+maxCo           5;          // Courant number limit (fluid)
+maxDi           5000;       // Diffusion number limit (solid); required
+```
+
+The solid model solves `Ts` and the solid species as `Ys`, so both need a solver entry in `fvSolution`, and `Ts` needs a tight tolerance (1e-10) for stability. A `rhos` entry, found in some tutorials, is not used.
+
+`div(phiSolid)` in `fvSchemes` is the scheme of the solid's own transport. Most tutorials use `upwind`; others use `SuperBee` or `limitedLinear`.
+
+<details>
+<summary>Where <code>div(phiSolid)</code> is used in the source</summary>
+
+It is used in `pyrolysisModels/pyrolysisModel/volPyrolysis/` by `porosityRecovery/porosityRecovery.C`, `solidSpeciesTransport/solidSpeciesTransport.C` and `solidFluxLimiter/solidFluxLimiter.C`.
+
+</details>
+
+`maxDi` and `nNonOrthogonalCorrectors` have no default, so the run stops at start-up without them. Step 1 of the [code map → per-time-step flow](code-map.md#per-time-step-flow) explains how `maxCo` and `maxDi` set Δt.
+
+Example: [`canonical/pyrolysis/system`](../tutorials/cases/canonical/pyrolysis/system/). [`volPyrolysis/volPyrolysis.C`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/volPyrolysis.C) reads `maxDi` and `nNonOrthogonalCorrectors`.
+
+[← Back to the case reference](case-reference.md) · [table of contents](README.md)

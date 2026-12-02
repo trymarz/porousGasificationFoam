@@ -22,16 +22,13 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::radiation::heterogeneousMeanTemp
+    Foam::radiationModels::heterogeneousMeanTemp
 
 Description
-    Works well for combustion applications where optical thickness, tau is
-    large, i.e. tau = a*L > 3 (L = distance between objects)
-
-    Assumes
-     - all surfaces are diffuse
-     - tends to over predict radiative fluxes from sources/sinks
-       *** SOURCES NOT CURRENTLY INCLUDED ***
+    Radiation onto the porous-bed border from the area-weighted mean
+    temperature of all wall patches (fatal error without a wall patch).
+    Border cells get 4*(G*as - as*sigma*Ts^4) per unit border area density;
+    no gas radiation (Rp = Ru = 0).
 
 SourceFiles
     heterogeneousMeanTemp.C

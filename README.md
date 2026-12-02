@@ -1,6 +1,7 @@
 <div align="center">
 
-<img src="doc/img/banner.svg" width="800" alt="An updraft gasifier coloured by temperature, beside the gas and solid transport equations PGF solves">
+<img src="doc/img/banner.svg" width="560" alt="An updraft gasifier coloured by temperature: the screw feeder, the packed bed and the gas velocity in each mesh cell"><br>
+<img src="doc/img/banner-equations.svg" width="760" alt="The gas and solid transport equations PGF solves">
 
 # porousGasificationFoam
 
@@ -10,14 +11,14 @@
 [![OpenFOAM](https://img.shields.io/badge/OpenFOAM-v2606-green)](https://www.openfoam.com)
 [![Paper](https://img.shields.io/badge/CPC-10.1016%2Fj.cpc.2022.108407-orange)](https://doi.org/10.1016/j.cpc.2022.108407)
 
-Arbitrary chemistry · Dynamic porosity and permeability · Interphase heat and mass exchange<br>
+Arbitrary chemistry · Dynamic porosity · Interphase heat and mass exchange<br>
 Local thermal non-equilibrium · Compressible species transport · Generalized source terms
 
 </div>
 
-*porousGasificationFoam* (PGF) is an OpenFOAM solver for **thermochemical conversion in porous media**. A solid phase, represented as a porosity field, is coupled to a gas flowing through the void space. The phases exchange mass through reactions, momentum through drag, and energy through interphase heat transfer; the porosity sets each phase's share of a cell. All chemistry — gas-phase, heterogeneous (gas–solid), and solid decomposition — is defined per case. With no reactions defined, both phases stay inert. The solid can be stationary or move under gravity and other external forces, shrink, or disappear entirely as conversion proceeds.
+*porousGasificationFoam* (PGF) is an OpenFOAM solver for **thermochemical conversion in porous media**. Each cell holds gas and solid, in shares set by the porosity field. The gas flows through every cell with a cell-averaged (superficial) velocity; the solid slows it wherever the porosity is below 1.
 
-The continuum transport equations are solved with the Finite Volume Method (OpenFOAM). An optional coupling to the Discrete Element Method (DEM) solver, YADE, provides PGF with a velocity field for the solid momentum equation. Solid material properties, the initial porosity distribution, reaction kinetics and many other parameters are user inputs, so the solver is geometry- and chemistry-agnostic.
+The two phases exchange mass and energy through solid reactions, convection and radiation; momentum goes one way only, as the solid slows the gas. Both the homogeneous gas reactions and the heterogeneous solid reactions are defined per case. The solid can be stationary, move with a prescribed velocity, or be moved by the optional coupling to the DEM solver YADE, and it can be consumed until none is left in a cell. Materials, kinetics and porosity are case inputs, so the solver is geometry- and chemistry-agnostic. [Theory](doc/theory.md) describes the model in full.
 
 Example application areas:
 
@@ -29,25 +30,23 @@ Example application areas:
 
 …and other processes that share a reactive or transforming porous solid exchanging mass and heat with a gas. The name *porousGasificationFoam* reflects the solver's origins in biomass-to-syngas gasification (feedstock + air/O₂/steam/CO₂ → H₂/CO), not a limit on what it can model.
 
-The banner above shows the equations PGF solves for the gas and the solid in short form; the equations as solved are in [Theory](doc/theory.md#equations).
-
 PGF targets **OpenFOAM v2606** and is licensed under **GPL v3**.
-
----
 
 ## Quick start
 
-You need OpenFOAM v2606, installed and sourceable. [doc/install.md](doc/install.md) installs it and PGF on a clean Debian or Ubuntu machine, with the optional DEM coupling; the steps below are its short form.
+You need OpenFOAM v2606, installed and sourceable. To install it and PGF on a clean Debian or Ubuntu machine, with the optional DEM coupling, follow [doc/install.md](doc/install.md); the steps below are its short form.
 
 PGF comes with `pgf`, a command-line tool that finds OpenFOAM, builds the solver, runs and views cases and runs the tests, each in a clean OpenFOAM environment. `pgf help` lists its commands; [doc/pgf.md](doc/pgf.md) covers it in full.
 
-**1. Set up pgf.** In the directory where you cloned PGF, run:
+**1. Get PGF and set up pgf.**
 
 ```bash
+git clone https://github.com/trymarz/porousGasificationFoam.git
+cd porousGasificationFoam
 ./pgf setup --yes
 ```
 
-It looks for your OpenFOAM installation (and yade, needed only for the optional DEM coupling), saves where they are in `~/.config/pgf/env.conf`, and puts `pgf` on your `PATH` with Tab completion. `--yes` takes what it finds without asking. From now on `pgf` works in any directory.
+`pgf setup` looks for your OpenFOAM installation (and yade, needed only for the optional DEM coupling), saves where they are in `~/.config/pgf/env.conf`, and links `~/.local/bin/pgf` to this checkout's `pgf`, with Tab completion. `--yes` takes what it finds without asking. From now on `pgf` works in any directory.
 
 **2. Build the solver.**
 
@@ -55,7 +54,7 @@ It looks for your OpenFOAM installation (and yade, needed only for the optional 
 pgf build
 ```
 
-It builds the libraries and the solver into a build of their own: about 1.5 min the first time, and reused as long as the sources don't change. `./Allwmake` does the same.
+`pgf build` builds the libraries and the solver into a build of their own: about 1.5 min the first time, and reused as long as the sources don't change. `./Allwmake` is the same (a wrapper around `pgf build`).
 
 **3. Copy a tutorial** out of the repository:
 
@@ -73,45 +72,45 @@ pgf view .
 
 `pgf run` copies `0.orig` to `0`, runs `blockMesh`, `setFields` and the solver, and records the run; `pgf view` opens the results in ParaView.
 
-Each copy remembers the checkout it came from, so `pgf run` uses that checkout's build. Run such copies, not the cases in `tutorials/`. To rerun a case, clean it first with `pgf run . Allclean`. `pgf status` lists your copies and settings.
+Run such copies, not the cases in `tutorials/`; [Your own case](doc/case-guide.md) explains why, and how to rerun one.
 
-### After the first case
+## Where to go next
 
-- **More tutorials:** [Tutorials](doc/tutorials.md) describes each one; `pgf copy --list` lists them.
-- **A full reactive-flow demo:** `pgf copy gasifier`, a fixed-bed gasifier. It runs for hours on 4 MPI ranks.
-- **DEM coupling to YADE:** build YADE from trymarz/yade-pgf at the pinned commit, then `pgf build --yade`, `pgf doctor --yade` and `pgf copy MicroTGA-DEM_lambdaDotOff`; [doc/install.md → DEM coupling](doc/install.md#3-dem-coupling-optional) has every step.
-- **Your own case:** start from the [case guide](doc/case-guide.md).
+The documentation comes in four kinds. The [table of contents](doc/README.md) lists every page.
 
----
+<div class="grid cards" markdown>
 
-## Documentation
+- **Getting started**
 
-The [table of contents](doc/README.md) lists every page and its sections, from installing PGF to developing it.
+    ---
 
----
+    From an empty machine to your own case: [installing](doc/install.md), [tutorials](doc/tutorials.md), [your own case](doc/case-guide.md).
 
-## Repository layout
+- **How-to guides**
 
-```
-porousGasificationFoam/    main solver source (time loop, equations)
-porousGasificationMedia/   libraries (pyrolysis, chemistry, radiation, DEM)
-tutorials/cases/           tutorial cases
-utilities/                 helper scripts (pgf internals, Python tools, compile_commands)
-utilities/pgf/             pgf's parts: build driver, test tiers, settings, registry
-applications/test/         regression framework, tooling tests, test tiers (tiers.conf)
-applications/utilities/    pgfView, the ParaView viewer behind pgf view
-thermoData/                solid thermophysical data for cases
-submodules/                yade-pgf and PgfDemBridge, for DEM builds
-container/                 toolchain container recipe
-pgf                        the pgf command: settings, builds, runs, tests (pgf help)
-Allwmake                   build everything except DEM, via pgf build
-Allwclean                  clean the in-tree build cache of every target; builds stay (pgf gc removes them)
-doc/                       documentation and Doxygen source
-```
+    ---
 
----
+    One task each: [DEM coupling](doc/install-dem.md), [ParaView](doc/paraview.md), [a server](doc/containers.md), [uninstalling](doc/uninstall.md).
 
-## Older versions
+- **Reference**
+
+    ---
+
+    Every input file, key and command: [case reference](doc/case-reference.md), [pgf reference](doc/pgf-reference.md).
+
+- **Explanation**
+
+    ---
+
+    The physics and how the code carries it out: [theory](doc/theory.md), [DEM coupling](doc/theory-DEM.md), [code map](doc/code-map.md).
+
+</div>
+
+To change the code, start with [Contributing](CONTRIBUTING.md).
+
+## About the project
+
+### Older versions
 
 These earlier lines of PGF are no longer developed:
 
@@ -119,17 +118,13 @@ These earlier lines of PGF are no longer developed:
 - foam-extend 4.1: [pjzuk/porousGasificationFoam](https://github.com/pjzuk/porousGasificationFoam), no longer maintained.
 - OpenFOAM v2406: frozen at tag `v2406-final` and branch `maint/of2406`, with the legacy `foamYade` coupler and trymarz/Foam-Yade branch `legacy-2406`.
 
----
-
-## Citation
+### Citation
 
 If you use this solver, please cite:
 
 > Żuk, P. J., Tużnik, B., Rymarz, T., Kwiatkowski, K., Dudyński, M., Galeazzo, F. C., & Krieger Filho, G. C. (2022). OpenFOAM solver for thermal and chemical conversion in porous media. *Computer Physics Communications*, 278, 108407.
 
----
-
-## Contributors
+### Contributors
 
 Paweł Jan Żuk, Bartosz Tużnik, Tadeusz Rymarz, Ali Ebrahimi Pure, Kamil Kwiatkowski, Marek Dudyński, Flavio C. C. Galeazzo, Guenther C. Krieger Filho, Filip Mróz (foam-extend-4.1 to v2406 port)
 

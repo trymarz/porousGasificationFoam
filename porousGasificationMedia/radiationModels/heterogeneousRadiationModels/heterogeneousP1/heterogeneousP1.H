@@ -22,7 +22,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::radiation::heterogeneousP1
+    Foam::radiationModels::heterogeneousP1
 
 Description
     Works well for combustion applications where optical thickness, tau is
