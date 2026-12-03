@@ -55,7 +55,7 @@ namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-                        Class porosityModel Declaration
+                     Class fieldPorosityModel Declaration
 \*---------------------------------------------------------------------------*/
 
 class fieldPorosityModel

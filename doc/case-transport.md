@@ -16,6 +16,8 @@ The file picks one of three models:
 
 The other two models compute both from the geometry: they take `h` from a Nusselt number and `SAV` from the porosity, so they need only the starting radius.
 
+**Known bug, avoid these two for now.** Both models build the gas conductivity as `Cp · thermo:alpha · ρ`. OpenFOAM's `thermo:alpha` is already κ/Cp, so the extra ρ makes the conductivity, the Nusselt-based `h` and the heat exchange ρ times too large ([#379](https://github.com/trymarz/porousGasificationFoam/issues/379); `kf()` in `pipe.C` and `cylinder.C`). Use `constCONV` until it is fixed.
+
 ```cpp
 heatTransferModel   constCONV;   // or cylinderCONV, pipeCONV
 
