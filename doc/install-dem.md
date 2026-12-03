@@ -4,7 +4,7 @@ This page adds the optional DEM coupling to a working PGF: it builds YADE from P
 
 DEM cases need YADE built from [trymarz/yade-pgf](https://github.com/trymarz/yade-pgf), at the commit PGF pins. Upstream YADE does not work: the per-particle `lambda` state and the `PgfCoupling` engine exist only in this fork (branch `pgf-main`, YADE 2026.1.0). How the pin works: [the build system → YADE DEM coupling](build.md#yade-dem-coupling).
 
-The setup has five parts, and a last note for when PGF moves the pin. Building YADE takes 30–60 minutes; the rest takes a few minutes.
+The setup has five parts, and a last note for when PGF moves the pin. A first YADE build takes 30–60 minutes with `make -j4`; the rest takes a few minutes. Ubuntu 22.04 (gcc 11, Python 3.10, Open MPI 4.1) also builds and runs the DEM coupling.
 
 ## System packages
 
@@ -44,7 +44,7 @@ src="$PWD/submodules/yade-pgf" bridge="$PWD/submodules/PgfDemBridge"
 mkdir -p ~/.cache/yade-pgf-build && cd ~/.cache/yade-pgf-build
 cmake "$src" -DCMAKE_INSTALL_PREFIX=$HOME/.local/opt/yade-pgf -DENABLE_GUI=OFF -DNOSUFFIX=ON \
     -DCMAKE_BUILD_TYPE=Release -DPYTHON_EXECUTABLE=/usr/bin/python3 -DPGFDEMBRIDGE_DIR="$bridge"
-make -j4 install        # 30-60 min
+make -j4 install        # first build 30-60 min; more cores (-j32) is faster
 cd -                    # back to the PGF checkout
 ```
 
@@ -121,6 +121,6 @@ On a host whose only network is `lo`, or one with docker or libvirt bridges, Ope
 
 ## When the pin moves
 
-After a `git pull` that moves `submodules/yade-pgf` or `submodules/PgfDemBridge`, rerun `git submodule update submodules/yade-pgf submodules/PgfDemBridge` and rebuild YADE. `pgf doctor --yade` names the commits when they differ.
+After a `git pull` that moves `submodules/yade-pgf` or `submodules/PgfDemBridge`, rerun `git submodule update submodules/yade-pgf submodules/PgfDemBridge` and rebuild YADE with the same `cmake` and `make install` lines. With the build tree `~/.cache/yade-pgf-build` kept, `make` recompiles only what the pin changed: seconds to minutes, not the full 30–60. `pgf doctor --yade` names the commits when they differ.
 
 [← Back to Installing](install.md) · [table of contents](README.md)
