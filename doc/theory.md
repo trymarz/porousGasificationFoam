@@ -352,7 +352,7 @@ Per mol of C, with the gas at `T_g` = 1000 K and the solid at `T_s` = 1200 K. Th
 <details>
 <summary>In absolute enthalpy: the bands balance by themselves</summary>
 
-![C(s) + ½O₂ → CO in absolute enthalpy, kJ per mol C: every band carries its species' whole enthalpy, chemical part hatched, and the bands in equal the bands out](img/solid-reaction-energy-absolute.svg)
+[![C(s) + ½O₂ → CO in absolute enthalpy, kJ per mol C: every band carries its species' whole enthalpy, chemical part hatched, and the bands in equal the bands out](img/solid-reaction-energy-absolute.svg)](img/solid-reaction-energy-absolute.svg "Open full size")
 
 A band's width is the enthalpy it carries. Green is gas, brown is solid, gold is heat; the hatched part of a band is its chemical part (its heating value), the plain part its sensible part. Node 1 warms the O₂ from `T_g` to `T_s` with heat taken from the solid: 11.4 + 3.5 = 14.9. Node 2 is the reaction at `T_s`. The interface holds nothing, so at each node and overall the bands in equal the bands out:
 
@@ -375,7 +375,7 @@ $$
 
 `ν_i` is the stoichiometric coefficient, positive for products and negative for reactants, and `ṙ` the reaction rate; the figures use 1 mol of C reacted. For this reaction $-\sum_i \nu_i \Delta h_{f,i} = -(-110.5 - 0 - 0) = 110.5$. This source crosses no boundary: it is chemical enthalpy turned into sensible enthalpy where the reaction happens. It needs no gauge either, because the constant per element cancels in $\sum_i \nu_i$.
 
-![C(s) + ½O₂ → CO in sensible enthalpy, kJ per mol C: the species carry only their sensible enthalpy, and the source −Σν Δh_f, which is not a flow, closes the balance](img/solid-reaction-energy-sensible.svg)
+[![C(s) + ½O₂ → CO in sensible enthalpy, kJ per mol C: the species carry only their sensible enthalpy, and the source −Σν Δh_f, which is not a flow, closes the balance](img/solid-reaction-energy-sensible.svg)](img/solid-reaction-energy-sensible.svg "Open full size")
 
 The purple band is the source; it enters node 2 from nowhere. The balance:
 
@@ -383,7 +383,7 @@ $$
 \underbrace{11.4}_{\text{O}_2} + \underbrace{3.5}_{Q_{\mathrm{reac},s}} + \underbrace{16.2}_{\text{C}} + \underbrace{110.5}_{-\sum\nu\Delta h_f} \;=\; 141.6 \;=\; \underbrace{28.4}_{\text{CO}} + \underbrace{113.2}_{S_{\mathrm{chem}}}
 $$
 
-The two figures are drawn to different scales, 0.3 and 1.2 px per kJ, so that the thin bands stay visible; the numbers, not the widths, compare across them.
+The two figures are drawn to different scales, 0.3 and 1.2 px per kJ, so that the thin bands stay visible, and no band is drawn thinner than 3 px; the numbers, not the widths, compare across them.
 
 </details>
 
@@ -406,7 +406,7 @@ The two figures are drawn to different scales, 0.3 and 1.2 px per kJ, so that th
 <details>
 <summary>The data: char with 10% ash</summary>
 
-Char is taken as 0.9 C + 0.1 ash by mass, so each mol of C (12.011 g) comes with 1.335 g of ash. The ash is inert, with an assumed `c_p` = 1 kJ/(kg·K); its value cancels from every balance. Gas at `T_g` = 1000 K, solid at `T_s` = 1200 K, kJ per mol of C, NIST-JANAF data rounded to 0.1:
+Char is taken as 0.9 C + 0.1 ash by mass, so each mol of C (12.011 g) comes with 1.335 g of ash. The ash is inert, with an assumed `c_p` = 1 kJ/(kg·K); its value cancels from every balance. Gas at `T_g` = 1000 K, solid at `T_s` = 1200 K, kJ per mol of C, NIST-JANAF data rounded to 0.1 per molecule; the 2 CO column is twice the rounded CO value, so that the printed sums close:
 
 | | CO₂ at `T_g` | CO₂ at `T_s` | C in char at `T_s` | ash at `T_s` | 2 CO at `T_s` |
 |---|---|---|---|---|---|
@@ -421,22 +421,22 @@ At 298.15 K the reaction takes in $\Delta H_r = \sum_i \nu_i \Delta h_{f,i} = -2
 <details>
 <summary>In absolute enthalpy: the solid pays for the reaction</summary>
 
-![char + CO₂ → 2 CO + ash in absolute enthalpy, kJ per mol C: the solid gives heat to the reaction, the ash passes through, and the bands in equal the bands out](img/solid-reaction-energy-boudouard-absolute.svg)
+[![char + CO₂ → 2 CO + ash in absolute enthalpy, kJ per mol C: the solid gives heat to the reaction, the ash passes through, and the bands in equal the bands out](img/solid-reaction-energy-boudouard-absolute.svg)](img/solid-reaction-energy-boudouard-absolute.svg "Open full size")
 
-Node 1 warms the CO₂ to `T_s` with 11.1 from the solid: 33.4 + 11.1 = 44.5. The reaction at node 2 needs more energy than its reactants bring, so the heat band now runs the other way, from the solid into the reaction: $-S_{\mathrm{chem}} = \Delta H_r(T_s) = (566.0 + 56.8) - (393.5 + 16.2 + 44.5) = 168.6$. The ash enters with 1.2 and leaves with 1.2. In equals out:
+The figure reads like the first example's: a band's width is the enthalpy it carries; green is gas, brown is solid, gold is heat; the hatched part of a band is its chemical part (its heating value). Node 1 warms the CO₂ to `T_s` with 11.1 from the solid: 33.4 + 11.1 = 44.5. The reaction at node 2 needs more energy than its reactants bring, so the heat band now runs the other way, from the solid into the reaction: $-S_{\mathrm{chem}} = \Delta H_r(T_s) = (566.0 + 56.8) - (393.5 + 16.2 + 44.5) = 168.6$. The ash enters with 1.2 and leaves with 1.2. In equals out:
 
 $$
 \underbrace{33.4}_{\text{CO}_2} + \underbrace{11.1}_{Q_{\mathrm{reac},s}} + \underbrace{393.5 + 16.2}_{\text{C}} + \underbrace{1.2}_{\text{ash}} + \underbrace{168.6}_{-S_{\mathrm{chem}}} \;=\; 624.0 \;=\; \underbrace{566.0 + 56.8}_{2\,\text{CO}} + \underbrace{1.2}_{\text{ash}}
 $$
 
-The carbon's 393.5 kJ of chemical energy all go into the CO, and the solid adds 172.5 to them: two CO hold 566.0.
+The carbon's 393.5 kJ of chemical energy all go into the CO, and 172.5 of sensible enthalpy join them, 168.6 of it the solid's heat and 3.9 the surplus the reactants bring: two CO hold 566.0.
 
 </details>
 
 <details>
 <summary>In sensible enthalpy: the source turns into a sink</summary>
 
-![char + CO₂ → 2 CO + ash in sensible enthalpy, kJ per mol C: the heat from the solid ends mostly in a sink, the sum of ν Δh_f, which is not a flow](img/solid-reaction-energy-boudouard-sensible.svg)
+[![char + CO₂ → 2 CO + ash in sensible enthalpy, kJ per mol C: the heat from the solid ends mostly in a sink, the sum of ν Δh_f, which is not a flow](img/solid-reaction-energy-boudouard-sensible.svg)](img/solid-reaction-energy-boudouard-sensible.svg "Open full size")
 
 The term $-\sum_i \nu_i \Delta h_{f,i}$ is now −172.5: sensible enthalpy turned into chemical enthalpy. The figure draws it as a purple band that leaves node 2 into nowhere, the mirror of the first example's source. The balance:
 
@@ -446,7 +446,9 @@ $$
 
 Kirchhoff's law gives the same heat as the absolute books: $\Delta H_r(T_s) = 172.5 + (56.8 - 16.2 - 44.5) = 172.5 - 3.9 = 168.6$. The solid loses `−S_chem + Q_reac,s` = 168.6 + 11.1 = 179.7 in all, which is again the open-system balance with each stream at its own temperature: (566.0 + 56.8 + 1.2) − (33.4 + 393.5 + 16.2 + 1.2) = 179.7.
 
-Per kg of char: 1 kg char + 3.298 kg CO₂ → 4.198 kg CO + 0.1 kg ash, and the sink is 12.9 MJ, which is (1 − 0.1) times carbon's 14.36 MJ/kg.
+Per kg of char: 1 kg char + 3.298 kg CO₂ → 4.198 kg CO + 0.1 kg ash, and the sink is 12.9 MJ, which is (1 − 0.1) times the reaction's 14.36 MJ per kg of carbon reacted.
+
+The two figures are drawn to different scales, 0.25 and 1.0 px per kJ; bands thinner than 3 px (the ash, and `Q_reac,s` in the absolute figure) are drawn 3 px wide.
 
 </details>
 
@@ -472,7 +474,7 @@ The heat capacity is a separate, smaller matter. PGF gives the char one `c_p`, s
 
 In the first example's sensible figure the CO leaves with 28.4; its 283.0 are not drawn, but they are not lost. They travel unbooked with the CO until a gas reaction, CO + ½O₂ → CO₂, releases them as its own source, $-\sum_i \nu_i \Delta h_{f,i} = -(-393.5 + 110.5) = 283.0$. Over both reactions the sources add up to 110.5 + 283.0 = 393.5, the heating value of carbon.
 
-The second example shows the same from the other side. The CO's 566.0 are carbon's 393.5 plus the 172.5 the sink took from the solid: 566.0 − 172.5 = 393.5. When the CO burns later, the gas gets both back.
+The second example shows the same from the other side. The CO's 566.0 are carbon's 393.5 plus the 172.5 the sink took from sensible enthalpy, mostly the solid's heat: 566.0 − 172.5 = 393.5. When the CO burns later, the gas gets both back.
 
 </details>
 
@@ -480,7 +482,7 @@ The second example shows the same from the other side. The CO's 566.0 are carbon
 <summary>Two ways to break the rule: counted twice, fixed twice</summary>
 
 - **Counted twice.** Booking carbon's full heating value, 393.5, as the heat of C + ½O₂ → CO, while the gas then also burns the CO for 283.0, releases 676.5 kJ from a fuel that holds 393.5.
-- **Fixed twice.** A given `heatOfReaction` is not a second source of energy: it defines the solid's `Δh_f`, as the value for which it equals $\sum_i \nu_i \Delta h_{f,i}$. Energy is made or lost from nothing only when the same solid's `Δh_f` is fixed a second time and the two disagree: by another reaction of that solid with a different heat, or by its `Hf` when `solidReactionEnergyFromEnthalpy` is switched. The heat released from fuel to CO₂ then differs from the fuel's heating value by the mismatch.
+- **Fixed twice.** A given `heatOfReaction` is not a second source of energy: it defines the solid's `Δh_f`, as the value for which it equals $\sum_i \nu_i h_{a,i}$ at `T_s`, that is $\sum_i \nu_i \Delta h_{f,i}$ plus the Kirchhoff shift (with `ν_i` in kg per kg of substrate, since `heatOfReaction` is per kg). Energy is made or lost from nothing only when the same solid's `Δh_f` is fixed a second time and the two disagree: by another reaction of that solid with a different heat, or by its `Hf` when `solidReactionEnergyFromEnthalpy` is switched. The heat released from fuel to CO₂ then differs from the fuel's heating value by the mismatch.
 
 How to give `Hf` and `heatOfReaction` so that neither happens: [case guide → consistent `Hf` and `heatOfReaction`](case-guide.md#consistent-hf-and-heatofreaction).
 

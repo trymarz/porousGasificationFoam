@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 550" width="1060" height="550" role="img" aria-label="Sankey diagram of char plus CO2 to 2 CO plus ash, in sensible enthalpy, kJ per mol C: CO2 33.4, heat 11.1, carbon 16.2, ash 1.2 and heat from the solid 168.6 go in; 2 CO leave with 56.8, the ash with 1.2, and a sink of 172.5, the sum of nu times the formation enthalpy, takes the rest. In 230.5, out 230.5.">
   <title>Sensible enthalpy of an endothermic solid reaction with a solid product</title>
   <style>
-    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; fill: #1f2328; }
-    .n { font-size: 13px; fill: #59636e; }
-    .sym { font-size: 17px; font-weight: 700; }
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 18px; fill: #1f2328; }
+    .n { font-size: 16px; fill: #59636e; }
+    .sym { font-size: 20px; font-weight: 700; }
     .st { font-weight: 600; }
-    .band { font-size: 12px; font-weight: 600; fill: #59636e; letter-spacing: 0.08em; }
+    .band { font-size: 15px; font-weight: 600; fill: #59636e; letter-spacing: 0.08em; }
     .gasband { fill: #e9f5ee; }
     .solidband { fill: #f1eeea; }
     .ifc { fill: none; stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 6 5; }

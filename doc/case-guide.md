@@ -97,8 +97,8 @@ Pyrolysis pseudo-species, such as a lumped `tar` or `targas`, generally have no 
 
 Each solid's formation enthalpy may be fixed only once; fixed twice with different values, it makes or destroys energy ([theory → chemical energy, booked once](theory.md#chemical-energy-booked-once)). A recipe:
 
-1. Count every `Hf` from the elements at 298.15 K, in J/kg. That is the gauge of the gas JANAF data, which enthalpy mode adds to the solid `Hf`.
-2. For a fuel with a known higher heating value (HHV) and ultimate analysis, use complete combustion to CO₂ and liquid H₂O. With `Y_C` and `Y_H` the mass fractions of carbon and hydrogen:
+1. Count every `Hf` from the elements at 298.15 K, in J/kg. That is the gauge of the gas JANAF data, whose enthalpies enthalpy mode sums with the solid `h`.
+2. For a fuel with a known higher heating value (HHV) and ultimate analysis, use complete combustion to CO₂ and liquid H₂O. With `Y_C` and `Y_H` the mass fractions of carbon and hydrogen, on the same basis as the HHV (both dry, or both as received, with the moisture counted as H₂O(l)):
 
     $$
     H_{f,\mathrm{fuel}} = \mathrm{HHV} + 3.664\,Y_C\,H_{f,\mathrm{CO_2}} + 8.936\,Y_H\,H_{f,\mathrm{H_2O(l)}}

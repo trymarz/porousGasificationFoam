@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 477" width="1060" height="477" role="img" aria-label="Sankey diagram of char plus CO2 to 2 CO plus ash, in absolute enthalpy, kJ per mol C: CO2 33.4 and heat 11.1 warm to 44.5; char brings 393.5 plus 16.2 of carbon and 1.2 of ash; the solid gives 168.6 to the reaction; 2 CO leave with 566.0 plus 56.8 and the ash returns with 1.2. In 624.0, out 624.0.">
   <title>Absolute enthalpy of an endothermic solid reaction with a solid product</title>
   <style>
-    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; fill: #1f2328; }
-    .n { font-size: 13px; fill: #59636e; }
-    .sym { font-size: 17px; font-weight: 700; }
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 18px; fill: #1f2328; }
+    .n { font-size: 16px; fill: #59636e; }
+    .sym { font-size: 20px; font-weight: 700; }
     .st { font-weight: 600; }
-    .band { font-size: 12px; font-weight: 600; fill: #59636e; letter-spacing: 0.08em; }
+    .band { font-size: 15px; font-weight: 600; fill: #59636e; letter-spacing: 0.08em; }
     .gasband { fill: #e9f5ee; }
     .solidband { fill: #f1eeea; }
     .ifc { fill: none; stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 6 5; }
@@ -63,7 +63,7 @@
   <rect class="ifc" x="4" y="88" width="1052" height="296.7" rx="10"/>
   <text class="band" x="530.0" y="108" text-anchor="middle">char + CO₂ → 2 CO + ash   ·   kJ per mol C</text>
   <rect class="solidband" x="4" y="392.7" width="1052" height="76" rx="10"/>
-  <text class="band" x="530.0" y="462.7" text-anchor="middle">SOLID  T<tspan dy="3" font-size="9">s</tspan><tspan dy="-3">&#160;= 1200 K</tspan></text>
+  <text class="band" x="590.0" y="462.7" text-anchor="middle">SOLID  T<tspan dy="3" font-size="9">s</tspan><tspan dy="-3">&#160;= 1200 K</tspan></text>
   <path class="r gas" stroke-width="8.35" d="M310,40 V150.18 A30,30 0 0 0 340,180.18 H470"/>
   <g text-anchor="end"><text x="295.8" y="40" class="sym tg">CO₂</text><text x="295.8" y="62" class="tg">33.4</text></g>
   <path class="r heat" stroke-width="3.00" d="M269.08,432.7 V306.77 A120.92,120.92 0 0 1 390,185.85 H470"/>

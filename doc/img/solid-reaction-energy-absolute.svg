@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 475" width="1010" height="475" role="img" aria-label="Sankey diagram of C(s) + 1/2 O2 to CO in absolute enthalpy, kJ per mol C, heating-value gauge. In: 1/2 O2 from the gas at 1000 K carrying 11.4; heat Q_reac,s 3.5 and C(s) carrying 393.5 chemical plus 16.2 sensible from the solid at 1200 K. Node 1 warms the O2 to 14.9. Node 2 reacts. Out: CO to the gas carrying 283.0 chemical plus 28.4 sensible, and reaction heat S_chem 113.2 to the solid. In 424.6 equals out 424.6.">
   <title>Absolute enthalpy of a solid reaction</title>
   <style>
-    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; fill: #1f2328; }
-    .n { font-size: 13px; fill: #59636e; }
-    .sym { font-size: 17px; font-weight: 700; }
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 18px; fill: #1f2328; }
+    .n { font-size: 16px; fill: #59636e; }
+    .sym { font-size: 20px; font-weight: 700; }
     .st { font-weight: 600; }
-    .band { font-size: 12px; font-weight: 600; fill: #59636e; letter-spacing: 0.08em; }
+    .band { font-size: 15px; font-weight: 600; fill: #59636e; letter-spacing: 0.08em; }
     .gasband { fill: #e9f5ee; }
     .solidband { fill: #f1eeea; }
     .ifc { fill: none; stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 6 5; }
