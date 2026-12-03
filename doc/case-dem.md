@@ -15,6 +15,13 @@ coupler         pgf;
 
 `active` defaults to `false`. `coupler` defaults to `pgf`, the only coupler; any other value stops the run.
 
+<details>
+<summary>Why there is a <code>coupler</code> key with only one value</summary>
+
+The key once chose between two couplers. The minimal `pgf` coupler came beside Foam-Yade's `foamYade` ([#273](https://github.com/trymarz/porousGasificationFoam/pull/273)), and the port to OpenFOAM v2606 kept only `pgf` ([#329](https://github.com/trymarz/porousGasificationFoam/pull/329)). `coupler pgf;` is still read, so `yadeProperties` files from the v2406 era keep working. Any other value stops the run, and the message says that the `foamYade` coupler lives on the `maint/of2406` branch.
+
+</details>
+
 Example: [`MicroTGA-DEM_lambdaDotApparentVolume`](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/constant/yadeProperties), and the other DEM cases in [tutorials](tutorials.md). Read by [`porousGasificationFoam/createDEMFields.H`](../porousGasificationFoam/createDEMFields.H) and [`volPyrolysis/demCoupling/demCoupling.C`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/demCoupling/demCoupling.C).
 
 ## `constant/lambdaDict`
@@ -25,7 +32,7 @@ This file sets what PGF sends back to YADE about each body's size, and how the D
 
 - `constant` sends a fixed `lambdaDot` everywhere.
 - `exactDifferential` sends `lambdaDot` from how fast `Ts` and each solid specie's mass change. With both coefficients at their `0.0` default it sends `lambdaDot = 0`, so there is no separate "off" mode. The comment above the class in `DEM/lambdaDotModels/exactDifferentialLambdaDot/exactDifferentialLambdaDot.H` gives the equations, and the [case guide](case-guide.md#starting-values-for-exactdifferential) helps you choose a value.
-- `apparentVolume` sends the factor `r` that YADE multiplies λ by once per exchange (1 = no change). It needs `rhoApparent` for every solid specie, and counts all species as structural.
+- `apparentVolume` sends the factor `r` that YADE multiplies λ by once per exchange (1 = no change). It needs `rhoApparent` for every solid specie, and counts the volume of every solid specie, none left out.
 
 Where the solid counts as connected is set in `pyrolysisProperties` by `solidRegimes/connectedAboveSolidFraction`, which a DEM case needs.
 

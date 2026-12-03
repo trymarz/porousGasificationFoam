@@ -9,8 +9,17 @@ Once per PGF time step, YADE sends PGF where its DEM bodies are and how fast the
 1. **Bodies go up.** YADE sends each body's position, velocity and λ to every OpenFOAM rank whose mesh bounding box holds the body's centre.
 2. **Bodies land on the mesh.** Each rank finds the cell holding each body and averages the bodies per cell into `UsDEM` and `lambdaDEM`. These are smoothed over the solid region into `Us` and `lambda` ([`constant/lambdaDict`](case-dem.md#constantlambdadict)). `Us` then moves the solid in this step's solid transport; `lambda` is output only, since YADE owns each body's λ.
 3. **λ values go down.** Each rank returns one value per body: the rate `λ̇` or the factor `r`, depending on the [body size model](theory-DEM.md#body-size-models). It is the value the solid step assembled in the previous time step, because this step's solid step has not run yet. Cells that are almost all gas (`porosityF ≥ 1 − connectedAboveSolidFraction`, from `solidRegimes` in `pyrolysisProperties`) send the neutral value, 0 for a rate and 1 for `r`.
-4. **YADE applies them.** A body near a rank boundary may be sent to several ranks. Only the ranks that found it in their cells answer, and YADE takes the lowest such rank's value ([#229](https://github.com/trymarz/porousGasificationFoam/issues/229)). A body no rank found keeps its previous value and is counted in `PgfCoupling.nLost`. A rate is then integrated by YADE every DEM step; `r` multiplies λ once, here.
+4. **YADE applies them.** A body near a rank boundary may be sent to several ranks. Only the ranks that found it in their cells answer, and YADE takes the lowest such rank's value. A body no rank found keeps its previous value and is counted in `PgfCoupling.nLost`. A rate is then integrated by YADE every DEM step; `r` multiplies λ once, here.
 5. **YADE runs to the next exchange.** The solver tells YADE its `deltaT` and whether this was its last step. YADE moves the bodies until the next exchange.
+
+<details>
+<summary>Why only the ranks that found a body answer</summary>
+
+The first coupler, Foam-Yade's `FoamYade`, took the value from every OpenFOAM rank whose bounding box held the body, so the last rank won. A rank that had not found the body sent a zero. A body at a rank cut could then get λ̇ = 0 and stop shrinking, and the result depended on the number of ranks. The rate fixtures split the mesh through the bed, and 13 of their 100 bodies were stuck ([#229](https://github.com/trymarz/porousGasificationFoam/issues/229)).
+
+Since [#235](https://github.com/trymarz/porousGasificationFoam/pull/235), only a rank that found the body answers. No body is stuck any more, and λ matches a run with the cut outside the bed to 2·10⁻¹².
+
+</details>
 
 ## Keeping time
 
@@ -18,10 +27,22 @@ The solver's `system/controlDict` alone sets the run's time. The YADE script rea
 
 YADE runs several DEM steps per PGF step, set by `O.dt = deltaT / DEM_SUBSTEPS` with a whole number of substeps.
 
-- **Rate modes** (`constant`, `exactDifferential`). YADE integrates `λ̇` every DEM step, so λ advances by `λ̇ · deltaT` per exchange only when the DEM steps fill the PGF step exactly. The run stops unless YADE's `dt` divides `deltaT` to within 10⁻⁶ ([#230](https://github.com/trymarz/porousGasificationFoam/issues/230)).
+- **Rate modes** (`constant`, `exactDifferential`). YADE integrates `λ̇` every DEM step, so λ advances by `λ̇ · deltaT` per exchange only when the DEM steps fill the PGF step exactly. The run stops unless YADE's `dt` divides `deltaT` to within 10⁻⁶.
 - **`apparentVolume`.** `r` is applied once per exchange, so the ratio of the steps does not change λ, and no exact ratio is needed: YADE exchanges every `int(deltaT / dt)` DEM steps, or every step when `dt ≥ deltaT`.
 
 Both rules are in `PgfCoupling::setExchangeInterval` (yade-pgf `pkg/openfoam/PgfCoupling.cpp`).
+
+<details>
+<summary>Why a rate mode stops instead of rounding the step ratio</summary>
+
+Before [#235](https://github.com/trymarz/porousGasificationFoam/pull/235), nothing checked the two steps ([#230](https://github.com/trymarz/porousGasificationFoam/issues/230)):
+
+- When YADE's `dt` was at least `deltaT`, YADE exchanged every DEM step and so ran a whole `dt` per PGF step. The fixtures ran YADE at 5·10⁻⁶ s against `deltaT` 10⁻⁶ s, so in the rate modes λ moved 5 times too fast and the DEM clock ran 5 times ahead.
+- When the ratio was not a whole number, it was rounded down, and λ moved too little.
+
+A wrong λ gave no message, so a rate mode now stops at startup instead. `apparentVolume` applies `r` once per exchange, so neither error reached it.
+
+</details>
 
 ## Start and stop
 
@@ -47,7 +68,7 @@ The solver's last step ends YADE, with `PgfCoupling: OpenFOAM ran its last step`
 
 ## The fixtures' spring model
 
-What a body does with λ is up to the DEM script ([DEM coupling](theory-DEM.md#pgf--dem-the-body-length-scale-λ)); YADE itself only updates λ, sends it to PGF and writes it to its VTK output ([#206](https://github.com/trymarz/porousGasificationFoam/issues/206)).
+What a body does with λ is up to the DEM script ([DEM coupling](theory-DEM.md#pgf--dem-the-body-length-scale-λ)); YADE itself only updates λ, sends it to PGF and writes it to its VTK output ([DEM coupling → Limitations](theory-DEM.md#limitations)).
 
 In the DEM regression fixtures the script sets the rest length of springs, written in Python in their shared script `tutorials/cases/MicroTGA-DEM_lambdaDot_common/MPI_lambda.py`. The `shrinkingBedDEM` tutorial instead sets each sphere's radius to λ times its initial radius.
 
