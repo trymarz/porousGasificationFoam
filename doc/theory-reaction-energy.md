@@ -1,10 +1,12 @@
 # Reaction energy: absolute and sensible books
 
-A solid reaction's heat is booked once, in the solid, as `S_chem` ([theory → reaction heat](theory.md#reaction-heat)). The figure there draws the species bands in sensible enthalpy, as the code keeps them, and they balance only with one more band: a hatched source, the chemical enthalpy the reaction turns into sensible enthalpy where it happens.
+The figure in [theory → reaction heat](theory.md#reaction-heat) closes a solid reaction's energy balance with a hatched source: chemical enthalpy that the reaction turns into sensible enthalpy where it happens. This page explains that source. In short:
 
-![A solid reaction as an interface that holds nothing: the solid warms the gas reactants (step 1), then the reaction turns all reactants into products and heat (step 2); a hatched source, the chemical enthalpy turned sensible, closes the balance](img/solid-reaction-energy.svg)
+- **Two sets of books.** A species can carry its *absolute* enthalpy, chemical bonds included, or only its *sensible* enthalpy. In absolute books the bands balance by themselves; in sensible books a source, $-\sum_i \nu_i \Delta h_{f,i}$, closes the balance. Both give the same heats.
+- **One rule.** Each species' chemical energy is released by the reaction that destroys it and taken by the one that makes it, once.
+- **PGF** keeps sensible books in both phases. It computes a solid reaction's heat `S_chem` from absolute enthalpies and gives it to the solid.
 
-That band raises two questions. Where is the energy of the chemical bonds before the reaction releases it? And what makes sure it is counted once, not twice or not at all? This page answers them in small steps, each in its own box: three kinds of enthalpy and where their zero lies; two reactions, each drawn in two sets of books, to scale and with real numbers; the one rule that keeps the books right; and how PGF's code keeps them. The boxes are meant to be read in order, but each one stands on its own. Click a figure to open it full size.
+The sections below show this with two reactions, drawn in both books to scale with NIST-JANAF numbers. The detail is in folded boxes, meant to be read in order; click a figure to open it full size.
 
 
 ## Three enthalpies
@@ -136,7 +138,7 @@ At 298.15 K the reaction takes in $\Delta H_r = \sum_i \nu_i \Delta h_{f,i} = -2
 
 [![char + CO₂ → 2 CO + ash in absolute enthalpy, kJ per mol C: the solid gives heat to the reaction, the ash passes through, and the bands in equal the bands out](img/solid-reaction-energy-boudouard-absolute.svg)](img/solid-reaction-energy-boudouard-absolute.svg "Open full size")
 
-The figure reads like the first example's: a band's width is the enthalpy it carries; green is gas, brown is solid, gold is heat; the hatched part of a band is its chemical part (its heating value). Node 1 warms the CO₂ to `T_s` with 11.1 from the solid: 33.4 + 11.1 = 44.5. The reaction at node 2 needs more energy than its reactants bring, so the heat band now runs the other way, from the solid into the reaction: $-S_{\mathrm{chem}} = \Delta H_r(T_s) = (566.0 + 56.8) - (393.5 + 16.2 + 44.5) = 168.6$. The ash enters with 1.2 and leaves with 1.2. In equals out:
+The figure reads like the first example's. Node 1 warms the CO₂ to `T_s` with 11.1 from the solid: 33.4 + 11.1 = 44.5. The reaction at node 2 needs more energy than its reactants bring, so the heat band now runs the other way, from the solid into the reaction: $-S_{\mathrm{chem}} = \Delta H_r(T_s) = (566.0 + 56.8) - (393.5 + 16.2 + 44.5) = 168.6$. The ash enters with 1.2 and leaves with 1.2. In equals out:
 
 $$
 \underbrace{33.4}_{\text{CO}_2} + \underbrace{11.1}_{Q_{\mathrm{reac},s}} + \underbrace{393.5 + 16.2}_{\text{C}} + \underbrace{1.2}_{\text{ash}} + \underbrace{168.6}_{-S_{\mathrm{chem}}} \;=\; 624.0 \;=\; \underbrace{566.0 + 56.8}_{2\,\text{CO}} + \underbrace{1.2}_{\text{ash}}
@@ -197,7 +199,9 @@ The second example shows the same from the other side. The CO's 566.0 are carbon
 <summary>Two ways to break the rule: counted twice, fixed twice</summary>
 
 - **Counted twice.** Booking carbon's full heating value, 393.5, as the heat of C + ½O₂ → CO, while the gas then also burns the CO for 283.0, releases 676.5 kJ from a fuel that holds 393.5.
-- **Fixed twice.** A given `heatOfReaction` is not a second source of energy: it defines the solid's `Δh_f`, as the value for which it equals $\sum_i \nu_i h_{a,i}$ at `T_s`, that is $\sum_i \nu_i \Delta h_{f,i}$ plus the Kirchhoff shift (with `ν_i` in kg per kg of substrate, since `heatOfReaction` is per kg). Energy is made or lost from nothing only when the same solid's `Δh_f` is fixed a second time and the two disagree: by another reaction of that solid with a different heat, or by its `Hf` when `solidReactionEnergyFromEnthalpy` is switched. The heat released from fuel to CO₂ then differs from the fuel's heating value by the mismatch.
+- **Fixed twice.** A `heatOfReaction` is not a second source of energy: it fixes the solid's `Δh_f` as the value that makes it equal $\sum_i \nu_i h_{a,i}$ at `T_s`, that is $\sum_i \nu_i \Delta h_{f,i}$ plus the Kirchhoff shift, with `ν_i` in kg per kg of substrate.
+
+    Energy comes from nothing only when the same solid's `Δh_f` is fixed a second time to another value: by another reaction of that solid with a different heat, or by its `Hf` once `solidReactionEnergyFromEnthalpy` is switched. The heat released from fuel to CO₂ then differs from the fuel's heating value by the mismatch.
 
 How to give `Hf` and `heatOfReaction` so that neither happens: [case guide → consistent `Hf` and `heatOfReaction`](case-guide.md#consistent-hf-and-heatofreaction).
 
@@ -210,16 +214,20 @@ The code keeps sensible books in both phases. Each reaction's source enters wher
 <details>
 <summary>Which code keeps which part of the books</summary>
 
+Paths are below `porousGasificationMedia/`, except `porousGasificationFoam/EEqn.H` at the repository root; `ODESolid…` is `thermophysicalModels/porousSolidChemistryModel/porousSolidChemistryModel/ODESolidHeterogeneousChemistryModel/`, `volPyrolysis/` is `pyrolysisModels/pyrolysisModel/volPyrolysis/`.
+
 | Part of the books | What the code does | Where |
 |---|---|---|
-| Gas species | carry sensible enthalpy `h_s`; mass crossing the interface brings it at the donor's temperature | `EEqn.H`; `GasSolidHeatExchange` |
-| Gas reactions | add the source $-\sum_i \nu_i \Delta h_{f,i}$, from each species' formation enthalpy | OpenFOAM's `Qdot`, added in `EEqn.H` |
-| Solid species | carry `c_p T_s`, counted from 0 K, in the solid's storage; converted mass leaves with it | `SolidEnergy` |
-| Warming gas reactants | `Q_reac,s`, taken from the solid | `GasSolidHeatExchange`; `SolidEnergy::solidSources` |
-| Solid reaction, `solidReactionEnergyFromEnthalpy true` | `S_chem` from the absolute enthalpies of all participants at `T_s`: the solid's $c_p (T - T_{\mathrm{std}}) + H_f$ and the gas's `Ha` | `ODESolidHeterogeneousChemistryModel::Sh`; `constSolidThermo::h` |
-| Solid reaction, `false` | `S_chem` = −rate × `heatOfReaction`, integrated with the species in the same ODE step | `ODESolidHeterogeneousChemistryModel` (its heat equation), `::Sh` |
+| Gas species | carry sensible enthalpy `h_s`; mass crossing the interface brings it at the donor's temperature | `porousGasificationFoam/EEqn.H:3`; `volPyrolysis/gasSolidHeatExchange/` |
+| Gas reactions | add the source $-\sum_i \nu_i \Delta h_{f,i}$, from each species' formation enthalpy | OpenFOAM's `Qdot`, added at `EEqn.H:77` |
+| Solid species | carry `c_p T_s`, counted from 0 K, in the solid's storage; converted mass leaves with it | `volPyrolysis/solidEnergy/solidEnergy.C` |
+| Warming gas reactants | `Q_reac,s`, taken from the solid | `SolidEnergy::solidSources`, `solidEnergy.C:237` |
+| Solid reaction, `solidReactionEnergyFromEnthalpy true` | `S_chem` from the absolute enthalpies of all participants at the step-start `T_s`: the solid's $c_p (T - T_{\mathrm{std}}) + H_f$ and the gas's `Ha` | `ODESolid…/ODESolidHeterogeneousChemistryModel.C:756` (`Sh`); `thermophysicalModels/solid/thermo/const/constSolidThermoI.H:98` |
+| Solid reaction, `false` | `S_chem` = −rate × `heatOfReaction`, integrated with the species in the same ODE step | `ODESolidHeterogeneousChemistryModel.C:784` (`Sh`), from the ODE's heat state |
 
 In enthalpy mode the code computes `S_chem` with absolute enthalpies, as in the absolute figures, and hands it to the solid as one heat; the species then move on in sensible books. Both give the same heat, as the box on what both books agree on shows. The gas products enter the gas with `h_s` only, so their chemical energy waits for a gas reaction to release it, as the rule asks.
+
+One gap, open as [#409](https://github.com/trymarz/porousGasificationFoam/issues/409): inside the chemistry step, enthalpy mode moves `T_s` between sub-steps with the solids' `Hf` only, not the gas species' (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1149`). This changes the rates within the step, and through them `S_chem`; the enthalpies `S_chem` is evaluated with stay at the step-start `T_s`.
 
 </details>
 
