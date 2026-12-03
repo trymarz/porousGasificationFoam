@@ -95,6 +95,7 @@ nav:
       - pgf-reference.md
   - Explanation:
       - theory.md
+      - theory-reaction-energy.md
       - theory-DEM.md
       - code-map.md
       - solid-step.md

@@ -39,6 +39,7 @@ Every input file, key and command, to look things up.
 The physics, and how the code carries it out.
 
 - [Theory](theory.md): the model and its equations
+- [Reaction energy](theory-reaction-energy.md): where a reaction's chemical energy goes, in absolute and in sensible books, with two worked reactions
 - [DEM coupling](theory-DEM.md): how PGF and YADE share the solid
 - [Code map](code-map.md): where each model lives, one time step in order
 - [Solid step](solid-step.md): the solid update, stage by stage
