@@ -283,7 +283,7 @@ A Kirchhoff correction would shift `heatOfReaction` by `Δc_p (T_s − T_ref)`. 
 
 </details>
 
-The figure puts these terms together. Picture the reaction in an interface between gas and solid that holds nothing: whatever mass and energy enter it also leave it. Gas reactants come down from the gas at `T_g`; heat and solid reactants come up from the solid. In step 1 that heat warms the gas reactants to `T_s`. In step 2 the reaction turns all reactants into gas and solid products at `T_s` and gives its heat to the solid. The gas products then go up to the gas, the solid products and the heat down to the solid. Each band's width stands for the energy it carries, so the bands going in add up to the bands coming out.
+The figure puts these terms together. Picture the reaction in an interface between gas and solid that holds nothing: whatever mass and energy enter it also leave it. Gas reactants come down from the gas at `T_g`; heat and solid reactants come up from the solid. In step 1 that heat warms the gas reactants to `T_s`. In step 2 the reaction turns all reactants into gas and solid products at `T_s` and gives its heat to the solid. The gas products then go up to the gas, the solid products and the heat down to the solid. Each band's width stands for the energy it carries. The bands going in add up to the bands coming out when each species band carries its absolute enthalpy, chemical part included; with sensible enthalpy alone the balance also needs a source term (box below).
 
 ![A solid reaction as an interface that holds nothing: the solid warms the gas reactants (step 1), then the reaction turns all reactants into products and heat (step 2)](img/solid-reaction-energy.svg)
 
@@ -294,7 +294,7 @@ In char oxidation, C + ½O₂ → CO, O₂ is the gas reactant, C the solid reac
 
 The energy of a reacting system can be booked in two ways, with *absolute* or with *sensible* enthalpy. Both give the same heats and the same temperatures. They differ in what a species' enthalpy contains, and so in where the energy of the chemical bonds shows up. The two figures below draw the char oxidation from above in each set of books, to scale and with real numbers, so the difference can be seen.
 
-**The example.** C(s) + ½O₂ → CO, per mol of C, with the gas at `T_g` = 1000 K and the solid at `T_s` = 1200 K. All data are from the NIST-JANAF tables (graphite, O₂, CO, CO₂), in kJ and rounded to 0.1 kJ, so the printed sums close:
+**The example.** C(s) + ½O₂ → CO, per mol of C, with the gas at `T_g` = 1000 K and the solid at `T_s` = 1200 K. All data are from the NIST-JANAF tables (graphite, O₂, CO, CO₂), in kJ and rounded to 0.1 kJ, so the printed sums close. Graphite stands in for char: PGF's char is a solid with a constant `c_p` and a user-given `Hf`, so the code's values differ.
 
 | | ½ O₂ at `T_g` | ½ O₂ at `T_s` | C(s) at `T_s` | CO at `T_s` |
 |---|---|---|---|---|
@@ -330,7 +330,7 @@ $$
 \sum_{\mathrm{in}} \dot n_i\,h_{s,i}(T_{\mathrm{in}}) + \sum Q_{\mathrm{in}} \;-\; \dot r \sum_i \nu_i\,\Delta h_{f,i} = \sum_{\mathrm{out}} \dot n_i\,h_{s,i}(T_{\mathrm{out}}) + \sum Q_{\mathrm{out}}
 $$
 
-`ν_i` is the stoichiometric coefficient, positive for products and negative for reactants, and `ṙ` the reaction rate, here 1 mol of C. For this reaction $-\sum_i \nu_i \Delta h_{f,i} = -(-110.5 - 0 - 0) = 110.5$. This source crosses no boundary: it is chemical enthalpy turned into sensible enthalpy where the reaction happens. It needs no gauge either, because the constant per element cancels in $\sum_i \nu_i$.
+`ν_i` is the stoichiometric coefficient, positive for products and negative for reactants, and `ṙ` the reaction rate; the figures use 1 mol of C reacted. For this reaction $-\sum_i \nu_i \Delta h_{f,i} = -(-110.5 - 0 - 0) = 110.5$. This source crosses no boundary: it is chemical enthalpy turned into sensible enthalpy where the reaction happens. It needs no gauge either, because the constant per element cancels in $\sum_i \nu_i$.
 
 ![C(s) + ½O₂ → CO in sensible enthalpy, kJ per mol C: the species carry only their sensible enthalpy, and the source −Σν Δh_f, which is not a flow, closes the balance](img/solid-reaction-energy-sensible.svg)
 
@@ -354,7 +354,7 @@ The two figures are drawn to different scales, 0.3 and 1.2 px per kJ, so that th
 **Where the CO's chemical energy goes.** In the sensible figure the CO leaves with 28.4; its 283.0 are not drawn, but they are not lost. They travel unbooked with the CO until a gas reaction, CO + ½O₂ → CO₂, releases them as its own source, $-\sum_i \nu_i \Delta h_{f,i} = -(-393.5 + 110.5) = 283.0$. Over both reactions the sources add up to 110.5 + 283.0 = 393.5, the heating value of carbon. Each species' chemical energy is booked once: the reaction that destroys it releases it, the reaction that makes it takes it. Two ways to break this rule:
 
 - **Counted twice.** Booking carbon's full heating value, 393.5, as the heat of C + ½O₂ → CO, while the gas then also burns the CO for 283.0, releases 676.5 kJ from a fuel that holds 393.5.
-- **Counted from two sources.** A reaction heat that is not $-\sum_i \nu_i \Delta h_{f,i}$ of the same `Δh_f` the gas uses: the heat released from fuel to CO₂ then differs from the fuel's heating value by the mismatch, energy made or lost from nothing.
+- **Fixed twice.** A given `heatOfReaction` is not a second source of energy: it defines the solid's `Δh_f`, as the value for which it equals $-\sum_i \nu_i \Delta h_{f,i}$. Energy is made or lost from nothing only when the same solid's `Δh_f` is fixed a second time and the two disagree: by another reaction of that solid with a different heat, or by its `Hf` when `solidReactionEnergyFromEnthalpy` is switched. The heat released from fuel to CO₂ then differs from the fuel's heating value by the mismatch.
 
 Sources: NIST-JANAF Thermochemical Tables, <https://janaf.nist.gov>; S. R. Turns, *An Introduction to Combustion*, ch. 2 (formation enthalpy, heat of reaction, heating values); T. Poinsot and D. Veynante, *Theoretical and Numerical Combustion*, ch. 1 (energy equations in absolute and in sensible enthalpy).
 
