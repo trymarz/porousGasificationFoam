@@ -12,7 +12,6 @@ The HTML-level steps are in pgf_markdown.py. Run it before every build.
 """
 
 import re
-import shutil
 import sys
 from pathlib import Path
 
@@ -80,16 +79,39 @@ def page(markdown, outside_doc):
     return "".join(out)
 
 
-def main():
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    shutil.copytree(SRC, OUT, ignore=lambda d, names: SKIP if Path(d) == SRC else ())
-    for md in OUT.rglob("*.md"):
-        md.write_text(page(md.read_text(encoding="utf-8"), False), encoding="utf-8")
-    (OUT / "README.md").rename(OUT / CONTENTS)
+def staged():
+    """Site path -> text of every staged file (bytes for non-Markdown)."""
+    files = {}
+    for f in sorted(SRC.rglob("*")):
+        rel = f.relative_to(SRC)
+        if f.is_dir() or rel.parts[0] in SKIP:
+            continue
+        if f.suffix == ".md":
+            site = CONTENTS if rel.as_posix() == "README.md" else rel.as_posix()
+            files[site] = page(f.read_text(encoding="utf-8"), False).encode()
+        else:
+            files[rel.as_posix()] = f.read_bytes()
     for site_path, repo_path in EXTRA_PAGES.items():
         text = (ROOT / repo_path).read_text(encoding="utf-8")
-        (OUT / site_path).write_text(page(text, True), encoding="utf-8")
+        files[site_path] = page(text, True).encode()
+    return files
+
+
+def main():
+    # Write only what changed and remove what is gone, so a running
+    # `zensical serve` never sees a half-written copy.
+    files = staged()
+    for site, data in files.items():
+        out = OUT / site
+        if not out.exists() or out.read_bytes() != data:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(data)
+    for f in sorted(OUT.rglob("*"), reverse=True):
+        rel = f.relative_to(OUT).as_posix()
+        if f.is_file() and rel not in files:
+            f.unlink()
+        elif f.is_dir() and not any(f.iterdir()):
+            f.rmdir()
     print(f"staged {SRC.relative_to(ROOT)}/ in {OUT.relative_to(ROOT)}/", file=sys.stderr)
 
 

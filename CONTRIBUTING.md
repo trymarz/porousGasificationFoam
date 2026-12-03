@@ -120,7 +120,7 @@ python3 -m venv ~/.venvs/zensical && ~/.venvs/zensical/bin/pip install zensical=
 python3 utilities/site/stage.py && PYTHONPATH=utilities/site ~/.venvs/zensical/bin/zensical serve
 ```
 
-Then open <http://127.0.0.1:8000>. The site is built from the staged copy, so run the second command again after an edit. The same two steps with `zensical build --strict` are the check the `docs` workflow runs on each PR: it fails on a broken link or anchor and on a page missing from the `nav`. A push to `main` deploys the site.
+Then open <http://127.0.0.1:8000>. The site is built from the staged copy: after an edit, run `python3 utilities/site/stage.py` again in another terminal, and the open page reloads. The same two steps with `zensical build --strict` are the check the `docs` workflow runs on each PR: it fails on a broken link or anchor and on a page missing from the `nav`. A push to `main` deploys the site.
 
 ### Layout
 
