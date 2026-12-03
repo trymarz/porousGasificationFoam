@@ -1,6 +1,6 @@
 # Installing porousGasificationFoam
 
-This page takes a clean Debian 13, Ubuntu 24.04 or Ubuntu 26.04 machine to a running PGF on OpenFOAM v2606, with the optional DEM coupling to YADE. Steps 1 and 2 are all you need without DEM; step 3 points to its own page. To run on a server without building there, use an [Apptainer image](containers.md) instead.
+This page takes a clean Debian 13, Ubuntu 22.04, 24.04 or 26.04 machine to a running PGF on OpenFOAM v2606, with the optional DEM coupling to YADE. Steps 1 and 2 are all you need without DEM; step 3 points to its own page. To run on a server without building there, use an [Apptainer image](containers.md) instead.
 
 ## 1. OpenFOAM v2606
 
@@ -45,6 +45,6 @@ What `pgf setup` saved, and where: [the pgf tool → Settings](pgf.md#settings).
 
 ## 3. DEM coupling (optional)
 
-DEM cases also need YADE, built from PGF's fork [trymarz/yade-pgf](https://github.com/trymarz/yade-pgf), and a solver built with `pgf build --yade`. Building YADE takes 30–60 minutes. The steps, and a first coupled run, are on their own page: [Install the DEM coupling](install-dem.md). On Debian 13, read [ParaView and YADE's VTK](paraview-vtk.md) first: YADE's build packages clash with ParaView's.
+DEM cases also need YADE, built from PGF's fork [trymarz/yade-pgf](https://github.com/trymarz/yade-pgf), and a solver built with `pgf build --yade`. A first YADE build takes 30–60 minutes with `make -j4`; a rebuild after a pin move, in the kept build tree, takes seconds to minutes. The steps, and a first coupled run, are on their own page: [Install the DEM coupling](install-dem.md). On Debian 13, read [ParaView and YADE's VTK](paraview-vtk.md) first: YADE's build packages clash with ParaView's.
 
 [← Back to the table of contents](README.md)

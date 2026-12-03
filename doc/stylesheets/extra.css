@@ -81,3 +81,23 @@
   background: var(--md-code-bg-color);
   border-radius: 0 0.2rem 0.2rem 0;
 }
+
+/* Figures on a phone: scaled to the screen width, an SVG figure's labels
+   shrink to a few pixels. Below tablet width, show the figure at its own
+   size instead and let it scroll sideways inside its box, as wide
+   equations do; the caption stays in view under it. */
+@media screen and (max-width: 44.9375em) {
+  .md-typeset figure {
+    overflow-x: auto;
+  }
+  .md-typeset figure > img[src$=".svg"] {
+    max-width: none;
+    width: auto;
+    height: auto;
+  }
+  .md-typeset figure figcaption {
+    position: sticky;
+    left: 0;
+    max-width: calc(100vw - 2.4rem);
+  }
+}
