@@ -43,5 +43,7 @@ tutorials/cases/LEIgasifierR4/system/blockMeshDict
 /.pgf.conf
 /.pgf-env.conf
 
-# --- Documentation site (mkdocs build) -----------------------------------
+# --- Documentation site (Zensical build) -----------------------------------
 /site/
+/.site-docs/
+/.cache/

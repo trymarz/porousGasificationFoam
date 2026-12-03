@@ -1,5 +1,5 @@
 # The PGF documentation site, built from doc/*.md (issue #387).
-# Preview: pip install mkdocs-material, then `mkdocs serve` in the checkout.
+# Built by Zensical from the copy that utilities/site/stage.py writes; preview in CONTRIBUTING.md → Rendering.
 site_name: porousGasificationFoam
 site_description: OpenFOAM solver for thermochemical conversion in porous media
 site_url: https://trymarz.github.io/porousGasificationFoam/
@@ -7,15 +7,11 @@ repo_url: https://github.com/trymarz/porousGasificationFoam
 repo_name: trymarz/porousGasificationFoam
 edit_uri: edit/main/doc/
 
-docs_dir: doc
-exclude_docs: |
-  Doxygen/
-
-hooks:
-  - utilities/mkdocs_hooks.py
+docs_dir: .site-docs
 
 theme:
   name: material
+  variant: classic
   features:
     - navigation.tabs
     - navigation.sections
@@ -41,6 +37,7 @@ theme:
         name: Light mode
 
 markdown_extensions:
+  - pgf_markdown
   - attr_list
   - md_in_html
   - tables

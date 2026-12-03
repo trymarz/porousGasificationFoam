@@ -1,4 +1,4 @@
-# The documentation site (#387): MkDocs Material, built from doc/*.md by mkdocs.yml.
+# The documentation site (#387): Zensical (#392), built from doc/*.md by mkdocs.yml.
 # PRs to main: a strict build, which fails on broken links, anchors and pages left out of the nav.
 # Pushes to main: the same build, then a deploy to GitHub Pages
 # (Settings → Pages → Source: GitHub Actions must be on).
@@ -12,7 +12,7 @@ on:
       - README.md
       - CONTRIBUTING.md
       - mkdocs.yml
-      - utilities/mkdocs_hooks.py
+      - "utilities/site/**"
       - .github/workflows/docs.yml
   push:
     branches: [main]
@@ -21,7 +21,7 @@ on:
       - README.md
       - CONTRIBUTING.md
       - mkdocs.yml
-      - utilities/mkdocs_hooks.py
+      - "utilities/site/**"
       - .github/workflows/docs.yml
   workflow_dispatch:
 
@@ -43,12 +43,14 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - name: Install MkDocs Material
-        run: pip install mkdocs-material==9.8.2
+      - name: Install Zensical
+        run: pip install zensical==0.1.5
       - name: Build the site (strict)
         env:
-          NO_MKDOCS_2_WARNING: "1"
-        run: mkdocs build --strict
+          PYTHONPATH: utilities/site
+        run: |
+          python3 utilities/site/stage.py
+          zensical build --strict
       - name: Upload the site for Pages
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
