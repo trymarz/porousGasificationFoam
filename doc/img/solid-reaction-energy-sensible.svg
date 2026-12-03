@@ -75,11 +75,11 @@
   <path class="r gas" stroke-width="17.86" d="M480,184.93 H670"/>
   <path class="r solid" stroke-width="19.49" d="M480,203.60 H670"/>
   <text x="575.0" y="168.0" text-anchor="middle" class="tg">14.9</text>
-  <rect class="srcnode" x="550" y="225.3" width="10" height="144.6" rx="2"/>
-  <path class="r conv" stroke-width="132.63" d="M560,297.66 H670"/>
-  <text x="538" y="293.7" text-anchor="end" class="sym tc">−Σ ν Δh<tspan dy="4" font-size="12">f</tspan></text>
-  <text x="538" y="315.7" text-anchor="end" class="tc">110.5</text>
-  <rect class="node" x="670" y="170.0" width="10" height="200.0" rx="2"/>
+  <rect class="srcnode" x="550" y="207.3" width="10" height="144.6" rx="2"/>
+  <path class="r conv" stroke-width="132.63" d="M560,279.66 H670"/>
+  <text x="538" y="275.7" text-anchor="end" class="sym tc">−Σ ν Δh<tspan dy="4" font-size="12">f</tspan></text>
+  <text x="538" y="297.7" text-anchor="end" class="tc">110.5</text>
+  <rect class="node" x="670" y="170.0" width="10" height="182.0" rx="2"/>
   <text x="675" y="160.0" text-anchor="middle" class="st">2</text>
   <path class="r gas" stroke-width="34.12" d="M680,193.06 H730 A31.06,31.06 0 0 0 761.06,162.00 V44"/>
   <path class="fg" d="M744.00,44 L778.12,44 L761.06,28.0 z"/>
