@@ -16,7 +16,7 @@ The solid step runs in five groups of stages:
 
 Each stage reads what the stages above it left, so the order sets the results.
 
-For each stage the list below gives what it reads, what it writes and what it checks. The word after the stage's name (model, equation, …) is its kind; [kinds and ownership](#kinds-and-ownership) explains them. Every check that aborts the run can be turned off with `failOnInvalidSolidState` (on by default).
+For each stage the list below gives what it reads, what it writes and what it checks, as each module's header lists them. The word after the stage's name (model, equation, …) is its kind; [kinds and ownership](#kinds-and-ownership) explains them. Every check that aborts the run can be turned off with `failOnInvalidSolidState` (on by default).
 
 ## The stages
 
@@ -34,7 +34,7 @@ Kind: volPyrolysis, setting up the chemistry model.
 
 Kind: model (`GasSolidHeatExchange`, specie transfer).
 
-- Reads: for `GasSolidHeatExchange`, `Ts`, `rho`, `porosity`, `porosityF0` and the gas thermo; the specie transfer model (`ST()`) has no "Field access" list.
+- Reads: for `GasSolidHeatExchange`, `Ts`, `rho`, `porosity`, `porosityF0` and the gas thermo; the specie transfer model (`ST()`) does not list what it reads.
 - Writes: the heat transfer coefficient (owned by `GasSolidHeatExchange`, skipped under `frozenTemperature`) and volPyrolysis's `specieTransferCoeff`.
 - Checks: none.
 
@@ -42,7 +42,7 @@ Kind: model (`GasSolidHeatExchange`, specie transfer).
 
 Kind: model (solid chemistry).
 
-- Reads: the chemistry model's own inputs; it has no "Field access" list.
+- Reads: the chemistry model's own inputs; its header does not list them.
 - Writes: the chemistry's sources `RRs` and `RRg`, and volPyrolysis's `chemistrySh` and chemistry time step. `RRpor` is not stored: the chemistry computes it from `RRs` whenever a stage asks for it.
 - Checks: none.
 
