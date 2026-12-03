@@ -276,18 +276,23 @@ The reaction heat is booked once, in the solid, as `S_chem`, with every particip
 
 - `false`: each reaction's `heatOfReaction` times its rate. `heatOfReaction` must then be the heat of reaction with all participants at `T_s`; `Q_reac,s` is what brings the gas reactants there. It is a constant, not corrected with temperature, so give the value at reaction temperature (e.g. from a TGA/DSC fit), not a 298 K standard value.
 
+The figure puts these terms together. Picture the reaction in an interface between gas and solid that holds nothing: what enters it also leaves it.
+
+- **Step 1.** Gas reactants come down at `T_g`; heat from the solid warms them to `T_s` (`Q_reac,s`).
+- **Step 2.** The reaction turns all reactants into products at `T_s` and gives its heat to the solid (`S_chem`). Gas products go up to the gas, solid products down to the solid.
+
+Each band's width is the energy it carries. The species bands carry sensible enthalpy, as the code does, so they balance only with the hatched band: chemical enthalpy that the reaction turns into sensible enthalpy where it happens. It is a source, not a flow.
+
+![A solid reaction as an interface that holds nothing: the solid warms the gas reactants (step 1), then the reaction turns all reactants into products and heat (step 2); a hatched source, the chemical enthalpy turned sensible, closes the balance](img/solid-reaction-energy.svg)
+
+In char oxidation, C + ½O₂ → CO, O₂ is the gas reactant, C the solid reactant and CO the gas product. By Hess's law the direct route from O₂ at `T_g` to CO at `T_s` gives the same total; the code books it in steps so that each has one sender and one receiver.
+
 <details>
 <summary>Why <code>heatOfReaction</code> is not corrected with temperature</summary>
 
 A Kirchhoff correction would shift `heatOfReaction` by `Δc_p (T_s − T_ref)`. The values users give come from TGA/DSC fits at reaction temperature, as in the paper, and the solid `c_p` are constants, so the correction would be about as uncertain as `heatOfReaction` itself. It is not small: for the wood reactions of `macroTGA` it is about −3·10⁵ J/kg between 298 K and 700 K. Hence the rule to give the value at reaction temperature ([#212](https://github.com/trymarz/porousGasificationFoam/issues/212)). A per-species correction that reaches both phases is a parked plan ([#105](https://github.com/trymarz/porousGasificationFoam/issues/105), open).
 
 </details>
-
-The figure puts these terms together. Picture the reaction in an interface between gas and solid that holds nothing: whatever mass and energy enter it also leave it. Gas reactants come down from the gas at `T_g`; heat and solid reactants come up from the solid. In step 1 that heat warms the gas reactants to `T_s`. In step 2 the reaction turns all reactants into gas and solid products at `T_s` and gives its heat to the solid. The gas products then go up to the gas, the solid products and the heat down to the solid. Each band's width stands for the energy it carries. The species bands carry sensible enthalpy, as the code does, so they balance only with one more band: the hatched one, the chemical enthalpy the reaction turns into sensible enthalpy where it happens. It is a source, not a flow; it crosses no boundary.
-
-![A solid reaction as an interface that holds nothing: the solid warms the gas reactants (step 1), then the reaction turns all reactants into products and heat (step 2); a hatched source, the chemical enthalpy turned sensible, closes the balance](img/solid-reaction-energy.svg)
-
-In char oxidation, C + ½O₂ → CO, O₂ is the gas reactant, C the solid reactant and CO the gas product. By Hess's law the direct route from O₂ at `T_g` to CO at `T_s` gives the same total; the code books it in steps so that each has one sender and one receiver.
 
 <details>
 <summary>Reference temperatures: the gas from 298.15 K, the solid from 0 K</summary>
@@ -296,7 +301,7 @@ The gas `h_i` counts from 298.15 K, the solid `H` from 0 K. The offset is absorb
 
 </details>
 
-Where the hatched band's energy comes from, and what keeps it from being counted twice or not at all, has its own page: [reaction energy: absolute and sensible books](theory-reaction-energy.md), with two reactions worked to scale and a map of which code keeps which part of the books.
+Where the hatched band's energy comes from, and what keeps it from being counted twice or not at all: [reaction energy: absolute and sensible books](theory-reaction-energy.md), with two reactions worked to scale and a map of which code keeps which part of the books.
 
 ##### Radiation
 
