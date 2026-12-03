@@ -62,6 +62,15 @@ Dropping it changed the physics: the drag had moved the spheres, and so `U_s`. O
 | `exactDifferential` | `T_s` and the solid composition, through `λ̇ = (∂λ/∂Tₛ) dTₛ/dt + Σᵢ (∂λ/∂Ymᵢ) Rᵢ` | a closed-form law for how size depends on thermal expansion and mass change |
 | `apparentVolume` | the apparent volume of the solid in the body's cell | bodies that shrink or swell with what the chemistry leaves |
 
+<details>
+<summary>Why λ and porosity both take the full chemistry rate</summary>
+
+Porosity is fixed by the solid mass: `1 − ε = Σ Ym/ρ`, so a burnt kilogram moves it by exactly that kilogram. How much the same kilogram changes a body's size is a separate property of the material, and it may differ in size and even in sign. So neither takes a share of the rate; under `exactDifferential`, λ gets its own coefficient, `dlambdaOverDYmi` ([#43](https://github.com/trymarz/porousGasificationFoam/pull/43)).
+
+One picture: split a cell into a 10 × 10 grid of solid or gas squares. Porosity counts the gas squares, and λ measures the box around the solid ones, which depends on where they sit, not on how many there are.
+
+</details>
+
 ### `apparentVolume`
 
 A body is meant to grow or shrink with the solid it stands for. As the chemistry converts one solid specie into another, or into gas, the envelope volume of the solid in a cell changes, and so does each body in it.
