@@ -106,7 +106,7 @@ Each solid's formation enthalpy may be fixed only once; fixed twice with differe
 
     with $H_{f,\mathrm{CO_2}}$ = −8.94 MJ/kg and $H_{f,\mathrm{H_2O(l)}}$ = −15.87 MJ/kg; ash, if any, adds `Y_ash · Hf_ash`. Graphite (HHV 32.76 MJ/kg) gives 0, as it should. Dry wood with `Y_C` = 0.50, `Y_H` = 0.06 and HHV = 20 MJ/kg gives about −4.9 MJ/kg.
 3. Build a solid that holds ash from the same ash `Hf` it releases: per kg, `Hf_char = (1 − x) Hf_C + x Hf_ash`, with `x` the ash fraction.
-4. With `solidReactionEnergyFromEnthalpy false`, each `heatOfReaction` fixes its solid's `Hf` once more ([reaction energy → fixed twice](theory-reaction-energy.md#one-rule-each-chemical-energy-is-booked-once)). If two reactions of the same solid, or a reaction and the solid's `Hf`, imply different values, choose one and derive the others from it.
+4. With `solidReactionEnergyFromEnthalpy false`, each `heatOfReaction` fixes its solid's `Hf` once more ([reaction energy → fixed twice](theory-reaction-energy.md#one-rule-each-chemical-energy-is-booked-once)). If two reactions of the same solid, or a reaction and the solid's `Hf`, imply different values, choose one and derive the others from it; to check, take the products' `Hf` minus the reactants' at 298.15 K, with ν in kg per kg of substrate.
 
 ### Reaction inputs from before #201
 

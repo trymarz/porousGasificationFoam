@@ -199,7 +199,7 @@ The second example shows the same from the other side. The CO's 566.0 are carbon
 <summary>Two ways to break the rule: counted twice, fixed twice</summary>
 
 - **Counted twice.** Booking carbon's full heating value, 393.5, as the heat of C + ½O₂ → CO, while the gas then also burns the CO for 283.0, releases 676.5 kJ from a fuel that holds 393.5.
-- **Fixed twice.** A `heatOfReaction` is not a second source of energy: it fixes the solid's `Δh_f`. It is the $\sum_i \nu_i h_{a,i}$ at `T_s`, that is $\sum_i \nu_i \Delta h_{f,i}$ plus the Kirchhoff shift, with `ν_i` in kg per kg of substrate.
+- **Fixed twice.** A `heatOfReaction` is not a second source of energy: it fixes the solid's `Δh_f` as the value that makes it equal $\sum_i \nu_i h_{a,i}$ at `T_s`, that is $\sum_i \nu_i \Delta h_{f,i}$ plus the Kirchhoff shift, with `ν_i` in kg per kg of substrate.
 
     Energy comes from nothing only when the same solid's `Δh_f` is fixed a second time to another value: by another reaction of that solid with a different heat, or by its `Hf` once `solidReactionEnergyFromEnthalpy` is switched. The heat released from fuel to CO₂ then differs from the fuel's heating value by the mismatch.
 
@@ -214,13 +214,11 @@ The code keeps sensible books in both phases. Each reaction's source enters wher
 <details>
 <summary>Which code keeps which part of the books</summary>
 
-| Part of the books | What the code does | Where |
-|---|---|---|
-Paths are below `porousGasificationMedia/`; `ODESolid…` is `thermophysicalModels/porousSolidChemistryModel/porousSolidChemistryModel/ODESolidHeterogeneousChemistryModel/`, `volPyrolysis/` is `pyrolysisModels/pyrolysisModel/volPyrolysis/`.
+Paths are below `porousGasificationMedia/`, except `porousGasificationFoam/EEqn.H` at the repository root; `ODESolid…` is `thermophysicalModels/porousSolidChemistryModel/porousSolidChemistryModel/ODESolidHeterogeneousChemistryModel/`, `volPyrolysis/` is `pyrolysisModels/pyrolysisModel/volPyrolysis/`.
 
 | Part of the books | What the code does | Where |
 |---|---|---|
-| Gas species | carry sensible enthalpy `h_s`; mass crossing the interface brings it at the donor's temperature | `porousGasificationFoam/EEqn.H:8`; `volPyrolysis/gasSolidHeatExchange/` |
+| Gas species | carry sensible enthalpy `h_s`; mass crossing the interface brings it at the donor's temperature | `porousGasificationFoam/EEqn.H:3`; `volPyrolysis/gasSolidHeatExchange/` |
 | Gas reactions | add the source $-\sum_i \nu_i \Delta h_{f,i}$, from each species' formation enthalpy | OpenFOAM's `Qdot`, added at `EEqn.H:77` |
 | Solid species | carry `c_p T_s`, counted from 0 K, in the solid's storage; converted mass leaves with it | `volPyrolysis/solidEnergy/solidEnergy.C` |
 | Warming gas reactants | `Q_reac,s`, taken from the solid | `SolidEnergy::solidSources`, `solidEnergy.C:237` |
@@ -229,7 +227,7 @@ Paths are below `porousGasificationMedia/`; `ODESolid…` is `thermophysicalMode
 
 In enthalpy mode the code computes `S_chem` with absolute enthalpies, as in the absolute figures, and hands it to the solid as one heat; the species then move on in sensible books. Both give the same heat, as the box on what both books agree on shows. The gas products enter the gas with `h_s` only, so their chemical energy waits for a gas reaction to release it, as the rule asks.
 
-One gap, open as [#409](https://github.com/trymarz/porousGasificationFoam/issues/409): inside the chemistry step, enthalpy mode moves `T_s` between sub-steps with the solids' `Hf` only, not the gas species' (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1149`). This changes the rates within the step, not the `S_chem` booked.
+One gap, open as [#409](https://github.com/trymarz/porousGasificationFoam/issues/409): inside the chemistry step, enthalpy mode moves `T_s` between sub-steps with the solids' `Hf` only, not the gas species' (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1149`). This changes the rates within the step, and through them `S_chem`; the enthalpies `S_chem` is evaluated with stay at the step-start `T_s`.
 
 </details>
 

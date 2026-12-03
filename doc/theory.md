@@ -278,8 +278,8 @@ The reaction heat is booked once, in the solid, as `S_chem`, with every particip
 
 The figure puts these terms together. Picture the reaction in an interface between gas and solid that holds nothing: what enters it also leaves it.
 
-- **Step 1.** Gas reactants come down at `T_g`; heat from the solid warms them to `T_s` (`Q_reac,s`).
-- **Step 2.** The reaction turns all reactants into products at `T_s` and gives its heat to the solid (`S_chem`). Gas products go up to the gas, solid products down to the solid.
+- **Step 1.** Gas reactants come down at `T_g`; heat from the solid warms them to `T_s` (`Q_reac,s`). Solid reactants come up from the solid at `T_s`.
+- **Step 2.** The reaction turns all reactants into products at `T_s` and exchanges its heat with the solid (`S_chem`, negative when endothermic). Gas products go up to the gas, solid products down to the solid.
 
 Each band's width is the energy it carries. The species bands carry sensible enthalpy, as the code does, so they balance only with the hatched band: chemical enthalpy that the reaction turns into sensible enthalpy where it happens. It is a source, not a flow.
 
