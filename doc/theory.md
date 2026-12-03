@@ -290,6 +290,77 @@ The figure puts these terms together. Picture the reaction in an interface betwe
 In char oxidation, C + ½O₂ → CO, O₂ is the gas reactant, C the solid reactant and CO the gas product. By Hess's law the direct route from O₂ at `T_g` to CO at `T_s` gives the same total; the code books it in steps so that each has one sender and one receiver.
 
 <details>
+<summary>Absolute and sensible enthalpy: one reaction, two sets of books</summary>
+
+The energy of a reacting system can be booked in two ways, with *absolute* or with *sensible* enthalpy. Both give the same heats and the same temperatures. They differ in what a species' enthalpy contains, and so in where the energy of the chemical bonds shows up. The two figures below draw the char oxidation from above in each set of books, to scale and with real numbers, so the difference can be seen.
+
+**The example.** C(s) + ½O₂ → CO, per mol of C, with the gas at `T_g` = 1000 K and the solid at `T_s` = 1200 K. All data are from the NIST-JANAF tables (graphite, O₂, CO, CO₂), in kJ and rounded to 0.1 kJ, so the printed sums close:
+
+| | ½ O₂ at `T_g` | ½ O₂ at `T_s` | C(s) at `T_s` | CO at `T_s` |
+|---|---|---|---|---|
+| Sensible enthalpy, `h_s` | 11.4 | 14.9 | 16.2 | 28.4 |
+| Formation enthalpy, `Δh_f` | 0 | 0 | 0 | −110.5 |
+| Heating value | 0 | 0 | 393.5 | 283.0 |
+
+**Sensible and formation enthalpy.** The *sensible enthalpy* of species `i` is the heat that warms it from the standard temperature, 298.15 K, to `T` without changing it chemically: $h_{s,i}(T) = \int_{298.15\,\mathrm{K}}^{T} c_{p,i}\,dT'$. The *formation enthalpy* `Δh_f,i` is the heat taken in when one mole of `i` forms from its elements, all at 298.15 K and 1 bar. Elements in their standard state (graphite, O₂) have `Δh_f = 0` by definition. CO has −110.5: forming it from graphite and O₂ releases 110.5 kJ/mol.
+
+**Absolute enthalpy.** The *absolute enthalpy* is the sum of the two, $h_{a,i}(T) = \Delta h_{f,i} + h_{s,i}(T)$. It depends only on the species and its state, never on the reaction that made it. So the first law for any open system needs no reaction term: what flows in equals what flows out,
+
+$$
+\sum_{\mathrm{in}} \dot n_i\,h_{a,i}(T_{\mathrm{in}}) + \sum Q_{\mathrm{in}} = \sum_{\mathrm{out}} \dot n_i\,h_{a,i}(T_{\mathrm{out}}) + \sum Q_{\mathrm{out}},
+$$
+
+and the reaction heat follows from the difference of states. The chemistry is inside each `h_a`.
+
+**The gauge.** Only differences of enthalpy are measured, so the zero is a choice. One constant per element can be added to every species' `h_a` without changing any balance, since a reaction keeps every atom it starts with. A constant per species cannot: that would change the reaction heat. The thermodynamic tables put the elements at zero. The figure instead puts the products of complete combustion at zero, CO₂ and O₂ here (and H₂O(l) for fuels with hydrogen). This adds 393.5 kJ to each C atom, so every species' chemical part becomes its *heating value*, the heat its complete combustion releases: 393.5 for C, 283.0 for CO, 0 for O₂. The physics is the same in both gauges; in this one every band is positive and can be drawn.
+
+![C(s) + ½O₂ → CO in absolute enthalpy, kJ per mol C: every band carries its species' whole enthalpy, chemical part hatched, and the bands in equal the bands out](img/solid-reaction-energy-absolute.svg)
+
+**Reading the absolute figure.** A band's width is the enthalpy it carries. Green is gas, brown is solid, gold is heat; the hatched part of a band is its chemical part, the plain part its sensible part. Node 1 warms the O₂ from `T_g` to `T_s` with heat taken from the solid: 11.4 + 3.5 = 14.9. Node 2 is the reaction at `T_s`. The interface holds nothing, so at each node and overall the bands in equal the bands out:
+
+$$
+\underbrace{11.4}_{\text{O}_2} + \underbrace{3.5}_{Q_{\mathrm{reac},s}} + \underbrace{393.5 + 16.2}_{\text{C}} \;=\; 424.6 \;=\; \underbrace{283.0 + 28.4}_{\text{CO}} + \underbrace{113.2}_{S_{\mathrm{chem}}}
+$$
+
+Of the 393.5 kJ of chemical energy in the carbon, 283.0 stay in the CO and 110.5 turn into heat.
+
+**Sensible enthalpy.** In the second set of books each species carries only `h_s`. The chemical energy is then in no band, and the balance closes only with a source:
+
+$$
+\sum_{\mathrm{in}} \dot n_i\,h_{s,i}(T_{\mathrm{in}}) + \sum Q_{\mathrm{in}} \;-\; \dot r \sum_i \nu_i\,\Delta h_{f,i} = \sum_{\mathrm{out}} \dot n_i\,h_{s,i}(T_{\mathrm{out}}) + \sum Q_{\mathrm{out}}
+$$
+
+`ν_i` is the stoichiometric coefficient, positive for products and negative for reactants, and `ṙ` the reaction rate, here 1 mol of C. For this reaction $-\sum_i \nu_i \Delta h_{f,i} = -(-110.5 - 0 - 0) = 110.5$. This source crosses no boundary: it is chemical enthalpy turned into sensible enthalpy where the reaction happens. It needs no gauge either, because the constant per element cancels in $\sum_i \nu_i$.
+
+![C(s) + ½O₂ → CO in sensible enthalpy, kJ per mol C: the species carry only their sensible enthalpy, and the source −Σν Δh_f, which is not a flow, closes the balance](img/solid-reaction-energy-sensible.svg)
+
+**Reading the sensible figure.** The purple band is the source; it enters node 2 from nowhere. The balance:
+
+$$
+\underbrace{11.4}_{\text{O}_2} + \underbrace{3.5}_{Q_{\mathrm{reac},s}} + \underbrace{16.2}_{\text{C}} + \underbrace{110.5}_{-\sum\nu\Delta h_f} \;=\; 141.6 \;=\; \underbrace{28.4}_{\text{CO}} + \underbrace{113.2}_{S_{\mathrm{chem}}}
+$$
+
+The two figures are drawn to different scales, 0.3 and 1.2 px per kJ, so that the thin bands stay visible; the numbers, not the widths, compare across them.
+
+**What stays the same.** Every heat and every temperature: `Q_reac,s` = 3.5 and `S_chem` = 113.2 in both figures. A heat is a difference of enthalpies, so neither the gauge nor the choice of books changes it. The reaction heat at `T_s` comes out the same both ways:
+
+- In absolute enthalpy, reactants minus products at `T_s`: $S_{\mathrm{chem}} = -\Delta H_r(T_s) = (393.5 + 16.2 + 14.9) - (283.0 + 28.4) = 113.2$.
+- In sensible enthalpy, the source plus the sensible heat the reactants bring, minus what the products take away: $110.5 + (16.2 + 14.9) - 28.4 = 113.2$. This is *Kirchhoff's law*, $\Delta H_r(T_s) = \Delta H_r(298.15\,\mathrm{K}) + \int_{298.15\,\mathrm{K}}^{T_s} \Delta c_p\,dT = -110.5 - 2.7$.
+
+**What differs.** Only what a species band carries. "The bands in equal the bands out" holds for the species and heat bands alone only in absolute enthalpy; in sensible enthalpy it needs the source. A figure or an equation is exact only if it says which books it keeps, and in sensible books it shows the source.
+
+**Where the split is made.** Steps 1 and 2 split the interface at `T_s`; Hess's law makes the total independent of the path. The solid's net gain, `S_chem − Q_reac,s` = 113.2 − 3.5 = 109.7, equals the open-system balance with each stream at its own temperature: what flows in, O₂ at `T_g` and C at `T_s`, minus what flows out, CO at `T_s`: (11.4 + 393.5 + 16.2) − (283.0 + 28.4) = 109.7. Another split temperature would move heat between `Q_reac,s` and `S_chem`, never change their difference.
+
+**Where the CO's chemical energy goes.** In the sensible figure the CO leaves with 28.4; its 283.0 are not drawn, but they are not lost. They travel unbooked with the CO until a gas reaction, CO + ½O₂ → CO₂, releases them as its own source, $-\sum_i \nu_i \Delta h_{f,i} = -(-393.5 + 110.5) = 283.0$. Over both reactions the sources add up to 110.5 + 283.0 = 393.5, the heating value of carbon. Each species' chemical energy is booked once: the reaction that destroys it releases it, the reaction that makes it takes it. Two ways to break this rule:
+
+- **Counted twice.** Booking carbon's full heating value, 393.5, as the heat of C + ½O₂ → CO, while the gas then also burns the CO for 283.0, releases 676.5 kJ from a fuel that holds 393.5.
+- **Counted from two sources.** A reaction heat that is not $-\sum_i \nu_i \Delta h_{f,i}$ of the same `Δh_f` the gas uses: the heat released from fuel to CO₂ then differs from the fuel's heating value by the mismatch, energy made or lost from nothing.
+
+Sources: NIST-JANAF Thermochemical Tables, <https://janaf.nist.gov>; S. R. Turns, *An Introduction to Combustion*, ch. 2 (formation enthalpy, heat of reaction, heating values); T. Poinsot and D. Veynante, *Theoretical and Numerical Combustion*, ch. 1 (energy equations in absolute and in sensible enthalpy).
+
+</details>
+
+<details>
 <summary>Reference temperatures: the gas from 298.15 K, the solid from 0 K</summary>
 
 The gas `h_i` counts from 298.15 K, the solid `H` from 0 K. The offset is absorbed in `heatOfReaction` (it is defined at `T_s`) or, in enthalpy mode, in the `−c_p,k T_std` term of the solid `h_k(T)`; no temperature depends on it. It cancels exactly only for constant `c_p` ([#173](https://github.com/trymarz/porousGasificationFoam/issues/173)).

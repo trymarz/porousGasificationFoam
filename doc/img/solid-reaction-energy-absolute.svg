@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 475" width="1010" height="475" role="img" aria-label="Sankey diagram of C(s) + 1/2 O2 to CO in absolute enthalpy, kJ per mol C, heating-value gauge. In: 1/2 O2 from the gas at 1000 K carrying 11.4; heat Q_reac,s 3.5 and C(s) carrying 393.5 chemical plus 16.2 sensible from the solid at 1200 K. Node 1 warms the O2 to 14.9. Node 2 reacts. Out: CO to the gas carrying 283.0 chemical plus 28.4 sensible, and reaction heat S_chem 113.2 to the solid. In 424.6 equals out 424.6.">
+  <title>Absolute enthalpy of a solid reaction</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; fill: #1f2328; }
+    .n { font-size: 13px; fill: #59636e; }
+    .sym { font-size: 17px; font-weight: 700; }
+    .st { font-weight: 600; }
+    .band { font-size: 12px; font-weight: 600; fill: #59636e; letter-spacing: 0.08em; }
+    .gasband { fill: #e9f5ee; }
+    .solidband { fill: #f1eeea; }
+    .ifc { fill: none; stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 6 5; }
+    .node { fill: #57606a; }
+    .srcnode { fill: #8250df; }
+    .r { fill: none; stroke-linecap: butt; }
+    .gas { stroke: #2f9e6e; stroke-opacity: 0.5; }
+    .solid { stroke: #8a7a68; stroke-opacity: 0.35; }
+    .heat { stroke: #d4a72c; stroke-opacity: 0.65; }
+    .cgas { stroke: url(#hg); }
+    .csolid { stroke: url(#hs); }
+    .conv { stroke: url(#hc); }
+    .hgb { fill: #2f9e6e; fill-opacity: 0.18; } .hgl { fill: #2f9e6e; fill-opacity: 0.5; }
+    .hsb { fill: #8a7a68; fill-opacity: 0.12; } .hsl { fill: #8a7a68; fill-opacity: 0.4; }
+    .hcb { fill: #8250df; fill-opacity: 0.15; } .hcl { fill: #8250df; fill-opacity: 0.5; }
+    .fg { fill: #2f9e6e; fill-opacity: 0.5; }
+    .fcg { fill: url(#hg); }
+    .fcv { fill: url(#hc); }
+    .fs { fill: #8a7a68; fill-opacity: 0.35; }
+    .fh { fill: #d4a72c; fill-opacity: 0.65; }
+    .tg { fill: #1a7f52; }
+    .ts { fill: #6b5a47; }
+    .th { fill: #9a6700; }
+    .tc { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e6edf3; }
+      .n, .band { fill: #9198a1; }
+      .gasband { fill: #10261b; }
+      .solidband { fill: #23201c; }
+      .ifc { stroke: #6e7681; }
+      .node { fill: #9198a1; }
+      .srcnode { fill: #a371f7; }
+      .gas { stroke: #3fb984; stroke-opacity: 0.55; }
+      .solid { stroke: #b3a28d; stroke-opacity: 0.4; }
+      .heat { stroke: #e3b341; stroke-opacity: 0.6; }
+      .hgb { fill: #3fb984; } .hgl { fill: #3fb984; fill-opacity: 0.6; }
+      .hsb { fill: #b3a28d; } .hsl { fill: #b3a28d; fill-opacity: 0.45; }
+      .hcb { fill: #a371f7; } .hcl { fill: #a371f7; fill-opacity: 0.6; }
+      .fg { fill: #3fb984; fill-opacity: 0.55; }
+      .fs { fill: #b3a28d; fill-opacity: 0.4; }
+      .fh { fill: #e3b341; fill-opacity: 0.6; }
+      .tg { fill: #56d364; }
+      .ts { fill: #c9b8a3; }
+      .th { fill: #e3b341; }
+      .tc { fill: #d2a8ff; }
+    }
+  </style>
+  <defs>
+    <pattern id="hs" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hsb" width="8" height="8"/><rect class="hsl" width="3" height="8"/></pattern>
+    <pattern id="hg" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hgb" width="8" height="8"/><rect class="hgl" width="3" height="8"/></pattern>
+    <pattern id="hc" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hcb" width="8" height="8"/><rect class="hcl" width="3" height="8"/></pattern>
+  </defs>
+  <rect class="gasband" x="4" y="4" width="1002" height="76" rx="10"/>
+  <text class="band" x="505.0" y="22" text-anchor="middle">GAS  T<tspan dy="3" font-size="9">g</tspan><tspan dy="-3">&#160;= 1000 K</tspan></text>
+  <rect class="ifc" x="4" y="88" width="1002" height="293.4" rx="10"/>
+  <text class="band" x="505.0" y="108" text-anchor="middle">C(s) + ½ O₂ → CO   ·   kJ per mol C</text>
+  <rect class="solidband" x="4" y="389.4" width="1002" height="76" rx="10"/>
+  <text class="band" x="505.0" y="409.4" text-anchor="middle">SOLID  T<tspan dy="3" font-size="9">s</tspan><tspan dy="-3">&#160;= 1200 K</tspan></text>
+  <path class="r gas" stroke-width="3.41" d="M310,40 V147.70 A30,30 0 0 0 340,177.70 H470"/>
+  <g text-anchor="end"><text x="298.297275" y="40" class="sym tg">½ O₂</text><text x="298.297275" y="62" class="tg">11.4</text></g>
+  <path class="r heat" stroke-width="3.00" d="M251.57,429.4 V319.33 A138.43,138.43 0 0 1 390,180.91 H470"/>
+  <path class="r solid" stroke-width="4.87" d="M255.51,429.4 V319.33 A134.49,134.49 0 0 1 390,184.84 H470"/>
+  <path class="r csolid" stroke-width="118.06" d="M316.97,429.4 V319.33 A73.03,73.03 0 0 1 390,246.31 H470"/>
+  <g text-anchor="end"><text x="241.6" y="421.4" class="sym th">Q<tspan dy="4" font-size="12">reac,s</tspan></text><text x="241.6" y="443.4" class="th">3.5</text></g>
+  <text x="384.0" y="421.4" class="sym ts">C(s)</text><text x="384.0" y="443.4" class="ts">393.5 + 16.2</text>
+  <rect class="node" x="470" y="170.0" width="10" height="141.3" rx="2"/>
+  <text x="475" y="160.0" text-anchor="middle" class="st">1</text>
+  <path class="r gas" stroke-width="4.46" d="M480,178.23 H670"/>
+  <path class="r solid" stroke-width="4.87" d="M480,182.90 H670"/>
+  <path class="r csolid" stroke-width="118.06" d="M480,244.36 H670"/>
+  <text x="575.0" y="168.0" text-anchor="middle" class="tg">14.9</text>
+  <rect class="node" x="670" y="170.0" width="10" height="139.4" rx="2"/>
+  <text x="675" y="160.0" text-anchor="middle" class="st">2</text>
+  <path class="r gas" stroke-width="8.53" d="M680,180.26 H730 A18.26,18.26 0 0 0 748.26,162.00 V44"/>
+  <path class="fg" d="M744.00,44 L752.53,44 L748.26,33.7 z"/>
+  <path class="r cgas" stroke-width="84.90" d="M680,226.98 H730 A64.98,64.98 0 0 0 794.98,162.00 V44"/>
+  <path class="fcg" d="M752.53,44 L837.43,44 L794.98,28.0 z"/>
+  <path class="r heat" stroke-width="33.97" d="M680,286.41 H730 A30.98,30.98 0 0 1 760.98,317.39 V429.4"/>
+  <path class="fh" d="M744.00,429.4 L777.97,429.4 L760.98,443.4 z"/>
+  <text x="788.0" y="421.4" class="sym th">S<tspan dy="4" font-size="12">chem</tspan></text><text x="788.0" y="443.4" class="th">113.2</text>
+  <text x="847.4" y="40" class="sym tg">CO</text><text x="847.4" y="62" class="tg">283.0 + 28.4</text>
+</svg>
