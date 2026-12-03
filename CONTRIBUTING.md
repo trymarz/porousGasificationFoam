@@ -106,18 +106,21 @@ Comments follow OpenFOAM style: a `Description` block in the file banner, `//-` 
 
 ### Rendering
 
-The docs are read mainly on the documentation site, <https://trymarz.github.io/porousGasificationFoam/>. It is built from the same Markdown files by MkDocs Material (`mkdocs.yml`), and GitHub's own view of the files is the fallback. Use what both render well: colour-coded equations (`\color{...}` in `$$` math, one colour per kind of term), SVG figures in `doc/img/`, mermaid diagrams, and relative links between pages, written as they work on GitHub. The site build maps them: the README becomes the home page, `doc/README.md` the contents page, and links to files outside `doc/` (sources, tutorial cases) point to GitHub (`utilities/mkdocs_hooks.py`).
+The docs are read mainly on the documentation site, <https://trymarz.github.io/porousGasificationFoam/>. It is built from the same Markdown files by Zensical (`mkdocs.yml`), and GitHub's own view of the files is the fallback. Use what both render well: colour-coded equations (`\color{...}` in `$$` math, one colour per kind of term), SVG figures in `doc/img/`, mermaid diagrams, and relative links between pages, written as they work on GitHub. The site build maps them: the README becomes the home page, `doc/README.md` the contents page, and links to files outside `doc/` (sources, tutorial cases) point to GitHub. `utilities/site/stage.py` does this on a copy of `doc/` in `.site-docs/`, which the site is built from; `utilities/site/pgf_markdown.py` adds wrap points to inline code and turns a lone picture into a captioned figure.
 
 Site-only features, such as note boxes (`!!! note`) and content tabs, are allowed where they help a reader. GitHub shows them as plain text, so keep them few.
 
-**Previewing the site.** Install MkDocs Material in a Python virtual environment and serve the site from the checkout:
+**Previewing the site.** Install Zensical in a Python virtual environment, stage the pages and serve the site from the checkout:
 
 ```bash
-python3 -m venv ~/.venvs/mkdocs && ~/.venvs/mkdocs/bin/pip install mkdocs-material
-~/.venvs/mkdocs/bin/mkdocs serve
+python3 -m venv ~/.venvs/zensical && ~/.venvs/zensical/bin/pip install zensical==0.1.5
 ```
 
-Then open <http://127.0.0.1:8000>; the page reloads as you edit. `mkdocs build --strict` is the check the `docs` workflow runs on each PR: it fails on a broken link or anchor and on a page missing from the `nav`. A push to `main` deploys the site.
+```bash
+python3 utilities/site/stage.py && PYTHONPATH=utilities/site ~/.venvs/zensical/bin/zensical serve
+```
+
+Then open <http://127.0.0.1:8000>. The site is built from the staged copy, so run the second command again after an edit. The same two steps with `zensical build --strict` are the check the `docs` workflow runs on each PR: it fails on a broken link or anchor and on a page missing from the `nav`. A push to `main` deploys the site.
 
 ### Layout
 
