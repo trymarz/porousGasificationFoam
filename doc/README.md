@@ -21,6 +21,7 @@ Short recipes for one task each.
 - [View results in ParaView](paraview.md): look at a case and compare two
 - [Run on a server](containers.md): one Apptainer image file
 - [Rebuild or uninstall](uninstall.md): start a build over, or remove what was installed
+- [Choose `heatOfReaction`](heat-of-reaction.md): sign, basis and sources of a constant reaction heat, and its error
 
 ## Reference
 
