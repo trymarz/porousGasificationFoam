@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 210" width="560" height="210" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" font-size="11">
-  <rect width="560" height="210" fill="#fff"/>
+  
   <defs>
     <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dd2222"/></marker>
     <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2244dd"/></marker>
   </defs>
-  <text x="280" y="16" text-anchor="middle" font-size="14">Scheme of FVM–DEM coupling</text>
+  <text x="280" y="16" text-anchor="middle" font-size="14" fill="#808080">Scheme of FVM–DEM coupling</text>
   <!-- FVM box -->
   <rect x="4" y="30" width="232" height="176" fill="none" stroke="#2244dd" stroke-width="4"/>
   <text x="120" y="52" text-anchor="middle" fill="#2244dd" font-weight="bold">Finite Volume Method</text>
