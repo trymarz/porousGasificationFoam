@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 550" width="1060" height="550" role="img" aria-label="Sankey diagram of char plus CO2 to 2 CO plus ash, in sensible enthalpy, kJ per mol C: CO2 33.4, heat 11.1, carbon 16.2, ash 1.2 and heat from the solid 168.6 go in; 2 CO leave with 56.8, the ash with 1.2, and a sink of 172.5, the sum of nu times the formation enthalpy, takes the rest. In 230.5, out 230.5.">
+  <title>Sensible enthalpy of an endothermic solid reaction with a solid product</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; fill: #1f2328; }
+    .n { font-size: 13px; fill: #59636e; }
+    .sym { font-size: 17px; font-weight: 700; }
+    .st { font-weight: 600; }
+    .band { font-size: 12px; font-weight: 600; fill: #59636e; letter-spacing: 0.08em; }
+    .gasband { fill: #e9f5ee; }
+    .solidband { fill: #f1eeea; }
+    .ifc { fill: none; stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 6 5; }
+    .node { fill: #57606a; }
+    .srcnode { fill: #8250df; }
+    .r { fill: none; stroke-linecap: butt; }
+    .gas { stroke: #2f9e6e; stroke-opacity: 0.5; }
+    .solid { stroke: #8a7a68; stroke-opacity: 0.35; }
+    .heat { stroke: #d4a72c; stroke-opacity: 0.65; }
+    .cgas { stroke: url(#hg); }
+    .csolid { stroke: url(#hs); }
+    .conv { stroke: url(#hc); }
+    .hgb { fill: #2f9e6e; fill-opacity: 0.18; } .hgl { fill: #2f9e6e; fill-opacity: 0.5; }
+    .hsb { fill: #8a7a68; fill-opacity: 0.12; } .hsl { fill: #8a7a68; fill-opacity: 0.4; }
+    .hcb { fill: #8250df; fill-opacity: 0.15; } .hcl { fill: #8250df; fill-opacity: 0.5; }
+    .fg { fill: #2f9e6e; fill-opacity: 0.5; }
+    .fcg { fill: url(#hg); }
+    .fcv { fill: url(#hc); }
+    .fs { fill: #8a7a68; fill-opacity: 0.35; }
+    .fh { fill: #d4a72c; fill-opacity: 0.65; }
+    .tg { fill: #1a7f52; }
+    .ts { fill: #6b5a47; }
+    .th { fill: #9a6700; }
+    .tc { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e6edf3; }
+      .n, .band { fill: #9198a1; }
+      .gasband { fill: #10261b; }
+      .solidband { fill: #23201c; }
+      .ifc { stroke: #6e7681; }
+      .node { fill: #9198a1; }
+      .srcnode { fill: #a371f7; }
+      .gas { stroke: #3fb984; stroke-opacity: 0.55; }
+      .solid { stroke: #b3a28d; stroke-opacity: 0.4; }
+      .heat { stroke: #e3b341; stroke-opacity: 0.6; }
+      .hgb { fill: #3fb984; } .hgl { fill: #3fb984; fill-opacity: 0.6; }
+      .hsb { fill: #b3a28d; } .hsl { fill: #b3a28d; fill-opacity: 0.45; }
+      .hcb { fill: #a371f7; } .hcl { fill: #a371f7; fill-opacity: 0.6; }
+      .fg { fill: #3fb984; fill-opacity: 0.55; }
+      .fs { fill: #b3a28d; fill-opacity: 0.4; }
+      .fh { fill: #e3b341; fill-opacity: 0.6; }
+      .tg { fill: #56d364; }
+      .ts { fill: #c9b8a3; }
+      .th { fill: #e3b341; }
+      .tc { fill: #d2a8ff; }
+    }
+  </style>
+  <defs>
+    <pattern id="hs" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hsb" width="8" height="8"/><rect class="hsl" width="3" height="8"/></pattern>
+    <pattern id="hg" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hgb" width="8" height="8"/><rect class="hgl" width="3" height="8"/></pattern>
+    <pattern id="hc" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hcb" width="8" height="8"/><rect class="hcl" width="3" height="8"/></pattern>
+  </defs>
+  <rect class="gasband" x="4" y="4" width="1052" height="76" rx="10"/>
+  <text class="band" x="530.0" y="22" text-anchor="middle">GAS  T<tspan dy="3" font-size="9">g</tspan><tspan dy="-3">&#160;= 1000 K</tspan></text>
+  <rect class="ifc" x="4" y="88" width="1052" height="370.3" rx="10"/>
+  <text class="band" x="530.0" y="108" text-anchor="middle">char + CO₂ → 2 CO + ash   ·   kJ per mol C</text>
+  <rect class="solidband" x="4" y="466.3" width="1052" height="76" rx="10"/>
+  <text class="band" x="530.0" y="536.3" text-anchor="middle">SOLID  T<tspan dy="3" font-size="9">s</tspan><tspan dy="-3">&#160;= 1200 K</tspan></text>
+  <path class="r gas" stroke-width="33.40" d="M310,40 V162.70 A30,30 0 0 0 340,192.70 H470"/>
+  <g text-anchor="end"><text x="283.3" y="40" class="sym tg">CO₂</text><text x="283.3" y="62" class="tg">33.4</text></g>
+  <path class="r heat" stroke-width="11.10" d="M351.25,506.3 V253.70 A38.75,38.75 0 0 1 390,214.95 H470"/>
+  <path class="r solid" stroke-width="16.20" d="M364.90,506.3 V253.70 A25.10,25.10 0 0 1 390,228.60 H470"/>
+  <path class="r solid" stroke-width="3.00" d="M374.50,506.3 V253.70 A15.50,15.50 0 0 1 390,238.20 H470"/>
+  <g text-anchor="end"><text x="341.2" y="498.3" class="sym th">Q<tspan dy="4" font-size="12">reac,s</tspan></text><text x="341.2" y="520.3" class="th">11.1</text></g>
+  <text x="384.0" y="498.3" class="sym ts">char</text><text x="384.0" y="520.3" class="ts">C 16.2</text><text x="384.0" y="540.3" class="ts">ash 1.2</text>
+  <rect class="node" x="470" y="170.0" width="10" height="75.7" rx="2"/>
+  <text x="475" y="160.0" text-anchor="middle" class="st">1</text>
+  <path class="r gas" stroke-width="44.50" d="M480,198.25 H700"/>
+  <path class="r solid" stroke-width="16.20" d="M480,228.60 H700"/>
+  <path class="r solid" stroke-width="3.00" d="M480,238.20 H700"/>
+  <text x="590.0" y="168.0" text-anchor="middle" class="tg">44.5</text>
+  <path class="r heat" stroke-width="168.60" d="M583.70,506.3 V420.30 A96.3,96.3 0 0 1 680,324.00 H700"/>
+  <text x="678.0" y="498.3" class="sym th">−S<tspan dy="4" font-size="12">chem</tspan></text><text x="678.0" y="520.3" class="th">168.6</text>
+  <rect class="node" x="700" y="170.0" width="10" height="244.3" rx="2"/>
+  <text x="705" y="160.0" text-anchor="middle" class="st">2</text>
+  <path class="r gas" stroke-width="56.80" d="M710,204.40 H760 A42.40,42.40 0 0 0 802.40,162.00 V44"/>
+  <path class="fg" d="M774.00,44 L830.80,44 L802.40,28.0 z"/>
+  <text x="840.8" y="40" class="sym tg">2 CO</text><text x="840.8" y="62" class="tg">56.8</text>
+  <path class="r conv" stroke-width="172.50" d="M710,319.05 H820"/>
+  <rect class="srcnode" x="820" y="226.8" width="10" height="184.5" rx="2"/>
+  <text x="842" y="315.1" class="sym tc">Σ ν Δh<tspan dy="4" font-size="12">f</tspan></text>
+  <text x="842" y="337.1" class="tc">172.5</text>
+  <path class="r solid" stroke-width="3.00" d="M710,406.80 H950 A14,14 0 0 1 964,420.80 V506.3"/>
+  <path class="fs" d="M960.50,506.3 L967.50,506.3 L964.00,516.3 z"/>
+  <text x="976.0" y="498.3" class="sym ts">ash</text><text x="976.0" y="520.3" class="ts">1.2</text>
+</svg>

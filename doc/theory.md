@@ -283,18 +283,63 @@ A Kirchhoff correction would shift `heatOfReaction` by `Δc_p (T_s − T_ref)`. 
 
 </details>
 
-The figure puts these terms together. Picture the reaction in an interface between gas and solid that holds nothing: whatever mass and energy enter it also leave it. Gas reactants come down from the gas at `T_g`; heat and solid reactants come up from the solid. In step 1 that heat warms the gas reactants to `T_s`. In step 2 the reaction turns all reactants into gas and solid products at `T_s` and gives its heat to the solid. The gas products then go up to the gas, the solid products and the heat down to the solid. Each band's width stands for the energy it carries. The bands going in add up to the bands coming out when each species band carries its absolute enthalpy, chemical part included; with sensible enthalpy alone the balance also needs a source term (box below).
+The figure puts these terms together. Picture the reaction in an interface between gas and solid that holds nothing: whatever mass and energy enter it also leave it. Gas reactants come down from the gas at `T_g`; heat and solid reactants come up from the solid. In step 1 that heat warms the gas reactants to `T_s`. In step 2 the reaction turns all reactants into gas and solid products at `T_s` and gives its heat to the solid. The gas products then go up to the gas, the solid products and the heat down to the solid. Each band's width stands for the energy it carries. The species bands carry sensible enthalpy, as the code does, so they balance only with one more band: the hatched one, the chemical enthalpy the reaction turns into sensible enthalpy where it happens. It is a source, not a flow; it crosses no boundary.
 
-![A solid reaction as an interface that holds nothing: the solid warms the gas reactants (step 1), then the reaction turns all reactants into products and heat (step 2)](img/solid-reaction-energy.svg)
+![A solid reaction as an interface that holds nothing: the solid warms the gas reactants (step 1), then the reaction turns all reactants into products and heat (step 2); a hatched source, the chemical enthalpy turned sensible, closes the balance](img/solid-reaction-energy.svg)
 
 In char oxidation, C + ½O₂ → CO, O₂ is the gas reactant, C the solid reactant and CO the gas product. By Hess's law the direct route from O₂ at `T_g` to CO at `T_s` gives the same total; the code books it in steps so that each has one sender and one receiver.
 
 <details>
-<summary>Absolute and sensible enthalpy: one reaction, two sets of books</summary>
+<summary>Reference temperatures: the gas from 298.15 K, the solid from 0 K</summary>
 
-The energy of a reacting system can be booked in two ways, with *absolute* or with *sensible* enthalpy. Both give the same heats and the same temperatures. They differ in what a species' enthalpy contains, and so in where the energy of the chemical bonds shows up. The two figures below draw the char oxidation from above in each set of books, to scale and with real numbers, so the difference can be seen.
+The gas `h_i` counts from 298.15 K, the solid `H` from 0 K. The offset is absorbed in `heatOfReaction` (it is defined at `T_s`) or, in enthalpy mode, in the `−c_p,k T_std` term of the solid `h_k(T)`; no temperature depends on it. It cancels exactly only for constant `c_p` ([#173](https://github.com/trymarz/porousGasificationFoam/issues/173)).
 
-**The example.** C(s) + ½O₂ → CO, per mol of C, with the gas at `T_g` = 1000 K and the solid at `T_s` = 1200 K. All data are from the NIST-JANAF tables (graphite, O₂, CO, CO₂), in kJ and rounded to 0.1 kJ, so the printed sums close. Graphite stands in for char: PGF's char is a solid with a constant `c_p` and a user-given `Hf`, so the code's values differ.
+</details>
+
+##### Chemical energy, booked once
+
+The hatched band in the figure raises two questions. Where is the energy of the chemical bonds before the reaction releases it? And what makes sure it is counted once, not twice or not at all? This part answers them in small steps, each in its own box: three kinds of enthalpy and where their zero lies; two reactions, each drawn in two sets of books, to scale and with real numbers; the one rule that keeps the books right; and how PGF's code keeps them. The boxes are meant to be read in order, but each one stands on its own.
+
+**Three enthalpies.** A species' *sensible* enthalpy is the heat that warmed it. Its *formation* enthalpy is the energy in its chemical bonds, counted from its elements. Their sum, the *absolute* enthalpy, is all the energy the species carries. A model can let each species carry its absolute enthalpy, or only its sensible one. These are the two sets of books.
+
+<details>
+<summary>Sensible, formation and absolute enthalpy</summary>
+
+The *sensible enthalpy* of species `i` is the heat that warms it from the standard temperature, 298.15 K, to `T` without changing it chemically:
+
+$$
+h_{s,i}(T) = \int_{298.15\,\mathrm{K}}^{T} c_{p,i}\,dT'
+$$
+
+The *formation enthalpy* `Δh_f,i` is the heat taken in when one mole of `i` forms from its elements, all at 298.15 K and 1 bar. Elements in their standard state (graphite, O₂) have `Δh_f = 0` by definition. CO has −110.5 kJ/mol: forming it from graphite and O₂ releases 110.5 kJ per mol.
+
+The *absolute enthalpy* is the sum of the two, $h_{a,i}(T) = \Delta h_{f,i} + h_{s,i}(T)$. It depends only on the species and its state, never on the reaction that made it. So the first law for any open system needs no reaction term: what flows in equals what flows out,
+
+$$
+\sum_{\mathrm{in}} \dot n_i\,h_{a,i}(T_{\mathrm{in}}) + \sum Q_{\mathrm{in}} = \sum_{\mathrm{out}} \dot n_i\,h_{a,i}(T_{\mathrm{out}}) + \sum Q_{\mathrm{out}}
+$$
+
+The reaction heat follows from the difference of states; the chemistry is inside each `h_a`.
+
+</details>
+
+<details>
+<summary>Where the zero lies: elements, or heating values</summary>
+
+Only differences of enthalpy are measured, so the zero is a choice, a *gauge*. One constant per element can be added to every species' `h_a` without changing any balance, since a reaction keeps every atom it starts with. A constant per species cannot: that would change the reaction heat.
+
+The thermodynamic tables put the elements at zero, and so does PGF: the gas formation enthalpies come from the JANAF data, so a solid's `Hf` must be counted from the elements at 298.15 K too.
+
+The figures below use another gauge, only to draw: they put the products of complete combustion at zero, CO₂ and O₂ here (and H₂O(l) for fuels with hydrogen). This adds 393.5 kJ to each C atom, so every species' chemical part becomes its *heating value*, the heat its complete combustion releases: 393.5 kJ/mol for C, 283.0 for CO, 0 for O₂ and CO₂. The physics is the same in both gauges; in this one every band is positive and can be drawn.
+
+</details>
+
+**Example 1: char burns to CO.** C(s) + ½O₂ → CO releases heat and leaves no solid behind. The boxes follow one mole of carbon through the interface, first in absolute and then in sensible enthalpy, and then compare the two.
+
+<details>
+<summary>The data: NIST-JANAF values for C + ½O₂ → CO</summary>
+
+Per mol of C, with the gas at `T_g` = 1000 K and the solid at `T_s` = 1200 K. The data are from the NIST-JANAF tables (graphite, O₂, CO, CO₂), in kJ, rounded to 0.1 kJ so the printed sums close. Graphite stands in for char: PGF's char is a solid with a constant `c_p` and a user-given `Hf`, so the code's values differ.
 
 | | ½ O₂ at `T_g` | ½ O₂ at `T_s` | C(s) at `T_s` | CO at `T_s` |
 |---|---|---|---|---|
@@ -302,21 +347,14 @@ The energy of a reacting system can be booked in two ways, with *absolute* or wi
 | Formation enthalpy, `Δh_f` | 0 | 0 | 0 | −110.5 |
 | Heating value | 0 | 0 | 393.5 | 283.0 |
 
-**Sensible and formation enthalpy.** The *sensible enthalpy* of species `i` is the heat that warms it from the standard temperature, 298.15 K, to `T` without changing it chemically: $h_{s,i}(T) = \int_{298.15\,\mathrm{K}}^{T} c_{p,i}\,dT'$. The *formation enthalpy* `Δh_f,i` is the heat taken in when one mole of `i` forms from its elements, all at 298.15 K and 1 bar. Elements in their standard state (graphite, O₂) have `Δh_f = 0` by definition. CO has −110.5: forming it from graphite and O₂ releases 110.5 kJ/mol.
+</details>
 
-**Absolute enthalpy.** The *absolute enthalpy* is the sum of the two, $h_{a,i}(T) = \Delta h_{f,i} + h_{s,i}(T)$. It depends only on the species and its state, never on the reaction that made it. So the first law for any open system needs no reaction term: what flows in equals what flows out,
-
-$$
-\sum_{\mathrm{in}} \dot n_i\,h_{a,i}(T_{\mathrm{in}}) + \sum Q_{\mathrm{in}} = \sum_{\mathrm{out}} \dot n_i\,h_{a,i}(T_{\mathrm{out}}) + \sum Q_{\mathrm{out}},
-$$
-
-and the reaction heat follows from the difference of states. The chemistry is inside each `h_a`.
-
-**The gauge.** Only differences of enthalpy are measured, so the zero is a choice. One constant per element can be added to every species' `h_a` without changing any balance, since a reaction keeps every atom it starts with. A constant per species cannot: that would change the reaction heat. The thermodynamic tables put the elements at zero. The figure instead puts the products of complete combustion at zero, CO₂ and O₂ here (and H₂O(l) for fuels with hydrogen). This adds 393.5 kJ to each C atom, so every species' chemical part becomes its *heating value*, the heat its complete combustion releases: 393.5 for C, 283.0 for CO, 0 for O₂. The physics is the same in both gauges; in this one every band is positive and can be drawn.
+<details>
+<summary>In absolute enthalpy: the bands balance by themselves</summary>
 
 ![C(s) + ½O₂ → CO in absolute enthalpy, kJ per mol C: every band carries its species' whole enthalpy, chemical part hatched, and the bands in equal the bands out](img/solid-reaction-energy-absolute.svg)
 
-**Reading the absolute figure.** A band's width is the enthalpy it carries. Green is gas, brown is solid, gold is heat; the hatched part of a band is its chemical part, the plain part its sensible part. Node 1 warms the O₂ from `T_g` to `T_s` with heat taken from the solid: 11.4 + 3.5 = 14.9. Node 2 is the reaction at `T_s`. The interface holds nothing, so at each node and overall the bands in equal the bands out:
+A band's width is the enthalpy it carries. Green is gas, brown is solid, gold is heat; the hatched part of a band is its chemical part (its heating value), the plain part its sensible part. Node 1 warms the O₂ from `T_g` to `T_s` with heat taken from the solid: 11.4 + 3.5 = 14.9. Node 2 is the reaction at `T_s`. The interface holds nothing, so at each node and overall the bands in equal the bands out:
 
 $$
 \underbrace{11.4}_{\text{O}_2} + \underbrace{3.5}_{Q_{\mathrm{reac},s}} + \underbrace{393.5 + 16.2}_{\text{C}} \;=\; 424.6 \;=\; \underbrace{283.0 + 28.4}_{\text{CO}} + \underbrace{113.2}_{S_{\mathrm{chem}}}
@@ -324,7 +362,12 @@ $$
 
 Of the 393.5 kJ of chemical energy in the carbon, 283.0 stay in the CO and 110.5 turn into heat.
 
-**Sensible enthalpy.** In the second set of books each species carries only `h_s`. The chemical energy is then in no band, and the balance closes only with a source:
+</details>
+
+<details>
+<summary>In sensible enthalpy: a source closes the balance</summary>
+
+Here each species carries only `h_s`. The chemical energy is then in no band, and the balance closes only with a source:
 
 $$
 \sum_{\mathrm{in}} \dot n_i\,h_{s,i}(T_{\mathrm{in}}) + \sum Q_{\mathrm{in}} \;-\; \dot r \sum_i \nu_i\,\Delta h_{f,i} = \sum_{\mathrm{out}} \dot n_i\,h_{s,i}(T_{\mathrm{out}}) + \sum Q_{\mathrm{out}}
@@ -334,7 +377,7 @@ $$
 
 ![C(s) + ½O₂ → CO in sensible enthalpy, kJ per mol C: the species carry only their sensible enthalpy, and the source −Σν Δh_f, which is not a flow, closes the balance](img/solid-reaction-energy-sensible.svg)
 
-**Reading the sensible figure.** The purple band is the source; it enters node 2 from nowhere. The balance:
+The purple band is the source; it enters node 2 from nowhere. The balance:
 
 $$
 \underbrace{11.4}_{\text{O}_2} + \underbrace{3.5}_{Q_{\mathrm{reac},s}} + \underbrace{16.2}_{\text{C}} + \underbrace{110.5}_{-\sum\nu\Delta h_f} \;=\; 141.6 \;=\; \underbrace{28.4}_{\text{CO}} + \underbrace{113.2}_{S_{\mathrm{chem}}}
@@ -342,30 +385,126 @@ $$
 
 The two figures are drawn to different scales, 0.3 and 1.2 px per kJ, so that the thin bands stay visible; the numbers, not the widths, compare across them.
 
-**What stays the same.** Every heat and every temperature: `Q_reac,s` = 3.5 and `S_chem` = 113.2 in both figures. A heat is a difference of enthalpies, so neither the gauge nor the choice of books changes it. The reaction heat at `T_s` comes out the same both ways:
+</details>
+
+<details>
+<summary>What both books agree on: the heats, Kirchhoff's law, the split at <code>T_s</code></summary>
+
+**The heats.** Every heat and every temperature is the same: `Q_reac,s` = 3.5 and `S_chem` = 113.2 in both figures. A heat is a difference of enthalpies, so neither the gauge nor the choice of books changes it. The reaction heat at `T_s` comes out the same both ways:
 
 - In absolute enthalpy, reactants minus products at `T_s`: $S_{\mathrm{chem}} = -\Delta H_r(T_s) = (393.5 + 16.2 + 14.9) - (283.0 + 28.4) = 113.2$.
 - In sensible enthalpy, the source plus the sensible heat the reactants bring, minus what the products take away: $110.5 + (16.2 + 14.9) - 28.4 = 113.2$. This is *Kirchhoff's law*, $\Delta H_r(T_s) = \Delta H_r(298.15\,\mathrm{K}) + \int_{298.15\,\mathrm{K}}^{T_s} \Delta c_p\,dT = -110.5 - 2.7$.
 
-**What differs.** Only what a species band carries. "The bands in equal the bands out" holds for the species and heat bands alone only in absolute enthalpy; in sensible enthalpy it needs the source. A figure or an equation is exact only if it says which books it keeps, and in sensible books it shows the source.
+**What differs** is only what a species band carries. "The bands in equal the bands out" holds for the species and heat bands alone only in absolute enthalpy; in sensible enthalpy it needs the source. A figure or an equation is exact only if it says which books it keeps, and in sensible books it shows the source.
 
-**Where the split is made.** Steps 1 and 2 split the interface at `T_s`; Hess's law makes the total independent of the path. The solid's net gain, `S_chem − Q_reac,s` = 113.2 − 3.5 = 109.7, equals the open-system balance with each stream at its own temperature: what flows in, O₂ at `T_g` and C at `T_s`, minus what flows out, CO at `T_s`: (11.4 + 393.5 + 16.2) − (283.0 + 28.4) = 109.7. Another split temperature would move heat between `Q_reac,s` and `S_chem`, never change their difference.
+**The split at `T_s`.** Steps 1 and 2 split the interface at `T_s`; Hess's law makes the total independent of the path. The solid's net gain, `S_chem − Q_reac,s` = 113.2 − 3.5 = 109.7, equals the open-system balance with each stream at its own temperature: what flows in, O₂ at `T_g` and C at `T_s`, minus what flows out, CO at `T_s`: (11.4 + 393.5 + 16.2) − (283.0 + 28.4) = 109.7. Another split temperature would move heat between `Q_reac,s` and `S_chem`, never change their difference.
 
-**Where the CO's chemical energy goes.** In the sensible figure the CO leaves with 28.4; its 283.0 are not drawn, but they are not lost. They travel unbooked with the CO until a gas reaction, CO + ½O₂ → CO₂, releases them as its own source, $-\sum_i \nu_i \Delta h_{f,i} = -(-393.5 + 110.5) = 283.0$. Over both reactions the sources add up to 110.5 + 283.0 = 393.5, the heating value of carbon. Each species' chemical energy is booked once: the reaction that destroys it releases it, the reaction that makes it takes it. Two ways to break this rule:
+</details>
 
-- **Counted twice.** Booking carbon's full heating value, 393.5, as the heat of C + ½O₂ → CO, while the gas then also burns the CO for 283.0, releases 676.5 kJ from a fuel that holds 393.5.
-- **Fixed twice.** A given `heatOfReaction` is not a second source of energy: it defines the solid's `Δh_f`, as the value for which it equals $-\sum_i \nu_i \Delta h_{f,i}$. Energy is made or lost from nothing only when the same solid's `Δh_f` is fixed a second time and the two disagree: by another reaction of that solid with a different heat, or by its `Hf` when `solidReactionEnergyFromEnthalpy` is switched. The heat released from fuel to CO₂ then differs from the fuel's heating value by the mismatch.
+**Example 2: char gasified by CO₂.** Char + CO₂ → 2 CO + ash differs from the first example in two ways. It takes heat in instead of giving it out, so the source becomes a sink. And it leaves a solid product, the ash, which passes through the reaction unchanged, provided the char's `Hf` is given to match.
 
-Sources: NIST-JANAF Thermochemical Tables, <https://janaf.nist.gov>; S. R. Turns, *An Introduction to Combustion*, ch. 2 (formation enthalpy, heat of reaction, heating values); T. Poinsot and D. Veynante, *Theoretical and Numerical Combustion*, ch. 1 (energy equations in absolute and in sensible enthalpy).
+<details>
+<summary>The data: char with 10% ash</summary>
+
+Char is taken as 0.9 C + 0.1 ash by mass, so each mol of C (12.011 g) comes with 1.335 g of ash. The ash is inert, with an assumed `c_p` = 1 kJ/(kg·K); its value cancels from every balance. Gas at `T_g` = 1000 K, solid at `T_s` = 1200 K, kJ per mol of C, NIST-JANAF data rounded to 0.1:
+
+| | CO₂ at `T_g` | CO₂ at `T_s` | C in char at `T_s` | ash at `T_s` | 2 CO at `T_s` |
+|---|---|---|---|---|---|
+| Sensible enthalpy, `h_s` | 33.4 | 44.5 | 16.2 | 1.2 | 56.8 |
+| Formation enthalpy, `Δh_f` | −393.5 | −393.5 | 0 | any, unchanged | −221.0 |
+| Heating value | 0 | 0 | 393.5 | 0 | 566.0 |
+
+At 298.15 K the reaction takes in $\Delta H_r = \sum_i \nu_i \Delta h_{f,i} = -221.0 - (-393.5) = +172.5$ kJ: it is endothermic, the Boudouard reaction.
 
 </details>
 
 <details>
-<summary>Reference temperatures: the gas from 298.15 K, the solid from 0 K</summary>
+<summary>In absolute enthalpy: the solid pays for the reaction</summary>
 
-The gas `h_i` counts from 298.15 K, the solid `H` from 0 K. The offset is absorbed in `heatOfReaction` (it is defined at `T_s`) or, in enthalpy mode, in the `−c_p,k T_std` term of the solid `h_k(T)`; no temperature depends on it. It cancels exactly only for constant `c_p` ([#173](https://github.com/trymarz/porousGasificationFoam/issues/173)).
+![char + CO₂ → 2 CO + ash in absolute enthalpy, kJ per mol C: the solid gives heat to the reaction, the ash passes through, and the bands in equal the bands out](img/solid-reaction-energy-boudouard-absolute.svg)
+
+Node 1 warms the CO₂ to `T_s` with 11.1 from the solid: 33.4 + 11.1 = 44.5. The reaction at node 2 needs more energy than its reactants bring, so the heat band now runs the other way, from the solid into the reaction: $-S_{\mathrm{chem}} = \Delta H_r(T_s) = (566.0 + 56.8) - (393.5 + 16.2 + 44.5) = 168.6$. The ash enters with 1.2 and leaves with 1.2. In equals out:
+
+$$
+\underbrace{33.4}_{\text{CO}_2} + \underbrace{11.1}_{Q_{\mathrm{reac},s}} + \underbrace{393.5 + 16.2}_{\text{C}} + \underbrace{1.2}_{\text{ash}} + \underbrace{168.6}_{-S_{\mathrm{chem}}} \;=\; 624.0 \;=\; \underbrace{566.0 + 56.8}_{2\,\text{CO}} + \underbrace{1.2}_{\text{ash}}
+$$
+
+The carbon's 393.5 kJ of chemical energy all go into the CO, and the solid adds 172.5 to them: two CO hold 566.0.
 
 </details>
+
+<details>
+<summary>In sensible enthalpy: the source turns into a sink</summary>
+
+![char + CO₂ → 2 CO + ash in sensible enthalpy, kJ per mol C: the heat from the solid ends mostly in a sink, the sum of ν Δh_f, which is not a flow](img/solid-reaction-energy-boudouard-sensible.svg)
+
+The term $-\sum_i \nu_i \Delta h_{f,i}$ is now −172.5: sensible enthalpy turned into chemical enthalpy. The figure draws it as a purple band that leaves node 2 into nowhere, the mirror of the first example's source. The balance:
+
+$$
+\underbrace{33.4}_{\text{CO}_2} + \underbrace{11.1}_{Q_{\mathrm{reac},s}} + \underbrace{16.2}_{\text{C}} + \underbrace{1.2}_{\text{ash}} + \underbrace{168.6}_{-S_{\mathrm{chem}}} \;=\; 230.5 \;=\; \underbrace{56.8}_{2\,\text{CO}} + \underbrace{1.2}_{\text{ash}} + \underbrace{172.5}_{\sum\nu\Delta h_f}
+$$
+
+Kirchhoff's law gives the same heat as the absolute books: $\Delta H_r(T_s) = 172.5 + (56.8 - 16.2 - 44.5) = 172.5 - 3.9 = 168.6$. The solid loses `−S_chem + Q_reac,s` = 168.6 + 11.1 = 179.7 in all, which is again the open-system balance with each stream at its own temperature: (566.0 + 56.8 + 1.2) − (33.4 + 393.5 + 16.2 + 1.2) = 179.7.
+
+Per kg of char: 1 kg char + 3.298 kg CO₂ → 4.198 kg CO + 0.1 kg ash, and the sink is 12.9 MJ, which is (1 − 0.1) times carbon's 14.36 MJ/kg.
+
+</details>
+
+<details>
+<summary>Ash passes through only if the char's <code>Hf</code> says so</summary>
+
+The ash's formation enthalpy is the same before and after the reaction, so it cancels, but only if the char's `Hf` contains it. Per kg, with an ash fraction `x`:
+
+$$
+H_{f,\mathrm{char}} = (1-x)\,H_{f,\mathrm{C}} + x\,H_{f,\mathrm{ash}}
+$$
+
+Break the rule and the ash's formation enthalpy turns into heat. Take an ash like SiO₂, −15.16 MJ/kg, but give the char `Hf` = 0, as if it were pure carbon. In enthalpy mode the reaction then finds 0.1 × 15.16 = 1.52 MJ per kg char that is not there: the sink of 12.9 MJ/kg shrinks by 12%. Any ash `Hf` is fine, as long as the char's `Hf` is built from the same one.
+
+The heat capacity is a separate, smaller matter. PGF gives the char one `c_p`, so its sensible enthalpy need not equal $(1-x)\,h_{s,\mathrm{C}} + x\,h_{s,\mathrm{ash}}$. Kirchhoff's correction then gains $x\,h_{s,\mathrm{ash}} - \bigl[h_{s,\mathrm{char}} - (1-x)\,h_{s,\mathrm{C}}\bigr]$. That is a choice of how the heat capacity is modelled, not a gap in the energy balance.
+
+</details>
+
+**One rule: each chemical energy is booked once.** The reaction that destroys a species releases its chemical energy; the reaction that makes it takes it. In between, the energy travels with the species, booked or not.
+
+<details>
+<summary>Where the CO's chemical energy goes</summary>
+
+In the first example's sensible figure the CO leaves with 28.4; its 283.0 are not drawn, but they are not lost. They travel unbooked with the CO until a gas reaction, CO + ½O₂ → CO₂, releases them as its own source, $-\sum_i \nu_i \Delta h_{f,i} = -(-393.5 + 110.5) = 283.0$. Over both reactions the sources add up to 110.5 + 283.0 = 393.5, the heating value of carbon.
+
+The second example shows the same from the other side. The CO's 566.0 are carbon's 393.5 plus the 172.5 the sink took from the solid: 566.0 − 172.5 = 393.5. When the CO burns later, the gas gets both back.
+
+</details>
+
+<details>
+<summary>Two ways to break the rule: counted twice, fixed twice</summary>
+
+- **Counted twice.** Booking carbon's full heating value, 393.5, as the heat of C + ½O₂ → CO, while the gas then also burns the CO for 283.0, releases 676.5 kJ from a fuel that holds 393.5.
+- **Fixed twice.** A given `heatOfReaction` is not a second source of energy: it defines the solid's `Δh_f`, as the value for which it equals $\sum_i \nu_i \Delta h_{f,i}$. Energy is made or lost from nothing only when the same solid's `Δh_f` is fixed a second time and the two disagree: by another reaction of that solid with a different heat, or by its `Hf` when `solidReactionEnergyFromEnthalpy` is switched. The heat released from fuel to CO₂ then differs from the fuel's heating value by the mismatch.
+
+How to give `Hf` and `heatOfReaction` so that neither happens: [case guide → consistent `Hf` and `heatOfReaction`](case-guide.md#consistent-hf-and-heatofreaction).
+
+</details>
+
+**In PGF's code.** The code keeps sensible books in both phases. Each reaction's source enters where the reaction happens: a gas reaction's in the gas energy equation, a solid reaction's in `S_chem`.
+
+<details>
+<summary>Which code keeps which part of the books</summary>
+
+| Part of the books | What the code does | Where |
+|---|---|---|
+| Gas species | carry sensible enthalpy `h_s`; mass crossing the interface brings it at the donor's temperature | `EEqn.H`; `GasSolidHeatExchange` |
+| Gas reactions | add the source $-\sum_i \nu_i \Delta h_{f,i}$, from each species' formation enthalpy | OpenFOAM's `Qdot`, added in `EEqn.H` |
+| Solid species | carry `c_p T_s`, counted from 0 K, in the solid's storage; converted mass leaves with it | `SolidEnergy` |
+| Warming gas reactants | `Q_reac,s`, taken from the solid | `GasSolidHeatExchange`; `SolidEnergy::solidSources` |
+| Solid reaction, `solidReactionEnergyFromEnthalpy true` | `S_chem` from the absolute enthalpies of all participants at `T_s`: the solid's $c_p (T - T_{\mathrm{std}}) + H_f$ and the gas's `Ha` | `ODESolidHeterogeneousChemistryModel::Sh`; `constSolidThermo::h` |
+| Solid reaction, `false` | `S_chem` = −rate × `heatOfReaction`, integrated with the species in the same ODE step | `ODESolidHeterogeneousChemistryModel` (its heat equation), `::Sh` |
+
+In enthalpy mode the code computes `S_chem` with absolute enthalpies, as in the absolute figures, and hands it to the solid as one heat; the species then move on in sensible books. Both give the same heat, as the box on what both books agree on shows. The gas products enter the gas with `h_s` only, so their chemical energy waits for a gas reaction to release it, as the rule asks.
+
+</details>
+
+Sources: NIST-JANAF Thermochemical Tables, <https://janaf.nist.gov>; S. R. Turns, *An Introduction to Combustion*, ch. 2 (formation enthalpy, heat of reaction, heating values); T. Poinsot and D. Veynante, *Theoretical and Numerical Combustion*, ch. 1 (energy equations in absolute and in sensible enthalpy).
 
 ##### Radiation
 

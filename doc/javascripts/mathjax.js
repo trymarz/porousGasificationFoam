@@ -15,7 +15,10 @@ window.MathJax = {
   }
 };
 
+// The first page load can fire before MathJax has started; MathJax then
+// typesets that page itself, so there is nothing to reset yet.
 document$.subscribe(() => {
+  if (!MathJax.startup || !MathJax.startup.output) return;
   MathJax.startup.output.clearCache();
   MathJax.typesetClear();
   MathJax.texReset();
