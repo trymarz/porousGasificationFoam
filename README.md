@@ -102,7 +102,7 @@ The documentation comes in four kinds. The [table of contents](doc/README.md) li
 
     ---
 
-    The physics and how the code carries it out: [theory](doc/theory.md), [DEM coupling](doc/theory-DEM.md), [code map](doc/code-map.md).
+    The physics and how the code carries it out: [theory](doc/theory.md), [reaction energy](doc/theory-reaction-energy.md), [DEM coupling](doc/theory-DEM.md), [code map](doc/code-map.md).
 
 </div>
 

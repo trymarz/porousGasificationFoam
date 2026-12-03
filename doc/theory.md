@@ -283,9 +283,9 @@ A Kirchhoff correction would shift `heatOfReaction` by `Δc_p (T_s − T_ref)`. 
 
 </details>
 
-The figure puts these terms together. Picture the reaction in an interface between gas and solid that holds nothing: whatever mass and energy enter it also leave it. Gas reactants come down from the gas at `T_g`; heat and solid reactants come up from the solid. In step 1 that heat warms the gas reactants to `T_s`. In step 2 the reaction turns all reactants into gas and solid products at `T_s` and gives its heat to the solid. The gas products then go up to the gas, the solid products and the heat down to the solid. Each band's width stands for the energy it carries, so the bands going in add up to the bands coming out.
+The figure puts these terms together. Picture the reaction in an interface between gas and solid that holds nothing: whatever mass and energy enter it also leave it. Gas reactants come down from the gas at `T_g`; heat and solid reactants come up from the solid. In step 1 that heat warms the gas reactants to `T_s`. In step 2 the reaction turns all reactants into gas and solid products at `T_s` and gives its heat to the solid. The gas products then go up to the gas, the solid products and the heat down to the solid. Each band's width stands for the energy it carries. The species bands carry sensible enthalpy, as the code does, so they balance only with one more band: the hatched one, the chemical enthalpy the reaction turns into sensible enthalpy where it happens. It is a source, not a flow; it crosses no boundary.
 
-![A solid reaction as an interface that holds nothing: the solid warms the gas reactants (step 1), then the reaction turns all reactants into products and heat (step 2)](img/solid-reaction-energy.svg)
+![A solid reaction as an interface that holds nothing: the solid warms the gas reactants (step 1), then the reaction turns all reactants into products and heat (step 2); a hatched source, the chemical enthalpy turned sensible, closes the balance](img/solid-reaction-energy.svg)
 
 In char oxidation, C + ½O₂ → CO, O₂ is the gas reactant, C the solid reactant and CO the gas product. By Hess's law the direct route from O₂ at `T_g` to CO at `T_s` gives the same total; the code books it in steps so that each has one sender and one receiver.
 
@@ -295,6 +295,8 @@ In char oxidation, C + ½O₂ → CO, O₂ is the gas reactant, C the solid reac
 The gas `h_i` counts from 298.15 K, the solid `H` from 0 K. The offset is absorbed in `heatOfReaction` (it is defined at `T_s`) or, in enthalpy mode, in the `−c_p,k T_std` term of the solid `h_k(T)`; no temperature depends on it. It cancels exactly only for constant `c_p` ([#173](https://github.com/trymarz/porousGasificationFoam/issues/173)).
 
 </details>
+
+Where the hatched band's energy comes from, and what keeps it from being counted twice or not at all, has its own page: [reaction energy: absolute and sensible books](theory-reaction-energy.md), with two reactions worked to scale and a map of which code keeps which part of the books.
 
 ##### Radiation
 

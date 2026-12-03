@@ -93,6 +93,21 @@ Pyrolysis pseudo-species, such as a lumped `tar` or `targas`, generally have no 
 
 `heatOfReaction` is taken with all participants at `Ts` and is not corrected with temperature. Give the value measured at reaction temperature (for example from a TGA/DSC fit), not a 298 K standard value ([theory → reaction heat](theory.md#reaction-heat)).
 
+### Consistent `Hf` and `heatOfReaction`
+
+Each solid's formation enthalpy may be fixed only once; fixed twice with different values, it makes or destroys energy ([reaction energy → one rule](theory-reaction-energy.md#one-rule-each-chemical-energy-is-booked-once)). A recipe:
+
+1. Count every `Hf` from the elements at 298.15 K, in J/kg. That is the gauge of the gas JANAF data, whose enthalpies enthalpy mode sums with the solid `h`.
+2. For a fuel with a known higher heating value (HHV) and ultimate analysis, use complete combustion to CO₂ and liquid H₂O. With `Y_C` and `Y_H` the mass fractions of carbon and hydrogen, on the same basis as the HHV (both dry, or both as received, with the moisture counted as H₂O(l)):
+
+    $$
+    H_{f,\mathrm{fuel}} = \mathrm{HHV} + 3.664\,Y_C\,H_{f,\mathrm{CO_2}} + 8.936\,Y_H\,H_{f,\mathrm{H_2O(l)}}
+    $$
+
+    with $H_{f,\mathrm{CO_2}}$ = −8.94 MJ/kg and $H_{f,\mathrm{H_2O(l)}}$ = −15.87 MJ/kg; ash, if any, adds `Y_ash · Hf_ash`. Graphite (HHV 32.76 MJ/kg) gives 0, as it should. Dry wood with `Y_C` = 0.50, `Y_H` = 0.06 and HHV = 20 MJ/kg gives about −4.9 MJ/kg.
+3. Build a solid that holds ash from the same ash `Hf` it releases: per kg, `Hf_char = (1 − x) Hf_C + x Hf_ash`, with `x` the ash fraction.
+4. With `solidReactionEnergyFromEnthalpy false`, each `heatOfReaction` fixes its solid's `Hf` once more. Check that it agrees: at 298.15 K, `heatOfReaction` is the `Hf` of the products minus that of the reactants, each times its kg per kg of substrate; at `Ts` it differs from that by the Kirchhoff shift. If two reactions of the same solid, or the reaction and the solid's `Hf`, imply different values, choose one and derive the others from it.
+
 ### Reaction inputs from before #201
 
 Before #201, non-stoichiometric mode divided every coefficient of a solid reaction by the sum of its reactant coefficients, Σ (2.33 in `char + 1.33 O2 = 2.33 CO`). Inputs written for that rule keep their kinetics with `A/Σ` and `heatOfReaction·Σ`, as the bundled tutorials now do. The rule now: [theory → solid reaction rates](theory.md#solid-reaction-rates).
