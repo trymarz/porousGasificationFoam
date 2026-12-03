@@ -140,6 +140,19 @@ Kind: constraint.
   Last, `solidPresent` is refreshed again for the checks.
 - Checks: the "solid flip guard" line in the log; the checks follow as stage 11.
 
+<details>
+<summary>Which cells flip, and what emptying and collapse do with them</summary>
+
+This is the behaviour the code has today; whether each piece behaves well is still open in [#342](https://github.com/trymarz/porousGasificationFoam/issues/342). Both switches are off by default.
+
+**Which cells flip.** A cell is a candidate when it holds only dispersed or trace solid and either sits inside a region with no edge (the gradient of last step's `solidPresent` is zero) or on an edge the solid moves away from (`Us` points along that gradient). A candidate is kept, not flipped, while solid still flows into it: the net inflow of solid mass through its faces is above `poroProtectSolidInflowFluxTolerance`. The source is `PorosityRecovery::findFlipCells()`.
+
+**Emptying** (`emptyFlippedCells`). Each flipped cell loses all its solid: mass, enthalpy and temperature go to zero and porosity to 1. The mass leaves the model and is counted in `flippedMass`. The source is `PorosityRecovery::emptyCells()`.
+
+**Collapse** (`bedCollapse`, which wins over emptying). From each flipped cell, a column climbs cell by cell in +z while the cell above holds solid. Each cell takes the solid of the cell above it, and the column's top is emptied, or kept full under `replenish` (fresh fuel from above). With `collapseMovesSolidMass`, the mass and enthalpy move with the porosity, scaled by the cell volumes, and the flipped cell's own mass leaves the model as `collapsedMass`. Without it, the mass is copied down but the top keeps its own, so porosity and mass disagree until the next step's porosity recovery; the stage 11 consistency check warns about this. A column that crosses a processor boundary can also create mass. The source is `BedCollapse` (`bedCollapse/bedCollapse.H` describes it), and the one tutorial that uses it is `tetrisCompactionEmptying`.
+
+</details>
+
 #### 11. `checkPorosity()`
 
 Kind: diagnostics.
