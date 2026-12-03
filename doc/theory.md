@@ -106,6 +106,8 @@ $$
 
 Solved for internal energy `e`, the pressure work `− ε ∂p/∂t` becomes `∇·(φ_g/ρ_g p) + p ∂ε/∂t` (from `h = e + p/ρ`; see the `EEqn.H` Description).
 
+This branch never ran until [#165](https://github.com/trymarz/porousGasificationFoam/pull/165), since no tutorial solved for `e`, and two of its terms were wrong. Its pressure work divided `φ_g` by `ερ_g`, an interstitial flux `1/ε` too large, and it had no `p ∂ε/∂t`. On `canonical/pyrolysis` its `T` differed from the `h` form's by up to 249 K; after the fix, by 3.3 K, a gap that comes from the `h` form's `∂p/∂t` lagging one step. `canonical/pyrolysisE` and `canonical/darcyE` now check the `e` form against the `h` form.
+
 </details>
 
 <details>
@@ -200,6 +202,27 @@ With `frozenTemperature` (formerly `equilibrium`, in `pyrolysisCoeffs`) no energ
 ##### Convection
 
 $Q_{\mathrm{conv}} = h_v\,(T_s - T_g)$, where `h_v` [W/m³/K] is the volumetric heat transfer coefficient from the model chosen in `heatTransferProperties`; it is zero where there is no solid. With `subintegrateHeatTransfer` the code uses the exact two-temperature relaxation over the step instead, which stays stable for large `h_v`.
+
+<details>
+<summary>What the exact relaxation computes</summary>
+
+Over one step, the cell's gas and solid are taken as two heat capacities joined by `h_v`, with nothing else acting:
+
+$$
+C_g = \varepsilon\,\rho_g c_{p,g}, \qquad C_s = (1-\varepsilon)\,\rho_s c_{p,s}, \qquad \tau = \frac{C_g C_s}{h_v\,(C_g + C_s)}
+$$
+
+Both temperatures then relax towards their capacity-weighted mean with the time constant `τ`, and the gas's change over the step is booked as the exchange:
+
+$$
+Q_{\mathrm{conv}} = \frac{C_g\,\Delta T_g}{\Delta t}, \qquad \Delta T_g = \frac{C_s}{C_g + C_s}\,(T_s - T_g)\,\bigl(1 - e^{-\Delta t/\tau}\bigr)
+$$
+
+For `Δt ≪ τ` this is `h_v (T_s − T_g)`. The plain form instead carries the gas past `T_s` in one step once `Δt > C_g/h_v`, while the relaxed form stops at the common temperature. `C_g` is small where the cell is nearly all solid; there the gas fraction is floored at 10⁻⁴ to keep it finite.
+
+Most tutorials switch it on; `canonical/noSubintegration` tests the plain form. Source: `GasSolidHeatExchange::relaxedGasTemperatureChange`.
+
+</details>
 
 ##### Mass crossing the interface
 

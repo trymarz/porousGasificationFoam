@@ -43,6 +43,15 @@ The two descriptions are not tied together beyond this exchange, so their cohere
 
 **Left out on purpose.** The gas puts no drag or torque on the bodies, and λ changes nothing else in YADE ([Limitations](#limitations)).
 
+<details>
+<summary>Why the gas puts no drag on the bodies</summary>
+
+The first coupler, Foam-Yade's `FoamYade`, is a general CFD–DEM coupling. On every exchange it sent each body a Stokes drag and torque, and PGF built about a dozen fields only to feed it. PGF needs only the body positions and velocities from YADE and sends back only λ̇ or `r`, so the minimal coupler dropped the drag ([#271](https://github.com/trymarz/porousGasificationFoam/issues/271), [#273](https://github.com/trymarz/porousGasificationFoam/pull/273)), and coupling v2 kept it out ([#335](https://github.com/trymarz/porousGasificationFoam/pull/335)).
+
+Dropping it changed the physics: the drag had moved the spheres, and so `U_s`. On `MicroTGA-DEM_lambdaDotTemperature`, `U_s` moved by up to 11.5 % of its maximum, while λ − 1 moved by at most 3·10⁻⁴ and `T`, `T_s` and `p` by 10⁻⁷, relative.
+
+</details>
+
 ## Body size models
 
 `lambdaMode` in `constant/lambdaDict` chooses what a body's λ follows:
