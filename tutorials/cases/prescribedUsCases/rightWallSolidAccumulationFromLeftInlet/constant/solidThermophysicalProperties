@@ -35,7 +35,6 @@ ashCoeffs
     thermodynamics
     {
         Cp          850;
-        Hf          -1.0e4;
     }
     density
     {
@@ -52,7 +51,6 @@ woodCoeffs
     thermodynamics
     {
         Cp          1600;
-        Hf          -3.0e4;
     }
     density
     {
@@ -69,7 +67,6 @@ mineralCoeffs
     thermodynamics
     {
         Cp          700;
-        Hf          -5.0e3;
     }
     density
     {

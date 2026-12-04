@@ -35,7 +35,6 @@ rubberwoodCoeffs
     thermodynamics
     {
         Cp          1800;  // Park2010 for T=300
-        Hf          -1.04e6;
     }
     density
     {
@@ -52,7 +51,6 @@ ashCoeffs
     thermodynamics
     {
         Cp          2400;
-        Hf          -12.38e6;
     }
     density
     {

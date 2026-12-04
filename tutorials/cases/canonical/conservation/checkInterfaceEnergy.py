@@ -97,10 +97,10 @@ def solids(case):
     for n in names:
         m = re.search(rf"{n}Coeffs\s*\{{(.*?)\n\}}", t, re.S)
         if not m or "Cp" not in m.group(1):
-            sys.exit(f"{n}Coeffs: needs an inline thermodynamics {{ Cp ..; Hf ..; }}")
+            sys.exit(f"{n}Coeffs: needs an inline thermodynamics {{ Cp ..; }}")
         b = m.group(1)
         out[n] = (float(re.search(r"Cp\s+([^;]+);", b).group(1)),
-                  float(re.search(r"Hf\s+([^;]+);", b).group(1)),
+                  float(hm.group(1)) if (hm := re.search(r"Hf\s+([^;]+);", b)) else 0.0,  # optional (#414)
                   float(re.search(r"rho\s+([^;]+);", b).group(1)))
     return out
 

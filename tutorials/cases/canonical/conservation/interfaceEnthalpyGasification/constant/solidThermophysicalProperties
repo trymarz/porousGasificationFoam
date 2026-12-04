@@ -32,7 +32,6 @@ ashCoeffs
     thermodynamics
     {
         Cp      1054;
-        Hf      -2.12e4;
     }
     density
     {

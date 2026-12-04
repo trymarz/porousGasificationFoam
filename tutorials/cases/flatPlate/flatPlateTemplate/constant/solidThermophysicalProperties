@@ -30,7 +30,6 @@ porousMaterialCoeffs
     thermodynamics
     {
         Cp          1500;
-        Hf          -2.12e4;
     }
     density
     {

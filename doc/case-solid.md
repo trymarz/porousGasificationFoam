@@ -21,7 +21,7 @@ woodCoeffs              // one per component
 {
     // constHeterogeneous
     transport       { K  0.341; }
-    thermodynamics  { Cp 1800; Hf -1.04e6; }
+    thermodynamics  { Cp 1800; Hf -1.04e6; }   // Hf: enthalpy mode only
 
     // expoHeterogeneous, instead
     // transport       { K0 0.341; n0 0.5; Tref 300; }

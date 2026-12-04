@@ -106,7 +106,10 @@ def setup(args: argparse.Namespace) -> None:
         text = cp.read_text()
         cp.write_text(sub(text, r"^solidReactionEnergyFromEnthalpy\s+\w+;",
                           "solidReactionEnergyFromEnthalpy true;", cp))
-        edit(sp, (r"\bHf\s+[^;]*;", f"Hf      {args.enthalpy:g};"))
+        # Hf is optional in heatOfReaction mode (#414): set it, or add it after Cp.
+        hf = f"Hf      {args.enthalpy:g};"
+        edit(sp, (r"\bHf\s+[^;]*;", hf) if re.search(r"\bHf\s", sp.read_text())
+             else (r"^([ \t]*)(Cp\s+[^;]*;)", rf"\g<1>\g<2>\n\g<1>{hf}"))
         edit(case / "system/regressionInvariants",
              *((rf"(rateRatio{m}\s+==\s+1\s+)1e-5", rf"\g<1>{args.enthalpy_tol:g}")
                for m in ("Min", "Max")))
