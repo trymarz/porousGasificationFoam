@@ -96,6 +96,7 @@ nav:
   - Explanation:
       - theory.md
       - theory-reaction-energy.md
+      - heat-of-reaction.md
       - theory-DEM.md
       - code-map.md
       - solid-step.md

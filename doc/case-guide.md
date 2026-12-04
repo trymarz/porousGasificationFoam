@@ -91,7 +91,7 @@ Pyrolysis pseudo-species, such as a lumped `tar` or `targas`, generally have no 
 
 ### Heat of reaction at reaction temperature
 
-Give `heatOfReaction` at reaction temperature (for example from a TGA/DSC fit), not as a 298 K standard value: [theory → reaction heat](theory.md#reaction-heat) says why.
+Give `heatOfReaction` at reaction temperature (for example from a TGA/DSC fit), not as a 298 K standard value: [theory → reaction heat](theory.md#reaction-heat) says why. What the constant means, its sign and basis, and its limits: [heat of reaction](heat-of-reaction.md).
 
 ### Consistent `Hf` and `heatOfReaction`
 
