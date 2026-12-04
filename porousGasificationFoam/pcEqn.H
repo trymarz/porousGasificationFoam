@@ -11,51 +11,12 @@ if (pimple.nCorrPISO() <= 1)
 
 if (pimple.transonic())
 {
-    surfaceScalarField phid
-    (
-        "phid",
-        fvc::interpolate(psi)
-       *(
-            fvc::flux(HbyA)
-          + MRF.zeroFilter
-            (
-                fvc::interpolate(rho*rAU)*fvc::ddtCorr(rho, U, phi)
-               /fvc::interpolate(rho)
-            )
-        )
-    );
-
-    MRF.makeRelative(fvc::interpolate(psi), phid);
-
-    surfaceScalarField phic
-    (
-        "phic",
-        fvc::interpolate(rho*(rAtU - rAU))*fvc::snGrad(p)*mesh.magSf()
-    );
-
-    HbyA -= (rAU - rAtU)*fvc::grad(p);
-
-    volScalarField rhorAtU("rhorAtU", rho*rAtU);
-
-    while (pimple.correctNonOrthogonal())
-    {
-        fvScalarMatrix pEqn
-        (
-            fvm::ddt(psi, p)
-          + fvm::div(phid, p)
-          + fvc::div(phic)
-          - fvm::laplacian(rhorAtU, p)
-         ==
-            fvOptions(psi, p, rho.name())
-        );
-
-        pEqn.solve();
-
-        if (pimple.finalNonOrthogonalIter())
-        {
-            phi == phic + pEqn.flux();
-        }
-    }
+    // The transonic form has no porosity or Srho term (#402)
+    FatalErrorInFunction
+        << "PIMPLE transonic is not supported: the transonic pressure"
+        << " equation has no porosity or pyrolysis gas source." << nl
+        << "Set transonic no in system/fvSolution PIMPLE."
+        << exit(FatalError);
 }
 else
 {
