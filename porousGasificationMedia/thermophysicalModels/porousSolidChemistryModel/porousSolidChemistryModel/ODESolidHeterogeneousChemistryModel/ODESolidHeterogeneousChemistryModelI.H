@@ -253,22 +253,6 @@ Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, GasTherm
 
 
 template<class SolidThermo, class SolidThermoType, class GasThermoType>
-inline Foam::scalar
-Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, GasThermoType>::Treact() const
-{
-    return Treact_;
-}
-
-
-template<class SolidThermo, class SolidThermoType, class GasThermoType>
-inline Foam::scalar&
-Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, GasThermoType>::Treact()
-{
-    return Treact_;
-}
-
-
-template<class SolidThermo, class SolidThermoType, class GasThermoType>
 inline const Foam::DimensionedField<Foam::scalar, Foam::volMesh>&
 Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, GasThermoType>::RR
 (

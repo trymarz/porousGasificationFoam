@@ -66,14 +66,6 @@ Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, GasTherm
     nSpecie_(Ys_.size()+ nGases_),
     nSolids_(Ys_.size()),
     nReaction_(reactions_.size()),
-    Treact_
-    (
-        porousThermoSolidChemistryModel<SolidThermo>::template lookupOrDefault<scalar>
-        (
-            "Treact",
-            0
-        )
-    ),
     RRs_(nSolids_),
     RRg_(nGases_),
     RR_(nSpecie_),

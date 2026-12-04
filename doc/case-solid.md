@@ -137,7 +137,7 @@ Each reaction takes three lines: its type, its equation, and its parameters in b
 <details>
 <summary>Old keys</summary>
 
-`chemistrySolver` is an older name for `solver`. `gasChemistryTimeStepControl`, `maxChemicalTimeStep` and `Treact` are read, but no code uses them.
+`chemistrySolver` is an older name for `solver`. `gasChemistryTimeStepControl` and `maxChemicalTimeStep` are read, but no code uses them. `Treact` is no longer read; each reaction's `Tcrit` is the cut-off.
 
 </details>
 
