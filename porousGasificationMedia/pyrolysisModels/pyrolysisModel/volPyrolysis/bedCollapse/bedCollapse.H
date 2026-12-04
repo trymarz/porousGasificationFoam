@@ -39,8 +39,9 @@ Description
     ratio and the foot's mass leaves the domain, charged to
     collapsedMass(). Unset, Ym is copied unscaled and solidH stays. Under
     replenish the top keeps its solid (fresh solid enters from above);
-    otherwise it is emptied. A route spanning processors can create mass
-    that collapsedMass() does not charge - see walkCollapseRoute().
+    otherwise it is emptied. Neighbour values are synced once, before any
+    route is walked, so two routes sharing cells across a processor face
+    can create mass that collapsedMass() does not charge.
 
     Reads bedCollapse, replenish and collapseMovesSolidMass from the
     owning model's coefficients. Owned directly by volPyrolysis (like
@@ -48,10 +49,10 @@ Description
     model exists.
 
     Field access (constraint, called by volPyrolysis::moveBed()):
-      reads   solidPresent;
-      writes  porosity, porosityArch, Ts, Ym, Ys, solidH, and also
-              porosityF0, rho and
-              the solidPresent patches, which move with the column.
+      reads   solidPresent, porosity, Ym, rho, Ts, solidH;
+      writes  porosity, porosityArch (porosityF0), rho, Ts, Ym, and solidH
+              under collapseMovesSolidMass; refreshes the patch values of
+              solidPresent, Ym and Ys (the caller rederives Ys).
 
 SourceFiles
     bedCollapse.C
@@ -124,7 +125,8 @@ class BedCollapse
         //- Solid regimes; supplies the solidPresent mask
         SolidState& solidState_;
 
-        //- Bed-motion scratch, zeroed before each use; not a solid mask
+        //- Bed-motion scratch: sizes the global numbering; the -1 marks
+        //  walkCollapseRoute() writes are never read
         volScalarField solidOccupiedCellLastStep_;
 
         //- Total replenished mass
@@ -132,7 +134,7 @@ class BedCollapse
 
         //- Cumulative solid mass shed at the foot of a bed-motion route [kg]
         //  Nonzero only under collapseMovesSolidMass_. A route spanning
-        //  processors can also create mass not charged here - see walkCollapseRoute().
+        //  processors can also create mass not charged here (Description).
         scalar cumulativeCollapseMass_;
 
 
