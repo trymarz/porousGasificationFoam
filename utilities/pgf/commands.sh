@@ -83,6 +83,8 @@ pgf_init() {
   PGF_INIT_ASK=0
   [ "$2" -eq 0 ] && [ -t 0 ] && [ -r /dev/tty ] && PGF_INIT_ASK=1
   if [ "$layer" = "checkout" ]; then file="$(pgf_conf_checkout_file)"; else file="$(pgf_conf_user_file)"; fi
+  [ -z "${PGF_CONF_CLI[PGF_BUILD]+x}" ] || [ "$layer" = checkout ] ||
+    { echo "pgf setup: PGF_BUILD is per worktree (--checkout) or per terminal (pgf use)" >&2; return 2; }
 
   PGF_CONF_VAL=() PGF_CONF_SRC=()
   pgf_conf_parse "$([ "$layer" = checkout ] && pgf_conf_checkout_read_file || echo "$file")" "$layer" || { echo "pgf: $PGF_CONF_ERR" >&2; return 1; }
