@@ -68,7 +68,7 @@ private:
     //- Gas density
     const volScalarField& rhop_;
 
-    //- Thermal diffusivity [kg/m/s]
+    //- Thermal diffusivity for enthalpy, kappa/Cp [kg/m/s] (thermo:alpha)
     const volScalarField& alphap_;
 
     //- Dynamic viscosity [kg/m/s]

@@ -56,7 +56,8 @@ Foam::scalar Foam::cylinderCONV::Nu(const label cellI) const
 
 Foam::scalar Foam::cylinderCONV::kf(const label cellI) const
 {
-    return thermop_.Cp().ref()[cellI] * alphap_[cellI] * rhop_[cellI];
+    // kappa [W/m/K] = Cp [J/kg/K] * thermo:alpha [kg/m/s]; no rho (#379).
+    return thermop_.Cp().ref()[cellI] * alphap_[cellI];
 }
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
