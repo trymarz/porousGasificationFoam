@@ -55,9 +55,10 @@ Description
       c2e1604 left the template's c1 = max(0, c) unused (Jacobian: 48ce5b6),
       with no stated design. F (#220) restored the 2.1.x template's c rate.
     - Ts in the ODE sets k(T) within a sub-step, and is not read back: between
-      sub-steps Ts is advanced by that sub-step's reaction heat (-hf times the
-      solids' change in c under solidReactionEnergyFromEnthalpy) over the
-      volumetric heat capacity (solidTemperatureIncrement).
+      sub-steps Ts is advanced by that sub-step's reaction heat (under
+      solidReactionEnergyFromEnthalpy the same -sum h_k dc_k as Sh, solids
+      and gases, at the sub-step's Ts) over the volumetric heat capacity
+      (solidTemperatureIncrement).
 
     Sources
     - RRs, RRg = (c_end - c_start)/deltaT and Sh = heat/deltaT, or
@@ -285,6 +286,18 @@ private:
 
             //- Constructor step: build each reaction's rate evaluator
             void buildRates();
+
+            //- Gas pressure field, for the gas species' Ha
+            const scalarField& gasPressure() const;
+
+            //- Enthalpy-mode reaction heat [W/m3], ODE species order: one
+            //  formula for Sh and the in-step Ts (#409)
+            scalar reactionEnthalpyRelease
+            (
+                const scalar p,
+                const scalar T,
+                const UList<scalar>& dcdt
+            ) const;
 
             //- ODE index of the cumulative reaction heat, used when
             //  solidReactionEnergyFromEnthalpy is false
