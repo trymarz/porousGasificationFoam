@@ -516,11 +516,10 @@ void Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, Gas
     {
         for (label i=0; i<nSolids_; i++)
         {
-                scalar dYidt = dcdt[i];
                 scalar Yi = c[i];
                 newCp += Yi*solidThermo_[i].Cp(T);
-                newhi -= dYidt*solidThermo_[i].hf();
         }
+        newhi = reactionEnthalpyRelease(gasPressure()[celli], T, dcdt);
     }
     else
     {
@@ -727,6 +726,39 @@ Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, GasTherm
 }
 
 template<class SolidThermo, class SolidThermoType, class GasThermoType>
+const Foam::scalarField&
+Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, GasThermoType>::gasPressure() const
+{
+    return
+        this->mesh_.template lookupObject<psiReactionThermo>
+        ("thermophysicalProperties").p();
+}
+
+
+template<class SolidThermo, class SolidThermoType, class GasThermoType>
+Foam::scalar
+Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, GasThermoType>::reactionEnthalpyRelease
+(
+    const scalar p,
+    const scalar T,
+    const UList<scalar>& dcdt
+) const
+{
+    // -sum dc_k/dt h_k(T): solids' h = Hf + sensible, gases' Ha, both at T.
+    scalar q = 0.0;
+    for (label i=0; i<nSolids_; i++)
+    {
+        q -= solidThermo_[i].h(T)*dcdt[i];
+    }
+    for (label i=0; i<nGases_; i++)
+    {
+        q -= gasThermo_[gasDictionary_[i]].Ha(p, T)*dcdt[nSolids_ + i];
+    }
+    return q;
+}
+
+
+template<class SolidThermo, class SolidThermoType, class GasThermoType>
 Foam::tmp<Foam::volScalarField>
 Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, GasThermoType>::Sh() const
 {
@@ -759,22 +791,20 @@ Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, GasTherm
             // already taken each solid's Cp*Ts out with its mass, and the
             // products' hs(Ts) goes to the gas as gasProductEnthalpyAtTs.
             const scalarField& Ts = this->solidThermo().T();
-            const scalarField& p =
-                this->mesh_.template lookupObject<psiReactionThermo>
-                ("thermophysicalProperties").p();
+            const scalarField& p = gasPressure();
+            scalarField RR(nSpecie_, 0.0);
 
             forAll(Sh, cellI)
             {
-                const scalar T = Ts[cellI];
-                forAll(Ys_, i)
+                for (label i=0; i<nSolids_; i++)
                 {
-                    Sh[cellI] -= solidThermo_[i].h(T)*RRs_[i][cellI];
+                    RR[i] = RRs_[i][cellI];
                 }
-                forAll(pyrolisisGases_, i)
+                for (label i=0; i<nGases_; i++)
                 {
-                    const GasThermoType& gas = gasThermo_[gasDictionary_[i]];
-                    Sh[cellI] -= gas.Ha(p[cellI], T)*RRg_[i][cellI];
+                    RR[nSolids_ + i] = RRg_[i][cellI];
                 }
+                Sh[cellI] = reactionEnthalpyRelease(p[cellI], Ts[cellI], RR);
             }
         }
         else
@@ -1170,12 +1200,11 @@ Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, GasTherm
     {
         for (label i=0; i < nSolids_; i++)
         {
-            scalar dYi = dcdt[i];
             scalar Yi = specieConcentration_[i];
-            newhi -= dYi * solidThermo_[i].hf();
             newCp += Yi * solidThermo_[i].Cp(Ti);
             invRho += Yi / solidThermo_[i].rho(Ti);
         }
+        newhi = reactionEnthalpyRelease(gasPressure()[celli], Ti, dcdt);
     }
     else
     {

@@ -242,19 +242,32 @@ def step_mean(a: float) -> float:
     return -math.expm1(-a) / a if a else 1.0
 
 
-def enthalpy_step(k, c0: float, T0: float, hf: float, Cp: float, dt: float) -> float:
-    """Solid concentration after dt of dc/dt = -k(T) c with T = T0 + hf/Cp ln(c0/c).
+def janaf_ha(case: Path, name: str, T: float) -> float:
+    """Gas absolute enthalpy Ha(T) [J/kg] from the janaf coefficients (perfect gas: no p)."""
+    path = case / "constant/thermo.compressibleGas"
+    thermo = block(path.read_text(), name, path)
+    key = "highCpCoeffs" if T > float(entry(thermo, "Tcommon", path)) else "lowCpCoeffs"
+    a = [float(x) for x in entry(thermo, key, path).strip("( )").split()]
+    return 8314.46261815324 / gas_weight(case, name) * (
+        sum(a[i] * T ** (i + 1) / (i + 1) for i in range(5)) + a[5])
 
-    One solid going to gas: dT = -hf dc/(c Cp), the solver's enthalpy-mode heating.
+
+def enthalpy_step(k, q, c0: float, T0: float, Cp: float, dt: float) -> tuple[float, float]:
+    """(c, T) after dt of dc/dt = -k(T) c, dT/dt = q(T) k(T)/Cp, one solid of heat capacity Cp.
+
+    q(T) [J/kg converted] is the solver's reactionEnthalpyRelease (ODESolidHeterogeneousChemistryModel.C).
     """
-    def f(c: float) -> float:
-        return -k(T0 + hf / Cp * math.log(c0 / c)) * c
+    def f(c: float, T: float) -> tuple[float, float]:
+        kk = k(T)
+        return -kk * c, q(T) * kk / Cp
     n = 20000
-    h, c = dt / n, c0
+    h, c, T = dt / n, c0, T0
     for _ in range(n):  # RK4; n steps resolve it to roundoff
-        k1 = f(c); k2 = f(c + h / 2 * k1); k3 = f(c + h / 2 * k2); k4 = f(c + h * k3)
-        c += h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
-    return c
+        k1 = f(c, T); k2 = f(c + h / 2 * k1[0], T + h / 2 * k1[1])
+        k3 = f(c + h / 2 * k2[0], T + h / 2 * k2[1]); k4 = f(c + h * k3[0], T + h * k3[1])
+        c += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0])
+        T += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
+    return c, T
 
 
 def first_step_sources(log: Path) -> dict[str, float]:
@@ -367,11 +380,15 @@ def check(args: argparse.Namespace) -> None:
         c0 = solid_fraction * rho_s * Ys[n0]
         hf, Cp = (float(entry(block(sp.read_text(), f"{n0}Coeffs", sp), k, sp))
                   for k in ("Hf", "Cp"))
-        cEnd = enthalpy_step(lambda Tk: A * math.exp(-Ta / Tk) if Tk >= Tcrit else 0.0,
-                             c0, T, hf, Cp, dt)
+        # Heat per kg of solid converted: -sum_n split_n h_n(T), solid h = Hf + Cp (T - Tstd).
+        def q(Tk: float) -> float:
+            return sum(-v * (hf + Cp * (Tk - 298.15) if n == n0 else janaf_ha(case, n, Tk))
+                       for n, v in split.items())
+        k = lambda Tk: A * math.exp(-Ta / Tk) if Tk >= Tcrit else 0.0
+        cEnd, TEnd = enthalpy_step(k, q, c0, T, Cp, dt)
         r = (c0 - cEnd) / dt / solid_fraction
         # derivatives() caps the ODE's |dT/dt| at 500 K/s; the hand value has no cap.
-        if abs(hf / Cp * A * math.exp(-Ta / (T + hf / Cp * math.log(c0 / cEnd)))) >= 500:
+        if max(abs(q(Tk) * k(Tk) / Cp) for Tk in (T, TEnd)) >= 500:
             fail("enthalpy heating reaches the solver's 500 K/s cap")
         hand = {n: solid_fraction * r * c for n, c in split.items()}
         mean = 1.0

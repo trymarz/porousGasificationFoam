@@ -37,7 +37,7 @@ $$
 $$
 
 - **`true`**: the code computes the right-hand side from each species' formation enthalpy (`Hf` for solids) and `c_p`, at whatever `T_s` the reaction runs.
-- **`false`**: the user gives the left-hand side as one number. The solids' `Hf` then do not enter the energy at all (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1169-1183`; the same split at `:515-530`).
+- **`false`**: the user gives the left-hand side as one number. The solids' `Hf` then do not enter the energy at all (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1199-1217`; the same split at `:515-532`).
 
 Unused is not free: `heatOfReaction` and `Hf` describe the same chemical energy, and a mismatch shows once the case is switched to `true` ([reaction energy → fixed twice](theory-reaction-energy.md#one-rule-each-chemical-energy-is-booked-once)).
 
