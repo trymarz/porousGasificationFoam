@@ -1,6 +1,6 @@
 # Heat of reaction
 
-With `solidReactionEnergyFromEnthalpy false`, each solid reaction's heat is one constant, `heatOfReaction`, times its rate. This page explains what that number means physically: which state it refers to, why it depends on temperature, and what one constant can and cannot represent. What the code does with it: [theory → reaction heat](theory.md#reaction-heat). Where the chemical energy goes, in absolute and in sensible books: [reaction energy](theory-reaction-energy.md).
+This is the last of three pages on the energy of solid reactions. [Theory → reaction heat](theory.md#reaction-heat) says where the heat is booked; [reaction energy](theory-reaction-energy.md) shows how its chemical energy is booked, in both modes. This page takes mode `solidReactionEnergyFromEnthalpy false`, where each solid reaction's heat is one constant, `heatOfReaction`, times its rate, and explains what that number means physically: which states it refers to, why it depends on temperature, and what one constant can and cannot represent.
 
 In short:
 
@@ -22,6 +22,8 @@ In short:
 
 Because the start and end states are fixed, the heat is a state function: by Hess's law it does not depend on the path or on intermediate steps. Two reactions in series have the sum of their heats, provided both are written at the same `T_s` and on consistent bases.
 
+The states start at `T_s` for the gas reactants too, though they arrive from the gas at `T_g`. Why their warming must stay out of the constant:
+
 ??? note "Gas reactants: their warming is not part of the heat"
     Gas reactants arrive at `T_g`, not at `T_s`. PGF brings them to `T_s` with a separate term, `Q_reac,s` (`gasSolidHeatExchange.C:333-345`), before the reaction books its heat ([theory → reaction heat](theory.md#reaction-heat), step 1 of the figure). A heat that already included that warming would count it twice. The total from gas at `T_g` to products at `T_s` is the same either way (Hess's law); the code only splits it so that each part has one sender and one receiver.
 
@@ -39,7 +41,7 @@ with ν in kg per kg of the solid reactant. The two modes of PGF use the two sid
 - **`true`**: the code takes the right-hand side. Each species brings its formation enthalpy (`Hf` for solids) and its `c_p`, and the reaction heat follows, at whatever `T_s` the reaction runs.
 - **`false`**: the user gives the left-hand side directly, as one number. The solids' `Hf` then do not enter the energy at all (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1169-1183`; the same split at `:515-530`).
 
-The two describe the same energy, so for one solid they must agree: `heatOfReaction` and the `Hf` of the solids fix the same chemical energy twice. A mismatch costs nothing in mode `false`, but it does when the case is switched to `true`. Why each chemical energy may be booked only once: [reaction energy → one rule](theory-reaction-energy.md#one-rule-each-chemical-energy-is-booked-once); a recipe for consistent values: [case guide](case-guide.md#consistent-hf-and-heatofreaction).
+So in mode `false` the solids' `Hf` are not used, but they are not free either: `heatOfReaction` and `Hf` describe the same chemical energy, and a mismatch shows as soon as the case is switched to `true` ([reaction energy → fixed twice](theory-reaction-energy.md#one-rule-each-chemical-energy-is-booked-once)).
 
 ## Temperature dependence
 
@@ -51,7 +53,7 @@ $$
 
 This is Kirchhoff's law. If the products hold more heat per kelvin than the reactants, the reaction becomes more endothermic as `T` rises. The reason is a closed cycle: heating the reactants and then reacting gives the same end state as reacting and then heating the products.
 
-How large the shift is depends on `Δc_p` relative to the heat itself:
+The [reaction-energy page](theory-reaction-energy.md#what-both-books-agree-on) shows the integrated form for one reaction at 1200 K. How large the shift is depends on `Δc_p` relative to the heat itself. For the four char and gas reactions:
 
 | Reaction | ΔH 298 K [kJ/mol] | ΔH 1000 K [kJ/mol] | Change 298 → 1000 K |
 |---|---|---|---|
@@ -60,10 +62,12 @@ How large the shift is depends on `Δc_p` relative to the heat itself:
 | C + CO₂ → 2CO | +172.4 | +170.6 | −1.1 % |
 | C + H₂O(g) → CO + H₂ | +131.3 | +135.9 | +3.4 % |
 
+The values are computed from the same tables as PGF's gas thermo:
+
 ??? note "How the table was computed"
     From the NASA-polynomial fits in OpenFOAM's `etc/thermoData/thermoData` (v2406): `C<GR>`, `O2`, `CO`, `CO2`, `H2`, `H2O`, the same data PGF's gas thermo uses. Each ΔH is Σν h(T) of the products minus that of the reactants, all at the same T.
 
-For these char and gas reactions the heat is large and `Δc_p` small, so the shift is a few percent. For a pyrolysis step it is the other way round: the heat is small, a few hundred kJ/kg, while `Δc_p` is of the order of 1 kJ/kg/K. The `macroTGA` wood → gas step, with the cases' own `c_p`, has `Δc_p ≈ −0.7 kJ/kg/K`; across 400 K that shifts the heat by about −0.3 MJ/kg, more than the heat itself, sign included ([theory → why it is not corrected](theory.md#reaction-heat)).
+For these char and gas reactions the heat is large and `Δc_p` small, so the shift is a few percent. For a pyrolysis step it is the other way round: the heat is small, a few hundred kJ/kg, while `Δc_p` is of the order of 1 kJ/kg/K. The `macroTGA` wood → gas step, with the cases' own `c_p`, has `Δc_p ≈ −0.7 kJ/kg/K`; between 298 K and 700 K that shifts the heat by about −0.3 MJ/kg, more than the heat itself, sign included. This is why PGF does not correct the constant with temperature, and asks for it at reaction temperature instead ([theory → reaction heat](theory.md#reaction-heat)).
 
 ### Which temperature a constant belongs to
 
@@ -103,6 +107,5 @@ One constant per reaction is a model with these physical limits:
 - **Temperature.** The Kirchhoff shift is ignored. Small for char and gas reactions; for pyrolysis it is small only if the constant is taken near the reaction's mean temperature at the case's heating rate.
 - **Composition.** A lumped step's products are fixed, though in reality they shift with temperature and heating rate, and the heat with them.
 - **Heat capacity.** The solid `c_p` are constants. This does not change the heat itself, but it changes `T_s`, and so where a reaction runs and which temperature its constant belongs to. A Kirchhoff shift computed from these `c_p` is only as good as they are.
-- **Consistency.** In mode `false` nothing checks the constant against the solids' `Hf`; a mismatch shows only when the case is switched to `true`.
 
-Choosing a value for a given case is the subject of a how-to guide ([#411](https://github.com/trymarz/porousGasificationFoam/issues/411)).
+This closes the three pages. Choosing a value for a given case is the subject of a how-to guide, still to come ([#411](https://github.com/trymarz/porousGasificationFoam/issues/411)); until then, [case guide → heat of reaction at reaction temperature](case-guide.md#heat-of-reaction-at-reaction-temperature).

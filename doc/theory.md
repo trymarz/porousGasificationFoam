@@ -290,7 +290,7 @@ In char oxidation, C + ½O₂ → CO, O₂ is the gas reactant, C the solid reac
 <details>
 <summary>Why <code>heatOfReaction</code> is not corrected with temperature</summary>
 
-A Kirchhoff correction would shift `heatOfReaction` by `Δc_p (T_s − T_ref)`. The values users give come from TGA/DSC fits at reaction temperature, as in the paper, and the solid `c_p` are constants, so the correction would be about as uncertain as `heatOfReaction` itself. It is not small: for the wood reactions of `macroTGA` it is about −3·10⁵ J/kg between 298 K and 700 K. Hence the rule to give the value at reaction temperature ([#212](https://github.com/trymarz/porousGasificationFoam/issues/212)); what the constant means and its limits: [heat of reaction](heat-of-reaction.md). A per-species correction that reaches both phases is a parked plan ([#105](https://github.com/trymarz/porousGasificationFoam/issues/105), open).
+A Kirchhoff correction would shift `heatOfReaction` by `Δc_p (T_s − T_ref)`. The values users give come from TGA/DSC fits at reaction temperature, as in the paper, and the solid `c_p` are constants, so the correction would be about as uncertain as `heatOfReaction` itself. Hence the rule to give the value at reaction temperature ([#212](https://github.com/trymarz/porousGasificationFoam/issues/212)). The shift is not small; how large, and which temperature a constant belongs to: [heat of reaction → temperature dependence](heat-of-reaction.md#temperature-dependence). A per-species correction that reaches both phases is a parked plan ([#105](https://github.com/trymarz/porousGasificationFoam/issues/105), open).
 
 </details>
 
@@ -301,7 +301,7 @@ The gas `h_i` counts from 298.15 K, the solid `H` from 0 K. The offset is absorb
 
 </details>
 
-Where the hatched band's energy comes from, and what keeps it from being counted twice or not at all: [reaction energy: absolute and sensible books](theory-reaction-energy.md), with two reactions worked to scale and a map of which code keeps which part of the books.
+Two pages take this further, in order. [Reaction energy: absolute and sensible books](theory-reaction-energy.md) explains where the hatched band's energy comes from and what keeps it from being counted twice or not at all, in both modes, with two reactions worked to scale and a map of which code keeps which part of the books. [Heat of reaction](heat-of-reaction.md) then explains the constant of mode `false`: what it means physically and its limits.
 
 ##### Radiation
 
