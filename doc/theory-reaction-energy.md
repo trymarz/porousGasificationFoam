@@ -191,8 +191,8 @@ The code keeps sensible books in both phases; each source enters where its react
     | Gas reactions | add the source $-\sum_i \nu_i \Delta h_{f,i}$, from each species' formation enthalpy | OpenFOAM's `Qdot`, added at `EEqn.H:77` |
     | Solid species | carry `c_p T_s`, counted from 0 K, in the solid's storage; converted mass leaves with it | `volPyrolysis/solidEnergy/solidEnergy.C` |
     | Warming gas reactants | `Q_reac,s`, taken from the solid | `SolidEnergy::solidSources`, `solidEnergy.C:237` |
-    | Solid reaction, `solidReactionEnergyFromEnthalpy true` | `S_chem` from the absolute enthalpies of all participants at the step-start `T_s`: the solid's $c_p (T - T_{\mathrm{std}}) + H_f$ and the gas's `Ha` | `ODESolid…/ODESolidHeterogeneousChemistryModel.C:764` (`reactionEnthalpyRelease`, used by `Sh`); `thermophysicalModels/solid/thermo/const/constSolidThermoI.H:101` |
-    | Solid reaction, `false` | `S_chem` = −rate × `heatOfReaction`, integrated with the species in the same ODE step | `ODESolidHeterogeneousChemistryModel.C:838` (`Sh`), from the ODE's heat state |
+    | Solid reaction, `solidReactionEnergyFromEnthalpy true` | `S_chem` from the absolute enthalpies of all participants at the step-start `T_s`: the solid's $c_p (T - T_{\mathrm{std}}) + H_f$ and the gas's `Ha` | `ODESolid…/ODESolidHeterogeneousChemistryModel.C:765` (`reactionEnthalpyRelease`, used by `Sh`); `thermophysicalModels/solid/thermo/const/constSolidThermoI.H:101` |
+    | Solid reaction, `false` | `S_chem` = −rate × `heatOfReaction`, integrated with the species in the same ODE step | `ODESolidHeterogeneousChemistryModel.C:832` (`Sh`), from the ODE's heat state |
 
 `S_chem` uses the enthalpies at the step-start `T_s`, but `T_s` moves between the chemistry sub-steps. In both modes it moves with the same reaction heat as `S_chem`: in mode `true` the heat of all participants, solid and gas (`reactionEnthalpyRelease`, used by `solidTemperatureIncrement`; [#409](https://github.com/trymarz/porousGasificationFoam/issues/409)), in mode `false` the ODE's heat state.
 

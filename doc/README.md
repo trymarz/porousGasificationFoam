@@ -16,6 +16,7 @@ Learning PGF step by step, from an empty machine to your own case.
 
 Short recipes for one task each.
 
+- [Choose a `heatOfReaction`](choose-heat-of-reaction.md): sign, basis and value for each solid reaction, with literature values
 - [Install the DEM coupling](install-dem.md): YADE and the `--yade` solver
 - [ParaView and YADE's VTK](paraview-vtk.md): have both on Debian 13
 - [View results in ParaView](paraview.md): look at a case and compare two

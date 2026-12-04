@@ -16,7 +16,7 @@ In short:
 | Property | Meaning | Where in the code |
 |---|---|---|
 | States | every reactant and product at `T_s` | [theory → reaction heat](theory.md#reaction-heat) |
-| Sign | positive = endothermic: the reaction takes `rate × heat` out of the solid | `ODESolidHeterogeneousChemistryModel.C:484-487` |
+| Sign | positive = endothermic: the reaction takes `rate × heat` out of the solid | `ODESolidHeterogeneousChemistryModel.C:478-481` |
 | Basis | J per kg of rate: per kg of solid reactant consumed; with no solid reactant, per kg of gas reactants | `solidReactionStoichiometry.H:34-42` |
 | Water | the gas H₂O is vapour, so the heat is on a lower-heating-value (LHV) basis | `H2O` in `$FOAM_ETC/thermoData/thermoData` |
 
@@ -37,7 +37,7 @@ $$
 $$
 
 - **`true`**: the code computes the right-hand side from each species' formation enthalpy (`Hf` for solids) and `c_p`, at whatever `T_s` the reaction runs.
-- **`false`** (the default): the user gives the left-hand side as one number. The solids' `Hf` then do not enter the energy at all, so they can be left out; for a real feedstock it is usually not known (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1223-1241`; the same split at `:539-556`).
+- **`false`** (the default): the user gives the left-hand side as one number. The solids' `Hf` then do not enter the energy at all, so they can be left out; for a real feedstock it is usually not known (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1217-1236`; the same split at `:533-550`).
 
 Unused is not free: `heatOfReaction` and `Hf` describe the same chemical energy, and a mismatch shows once the case is switched to `true`. Give a solid `Hf` only when it is known and consistent with `heatOfReaction`; mode `true` stops with an error naming any solid that has none ([reaction energy → fixed twice](theory-reaction-energy.md#one-rule-each-chemical-energy-is-booked-once)).
 
@@ -95,4 +95,4 @@ Nor can the heat of pyrolysis be found from heating values: wood, char and volat
 - **Composition.** A lumped step's products are fixed, though real ones shift with temperature and heating rate, and the heat with them.
 - **Heat capacity.** The solid `c_p` are constants. That leaves the heat alone but changes `T_s`, so where a reaction runs and which temperature its constant belongs to; a Kirchhoff shift from these `c_p` is only as good as they are.
 
-Choosing a value for a given case is the subject of a how-to guide still to come ([#411](https://github.com/trymarz/porousGasificationFoam/issues/411)); until then, [case guide → heat of reaction at reaction temperature](case-guide.md#heat-of-reaction-at-reaction-temperature).
+Choosing a value for a given case, with literature values: [choose a `heatOfReaction`](choose-heat-of-reaction.md).

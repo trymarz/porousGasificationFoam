@@ -80,6 +80,7 @@ nav:
       - Tutorials: tutorials.md
       - Your own case: case-guide.md
   - How-to guides:
+      - Choose a heatOfReaction: choose-heat-of-reaction.md
       - Install the DEM coupling: install-dem.md
       - ParaView and YADE's VTK: paraview-vtk.md
       - View results in ParaView: paraview.md
