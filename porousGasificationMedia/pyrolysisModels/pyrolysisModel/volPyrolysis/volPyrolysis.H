@@ -43,7 +43,6 @@ SourceFiles
 #include "solidDiagnostics.H"
 #include "solidState.H"
 #include "solidFields.H"
-#include "bedCollapse.H"
 #include "demCoupling.H"
 #include "gasSolidHeatExchange.H"
 #include "solidEnergy.H"
@@ -111,8 +110,8 @@ private:
         //  order; each logs its own settings when constructed
         void createCollaborators();
 
-        //- Diagnostics, the flux limiter, bed collapse, the heat exchange
-        //  and porosity recovery, in that order
+        //- Diagnostics, the flux limiter, the heat exchange and porosity
+        //  recovery, in that order
         void createBedModels(const SolidFields& solid);
 
         //- SolidEnergy, then the DEM coupling and the species transport
@@ -139,8 +138,8 @@ private:
         //- Regimes and next step's gate, from the post-step mass, once
         void classifyPostStep();
 
-        //- Hand the flip cells to the bed collapse or empty them, then
-        //  refresh the solid mask; true if any cell was rewritten
+        //- Empty the flip cells under emptyFlippedCells, then refresh the
+        //  solid mask; true if any cell was rewritten
         bool moveBed();
 
         //- Guard the porosity the bed motion left, and check it against Ym
@@ -246,9 +245,6 @@ protected:
 
         //- Reference to the fail-fast guards on the solid state
         autoPtr<SolidDiagnostics> solidDiagnostics_;
-
-        //- Bed collapse: moves the solid above each emptied cell down
-        autoPtr<BedCollapse> bedCollapse_;
 
         //- Porosity from the solid mass, and the emptying of flip cells
         autoPtr<PorosityRecovery> porosityRecovery_;

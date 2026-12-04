@@ -131,7 +131,7 @@ Gas-phase reactions are typically orders of magnitude faster than heterogeneous 
 | Symptom | Likely cause | What to try |
 |---|---|---|
 | Negative temperatures | time step too large, or aggressive reaction parameters | reduce `deltaT`, `maxCo`, `maxDi` or `initialChemicalTimeStep` |
-| Porosity above 1 or below 0 | bed collapse too aggressive | reduce `deltaT`, or adjust `solidRegimes/connectedAboveSolidFraction` |
+| Porosity above 1 or below 0 | solid moves too far in one step | reduce `deltaT`, or adjust `solidRegimes/connectedAboveSolidFraction` |
 | Gas mass fractions do not sum to 1 | `0/Ydefault` missing, or a gas species without a `0/` file | add the missing files |
 | Slow pressure convergence | tight PIMPLE settings | increase `nCorrectors`, or relax the `p` tolerance |
 

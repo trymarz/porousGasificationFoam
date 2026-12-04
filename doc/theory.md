@@ -390,7 +390,7 @@ Every cell is in one of four *solid regimes*, ordered by its solid volume fracti
 |---|---|---|
 | empty | α = 0 | gas only |
 | trace | α ≤ `dispersedAboveSolidFraction` | too little solid to trust its own temperature: `T_s` is the gas temperature |
-| dispersed | α ≤ `connectedAboveSolidFraction` | the solid no longer forms a connected matrix: no solid source terms, and the cell may be emptied (`bedCollapse`, `emptyFlippedCells`) |
+| dispersed | α ≤ `connectedAboveSolidFraction` | the solid no longer forms a connected matrix: no solid source terms, and the cell may be emptied (`emptyFlippedCells`) |
 | connected | α ≤ `maxSolidFraction` | the full model |
 
 The regimes hold at any scale: a cell may be a piece of one pellet, where α counts the pores inside it, or hold many pellets, where α counts the gaps between them too. Only the values are case-specific.

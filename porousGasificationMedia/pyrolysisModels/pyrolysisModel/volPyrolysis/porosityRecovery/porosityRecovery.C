@@ -240,8 +240,7 @@ void PorosityRecovery::emptyCells(const FlipCells& flips)
     if (flips.nGlobal > 0)
     {
         // Ym_ has changed, so the mass fractions the mixture density
-        // is built from have to follow it - the same refresh the
-        // bed collapse does after relocating mass.
+        // is built from have to follow it.
         SolidState::deriveYiFromYm(Ym_, Ys_);
     }
 }

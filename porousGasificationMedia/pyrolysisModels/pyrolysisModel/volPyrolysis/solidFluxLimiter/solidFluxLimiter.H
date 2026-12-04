@@ -30,7 +30,7 @@ Description
     (receiver limit). See solidDonorLimit(), solidReceiverLimit() and
     sweepFluxScale() for the two bounds and how the sweeps combine them.
 
-    Owned directly by volPyrolysis (like BedCollapse, SolidEnergy) - no runtime
+    Owned directly by volPyrolysis (like SolidEnergy) - no runtime
     selection, since only one limiter algorithm exists.
 
     Field access (model):

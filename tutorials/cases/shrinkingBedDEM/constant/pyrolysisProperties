@@ -22,8 +22,6 @@ heterogeneousPyrolysisModel  volPyrolysis;
 pyrolysisCoeffs
 {
     subintegrateHeatTransfer true;
-    bedCollapse false;   // Track B: DEM handles solid motion
-    replenish false;   // enable once chemistry is stable
     solidRegimes
     {
         connectedAboveSolidFraction  0.01;   // was criticalPorosity 0.99

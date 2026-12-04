@@ -43,7 +43,7 @@ Description
     The DEM lambdaDot is reset at the start and given a chemistry term
     per specie; volPyrolysis completes it after the energy step.
 
-    Owned directly by volPyrolysis (like BedCollapse) - no runtime
+    Owned directly by volPyrolysis (like SolidEnergy) - no runtime
     selection.
 
     Field access (equation):

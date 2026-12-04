@@ -56,7 +56,7 @@ Description
     the solid and gas equations consume one field and the pair conserves
     energy. All four are zero in frozenTemperature mode.
 
-    Owned directly by volPyrolysis (like BedCollapse) - no runtime
+    Owned directly by volPyrolysis (like SolidEnergy) - no runtime
     selection; the heat transfer model itself is selected at runtime.
 
     Field access (model):

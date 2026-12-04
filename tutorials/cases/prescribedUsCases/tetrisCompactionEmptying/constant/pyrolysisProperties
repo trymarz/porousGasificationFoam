@@ -25,8 +25,6 @@ heterogeneousPyrolysisModel  volPyrolysis;
 pyrolysisCoeffs
 {
     subintegrateHeatTransfer true;
-    bedCollapse      false;
-    replenish        false;
 
     // The #31 inflow guard under test: flipped cells are emptied, and the guard
     // vetoes those solid is still entering. Set the tolerance to 1e30 (guard off)
