@@ -48,7 +48,7 @@ In the table, `const`, `expo` and `linear` stand for the three models.
 | `solidComponents` | Component names | required |
 | `K` | Conductivity [W/m/K] | `const` |
 | `Cp` | Heat capacity [J/kg/K] | `const`, `linear` |
-| `Hf` | Heat of formation [J/kg] | required |
+| `Hf` | Heat of formation [J/kg]; needed only with `solidReactionEnergyFromEnthalpy true`, which stops with an error naming any solid without it | optional |
 | `K0` | Conductivity at `Tref`, or at 0 K [W/m/K] | `expo`, `linear` |
 | `C0` | Heat capacity at `Tref` [J/kg/K] | `expo` |
 | `n0` | Exponent | `expo` |
@@ -112,7 +112,7 @@ The three entries of `solidChemistryType` are required and have only one valid v
 |---|---|---|
 | `chemistry` | Turn the solid chemistry on | required |
 | `initialChemicalTimeStep` | First chemistry sub-step [s] | required |
-| `solidReactionEnergyFromEnthalpy` | `true`: heat from `Hf`; `false`: from `heatOfReaction` | `true` |
+| `solidReactionEnergyFromEnthalpy` | `true`: heat from `Hf`; `false`: from `heatOfReaction` | `false` |
 | `stoichiometricReactions` | Mass-conserving stoichiometry | `false` |
 | `diffusionLimitedReactions` | Limit rates by mass transfer | `false` |
 | `showRelativeReactionRates` | Print the relative reaction rates | `false` |

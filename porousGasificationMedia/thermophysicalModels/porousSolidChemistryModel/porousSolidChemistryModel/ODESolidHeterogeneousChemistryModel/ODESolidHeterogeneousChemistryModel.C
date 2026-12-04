@@ -113,7 +113,7 @@ Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, GasTherm
     solidReactionEnergyFromEnthalpy_
     (
         mesh_.lookupObject<dictionary>
-            ("chemistryProperties").lookupOrDefault("solidReactionEnergyFromEnthalpy",true)
+            ("chemistryProperties").lookupOrDefault("solidReactionEnergyFromEnthalpy",false)
     ),
     stoichiometricReactions_
     (
@@ -157,6 +157,7 @@ Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, GasTherm
     createSourceFields();
     logReactions();
     warnSolidSubstrateCoefficients();
+    checkSolidHf();
     buildGasDictionaries();
     buildStoichiometry();
     buildRates();
@@ -288,6 +289,31 @@ logReactions() const
     Info<< "solidReactionEnergyFromEnthalpy " << solidReactionEnergyFromEnthalpy_ << nl;
     Info<< "stoichiometricReactions " << stoichiometricReactions_ << nl;
 }
+
+template<class SolidThermo, class SolidThermoType, class GasThermoType>
+void Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, GasThermoType>::
+checkSolidHf() const
+{
+    if (!solidReactionEnergyFromEnthalpy_)
+    {
+        return;
+    }
+
+    for (label i=0; i<nSolids_; i++)
+    {
+        if (!solidThermo_[i].hasHf())
+        {
+            FatalErrorInFunction
+                << "Solid species "
+                << this->solidThermo().composition().components()[i]
+                << " has no "
+                << "thermodynamics.Hf, which solidReactionEnergyFromEnthalpy "
+                << "true needs. Give Hf, or use heatOfReaction instead."
+                << exit(FatalError);
+        }
+    }
+}
+
 
 template<class SolidThermo, class SolidThermoType, class GasThermoType>
 void Foam::ODESolidHeterogeneousChemistryModel<SolidThermo, SolidThermoType, GasThermoType>::

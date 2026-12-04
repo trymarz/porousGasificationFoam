@@ -264,7 +264,7 @@ In the non-conservative form, `ρ_g Dh_g/Dt`, the same omission is silent: new m
 
 ##### Reaction heat
 
-The reaction heat is booked once, in the solid, as `S_chem`, with every participant at `T_s`. `solidReactionEnergyFromEnthalpy` in `chemistryProperties` (default `true`) picks how it is computed:
+The reaction heat is booked once, in the solid, as `S_chem`, with every participant at `T_s`. `solidReactionEnergyFromEnthalpy` in `chemistryProperties` (default `false`) picks how it is computed:
 
 - `true`: from the enthalpies of all participants at `T_s`, with `h_a,i` the gas absolute enthalpy (formation plus sensible):
 
