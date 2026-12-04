@@ -53,7 +53,7 @@ The models mirror those for heat:
 - **`cylinderST`** treats the solid as parallel cylinders.
 - **`pipeST`** treats the pores as parallel pipes.
 
-`cylinderST` and `pipeST` both compute the coefficient per cell from the porosity, so they need only the starting radius.
+`cylinderST` and `pipeST` both compute the coefficient per cell from the porosity, so they need only the starting radius. They take `h` from a Sherwood number, the mass-transfer twin of the Nusselt number the heat models use. PGF has no species diffusivity, so the gas diffusivity is taken as `thermo:alpha/rho`, the thermal diffusivity: this assumes a Lewis number of 1. That is roughly right for O₂, CO, CO₂ and H₂O in nitrogen; H₂ diffuses about three times faster, so for it the model underestimates the transfer. The correlations are in the source comments.
 
 ```cpp
 specieTransferModel constST;   // or cylinderST, pipeST

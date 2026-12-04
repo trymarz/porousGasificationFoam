@@ -52,8 +52,8 @@ cylinderST::cylinderST
     cylinderRadius_(1.0),
     Up_(db().lookupObject<volVectorField>("U")),
     rhop_(db().lookupObject<volScalarField>("rho")),
-    mup_(db().lookupObject<volScalarField>("mu")),
-    alphap_(db().lookupObject<volScalarField>("alpha"))
+    mup_(db().lookupObject<volScalarField>("thermo:mu")),
+    alphap_(db().lookupObject<volScalarField>("thermo:alpha"))
 {
    read();
 }
@@ -100,8 +100,14 @@ tmp<volScalarField> cylinderST::ST() const
 
     forAll (STloc_(),cellI)
     {
+        // D [m2/s] = thermo:alpha/rho, Le = 1 proxy, so Sc = mu/(rho*D) = mu/alpha (#416).
+        const scalar D = alphap_[cellI] / rhop_[cellI];
+        const scalar Re = 2 * cylinderRadius_ * rhop_[cellI] * mag(Up_[cellI]) / mup_[cellI];
+        const scalar Sc = mup_[cellI] / alphap_[cellI];
+
+        // Wakao-Funazkri Sh_d = 2 + 1.1 Re^0.6 Sc^(1/3), halved for the radius; k = Sh*D/a.
         STloc_.ref()[cellI] = pow(1 - por()[cellI],0.5) * pow(1 - por0()[cellI], 0.5) * 2.0 / cylinderRadius_
-               * (1. + 0.55 * Foam::pow(2 * cylinderRadius_ * rhop_[cellI] * mag(Up_[cellI]) / mup_[cellI], 0.6) / cylinderRadius_) * alphap_[cellI];
+               * (1. + 0.55 * Foam::pow(Re, 0.6) * cbrt(Sc)) * D / cylinderRadius_;
     }
 
     return STloc_;
