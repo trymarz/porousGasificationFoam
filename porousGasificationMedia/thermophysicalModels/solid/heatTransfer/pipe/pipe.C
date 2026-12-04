@@ -41,7 +41,8 @@ namespace Foam
 
 Foam::scalar Foam::pipeCONV::kf(const label cellI, const scalar Cp) const
 {
-    return Cp * alphap_[cellI] * rhop_[cellI];
+    // kappa [W/m/K] = Cp [J/kg/K] * thermo:alpha [kg/m/s]; no rho (#379).
+    return Cp * alphap_[cellI];
 }
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
