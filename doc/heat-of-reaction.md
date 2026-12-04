@@ -95,4 +95,4 @@ Nor can the heat of pyrolysis be found from heating values: wood, char and volat
 - **Composition.** A lumped step's products are fixed, though real ones shift with temperature and heating rate, and the heat with them.
 - **Heat capacity.** The solid `c_p` are constants. That leaves the heat alone but changes `T_s`, so where a reaction runs and which temperature its constant belongs to; a Kirchhoff shift from these `c_p` is only as good as they are.
 
-Choosing a value for a given case is the subject of a how-to guide still to come ([#411](https://github.com/trymarz/porousGasificationFoam/issues/411)); until then, [case guide → heat of reaction at reaction temperature](case-guide.md#heat-of-reaction-at-reaction-temperature).
+Choosing a value for a given case, with literature values: [choose a `heatOfReaction`](choose-heat-of-reaction.md).
