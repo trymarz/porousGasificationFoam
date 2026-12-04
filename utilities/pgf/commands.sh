@@ -632,16 +632,21 @@ pgf_config_cmd() {
 # pgf_build_cmd [--yade] [pgf env options] [build.sh options] — build this tree
 #   into the build store (build.sh --isolated); an identical build is reused.
 pgf_build_cmd() {
-  local envopts=() bopts=() build=1
+  local envopts=() bopts=() build=1 yade="" i
   while [ $# -gt 0 ]; do
     case "$1" in
-    --yade) envopts+=(--yade); bopts+=(--yade) ;;
+    --yade) yade=1 ;;
+    --no-yade) yade=0; envopts+=(--no-yade) ;;
     --set | --foam-bashrc | --mpi) envopts+=("$1" "${2:-}"); shift ;;
     clean | --dry-run | --print-* | --fingerprint) bopts+=("$1"); build=0 ;;
     *) bopts+=("$1") ;;
     esac
     shift
   done
+  [ -n "$yade" ] || yade="$(for ((i = 0; i < ${#envopts[@]}; i += 2)); do # PGF_YADE=1 means --yade
+    [ "${envopts[i]}" != --set ] || pgf_conf_set_cli "${envopts[i + 1]}" >/dev/null; done
+    pgf_conf_resolve 2>/dev/null && echo "$PGF_YADE")"
+  [ "$yade" != 1 ] || { envopts+=(--yade); bopts+=(--yade); }
   PGF_BANNER_BUILD=1 "$SELF" shell --bare "${envopts[@]}" -- "$PGF_LIB/build.sh" --isolated "${bopts[@]}" || return $?
   [ "$build" -eq 0 ] || [ -n "${PGF_IMAGE_MANIFEST:-}" ] || # pgf pack's image build
     st_next "pgf copy --list" "the tutorials; pgf copy <tutorial> makes a copy to run" \
