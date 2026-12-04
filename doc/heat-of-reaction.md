@@ -1,104 +1,108 @@
-# Choosing `heatOfReaction`
+# Heat of reaction
 
-With `solidReactionEnergyFromEnthalpy false`, each solid reaction's heat is one constant, `heatOfReaction`, times its rate. This page says what that constant must be, where to get it, and how far off one constant can be. Why the heat is booked at the solid temperature, and where it goes: [theory → reaction heat](theory.md#reaction-heat). How it relates to the solids' `Hf`: [reaction energy](theory-reaction-energy.md) and [case guide → consistent `Hf` and `heatOfReaction`](case-guide.md#consistent-hf-and-heatofreaction).
+With `solidReactionEnergyFromEnthalpy false`, each solid reaction's heat is one constant, `heatOfReaction`, times its rate. This page explains what that number means physically: which state it refers to, why it depends on temperature, and what one constant can and cannot represent. What the code does with it: [theory → reaction heat](theory.md#reaction-heat). Where the chemical energy goes, in absolute and in sensible books: [reaction energy](theory-reaction-energy.md).
 
 In short:
 
-- **What it is.** The heat of the reaction with every participant at `T_s`, in J per kg of rate, **positive when endothermic**, given at the reaction's peak-rate temperature `T_peak`.
-- **Char and gas reactions.** Compute them from JANAF enthalpies near 1000 K, with water as vapour. One constant is good to about 1 %.
-- **Pyrolysis.** Take the heat from the same source as the kinetics, with its char yield. The choice of source matters far more than any temperature correction.
-- **Drying.** About 2.26 MJ per kg of water at 100 °C, plus a sorption heat below fibre saturation.
+- **A difference of two states.** The heat is the enthalpy of the products minus that of the reactants, all at the solid temperature `T_s`, per kg of solid reactant, **positive when endothermic**.
+- **It depends on temperature.** It changes with `T` by the difference in heat capacity between products and reactants (Kirchhoff). A constant is exact at one temperature only, so it belongs to the temperature where the reaction runs.
+- **It depends on the states of the products.** Water as vapour or as liquid changes it by the heat of condensation.
+- **For pyrolysis it depends on the scheme.** A lumped pyrolysis step has no fixed products, so its heat is tied to the char yield of the scheme it belongs to.
 
-The detail is in folded boxes.
+## What the number means
 
-## What the constant is
+`heatOfReaction` answers one question: how much heat must the solid supply for 1 kg of reactant to turn into products, when everything starts and ends at `T_s`?
 
-| Property | Value | Where in the code |
+| Property | Meaning | Where in the code |
 |---|---|---|
-| Position | 4th entry of `(A Ta Tcrit heatOfReaction n1 …)` | [solid and chemistry files](case-solid.md) |
-| Sign | positive = endothermic: the ODE takes `rate × heat` out of the solid | `ODESolidHeterogeneousChemistryModel.C:460-463` |
-| Unit | J per kg of rate: per kg of solid reactant; with no solid reactant, per kg of gas reactants | `solidReactionStoichiometry.H:34-42` |
-| Temperature | every participant at `T_s`; not corrected with temperature | [theory → reaction heat](theory.md#reaction-heat) |
-| Gas basis | the gas H₂O is JANAF vapour, so heats are on a lower-heating-value (LHV) basis | `H2O` in `$FOAM_ETC/thermoData/thermoData` |
+| States | every reactant and product at `T_s` | [theory → reaction heat](theory.md#reaction-heat) |
+| Sign | positive = endothermic: the reaction takes `rate × heat` out of the solid | `ODESolidHeterogeneousChemistryModel.C:460-463` |
+| Basis | J per kg of rate: per kg of solid reactant consumed; with no solid reactant, per kg of gas reactants | `solidReactionStoichiometry.H:34-42` |
+| Water | the gas H₂O is vapour, so the heat is on a lower-heating-value (LHV) basis | `H2O` in `$FOAM_ETC/thermoData/thermoData` |
 
-??? note "Gas reactants: their heating is not part of the constant"
-    PGF brings each gas reactant from `T_g` to `T_s` with a separate term, `Q_reac,s` (`gasSolidHeatExchange.C:333-345`). A heat that also counts that warming counts it twice. Give the heat with the gas reactants already at `T_s`.
+Because the start and end states are fixed, the heat is a state function: by Hess's law it does not depend on the path or on intermediate steps. Two reactions in series have the sum of their heats, provided both are written at the same `T_s` and on consistent bases.
 
-??? note "The solids' `Hf` do not enter the energy in this mode"
-    With `false`, the in-step solid temperature moves with the integrated reaction heat, not with the solids' `Hf` (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1169-1183`; the same split at `:515-530`). `Hf` matters again only when the case is switched to `true`, so keep it consistent anyway ([case guide](case-guide.md#consistent-hf-and-heatofreaction)). The in-step `T_s` gap of [#409](https://github.com/trymarz/porousGasificationFoam/issues/409) belongs to mode `true` only.
+??? note "Gas reactants: their warming is not part of the heat"
+    Gas reactants arrive at `T_g`, not at `T_s`. PGF brings them to `T_s` with a separate term, `Q_reac,s` (`gasSolidHeatExchange.C:333-345`), before the reaction books its heat ([theory → reaction heat](theory.md#reaction-heat), step 1 of the figure). A heat that already included that warming would count it twice. The total from gas at `T_g` to products at `T_s` is the same either way (Hess's law); the code only splits it so that each part has one sender and one receiver.
 
-## Char and gas reactions
+## Reaction heat and formation enthalpies
 
-Compute the heat from tabulated enthalpies at a temperature near the reaction's, with water as vapour, and convert to per kg of the solid reactant.
+The heat of a reaction is the difference of the formation enthalpies, carried to the reaction's temperature:
 
-| Reaction | ΔH 298 K [kJ/mol] | ΔH 1000 K [kJ/mol] | Change 298 → 1000 K | Change 900 → 1100 K | At 1000 K [MJ/kg C] |
-|---|---|---|---|---|---|
-| C + ½O₂ → CO | −110.5 | −112.0 | −1.3 % | 1.1 % | −9.32 |
-| C + O₂ → CO₂ | −393.5 | −394.6 | −0.3 % | 0.1 % | −32.85 |
-| C + CO₂ → 2CO | +172.4 | +170.6 | −1.1 % | 1.1 % | +14.21 |
-| C + H₂O(g) → CO + H₂ | +131.3 | +135.9 | +3.4 % | 0.1 % | +11.31 |
+$$
+\Delta H_r(T) = \sum_{\text{products}} \nu_i\,h_i(T) - \sum_{\text{reactants}} \nu_i\,h_i(T),
+\qquad h_i(T) = \Delta h_{f,i} + \int_{T_\text{ref}}^{T} c_{p,i}\,\mathrm{d}T
+$$
+
+with ν in kg per kg of the solid reactant. The two modes of PGF use the two sides of this equation:
+
+- **`true`**: the code takes the right-hand side. Each species brings its formation enthalpy (`Hf` for solids) and its `c_p`, and the reaction heat follows, at whatever `T_s` the reaction runs.
+- **`false`**: the user gives the left-hand side directly, as one number. The solids' `Hf` then do not enter the energy at all (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1169-1183`; the same split at `:515-530`).
+
+The two describe the same energy, so for one solid they must agree: `heatOfReaction` and the `Hf` of the solids fix the same chemical energy twice. A mismatch costs nothing in mode `false`, but it does when the case is switched to `true`. Why each chemical energy may be booked only once: [reaction energy → one rule](theory-reaction-energy.md#one-rule-each-chemical-energy-is-booked-once); a recipe for consistent values: [case guide](case-guide.md#consistent-hf-and-heatofreaction).
+
+## Temperature dependence
+
+Differentiate the equation above:
+
+$$
+\frac{\mathrm{d}\,\Delta H_r}{\mathrm{d}T} = \sum_{\text{products}} \nu_i\,c_{p,i} - \sum_{\text{reactants}} \nu_i\,c_{p,i} = \Delta c_p
+$$
+
+This is Kirchhoff's law. If the products hold more heat per kelvin than the reactants, the reaction becomes more endothermic as `T` rises. The reason is a closed cycle: heating the reactants and then reacting gives the same end state as reacting and then heating the products.
+
+How large the shift is depends on `Δc_p` relative to the heat itself:
+
+| Reaction | ΔH 298 K [kJ/mol] | ΔH 1000 K [kJ/mol] | Change 298 → 1000 K |
+|---|---|---|---|
+| C + ½O₂ → CO | −110.5 | −112.0 | −1.3 % |
+| C + O₂ → CO₂ | −393.5 | −394.6 | −0.3 % |
+| C + CO₂ → 2CO | +172.4 | +170.6 | −1.1 % |
+| C + H₂O(g) → CO + H₂ | +131.3 | +135.9 | +3.4 % |
 
 ??? note "How the table was computed"
-    From the NASA-polynomial fits in OpenFOAM's `etc/thermoData/thermoData` (v2406): `C<GR>`, `O2`, `CO`, `CO2`, `H2`, `H2O`. PGF's gas thermo uses the same data. Each ΔH is Σν h(T) of the products minus that of the reactants, all at the same T; per kg with 12.011 g/mol of C.
+    From the NASA-polynomial fits in OpenFOAM's `etc/thermoData/thermoData` (v2406): `C<GR>`, `O2`, `CO`, `CO2`, `H2`, `H2O`, the same data PGF's gas thermo uses. Each ΔH is Σν h(T) of the products minus that of the reactants, all at the same T.
 
-??? note "Char is not graphite"
-    The table is per kg of carbon. A char with carbon fraction `Y_C` reacts `Y_C` kg of carbon per kg of char, so multiply by `Y_C`, or derive the heat from the char's `Hf` ([case guide](case-guide.md#consistent-hf-and-heatofreaction)). If the char carries ash, the ash must pass through unchanged ([reaction energy](theory-reaction-energy.md), example 2). For a char of 85 % carbon the correction is 15 %, larger than any temperature effect here.
+For these char and gas reactions the heat is large and `Δc_p` small, so the shift is a few percent. For a pyrolysis step it is the other way round: the heat is small, a few hundred kJ/kg, while `Δc_p` is of the order of 1 kJ/kg/K. The `macroTGA` wood → gas step, with the cases' own `c_p`, has `Δc_p ≈ −0.7 kJ/kg/K`; across 400 K that shifts the heat by about −0.3 MJ/kg, more than the heat itself, sign included ([theory → why it is not corrected](theory.md#reaction-heat)).
 
-## Pyrolysis steps
+### Which temperature a constant belongs to
 
-Take the heat from the paper that gives the kinetics, together with its char yield, and keep its sign and basis straight.
+A constant is exact at one temperature only. A reaction, though, does not run at every temperature: its Arrhenius rate is negligible below some temperature and its reactant is used up above another. It runs within a window around its peak-rate temperature, `T_peak`, a few tens of kelvin wide for a single pyrolysis step.
 
-- **Same source as the kinetics.** A pyrolysis heat is tied to the scheme it was fitted with: which steps there are, and how much char each makes. Moved to another scheme, it can have the wrong size and even the wrong sign.
-- **Not from heating values.** Wood (16–20 MJ/kg) minus its char and volatiles is a small difference of large numbers, each known to ±5–10 %; even the sign comes out uncertain. Heating values give `Hf`, not pyrolysis heats.
-- **Measured heats depend on char yield.** DSC measurements give the primary pyrolysis heat as a linear function of the final char yield (Rath et al. 2003, [doi:10.1016/S0016-2361(02)00138-2](https://doi.org/10.1016/S0016-2361(02)00138-2); the coefficients are not verified here). A single DSC number is therefore valid only at the char yield it came with.
+Within that window the error of a constant is linear in `T − T_0`, where `T_0` is the temperature it was taken at. Weighted by the rate, it averages to `Δc_p (T̄ − T_0)`, with `T̄` the rate-weighted mean temperature of the reaction. So a constant taken near `T̄` is nearly exact for the reaction as a whole, even if it is off at the window's edges.
 
-| Source | Scheme | Heat per step | Basis, sign | Status |
-|---|---|---|---|---|
-| Park, Atreya & Baum 2010, *Combust. Flame* 157:481–494, [doi:10.1016/j.combustflame.2009.10.006](https://doi.org/10.1016/j.combustflame.2009.10.006) | proposed model: wood → tar, gas, intermediate solid; intermediate solid → char | 80 kJ/kg endothermic for each wood step; 300 kJ/kg exothermic for intermediate solid → char | per kg of reacting solid; fitted to particle-centre temperatures, not DSC | read in full text for #411's scouting; not re-checked here; tar-step heats not verified |
-| Anca-Couce & Scharler 2017, *Fuel* 206:572–579, [doi:10.1016/j.fuel.2017.06.011](https://doi.org/10.1016/j.fuel.2017.06.011) (RAC scheme, after Ranzi/CRECK) | lumped cellulose, hemicellulose, lignin, with a secondary-charring fraction `x` | e.g. activated cellulose → products 0.56(1 − x) − 1.47x kJ/g | per g of reactant, endothermic positive, from net calorific values (LHV) | read from the scheme's published PDF for #411's scouting; not re-checked here |
+What sets `T_peak` is the kinetics *and* the heating rate. A faster-heated solid reaches the temperatures where the reaction runs before much has reacted, so the window moves up; for a single first-order step, by tens of kelvin per tenfold increase in heating rate. A constant taken from an experiment at one heating rate and used in a case heated much faster or slower is therefore taken at the wrong temperature.
 
-!!! warning "Not verified, so not given"
-    The DSC coefficients of Rath et al. 2003, and the heats used by Di Blasi 2008 (*Prog. Energy Combust. Sci.* 34:47) and Grønli & Melaaen 2000 (*Energy Fuels* 14:791), could not be read in a primary text. They are left out until someone checks them; [#411](https://github.com/trymarz/porousGasificationFoam/issues/411) tracks this.
+## The states of the products
 
-??? note "The `macroTGA` tutorials"
-    The `macroTGA` cases use wood → targas +110 kJ/kg, wood → char1 0, char1 → 0.65 char + 0.35 gas −210 kJ/kg (`constant/chemistryProperties`). The scheme is Park's model 3 (`thermoData/solidThermoData`), not his proposed model, so the proposed model's +80/+80/−300 kJ/kg is not the right comparison. The values have been in the cases since the first commit; the `solidThermoData` comment says these cases reproduce the PGF paper's validation ([doi:10.1016/j.cpc.2022.108407](https://doi.org/10.1016/j.cpc.2022.108407)); whether model 3 in Park 2010 gives the same heats has not been checked. Do not quote them as Park's until it is.
+The heat is defined between states, and a different state is a different heat. The one that matters most in practice is water:
 
-## Drying
+- PGF's gas carries water as **vapour**. A heat consistent with it treats any water formed as vapour, which is the basis of the **lower heating value** (LHV).
+- A heat derived from **higher heating values** (HHV) assumes the water ends as liquid, and so includes its heat of condensation: 2.44 MJ per kg of water at 25 °C.
+- For C + H₂O → CO + H₂, writing the water as liquid instead of vapour changes the heat by 44 kJ/mol, a third of it.
 
-The latent heat of water is 2.26 MJ/kg at 100 °C and 2.44 MJ/kg at 25 °C (steam tables), per kg of water, endothermic. Below fibre saturation, bound water also needs its heat of sorption, which grows towards dry wood; its size is not verified here. Moisture evaporation as a model: [#115](https://github.com/trymarz/porousGasificationFoam/issues/115).
+Formation enthalpies derived from HHV with liquid water are not wrong, as long as the water is counted as liquid on both sides ([case guide](case-guide.md#consistent-hf-and-heatofreaction)). What breaks the balance is mixing the two bases.
 
-## Limitations
+The same holds for the solid states. A char is not graphite: it carries hydrogen, oxygen and ash. A heat computed for pure carbon applies per kg of carbon, not per kg of char; ash that passes through a reaction unchanged must appear on both sides ([reaction energy](theory-reaction-energy.md), example 2).
 
-Each item names an error of the constant and its size. They add up; for pyrolysis the source scatter dominates.
+## Heterogeneous reactions and pyrolysis
 
-??? note "Kirchhoff shift and the choice of `T_peak`"
-    The true heat changes with temperature as `dΔH/dT = Σ ν c_p(products) − c_p(reactant)`. For char and gas reactions this is 1–3 % from 298 K to 1000 K and about 1 % over ±100 K (table above). For the `macroTGA` wood → targas step it is 1.10 − 1.80 = −0.70 kJ/kg/K, using the cases' `c_p`; across its 10–90 % conversion window of 60–80 K that is ±25 kJ/kg, ±23 % of 110 kJ/kg. The error is linear in `T`, so over a whole reaction it largely cancels if the constant is taken at the mean conversion temperature. Between 298 K and 700 K the shift is about −0.3 MJ/kg, more than the heat itself: never give a 298 K value.
+The two kinds of solid reaction differ in what their heat is.
 
-??? note "Heating rate"
-    `T_peak` moves with the heating rate. Integrating the `macroTGA` scheme at a constant rate gives:
+- **Heterogeneous reactions** of char with O₂, CO₂ or H₂O have defined reactants and products. Their heat follows from tabulated enthalpies, and only the composition of the char and the reaction temperature need care.
+- **Pyrolysis steps** are lumps. "Wood → gas" or "wood → char" stands for many reactions, whose products and their amounts change with temperature and heating rate. The heat of such a step is not a property of wood; it belongs to one scheme.
 
-    | Heating rate | wood → targas | wood → char1 | char1 → char + gas |
-    |---|---|---|---|
-    | 0.1 K/s | 602 K (562–621) | 597 K (551–617) | 660 K (622–680) |
-    | 1 K/s | 653 K (607–675) | 648 K (594–671) | 713 K (672–737) |
-    | 10 K/s | 712 K (658–738) | 706 K (643–733) | 776 K (729–804) |
+The main reason is char. Forming char from volatiles is exothermic, and releasing volatiles is endothermic. A step that makes more char is therefore less endothermic, or even exothermic. A pyrolysis heat fitted together with one scheme's char yield is consistent with that scheme; moved to a scheme that makes a different amount of char, it can have the wrong size and the wrong sign.
 
-    Peak rate, with the 10–90 % conversion window in brackets. `T_peak` moves about 55 K per decade; a constant taken at a heating rate ten times off is wrong by about 0.70 × 55 ≈ 38 kJ/kg, 35 % of the wood → targas heat. Use the heating rate of your case, not that of the experiment.
+The heat of pyrolysis also cannot be found as the difference of heating values. Wood, char and volatiles each have heating values of several tens of MJ/kg known to a few percent, while their difference is a few hundred kJ/kg. Heating values fix the formation enthalpies, not the small heat between them.
 
-??? note "DSC heats must match the scheme and its char yield"
-    A DSC heat is measured for one wood, one heating rate and one char yield. In a scheme that makes a different amount of char, the same number breaks the energy balance; the error can exceed the heat itself, sign included. This, not temperature, is the largest error for pyrolysis: the scatter between sources is 2–10 times any Kirchhoff error above.
+## The limits of one constant
 
-??? note "HHV vs LHV"
-    PGF's gas water is vapour. A heat derived from higher heating values counts the condensation of the water formed: 2.44 MJ per kg of water. For C + H₂O → CO + H₂ written with liquid water, that is 44 kJ/mol, 33 % of the heat. The [case guide's `Hf` recipe](case-guide.md#consistent-hf-and-heatofreaction) uses HHV with liquid water on purpose; that is consistent, because it counts the water both ways.
+One constant per reaction is a model with these physical limits:
 
-??? note "The per-kg basis"
-    Papers give heats per kg of initial wood, of a component, of char formed or of volatiles formed. PGF wants per kg of the reaction's solid reactant, as consumed. A heat per kg of char formed must be multiplied by the step's char yield; one per kg of initial wood must be divided by the fraction of wood that goes through the step. Old inputs written for the pre-#201 rule carry an extra factor: [case guide → reaction inputs from before #201](case-guide.md#reaction-inputs-from-before-201).
+- **Temperature.** The Kirchhoff shift is ignored. Small for char and gas reactions; for pyrolysis it is small only if the constant is taken near the reaction's mean temperature at the case's heating rate.
+- **Composition.** A lumped step's products are fixed, though in reality they shift with temperature and heating rate, and the heat with them.
+- **Heat capacity.** The solid `c_p` are constants. This does not change the heat itself, but it changes `T_s`, and so where a reaction runs and which temperature its constant belongs to. A Kirchhoff shift computed from these `c_p` is only as good as they are.
+- **Consistency.** In mode `false` nothing checks the constant against the solids' `Hf`; a mismatch shows only when the case is switched to `true`.
 
-??? note "Sign conventions"
-    Papers write the heat of pyrolysis as positive for endothermic, as ΔH (also positive for endothermic) or as heat released (positive for exothermic). Check against a statement in the text ("endothermic", "exothermic"), not against the sign alone. In PGF, endothermic is positive; `case-solid.md` says the same as "< 0 exothermic".
-
-??? note "Consistency between `Hf` and `heatOfReaction`"
-    In this mode the solids' `Hf` do not enter the energy, so a mismatch costs nothing now. It does when the case is switched to `true`, or when someone checks energy by Hess's law over a chain of reactions. The `park2010*` entries are an example: wood `Hf` −1.04 MJ/kg and char `Hf` −0.021 MJ/kg imply that wood → gas absorbs about 1 MJ/kg, roughly ten times the `macroTGA` heats. They are kept as validated; do not reuse them in mode `true`. The recipe for consistent values: [case guide → consistent `Hf` and `heatOfReaction`](case-guide.md#consistent-hf-and-heatofreaction).
-
-??? note "The constant-`c_p` solid"
-    The solid `c_p` is constant per component, while real wood's grows with temperature (the `wood` entry in `thermoData/solidThermoData` uses Grønli's 1500 + T J/kg/K, taken at 450 K). This does not change the heat, but it changes `T_s`, and so where the reaction runs and which `T_peak` the heat belongs to. It also makes a Kirchhoff shift computed from the case's `c_p` only as good as those constants.
+Choosing a value for a given case is the subject of a how-to guide ([#411](https://github.com/trymarz/porousGasificationFoam/issues/411)).

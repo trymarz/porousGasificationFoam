@@ -290,7 +290,7 @@ In char oxidation, C + ½O₂ → CO, O₂ is the gas reactant, C the solid reac
 <details>
 <summary>Why <code>heatOfReaction</code> is not corrected with temperature</summary>
 
-A Kirchhoff correction would shift `heatOfReaction` by `Δc_p (T_s − T_ref)`. The values users give come from TGA/DSC fits at reaction temperature, as in the paper, and the solid `c_p` are constants, so the correction would be about as uncertain as `heatOfReaction` itself. It is not small: for the wood reactions of `macroTGA` it is about −3·10⁵ J/kg between 298 K and 700 K. Hence the rule to give the value at reaction temperature ([#212](https://github.com/trymarz/porousGasificationFoam/issues/212)); where to get it and how large the error is: [choosing `heatOfReaction`](heat-of-reaction.md). A per-species correction that reaches both phases is a parked plan ([#105](https://github.com/trymarz/porousGasificationFoam/issues/105), open).
+A Kirchhoff correction would shift `heatOfReaction` by `Δc_p (T_s − T_ref)`. The values users give come from TGA/DSC fits at reaction temperature, as in the paper, and the solid `c_p` are constants, so the correction would be about as uncertain as `heatOfReaction` itself. It is not small: for the wood reactions of `macroTGA` it is about −3·10⁵ J/kg between 298 K and 700 K. Hence the rule to give the value at reaction temperature ([#212](https://github.com/trymarz/porousGasificationFoam/issues/212)); what the constant means and its limits: [heat of reaction](heat-of-reaction.md). A per-species correction that reaches both phases is a parked plan ([#105](https://github.com/trymarz/porousGasificationFoam/issues/105), open).
 
 </details>
 

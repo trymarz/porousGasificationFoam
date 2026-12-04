@@ -21,7 +21,6 @@ Short recipes for one task each.
 - [View results in ParaView](paraview.md): look at a case and compare two
 - [Run on a server](containers.md): one Apptainer image file
 - [Rebuild or uninstall](uninstall.md): start a build over, or remove what was installed
-- [Choose `heatOfReaction`](heat-of-reaction.md): sign, basis and sources of a constant reaction heat, and its error
 
 ## Reference
 
@@ -41,6 +40,7 @@ The physics, and how the code carries it out.
 
 - [Theory](theory.md): the model and its equations
 - [Reaction energy](theory-reaction-energy.md): where a reaction's chemical energy goes, in absolute and in sensible books, with two worked reactions
+- [Heat of reaction](heat-of-reaction.md): what a constant `heatOfReaction` means physically, and its limits
 - [DEM coupling](theory-DEM.md): how PGF and YADE share the solid
 - [Code map](code-map.md): where each model lives, one time step in order
 - [Solid step](solid-step.md): the solid update, stage by stage

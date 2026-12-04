@@ -203,7 +203,7 @@ The second example shows the same from the other side. The CO's 566.0 are carbon
 
     Energy comes from nothing only when the same solid's `Δh_f` is fixed a second time to another value: by another reaction of that solid with a different heat, or by its `Hf` once `solidReactionEnergyFromEnthalpy` is switched. The heat released from fuel to CO₂ then differs from the fuel's heating value by the mismatch.
 
-How to give `Hf` and `heatOfReaction` so that neither happens: [case guide → consistent `Hf` and `heatOfReaction`](case-guide.md#consistent-hf-and-heatofreaction); where to get `heatOfReaction` itself: [choosing `heatOfReaction`](heat-of-reaction.md).
+How to give `Hf` and `heatOfReaction` so that neither happens: [case guide → consistent `Hf` and `heatOfReaction`](case-guide.md#consistent-hf-and-heatofreaction); what `heatOfReaction` means physically: [heat of reaction](heat-of-reaction.md).
 
 </details>
 

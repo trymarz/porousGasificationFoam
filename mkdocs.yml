@@ -85,7 +85,6 @@ nav:
       - View results in ParaView: paraview.md
       - Run on a server: containers.md
       - Rebuild or uninstall: uninstall.md
-      - Choosing heatOfReaction: heat-of-reaction.md
   - Reference:
       - case-reference.md
       - case-fields.md
@@ -97,6 +96,7 @@ nav:
   - Explanation:
       - theory.md
       - theory-reaction-energy.md
+      - heat-of-reaction.md
       - theory-DEM.md
       - code-map.md
       - solid-step.md
