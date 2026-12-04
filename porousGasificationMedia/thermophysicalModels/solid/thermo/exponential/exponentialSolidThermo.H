@@ -72,6 +72,10 @@ class exponentialSolidThermo
         scalar Tref_;
         scalar Hf_;
 
+        //- Hf was given; it is needed only when
+        //  solidReactionEnergyFromEnthalpy is true
+        bool hasHf_;
+
 
     // Private Member Functions
 
@@ -93,7 +97,8 @@ public:
             const scalar c0,
             const scalar n0,
             const scalar Tref,
-            const scalar Hf
+            const scalar Hf,
+            const bool hasHf = true
         );
 
         //- Construct from dictionary
@@ -120,6 +125,9 @@ public:
 
         //- Formation enthalpy [J/kg]
         inline scalar hf() const;
+
+        //- Whether Hf was given in the dictionary
+        bool hasHf() const { return hasHf_; }
 
 
     // Ostream Operator

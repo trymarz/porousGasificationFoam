@@ -38,7 +38,8 @@ Foam::exponentialSolidThermo<rhoType>::exponentialSolidThermo
     c0_(readScalar(dict.subDict("thermodynamics").lookup("C0"))),
     n0_(readScalar(dict.subDict("thermodynamics").lookup("n0"))),
     Tref_(readScalar(dict.subDict("thermodynamics").lookup("Tref"))),
-    Hf_(readScalar(dict.subDict("thermodynamics").lookup("Hf")))
+    Hf_(dict.subDict("thermodynamics").getOrDefault<scalar>("Hf", 0)),
+    hasHf_(dict.subDict("thermodynamics").found("Hf"))
 {}
 
 

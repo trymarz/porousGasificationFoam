@@ -58,7 +58,8 @@ inline Foam::exponentialSolidThermo<rhoType>::exponentialSolidThermo
     c0_(jt.c0_),
     n0_(jt.n0_),
     Tref_(jt.Tref_),
-    Hf_(jt.Hf_)
+    Hf_(jt.Hf_),
+    hasHf_(jt.hasHf_)
 {}
 
 
@@ -69,14 +70,16 @@ inline Foam::exponentialSolidThermo<rhoType>::exponentialSolidThermo
     const scalar c0,
     const scalar n0,
     const scalar Tref,
-    const scalar Hf
+    const scalar Hf,
+    const bool hasHf
 )
 :
     rhoType(st),
     c0_(c0),
     n0_(n0),
     Tref_(Tref),
-    Hf_(Hf)
+    Hf_(Hf),
+    hasHf_(hasHf)
 {}
 
 

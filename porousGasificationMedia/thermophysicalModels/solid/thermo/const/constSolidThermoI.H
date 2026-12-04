@@ -35,7 +35,8 @@ inline Foam::constSolidThermo<rhoType>::constSolidThermo
 :
     rhoType(name, ct),
     Cp_(ct.Cp_),
-    Hf_(ct.Hf_)
+    Hf_(ct.Hf_),
+    hasHf_(ct.hasHf_)
 {}
 
 
@@ -44,12 +45,14 @@ inline Foam::constSolidThermo<rhoType>::constSolidThermo
 (
     const rhoType& st,
     const scalar Cp,
-    const scalar hf
+    const scalar hf,
+    const bool hasHf
 )
 :
     rhoType(st),
     Cp_(Cp),
-    Hf_(hf)
+    Hf_(hf),
+    hasHf_(hasHf)
 {}
 
 

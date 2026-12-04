@@ -207,7 +207,7 @@ private:
         volScalarField V_;
 
         //- Reaction heat from the species enthalpies rather than the
-        //  reaction's hf (solidReactionEnergyFromEnthalpy, default true)
+        //  reaction's hf (solidReactionEnergyFromEnthalpy, default false)
         Switch solidReactionEnergyFromEnthalpy_;
 
         //- Split r by molar-mass stoichiometry rather than by mass
@@ -275,6 +275,10 @@ private:
             //- Constructor step: warn on a single solid substrate with
             //  a coefficient other than 1 (it does not affect the rate)
             void warnSolidSubstrateCoefficients() const;
+
+            //- Constructor step: in enthalpy mode, stop if a solid
+            //  species has no Hf
+            void checkSolidHf() const;
 
             //- Constructor step: map pyrolysis gases to gas-phase gases
             //  and back

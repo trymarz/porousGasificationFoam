@@ -36,7 +36,8 @@ Foam::constSolidThermo<rhoType>::constSolidThermo
 :
     rhoType(dict),
     Cp_(readScalar(dict.subDict("thermodynamics").lookup("Cp"))),
-    Hf_(readScalar(dict.subDict("thermodynamics").lookup("Hf")))
+    Hf_(dict.subDict("thermodynamics").getOrDefault<scalar>("Hf", 0)),
+    hasHf_(dict.subDict("thermodynamics").found("Hf"))
 {}
 
 

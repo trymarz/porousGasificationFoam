@@ -71,6 +71,10 @@ class constSolidThermo
         //- Enthalpy of formation [J/kg]
         scalar Hf_;
 
+        //- Hf was given; it is needed only when
+        //  solidReactionEnergyFromEnthalpy is true
+        bool hasHf_;
+
 
     // Private Member Functions
 
@@ -79,7 +83,8 @@ class constSolidThermo
         (
             const rhoType& st,
             const scalar Cp,
-            const scalar hf
+            const scalar hf,
+            const bool hasHf = true
         );
 
 
@@ -121,6 +126,9 @@ public:
 
             //- Enthalpy of formation [J/kg]
             inline scalar hf() const;
+
+            //- Whether Hf was given in the dictionary
+            bool hasHf() const { return hasHf_; }
 
 
     // IOstream Operators
