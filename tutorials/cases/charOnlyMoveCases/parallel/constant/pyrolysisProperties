@@ -22,8 +22,6 @@ heterogeneousPyrolysisModel  volPyrolysis;
 pyrolysisCoeffs
 {
     subintegrateHeatTransfer true;
-    bedCollapse false;
-    replenish false;
 
     // Solid regimes, by solid volume fraction alpha = 1 - porosityF.
     // Each threshold ends the regime below it:

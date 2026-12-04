@@ -422,7 +422,7 @@ void SolidEnergy::solve(const PtrList<surfaceScalarField>& phiYm)
 
     const volTensorField composedK(K_ * solidState_.solidFraction() * anisotropyK_);
 
-    // Not solidH_.oldTime(): bed collapse and regime flips write solidH_
+    // Not solidH_.oldTime(): flip-cell emptying and regime flips write solidH_
     // after the solve, and this is the value they left.
     const volScalarField HOld("solidHOld", solidH_);
 

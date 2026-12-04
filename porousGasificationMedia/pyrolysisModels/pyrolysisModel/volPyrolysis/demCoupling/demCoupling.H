@@ -41,7 +41,7 @@ Description
     and the solver registered the lambdaDot/lambda fields. Otherwise
     every call is a no-op, and in a build without WITH_YADE it always is.
 
-    Owned directly by volPyrolysis (like BedCollapse) - no runtime
+    Owned directly by volPyrolysis (like SolidEnergy) - no runtime
     selection; the lambdaDot model itself is selected at runtime.
 
     Field access (model):

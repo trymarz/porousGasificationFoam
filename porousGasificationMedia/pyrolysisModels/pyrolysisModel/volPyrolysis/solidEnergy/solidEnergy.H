@@ -54,7 +54,7 @@ Description
 
     In frozenTemperature mode only the radiation source is refreshed.
 
-    Owned directly by volPyrolysis (like BedCollapse) - no runtime
+    Owned directly by volPyrolysis (like PorosityRecovery) - no runtime
     selection.
 
     Field access (equation):

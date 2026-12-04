@@ -298,15 +298,13 @@ void SolidDiagnostics::checkConsistency
 void SolidDiagnostics::reportMassBudget
 (
     const scalar clipped,
-    const scalar flipped,
-    const scalar collapsed
+    const scalar flipped
 ) const
 {
     Info<< "solid mass budget: sum(Ym_i * V) = " << totalYmMass()
         << ", initial = " << initialYmMass_
         << ", fabricated by clip = " << clipped
         << ", destroyed by flip = " << flipped
-        << ", destroyed by collapse = " << collapsed
         << endl;
 }
 
@@ -331,11 +329,10 @@ void SolidDiagnostics::accumulateRunTotals(const volScalarField& chemistrySh)
 }
 
 
-void SolidDiagnostics::reportRunTotals(const scalar replenished) const
+void SolidDiagnostics::reportRunTotals() const
 {
     Info<< indent << "Total gas mass produced  [kg] = " << addedGasMass_.value() << nl
         << indent << "Total solid mass lost    [kg] = " << lostSolidMass_.value() << nl
-        << indent << "Total mass replenished   [kg] = " << replenished << nl
         << indent << "Realese rate of pyrolysis gases  [kg/s] = " << totalGasMassFlux_.value() << nl
         << indent << "Heat release rate [J/s] = " << totalHeatRR_.value() << nl;
 }

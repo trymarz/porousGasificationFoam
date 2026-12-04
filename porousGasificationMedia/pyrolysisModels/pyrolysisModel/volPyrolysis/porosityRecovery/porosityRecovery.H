@@ -32,9 +32,9 @@ Description
     identity of the solid mixture density, so updatePorosity() restates
     it from the transported mass. findFlipCells() picks the dispersed or
     trace cells to empty - inside the bed or on a receding edge, unless
-    solid is still flowing in - for the bed collapse or, under
-    emptyFlippedCells, for emptyCells(), which removes their solid (mass
-    destroyed, charged to flippedMass()). markBedBorderCells() flags the
+    solid is still flowing in - and, under emptyFlippedCells, emptyCells()
+    removes their solid (mass destroyed, charged to flippedMass()).
+    markBedBorderCells() flags the
     solid cells on the bed border.
 
     Each write of porosity is guarded: a solid fraction outside
@@ -42,7 +42,7 @@ Description
 
     Reads emptyFlippedCells and poroProtectSolidInflowFluxTolerance from
     the owning model's coefficients, and owns porosityS, the diagnostic
-    chemistry source. Owned directly by volPyrolysis (like BedCollapse) -
+    chemistry source. Owned directly by volPyrolysis (like SolidEnergy) -
     no runtime selection.
 
     Field access:
@@ -199,7 +199,7 @@ public:
             return cumulativeFlipMass_;
         }
 
-        //- Whether flipped cells are emptied when the bed does not collapse
+        //- Whether flipped cells are emptied (emptyFlippedCells)
         bool emptyFlippedCells() const
         {
             return emptyFlippedCells_;

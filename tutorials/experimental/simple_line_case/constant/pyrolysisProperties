@@ -22,10 +22,8 @@ heterogeneousPyrolysisModel  volPyrolysis; // Volumetric solid pyrolysis model u
 pyrolysisCoeffs
 {
     subintegrateHeatTransfer true; // Uses smaller internal steps for gas-solid heat transfer; improves stability when heat exchange is stiff.
-    bedCollapse false; // Enables the old continuum bed-collapse route model. Keep false when DEM cell-to-cell solid transfer is used.
     advectSolidFields true; // Enables Eulerian advection of porosity, Ym and the solid enthalpy by the solid velocity Us. When false the solid volumetric flux is held at zero and the solid is updated by chemistry alone.
     poroProtectSolidInflowFluxTolerance   1e-12;
-    replenish false; // If true, bedCollapse can refill emptied cells with feedstock; false leaves emptied donor cells as gas.
 
     // Solid regimes, by solid volume fraction alpha = 1 - porosityF.
     // Each threshold ends the regime below it:
@@ -43,12 +41,12 @@ infoOutput      true; // Prints integrated pyrolysis diagnostics such as gas pro
 
 // Motion option guide:
 // - YADE, or a prescribed/constant Us without YADE:
-//     bedCollapse false; advectSolidFields true; replenish false;
+//     advectSolidFields true;
 //     Porosity, solid species and solid enthalpy move by Eulerian advection
 //     with Us, which the DEM coupling interpolates from the sphere velocities.
 
 // - Chemistry only, no solid motion:
-//     bedCollapse false; advectSolidFields false; replenish false;
+//     advectSolidFields false;
 
 
 

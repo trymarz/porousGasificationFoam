@@ -45,7 +45,7 @@ namespace Foam
 //
 // V_old is the apparent particle volume per unit cell volume [-]. Only ratios
 // of lam3_i matter: scaling every rhoApparent_i by one constant cancels in r.
-// Transport (div(phiSolid*Ym), bed collapse) is left out on purpose, since it
+// Transport (div(phiSolid*Ym), flip-cell emptying) is left out on purpose, since it
 // moves particles and would otherwise inflate or shrink them.
 //
 // Unlike the other models this one sends r [-], not a rate [m/s]. YADE

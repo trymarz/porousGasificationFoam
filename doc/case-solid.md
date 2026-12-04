@@ -166,9 +166,6 @@ pyrolysisCoeffs
     // solid movement
     advectSolidFields           true;
     nSolidFluxLimiterCorrectors 3;
-    bedCollapse                 false;
-    replenish                   false;
-    collapseMovesSolidMass      false;
 
     // cells that lose their solid
     emptyFlippedCells           false;
@@ -198,9 +195,6 @@ pyrolysisCoeffs
 | `frozenTemperature` | Solve no energy equation | `false` |
 | `advectSolidFields` | Move the solid; `false`: chemistry only | `true` |
 | `nSolidFluxLimiterCorrectors` | Limiter sweeps; 0 turns it off | 3 |
-| `bedCollapse` | Solid above an emptied cell falls into it | `false` |
-| `replenish` | Collapse keeps the top full: fresh fuel | `false` |
-| `collapseMovesSolidMass` | Collapse moves the mass, not only the porosity | `false` |
 | `emptyFlippedCells` | Empty a flipped cell, destroying its solid | `false` |
 | `poroProtectSolidInflowFluxTolerance` | Solid inflow [kg/m³/s] above which a cell is not emptied | 1e-12 |
 | `dispersedAboveSolidFraction` | Trace below, dispersed above | 1e-8 |
@@ -215,7 +209,7 @@ pyrolysisCoeffs
 <details>
 <summary>Old keys</summary>
 
-`equilibrium` still works as `frozenTemperature` but prints a warning. `criticalPorosity`, `minPorosity`, `solidStateTolerance` and `gasTemperatureBelowCriticalPorosity` stop the run and name their replacement in `solidRegimes`; `connectedAboveSolidFraction` is 1 − `criticalPorosity`, and `maxSolidFraction` is 1 − `minPorosity`. `reactionDeltaMin` is read, but no code uses it.
+`equilibrium` still works as `frozenTemperature` but prints a warning. `criticalPorosity`, `minPorosity`, `solidStateTolerance` and `gasTemperatureBelowCriticalPorosity` stop the run and name their replacement in `solidRegimes`; `connectedAboveSolidFraction` is 1 − `criticalPorosity`, and `maxSolidFraction` is 1 − `minPorosity`. `reactionDeltaMin` is read, but no code uses it. `bedCollapse`, `replenish` and `collapseMovesSolidMass` set to `true` stop the run: the bed collapse was removed in [#407](https://github.com/trymarz/porousGasificationFoam/issues/407), and its code is at the git tag `archive/bed-collapse`; set to `false` they are ignored.
 
 </details>
 

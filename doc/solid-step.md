@@ -132,24 +132,21 @@ Kind: state update.
 Kind: constraint.
 
 - Reads: `Ym`, `porosity`, `Us`, `phiSolid`, and the gradient of last step's `solidPresent`, to find the flip cells (`PorosityRecovery::findFlipCells()`).
-- Writes: then `SolidState::refreshSolidPresent()`, and one of:
-  - with `bedCollapse` active, `BedCollapse::collapseOnto()` writes `porosity`, `porosityF0`, `rho`, `Ts` and `Ym`, and `solidH` only under `collapseMovesSolidMass`; it refreshes the patch values of `solidPresent`, `Ym` and `Ys`; `Ys` is rederived from `Ym` if anything collapsed;
-  - otherwise, with `emptyFlippedCells`, `PorosityRecovery::emptyCells()` writes `Ym`, `Ys`, `solidH`, `Ts` and `porosity` of the flipped cells; the mass is destroyed and booked in `flippedMass`;
-  - otherwise, nothing.
+- Writes: then `SolidState::refreshSolidPresent()`, and, with `emptyFlippedCells`, `PorosityRecovery::emptyCells()` writes `Ym`, `Ys`, `solidH`, `Ts` and `porosity` of the flipped cells; the mass is destroyed and booked in `flippedMass`. Without it, nothing.
 
   Last, `solidPresent` is refreshed again for the checks.
 - Checks: the "solid flip guard" line in the log; the checks follow as stage 11.
 
 <details>
-<summary>Which cells flip, and what emptying and collapse do with them</summary>
+<summary>Which cells flip, and what emptying does with them</summary>
 
-This is the behaviour the code has today; whether each piece behaves well is still open in [#342](https://github.com/trymarz/porousGasificationFoam/issues/342). Both switches are off by default.
+This is the behaviour the code has today; whether each piece behaves well is still open in [#342](https://github.com/trymarz/porousGasificationFoam/issues/342). `emptyFlippedCells` is off by default.
 
-**Which cells flip.** A cell is a candidate when it holds only dispersed or trace solid and either sits inside a region with no edge (the gradient of last step's `solidPresent` is zero) or on an edge the solid moves away from (`Us` points along that gradient). The search runs, and logs its line, even with both switches off. A candidate is kept, not flipped, while solid still flows into it: the net inflow of solid mass through its faces is above `poroProtectSolidInflowFluxTolerance`. The source is `PorosityRecovery::findFlipCells()`.
+**Which cells flip.** A cell is a candidate when it holds only dispersed or trace solid and either sits inside a region with no edge (the gradient of last step's `solidPresent` is zero) or on an edge the solid moves away from (`Us` points along that gradient). The search runs, and logs its line, even with `emptyFlippedCells` off. A candidate is kept, not flipped, while solid still flows into it: the net inflow of solid mass through its faces is above `poroProtectSolidInflowFluxTolerance`. The source is `PorosityRecovery::findFlipCells()`.
 
 **Emptying** (`emptyFlippedCells`). Each flipped cell loses all its solid: mass, enthalpy and temperature go to zero and porosity to 1. The mass leaves the model and is counted in `flippedMass`. The source is `PorosityRecovery::emptyCells()`.
 
-**Collapse** (`bedCollapse`, which wins over emptying). From each flipped cell, a column climbs cell by cell in +z (not along `g`) while the cell above holds solid. Each cell takes the solid of the cell above it, and the column's top is emptied, or kept full under `replenish` (fresh fuel from above). With `collapseMovesSolidMass`, the mass and enthalpy move with the porosity, scaled by the cell volumes, and the flipped cell's own mass leaves the model as `collapsedMass`. Without it, the mass is copied down unscaled, the flipped cell's own mass is overwritten without being booked, `solidH` stays put and the top keeps its mass, so porosity and mass disagree until the next step's porosity recovery; the stage 11 consistency check warns about this. Where two columns share cells across a processor boundary, the second reads a stale copy of the neighbour, which can also create mass. The source is `BedCollapse` (`bedCollapse/bedCollapse.H` describes it). No tutorial turns it on; `tetrisCompactionEmptying` tests emptying.
+**Bed collapse** is gone: `BedCollapse`, which moved the solid above a flipped cell down into it, was removed in [#407](https://github.com/trymarz/porousGasificationFoam/issues/407), which lists why. Its code is at the git tag [`archive/bed-collapse`](https://github.com/trymarz/porousGasificationFoam/tree/archive/bed-collapse).
 
 </details>
 
@@ -175,7 +172,7 @@ Kind: state update.
 
 Kind: diagnostics.
 
-- Reads: `clippedMass`, `flippedMass`, `collapsedMass`, `chemistrySh`, `Ys`.
+- Reads: `clippedMass`, `flippedMass`, `chemistrySh`, `Ys`.
 - Writes: only the run totals.
 - Checks: none; it prints the mass budget (transported solid mass against the booked losses), the range of each derived mass fraction, and `volPyrolysis::info()`.
 
@@ -193,13 +190,12 @@ The reads and writes come from the "Field access" list in each module's header; 
 | State update | recomputes the derived solid state |
 | Diagnostics | reads only; reports, warns or aborts |
 
-Four exceptions to these rules are recorded in [#249](https://github.com/trymarz/porousGasificationFoam/pull/249).
+Three exceptions to these rules remain of the four recorded in [#249](https://github.com/trymarz/porousGasificationFoam/pull/249); the fourth, `BedCollapse`, was removed in [#407](https://github.com/trymarz/porousGasificationFoam/issues/407).
 
 <details>
-<summary>The four exceptions</summary>
+<summary>The three exceptions</summary>
 
 - volPyrolysis refreshes the `Ym` patches before the limiter (stage 5), because the bed motion writes `Ym` after the species stage.
-- `BedCollapse` also writes `porosityF0`, `rho` and the `solidPresent` patches.
 - `PorosityRecovery` is both a state update (stages 9 and 12) and a constraint (stage 10).
 - `SolidEnergy` keeps a writable solid thermo for `correct()`.
 

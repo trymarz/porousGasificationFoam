@@ -265,8 +265,7 @@ public:
         void reportMassBudget
         (
             const scalar clipped,
-            const scalar flipped,
-            const scalar collapsed
+            const scalar flipped
         ) const;
 
         //- Info: range of each derived solid mass fraction
@@ -276,8 +275,8 @@ public:
         //  totals, and sample the gas and heat release rates
         void accumulateRunTotals(const volScalarField& chemistrySh);
 
-        //- Info: the run totals, with the mass the bed replenished [kg]
-        void reportRunTotals(const scalar replenished) const;
+        //- Info: the run totals
+        void reportRunTotals() const;
 
         //- Print min/max Ts over the cells holding solid
         void reportTemperatureRange(const volScalarField& T) const;

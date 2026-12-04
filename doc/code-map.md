@@ -13,7 +13,7 @@ The next pages zoom in on two steps of that order: the [solid step](solid-step.m
 | Darcy–Forchheimer | `0/Df`, `porosityProperties` | `fieldPorosityModel/` |
 | Solid chemistry | `chemistryProperties`, `reactions`, `solidThermophysicalProperties` | `thermophysicalModels/porousSolidChemistryModel/` |
 | Diffusion limit | `specieTransferProperties` | `thermophysicalModels/solid/specieTransfer/` |
-| Solid transport, porosity | `0/Us`, `pyrolysisProperties`, `system/fvSchemes` | `solidSpeciesTransport/`, `solidFluxLimiter/`, `porosityRecovery/`, `bedCollapse/` |
+| Solid transport, porosity | `0/Us`, `pyrolysisProperties`, `system/fvSchemes` | `solidSpeciesTransport/`, `solidFluxLimiter/`, `porosityRecovery/` |
 | Solid energy | `solidThermophysicalProperties`, `0/anisotropyK` | `solidEnergy/` |
 | Solid regimes | `pyrolysisProperties` | `solidState/` |
 | Gas–solid heat | `heatTransferProperties` | `thermophysicalModels/solid/heatTransfer/`, `gasSolidHeatExchange/` |

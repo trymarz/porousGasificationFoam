@@ -275,6 +275,23 @@ void volPyrolysis::renormaliseInitialComposition()
     }
 }
 
+// BedCollapse was removed in #407; its code is at tag archive/bed-collapse.
+// A case that still switches it on stops, so it is not silently changed.
+static void refuseBedCollapseKeys(const dictionary& coeffs)
+{
+    for (const word key : {"bedCollapse", "collapseMovesSolidMass", "replenish"})
+    {
+        if (coeffs.getOrDefault<Switch>(key, false))
+        {
+            FatalIOErrorInFunction(coeffs)
+                << key << " true: BedCollapse was removed in #407 (known"
+                << " defects listed there); the code is at git tag"
+                << " archive/bed-collapse. Remove the key, or use"
+                << " emptyFlippedCells." << exit(FatalIOError);
+        }
+    }
+}
+
 void volPyrolysis::createBedModels(const SolidFields& solid)
 {
     solidDiagnostics_.reset(new SolidDiagnostics(coeffs(), solid));
@@ -282,10 +299,7 @@ void volPyrolysis::createBedModels(const SolidFields& solid)
 
     solidFluxLimiter_.reset(new SolidFluxLimiter(coeffs(), solid));
 
-    bedCollapse_.reset
-    (
-        new BedCollapse(coeffs(), solid, porosityArch_)
-    );
+    refuseBedCollapseKeys(coeffs());
 
     heatExchange_.reset
     (
@@ -635,16 +649,7 @@ bool volPyrolysis::moveBed()
 
     bool moved = false;
 
-    if (bedCollapse_->active())
-    {
-        // Collapse moves Ym between cells, so the mass fractions follow
-        if (bedCollapse_->collapseOnto(flips.allRanks))
-        {
-            SolidState::deriveYiFromYm(Ym_, Ys_);
-            moved = true;
-        }
-    }
-    else if (porosityRecovery_->emptyFlippedCells())
+    if (porosityRecovery_->emptyFlippedCells())
     {
         porosityRecovery_->emptyCells(flips);
         moved = flips.nGlobal > 0;
@@ -682,8 +687,7 @@ void volPyrolysis::reportStep()
     solidDiagnostics_->reportMassBudget
     (
         speciesTransport_->clippedMass(),
-        porosityRecovery_->flippedMass(),
-        bedCollapse_->collapsedMass()
+        porosityRecovery_->flippedMass()
     );
     solidDiagnostics_->reportDerivedSpecies();
 
@@ -747,7 +751,7 @@ void volPyrolysis::evolveRegion()
 
     // Porosity and bed
     porosityRecovery_->updatePorosity();  // 1 - porosity = sum_i Ym_i/rho_i
-    const bool bedMoved = moveBed();      // collapse onto flip cells, or empty them
+    const bool bedMoved = moveBed();      // empty flip cells, if enabled
     checkPorosity();
     updateSolidState(bedMoved);           // masks, bed border, gate patches
 
@@ -787,7 +791,7 @@ void volPyrolysis::info() const
 {
     Info<< "\nPyrolysis: " << endl;
 
-    solidDiagnostics_->reportRunTotals(bedCollapse_->replenishedMass());
+    solidDiagnostics_->reportRunTotals();
 
     if (chemistryTimeStep_ < GREAT)
     {
