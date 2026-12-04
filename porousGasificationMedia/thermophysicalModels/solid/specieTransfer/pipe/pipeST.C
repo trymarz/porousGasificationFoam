@@ -52,8 +52,8 @@ pipeST::pipeST
     pipeRadius_(1.0),
     Up_(db().lookupObject<volVectorField>("U")),
     rhop_(db().lookupObject<volScalarField>("rho")),
-    mup_(db().lookupObject<volScalarField>("mu")),
-    alphap_(db().lookupObject<volScalarField>("alpha"))
+    mup_(db().lookupObject<volScalarField>("thermo:mu")),
+    alphap_(db().lookupObject<volScalarField>("thermo:alpha"))
 {
    read();
 }
@@ -100,8 +100,12 @@ tmp<volScalarField> pipeST::ST() const
     
     forAll (STloc_(),cellI)
     {
+        // D [m2/s] = thermo:alpha/rho, Le = 1 proxy (#416).
+        const scalar D = alphap_[cellI] / rhop_[cellI];
+
+        // SAV [1/m] times k = Sh*D/a [m/s], Sh = 3.66/2 (laminar pipe, radius-based).
         STloc_.ref()[cellI] = pow(por()[cellI], 0.5) * pow(por0()[cellI], 0.5) * 2.0 / pipeRadius_ *
-            (1.83) / pipeRadius_ * alphap_[cellI];
+            (1.83) * D / pipeRadius_;
     }
 
     return STloc_;

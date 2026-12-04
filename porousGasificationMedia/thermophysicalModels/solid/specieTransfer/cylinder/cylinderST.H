@@ -52,7 +52,11 @@ private:
     scalar cylinderRadius_;
     const volVectorField& Up_;
     const volScalarField& rhop_;
+
+    //- Dynamic viscosity [kg/m/s] (thermo:mu)
     const volScalarField& mup_;
+
+    //- kappa/Cp [kg/m/s] (thermo:alpha); D = alphap_/rhop_ [m2/s]
     const volScalarField& alphap_;
 
 public:
