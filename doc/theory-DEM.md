@@ -62,6 +62,8 @@ Dropping it changed the physics: the drag had moved the spheres, and so `U_s`. O
 | `exactDifferential` | `T_s` and the solid composition, through `λ̇ = (∂λ/∂Tₛ) dTₛ/dt + Σᵢ (∂λ/∂Ymᵢ) Rᵢ` | a closed-form law for how size depends on thermal expansion and mass change |
 | `apparentVolume` | the apparent volume of the solid in the body's cell | bodies that shrink or swell with what the chemistry leaves |
 
+Each model states its formula in its own source, below `porousGasificationMedia/DEM/lambdaDotModels/`: `constantLambdaDot/constantLambdaDot.C:55`, `exactDifferentialLambdaDot/exactDifferentialLambdaDot.H:35` and `apparentVolumeLambdaDot/apparentVolumeLambdaDot.H:35`. In the rate modes λ̇ is 0 where the solid is not connected; under `apparentVolume`, `r` is 1 there ([DEM exchange](dem-exchange.md#one-exchange-step-by-step), step 3).
+
 <details>
 <summary>Why λ and porosity both take the full chemistry rate</summary>
 
@@ -87,7 +89,7 @@ $$
 r = \sqrt[3]{1 + \Delta V_{\mathrm{chem}}/V_{\mathrm{old}}}, \qquad \lambda \leftarrow r\,\lambda
 $$
 
-Only chemistry changes the size: solid transport moves bodies without resizing them. Every body in a cell gets the same `r`.
+Only chemistry changes the size: solid transport moves bodies without resizing them. Every body in a cell gets the same `r`. Two guards keep `r` finite: it is 1 in a cell with almost no solid, and the volume ratio is floored at full burnout (`minSolidVolume`, `minVolumeRatio` in [`constant/lambdaDict`](case-dem.md#constantlambdadict)).
 
 ## Limitations
 
