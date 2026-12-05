@@ -25,7 +25,7 @@ How to read the table:
 - **Paths.** Inputs are in `constant/` unless they start with `0/` or `system/`; their keys are in the [case reference](case-reference.md). The `*Eqn.H` files are in `porousGasificationFoam/`, the model folders under `porousGasificationMedia/`.
 - **Solid-step folders.** The table's folders from `solidSpeciesTransport/` to `demCoupling/` are under `porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/`, where `volPyrolysis.C` runs the solid step.
 - **Optional inputs.** `porosityProperties` (default Darcy only), `0/anisotropyK` (default identity), and `specieTransferProperties`, which is read only when `diffusionLimitedReactions` is on in `chemistryProperties`.
-- **Solid transport.** `pyrolysisProperties` → `pyrolysisCoeffs` holds the limiter and bed switches. The `div(phiSolid)` entry is in `system/fvSchemes`.
+- **Solid transport.** `pyrolysisProperties` → `pyrolysisCoeffs` holds the limiter and the `emptyFlippedCells` switch. The `div(phiSolid)` entry is in `system/fvSchemes`.
 - **DEM coupling.** Needs a `WITH_YADE` build; see [DEM coupling](theory-DEM.md).
 
 ## Per-time-step flow
@@ -47,7 +47,7 @@ for each time step:
         classify cells, then the T_s regime rules   # 7a–7b
         DEM λ temperature term                      # 8
         porosity from the solid mass;               # 9–12
-            collapse or empty the bed
+            empty flipped cells
         report the mass budget                      # 13
     gas continuity
     PIMPLE loop:

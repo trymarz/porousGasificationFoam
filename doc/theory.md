@@ -1,10 +1,8 @@
 # Theory
 
-This page describes what the solver models: the physics, its assumptions and the equations, checked against the code. Read it to understand what a run computes; the [code map](code-map.md) shows where each piece lives in the source and the order the solver runs them.
+This page describes what the solver models: first the idea and its assumptions, then the equations, each with a pointer to the source that holds it. Read it to understand what a run computes; the [code map](code-map.md) shows where each piece lives in the source and the order the solver runs them.
 
 The model was first described in [Żuk et al. 2022](https://doi.org/10.1016/j.cpc.2022.108407) (CPC 278, 108407). Its §2.2–2.4 also cover reaction kinetics, diffusive resistance, reaction enthalpies, heat-transfer correlations and the radiation models.
-
-*Where PGF differs from the paper.* In the paper the solid stays in place, and its porosity changes through a chemistry source term. Here the solid can move with the velocity `Us`, and porosity is recomputed each step from the solid mass in the cell. The solid equations below therefore differ from the paper's (3a–3c).
 
 ## Model overview
 
@@ -12,9 +10,17 @@ Each cell holds gas and solid in proportions set by the *porosity* `ε` (`porosi
 
 Gas and solid exchange mass and energy. The solid reactions can consume and produce both solid and gas species, and release or absorb heat; the two phases also exchange heat by convection, and radiation reaches both.
 
-*Momentum goes one way only.* The solid slows the gas through the Darcy–Forchheimer resistance, but the gas does not push the solid, and gas released by the solid brings no momentum with it.
+The model rests on these assumptions:
 
-The solid's velocity `U_s` is given in `0/Us` or comes from DEM. The idea and the body size models: [DEM coupling](theory-DEM.md); the exchange step: [DEM exchange](dem-exchange.md).
+- **Two temperatures.** Gas and solid each have their own temperature, `T_g` and `T_s`, and exchange heat at a finite rate ([Energy](#energy)).
+- **Momentum goes one way only.** The solid slows the gas through the Darcy–Forchheimer resistance, but the gas does not push the solid, and gas released by the solid brings no momentum with it.
+- **The solid velocity is given, not solved.** `U_s` comes from `0/Us` or from DEM ([Solid motion](#solid-motion)).
+- **Porosity follows from the solid mass.** It is not transported, but recomputed each step from the mass of solid in the cell ([Porosity](#porosity)).
+- **Solid regimes.** Where a cell holds very little solid, parts of the solid model are switched off ([Solid regimes](#solid-regimes)).
+
+*Where PGF differs from the paper.* In the paper the solid stays in place, and its porosity changes through a chemistry source term. Here the solid can move, and porosity follows from its mass, so the solid equations below differ from the paper's (3a–3c).
+
+The idea of the DEM coupling and its body size models: [DEM coupling](theory-DEM.md); the exchange step: [DEM exchange](dem-exchange.md).
 
 <details>
 <summary>What DEM coupling needs, and what it changes here</summary>
@@ -48,13 +54,15 @@ The mixture's skeletal density is `1/ρ_s = Σₖ Ysₖ/ρ_s,k`, and its bulk de
 
 The equations come in three groups: the [gas](#gas), what the [gas and solid exchange](#gassolid-exchange), and the [solid](#solid). In every equation, colours mark the kind of term: ${\color{blue}\text{storage}}$, ${\color{orange}\text{advection}}$, ${\color{green}\text{diffusion}}$, ${\color{red}\text{gas–solid exchange}}$, ${\color{purple}\text{other sources}}$.
 
+Each equation names its *source* as `file:line`: mostly a comment that states the equation as implemented, else the code itself. Where this page and the source disagree, the source is right. The `*Eqn.H` files are in `porousGasificationFoam/`; every other path is below `porousGasificationMedia/`, where `volPyrolysis/` stands for `pyrolysisModels/pyrolysisModel/volPyrolysis/`, `ODESolid…` for the folder `thermophysicalModels/porousSolidChemistryModel/porousSolidChemistryModel/ODESolidHeterogeneousChemistryModel/`, and `radiation/` for `radiationModels/heterogeneousRadiationModels/`.
+
 ---
 
 ### Gas
 
 #### Gas continuity
 
-It is solved in `rhoEqn.H` (paper Eq. 2b).
+It is solved in `rhoEqn.H:35` (paper Eq. 2b).
 
 $$
 {\color{blue}\frac{\partial(\varepsilon\rho_g)}{\partial t}} + {\color{orange}\nabla\cdot\varphi_g} = {\color{red}S_\rho}
@@ -62,7 +70,7 @@ $$
 
 #### Gas species
 
-They are solved in `YEqn.H` (paper Eq. 2a). Fractions are clipped at 0 and renormalised to sum to 1 after each solve.
+They are solved in `YEqn.H:22` (paper Eq. 2a). The inert species is solved too, with no sources. All fractions are then clipped at 0 and renormalised to sum to 1.
 
 $$
 {\color{blue}\frac{\partial(\varepsilon\rho_g Y_{g,i})}{\partial t}} + {\color{orange}\nabla\cdot(\varphi_g Y_{g,i})} - {\color{green}\nabla\cdot(\mu_{\mathrm{eff}}\nabla Y_{g,i})} = {\color{purple}\varepsilon R_{\mathrm{hom},i}} + {\color{red}S_{\rho,i}}
@@ -72,7 +80,7 @@ $$
 
 #### Gas momentum
 
-It is solved in `UEqn.H`, with the resistance from `fieldPorosityModel` (paper Eq. 2d).
+It is solved in `UEqn.H:8`, with the resistance from `fieldPorosityModel/fieldPorosityModel.H:27` (paper Eq. 2d).
 
 $$
 {\color{blue}\frac{\partial(\rho_g U_g)}{\partial t}} + {\color{orange}\nabla\cdot(\varphi_g U_g)} + {\color{green}\nabla\cdot R_{\mathrm{eff}}} = {\color{purple}\rho_g g - \nabla p} - {\color{red}C\cdot U_g}
@@ -88,7 +96,7 @@ $$
 
 #### Gas energy
 
-It is solved in `EEqn.H` (paper Eq. 2c), for sensible enthalpy `h_g` or internal energy, depending on the thermo type. `K` is kinetic energy.
+It is solved in `EEqn.H:2`, whose `Description` states it (paper Eq. 2c), for sensible enthalpy `h_g` or internal energy, depending on the thermo type. `K` is kinetic energy.
 
 $$
 \begin{aligned}
@@ -104,9 +112,9 @@ $$
 <details>
 <summary>When the gas solves for internal energy</summary>
 
-Solved for internal energy `e`, the pressure work `− ε ∂p/∂t` becomes `∇·(φ_g/ρ_g p) + p ∂ε/∂t` (from `h = e + p/ρ`; see the `EEqn.H` Description).
+Solved for internal energy `e`, the pressure work `− ε ∂p/∂t` becomes `∇·(φ_g/ρ_g p) + p ∂ε/∂t`, from `h = e + p/ρ` with the superficial flux `φ_g` (`EEqn.H:10`).
 
-This branch never ran until [#165](https://github.com/trymarz/porousGasificationFoam/pull/165), since no tutorial solved for `e`, and two of its terms were wrong. Its pressure work divided `φ_g` by `ερ_g`, an interstitial flux `1/ε` too large, and it had no `p ∂ε/∂t`. On `canonical/pyrolysis` its `T` differed from the `h` form's by up to 249 K; after the fix, by 3.3 K, a gap that comes from the `h` form's `∂p/∂t` lagging one step. `canonical/pyrolysisE` and `canonical/darcyE` now check the `e` form against the `h` form.
+The two forms agree within 3.3 K on `canonical/pyrolysis`, a gap that comes from the `h` form's `∂p/∂t` lagging one step. `canonical/pyrolysisE` and `canonical/darcyE` check the `e` form against the `h` form ([#165](https://github.com/trymarz/porousGasificationFoam/pull/165)).
 
 </details>
 
@@ -118,11 +126,7 @@ A term carries `ε` when it is defined per unit gas volume, and none when it is 
 - **Per gas volume, so `× ε`:** the storage terms, the gas reaction rate `R_hom,i` and its heat `Q̇_chem`, and the pressure work.
 - **Per total volume, so no `ε`:** the fluxes `φ_g` (built on the superficial `U_g`) and every exchange source `S_ρ`, `S_ρ,i`, `Q_conv`, `Q_prod`, `Q_reac`, `S_rad`. The solid chemistry already returns them per m³ of cell.
 
-Each rule was once broken, and each fix showed up as a mass or energy budget that would not close:
-
-- `S_ρ` had an extra `(1 − ε)` in continuity and the pressure equation, though not in the species. In a sealed box the gas gained only 52 % of the mass the solid lost ([#114](https://github.com/trymarz/porousGasificationFoam/issues/114), fixed in [#125](https://github.com/trymarz/porousGasificationFoam/issues/125)).
-- `R_hom,i` had no `ε`, so in porous cells the species reacted at `1/ε` times the rate the heat release implied ([#226](https://github.com/trymarz/porousGasificationFoam/issues/226)).
-- The pressure work had no `ε`, so at `ε = 0.4` it was 2.5 times too strong ([#132](https://github.com/trymarz/porousGasificationFoam/issues/132)).
+A wrong `ε` in any of these shows up as a mass or energy budget that does not close; each rule was once broken and fixed that way ([#114](https://github.com/trymarz/porousGasificationFoam/issues/114), [#226](https://github.com/trymarz/porousGasificationFoam/issues/226), [#132](https://github.com/trymarz/porousGasificationFoam/issues/132)).
 
 </details>
 
@@ -151,33 +155,31 @@ All three come from one chemistry ODE per cell, integrated over the time step at
 <details>
 <summary>Where the rates are defined in detail</summary>
 
-What each rate is normalised by, how it is split among species and which quantities stay fixed while the ODE is integrated: the `Description` at the top of `ODESolidHeterogeneousChemistryModel.H` ([#209](https://github.com/trymarz/porousGasificationFoam/issues/209); paper Eq. 4–6, 10, 12).
+What each rate is normalised by, how it is split among species and which quantities stay fixed while the ODE is integrated: the `Description` at `ODESolid…/ODESolidHeterogeneousChemistryModel.H:27` (paper Eq. 4–6, 10, 12).
 
-Inside the step the rates follow the ODE's own state, so a reactant that runs out stops reacting before the step ends. Until [#209](https://github.com/trymarz/porousGasificationFoam/issues/209) they read the step-start fields instead, so nothing slowed the consumption, and with `diffusionLimitedReactions false` the char gasification tutorial stalled for hundreds of seconds of CPU per step ([#200](https://github.com/trymarz/porousGasificationFoam/issues/200)).
+Inside the step the rates follow the ODE's own state, so a reactant that runs out stops reacting before the step ends ([#209](https://github.com/trymarz/porousGasificationFoam/issues/209)).
 
 </details>
 
 #### Solid reaction rates
 
-Each solid reaction's rate is defined per kg of its solid substrate (Żuk et al. 2022, Eq. 4–5), and every coefficient is a mass per kg of that substrate. In `hem = 0.6 CH4 + 0.4 char`, 1 kg of hem gives 0.4 kg of char. So:
+Each solid reaction's rate is defined per kg of its solid substrate (Żuk et al. 2022, Eq. 4–5), or of its gas reactants if it has no solid one, and every coefficient is a mass per kg of that substrate (`ODESolidHeterogeneousChemistryModel.H:31`). In `hem = 0.6 CH4 + 0.4 char`, 1 kg of hem gives 0.4 kg of char. So:
 
-- **A lone solid substrate's coefficient has no effect.** `2 wood = 2 tar` behaves like `wood = tar`. The solver warns about it at start-up when the reaction has no gas reactant. To split one solid among competing branches, give each branch its own reaction and put the branch fraction into its `A`.
+- **A lone solid substrate's coefficient has no effect.** `2 wood = 2 tar` behaves like `wood = tar`. The solver warns about it at start-up when the reaction has no gas reactant (`ODESolid…/ODESolidHeterogeneousChemistryModel.C:315`). To split one solid among competing branches, give each branch its own reaction and put the branch fraction into its `A`.
 - **Gas substrates count per kg of solid too** (Eq. 6). In `char + 1.33 O2 = 2.33 CO`, each kg of char consumed takes 1.33 kg of O₂ and gives 2.33 kg of CO, and `heatOfReaction` is per kg of char.
 
 <details>
-<summary>How this convention was settled, and inputs written before it</summary>
+<summary>Inputs written before this convention, and the road not taken</summary>
 
-The paper defines every rate per kg of solid substrate, and the code now follows it exactly. Two departures were tried and dropped:
-
-- **Gas reactants in the divisor.** Until [#201](https://github.com/trymarz/porousGasificationFoam/issues/201) the code divided each rate by the sum of the solid *and* gas coefficients, so every reaction with a gas reactant ran that many times slower than Eq. 6. The tutorials had been tuned to it. The fix rescaled their inputs (`A → A/Σ`, `heatOfReaction → heatOfReaction·Σ`), so their results did not change. Old inputs need the same rescale: [case guide → reaction inputs from before #201](case-guide.md#reaction-inputs-from-before-201).
-- **A lone solid coefficient that scales the rate.** It was merged and reverted, because it broke the per-kg convention that the inputs assume ([#92](https://github.com/trymarz/porousGasificationFoam/issues/92)); the start-up warning came instead. A mass-based extent of reaction, in which `2 wood = 2 tar` would run twice as fast, is parked as a possible opt-in ([#204](https://github.com/trymarz/porousGasificationFoam/issues/204), open).
+- **Gas reactants in the divisor.** Until [#201](https://github.com/trymarz/porousGasificationFoam/issues/201) the code divided each rate by the sum of the solid *and* gas coefficients, so every reaction with a gas reactant ran that many times slower than Eq. 6. Inputs written for it need a rescale: [case guide → reaction inputs from before #201](case-guide.md#reaction-inputs-from-before-201).
+- **A lone solid coefficient that scales the rate.** This would break the per-kg convention the inputs assume ([#92](https://github.com/trymarz/porousGasificationFoam/issues/92)). A mass-based extent of reaction, in which `2 wood = 2 tar` would run twice as fast, is parked as a possible opt-in ([#204](https://github.com/trymarz/porousGasificationFoam/issues/204), open).
 
 </details>
 
 <details>
 <summary>The diffusion limit, and how it departs from the paper's Eq. 10</summary>
 
-With `diffusionLimitedReactions`, each gas reactant's resistance in Eq. 10, 1/Ω_diff, is multiplied by its mass coefficient (ξ_a/Σ, e.g. 1.33 for O₂ above). At the diffusion limit the reactant consumed then equals what Eq. 9 delivers.
+With `diffusionLimitedReactions`, each gas reactant's resistance in Eq. 10, 1/Ω_diff, is multiplied by its mass coefficient (ξ_a/Σ, e.g. 1.33 for O₂ above). At the diffusion limit the reactant consumed then equals what Eq. 9 delivers (`solidReactionRate/solidReactionRate.C:82`, in the folder above `ODESolid…`).
 
 This departs from the literal Eq. 10, under which the consumption would be ξ_a/Σ times the delivery. Stoichiometric mode does the same with the gas reactant's mass coefficient in that mode, e.g. 16/12 = 1.33 kg of O₂ per kg of char in `char + 0.5 O2 = CO` ([#209](https://github.com/trymarz/porousGasificationFoam/issues/209)).
 
@@ -197,11 +199,11 @@ Gas and solid each have their own temperature, `T_g` and `T_s`. This table shows
 
 The convection and interface terms are computed once per step, from the step-start temperatures, in cells whose solid is connected at the start of the step. Gas and solid read the same stored values, so what one phase loses the other gains in the same step. Which code computes each term: [code map](code-map.md#gassolid-energy-terms).
 
-With `frozenTemperature` (formerly `equilibrium`, in `pyrolysisCoeffs`) no energy equation is solved at all: both temperatures stay at their initial values, each phase its own, and all these terms are zero.
+With `frozenTemperature` (in `pyrolysisCoeffs`) no energy equation is solved at all: both temperatures stay at their initial values, each phase its own, and all these terms are zero.
 
 ##### Convection
 
-$Q_{\mathrm{conv}} = h_v\,(T_s - T_g)$, where `h_v` [W/m³/K] is the volumetric heat transfer coefficient from the model chosen in `heatTransferProperties`; it is zero where there is no solid. With `subintegrateHeatTransfer` the code uses the exact two-temperature relaxation over the step instead, which stays stable for large `h_v`.
+$Q_{\mathrm{conv}} = h_v\,(T_s - T_g)$, where `h_v` [W/m³/K] is the volumetric heat transfer coefficient from the model chosen in `heatTransferProperties`; it is zero where there is no solid. With `subintegrateHeatTransfer` the code uses the exact two-temperature relaxation over the step instead, which stays stable for large `h_v` (`volPyrolysis/gasSolidHeatExchange/gasSolidHeatExchange.H:32`).
 
 <details>
 <summary>What the exact relaxation computes</summary>
@@ -220,7 +222,7 @@ $$
 
 For `Δt ≪ τ` this is `h_v (T_s − T_g)`. The plain form instead carries the gas past `T_s` in one step once `Δt > C_g/h_v`, while the relaxed form stops at the common temperature. `C_g` is small where the cell is nearly all solid; there the gas fraction is floored at 10⁻⁴ to keep it finite.
 
-Most tutorials switch it on; `canonical/noSubintegration` tests the plain form. Source: `GasSolidHeatExchange::relaxedGasTemperatureChange`.
+Most tutorials switch it on; `canonical/noSubintegration` tests the plain form. Source: `GasSolidHeatExchange::relaxedGasTemperatureChange`, `gasSolidHeatExchange.C:218`.
 
 </details>
 
@@ -240,7 +242,7 @@ $$
 Q_{\mathrm{reac},s} = \sum_{S_{\rho,i}<0} |S_{\rho,i}|\,\bigl(h_i(T_s) - h_i(T_g)\bigr)
 $$
 
-`Q_prod` and `Q_reac` go into the gas energy equation; both are `h` even when the gas solves for `e`, since entering mass brings its flow work. `Q_reac,s` is taken from the solid energy equation.
+`Q_prod` and `Q_reac` go into the gas energy equation; both are `h` even when the gas solves for `e`, since entering mass brings its flow work. `Q_reac,s` is taken from the solid energy equation. Source: `gasSolidHeatExchange.H:38`.
 
 <details>
 <summary>Why the solid has no term for its gas products</summary>
@@ -254,7 +256,7 @@ Without this the heat of the converted mass stays behind. 100 kg/m³ of solid at
 <details>
 <summary>Why the mass enters at the donor's temperature</summary>
 
-The gas energy equation is conservative: it solves for the energy in the cell, `ερ_g h_g` (`fvm::ddt(porosityRho, he) + fvm::div(phi, he)`, `EEqn.H`). Mass added by `S_ρ` without a matching energy source would arrive with `h = 0`, which for sensible enthalpy is 298.15 K. That was the case before [#213](https://github.com/trymarz/porousGasificationFoam/issues/213); the old `heatUpGas` term only partly corrected it. It was most of the gap between `macroTGA_879K` and the paper: the mass left at 160 s went from 0.497 to 0.375 of the initial mass, against the paper's 0.370 ([#212](https://github.com/trymarz/porousGasificationFoam/issues/212)).
+The gas energy equation is conservative: it solves for the energy in the cell, `ερ_g h_g` (`fvm::ddt(porosityRho, he) + fvm::div(phi, he)`, `EEqn.H`). Mass added by `S_ρ` without a matching energy source would arrive with `h = 0`, which for sensible enthalpy is 298.15 K. Fixing this closed most of the gap between `macroTGA_879K` and the paper: the mass left at 160 s went from 0.497 to 0.375 of the initial mass, against the paper's 0.370 ([#212](https://github.com/trymarz/porousGasificationFoam/issues/212), [#213](https://github.com/trymarz/porousGasificationFoam/issues/213)).
 
 The alternative, adding the gas at `T_g` with the local mixture's enthalpy, was rejected. It agrees with the donor rule only to first order in `T_s − T_g`, and it uses the mixture's `c_p` instead of each released species' own.
 
@@ -272,9 +274,9 @@ The reaction heat is booked once, in the solid, as `S_chem`, with every particip
     S_{\mathrm{chem}} = -\sum_k R_k\,h_k(T_s) - \sum_i S_{\rho,i}\,h_{a,i}(T_s)
     $$
 
-    Then $S_{\mathrm{chem}} - Q_{\mathrm{reac},s}$ is the solid's open-system balance, with gas reactants in at `T_g` and products out at `T_s`; `Q_reac,s` only splits it into two terms.
+    Then $S_{\mathrm{chem}} - Q_{\mathrm{reac},s}$ is the solid's open-system balance, with gas reactants in at `T_g` and products out at `T_s`; `Q_reac,s` only splits it into two terms. Source: `ODESolid…/ODESolidHeterogeneousChemistryModel.C:765`.
 
-- `false`: each reaction's `heatOfReaction` times its rate. `heatOfReaction` must then be the heat of reaction with all participants at `T_s`; `Q_reac,s` is what brings the gas reactants there. It is a constant, not corrected with temperature, so give the value at reaction temperature (e.g. from a TGA/DSC fit), not a 298 K standard value.
+- `false`: each reaction's `heatOfReaction` times its rate. `heatOfReaction` must then be the heat of reaction with all participants at `T_s`; `Q_reac,s` is what brings the gas reactants there. It is a constant, not corrected with temperature, so give the value at reaction temperature (e.g. from a TGA/DSC fit), not a 298 K standard value. Source: `ODESolidHeterogeneousChemistryModel.C:832`, from the heat the ODE integrates with the species.
 
 The figure puts these terms together. Picture the reaction in an interface between gas and solid that holds nothing: what enters it also leaves it.
 
@@ -305,7 +307,7 @@ Two pages take this further, in order. [Reaction energy: absolute and sensible b
 
 ##### Radiation
 
-`S_rad` and `S_rad,s` are the radiation sources of the gas and the solid (`radiation.H`). The model is set in `radiationProperties` ([keys](case-transport.md#constantradiationproperties)); with `none` both are zero.
+`S_rad` and `S_rad,s` are the radiation sources of the gas and the solid (`porousGasificationFoam/radiation.H`). The model is set in `radiationProperties` ([keys](case-transport.md#constantradiationproperties)); with `none` both are zero.
 
 With `heterogeneousP1`, PGF solves the P1 equation for the incident radiation `G`. The gas and the solid each absorb from it and emit at their own temperature:
 
@@ -320,7 +322,7 @@ $$
 - `a_s` is the solid's absorption coefficient: `as` in every cell with more than trace solid, plus `borderAs` in cells at the edge of the bed, scaled by the thickness `borderL` of the surface layer over the cell size.
 - The solid absorbs and emits only in [connected cells](#solid-regimes); elsewhere `S_rad,s` is zero.
 
-The same emission terms feed the `G` equation, so a gas or solid at `G = 4σT⁴` has no net source.
+The same emission terms feed the `G` equation, so a gas or solid at `G = 4σT⁴` has no net source. Source: `radiation/heterogeneousP1/heterogeneousP1.C:363` (solid, `G`) and `:403` (gas).
 
 <details>
 <summary><code>heterogeneousMeanTemp</code>: the solid's edge sees the walls</summary>
@@ -331,7 +333,7 @@ $$
 S_{\mathrm{rad},s} = 4\,a_b\,\sigma\bigl(T_w^4 - T_s^4\bigr)
 $$
 
-Here `a_b` is `borderAs`, scaled as for `heterogeneousP1`. A case without a `wall` patch stops with an error.
+Here `a_b` is `borderAs`, scaled as for `heterogeneousP1`. A case without a `wall` patch stops with an error. Source: `radiation/heterogeneousMeanTemp/heterogeneousMeanTemp.H:28`.
 
 </details>
 
@@ -347,11 +349,11 @@ $$
 \varphi_s = L_f\,(\mathbf{U}_s\cdot\mathbf{S}_f), \qquad 0 \le L_f \le 1
 $$
 
-where `S_f` is the face area vector and `L_f` the factor from `solidFluxLimiter`, chosen so no cell gives more solid than it holds or takes more than it has room for. This keeps `Ym` non-negative.
+where `S_f` is the face area vector and `L_f` the factor from `solidFluxLimiter`, chosen so no cell gives more solid than it holds or takes more than it has room for. This keeps `Ym` non-negative. Source: `volPyrolysis/solidFluxLimiter/solidFluxLimiter.H:27`.
 
 #### Solid species
 
-They are solved in `SolidSpeciesTransport::solve` (paper Eq. 3a, plus solid advection, which the paper does not have). `Ym_k` is the mass of solid species `k` per m³ of cell. It changes through the solid reactions (`R_k`) and, when the solid moves, through the solid flux `φ_s`:
+They are solved in `SolidSpeciesTransport::solve`, stated at `volPyrolysis/solidSpeciesTransport/solidSpeciesTransport.H:30` (paper Eq. 3a, plus solid advection, which the paper does not have). `Ym_k` is the mass of solid species `k` per m³ of cell. It changes through the solid reactions (`R_k`) and, when the solid moves, through the solid flux `φ_s`:
 
 $$
 {\color{blue}\frac{\partial\,\mathrm{Ym}_k}{\partial t}} + {\color{orange}\nabla\cdot(\varphi_s\,\mathrm{Ym}_k)} = {\color{red}R_k}
@@ -359,7 +361,7 @@ $$
 
 #### Porosity
 
-Porosity is not transported: each step it is derived from the solid mass (`PorosityRecovery::updatePorosity`), so both chemistry and solid motion change it. How nearly empty cells are handled: [Solid step](solid-step.md), stages 9–10.
+Porosity is not transported: each step it is derived from the solid mass (`PorosityRecovery::updatePorosity`, `volPyrolysis/porosityRecovery/porosityRecovery.H:31`), so both chemistry and solid motion change it. How nearly empty cells are handled: [Solid step](solid-step.md), stages 9–10.
 
 $$
 1-\varepsilon = \sum_k \frac{\mathrm{Ym}_k}{\rho_{s,k}}
@@ -374,7 +376,7 @@ Porosity used to have its own transport equation beside the solid mass. A nonlin
 
 #### Solid energy
 
-It is solved in `SolidEnergy::solve`, after the species step (paper Eq. 3c). The solid enthalpy `H = Σₖ Ym_k c_p,k T_s` (`solidH`) is stored, advected with the solid and conducted through it:
+It is solved in `SolidEnergy::solve`, after the species step, and stated at `volPyrolysis/solidEnergy/solidEnergy.H:34` (paper Eq. 3c). The solid enthalpy `H = Σₖ Ym_k c_p,k T_s` (`solidH`) is stored, advected with the solid and conducted through it:
 
 $$
 {\color{blue}\frac{\partial H}{\partial t}} + {\color{orange}\nabla\cdot\Bigl(\sum_k \varphi_{\mathrm{Ym},k}\,c_{p,k}T_s\Bigr)} - {\color{green}\nabla\cdot\bigl((1-\varepsilon)K_s A\,\nabla T_s\bigr)} = {\color{purple}S_{\mathrm{chem}}} {\color{red}\;-\;Q_{\mathrm{conv}} - Q_{\mathrm{reac},s} + S_{\mathrm{rad},s}}
@@ -384,12 +386,12 @@ $$
 
 #### Solid regimes
 
-Every cell is in one of four *solid regimes*, ordered by its solid volume fraction α = 1 − ε. The thresholds (`solidRegimes` in `pyrolysisProperties`, [keys](case-solid.md#constantpyrolysisproperties)) are solid fractions, and each one ends the regime below it:
+Every cell is in one of four *solid regimes*, ordered by its solid volume fraction α = 1 − ε (`volPyrolysis/solidState/solidState.H:31`). The thresholds (`solidRegimes` in `pyrolysisProperties`, [keys](case-solid.md#constantpyrolysisproperties)) are solid fractions; each is the upper bound of the regime below it, included except for the trace bound:
 
 | Regime | Solid fraction | What the solver does |
 |---|---|---|
 | empty | α = 0 | gas only |
-| trace | α ≤ `dispersedAboveSolidFraction` | too little solid to trust its own temperature: `T_s` is the gas temperature |
+| trace | α < `dispersedAboveSolidFraction` | too little solid to trust its own temperature: `T_s` is the gas temperature |
 | dispersed | α ≤ `connectedAboveSolidFraction` | the solid no longer forms a connected matrix: no solid source terms, and the cell may be emptied (`emptyFlippedCells`) |
 | connected | α ≤ `maxSolidFraction` | the full model |
 

@@ -11,7 +11,7 @@ The solid step runs in five groups of stages:
 1. **Rates and exchange** (stages 1–4): from the state at the start of the step, the solid chemistry computes its reaction rates, and the solid and gas exchange heat.
 2. **Solid flux** (stage 5): the solid flux is limited so that no cell gives more solid than it holds or takes more than it has room for.
 3. **Species, then energy** (stages 6–8): the solid masses are solved, then the solid temperature; the cells are sorted into solid regimes, and the DEM coupling gets its temperature term.
-4. **Porosity and bed** (stages 9–12): the porosity follows from the new solid mass, the bed may collapse or empty cells, and the result is checked.
+4. **Porosity and bed** (stages 9–12): the porosity follows from the new solid mass, flipped cells may be emptied (`emptyFlippedCells`), and the result is checked.
 5. **Reports** (stage 13): the mass budget of the step.
 
 Each stage reads what the stages above it left, so the order sets the results.
