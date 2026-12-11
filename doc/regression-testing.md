@@ -30,6 +30,13 @@ Most readers need only [Run the tests](#run-the-tests) and [Outcomes](#outcomes)
 
 `pgf test --status` shows, per tier, the last outcome and whether it still matches your sources. Each run keeps its logs and failed case copies in a run directory under `$PGF_RUN_ROOT` ([run records](#run-records-and-clean-up)). Every option: [`pgf help test`](pgf-reference.md#pgf-help-test).
 
+<details>
+<summary>Running the tests in a sandbox or container</summary>
+
+Run the tests through `pgf`, not after sourcing OpenFOAM's `etc/bashrc` yourself: pgf's environment already handles what breaks in a sandbox. It silences UCX's "failed to create VFS socket" line, which RunFunctions would read as the application name; with a read-only `/tmp` it preloads a shim that moves Yade's temporary folder into `$TMPDIR`; and on a host whose only interface is `lo` it restricts Open MPI to loopback. Each build has its own folder in the build store, so a test run never overwrites another checkout's binaries. Details: [`pgf help environment`](pgf-reference.md#pgf-help-environment), source in `pgf` (sections 5 and 6).
+
+</details>
+
 ## Outcomes
 
 Each case ends in one outcome, taken from its exit status; the summary and suite exit code both reflect it.

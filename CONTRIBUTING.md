@@ -42,11 +42,13 @@ A single branch may bundle multiple low-risk meta concerns (e.g. formatter, docs
 
 Each piece of planned work has a public GitHub issue. Its labels and state show where the work stands. The maintainer also tracks the issues on a project board, "PGF development", which is private.
 
+Two labels say whether an open issue is being worked on: `active` for current work, `parked` for work planned for later. To park an issue, swap `active` for `parked` and keep its title and other labels; older issues may still carry a `[=== PARKED ===]` title prefix from before.
+
 Working detail (files to touch, approach, progress) goes in the PRs that resolve the issue and in its comments. Create the branch from the issue's **Development** panel ("Create a branch"), so GitHub links the two. Put `Closes #<issue>` in the PR body, so merging the PR closes the issue.
 
 ## Merge strategy
 
-The repository uses **squash merge** — each PR becomes one commit on `main`, whose message is the PR title followed by the PR body. This keeps `main` linear and easy to scan with `git log --oneline`, while preserving the *why* and verification context inside `git log` / `git show`.
+The repository uses **squash merge** — each PR becomes one commit on `main`, whose message is the PR title followed by the PR body; the maintainer merges, once every CI check on the PR has passed. This keeps `main` linear and easy to scan with `git log --oneline`, while preserving the *why* and verification context inside `git log` / `git show`.
 
 Because the squash commit is permanent and per-branch commits are not, the convention below applies to **PR titles and bodies**, not to individual commits on your working branch. Commit however you like locally; the squash collapses it.
 
@@ -109,6 +111,8 @@ Comments follow OpenFOAM style: a `Description` block in the file banner, `//-` 
 The docs are read mainly on the documentation site, <https://trymarz.github.io/porousGasificationFoam/>. It is built from the same Markdown files by Zensical (`mkdocs.yml`), and GitHub's own view of the files is the fallback. Use what both render well: colour-coded equations (`\color{...}` in `$$` math, one colour per kind of term), SVG figures in `doc/img/`, mermaid diagrams, and relative links between pages, written as they work on GitHub. The site build maps them: the README becomes the home page, `doc/README.md` the contents page, and links to files outside `doc/` (sources, tutorial cases) point to GitHub. `utilities/site/stage.py` does this on a copy of `doc/` in `.site-docs/`, which the site is built from; `utilities/site/pgf_markdown.py` adds wrap points to inline code and turns a lone picture into a captioned figure.
 
 Site-only features, such as note boxes (`!!! note`) and content tabs, are allowed where they help a reader. GitHub shows them as plain text, so keep them few.
+
+**Folded detail.** A `<details>` box, which both views fold, keeps the narrative short without dropping a fact. Use one to clarify a term, to show why a choice was made, naming the issue or PR that settled it and the source file, so the choice can be traced and checked later, or to hold issue and PR links that would clutter the text. A box is not a store for history, and a key fact stays in the main text even when it is complicated.
 
 **Previewing the site.** Install Zensical in a Python virtual environment, stage the pages and serve the site from the checkout:
 
