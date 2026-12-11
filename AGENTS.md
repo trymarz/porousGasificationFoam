@@ -8,7 +8,7 @@ This file may lag the codebase. Before acting on any specific claim below, sanit
 
 Also flag if the *Last verified* date below predates significant recent commits in the affected area; in that case, propose a refresh rather than acting on stale guidance.
 
-*Last verified: 2026-11-30*
+*Last verified: 2026-12-11*
 
 ## Documentation split
 
@@ -39,15 +39,22 @@ The rules are in `CONTRIBUTING.md` → Documentation: the code wins, each fact h
 - **Never** use `--no-verify`, `--force-push`, or skip signing unless the user explicitly asks. If a pre-commit hook fails, fix the underlying issue and create a *new* commit — do not `--amend` around it.
 - Stage specific files by name (`git add path/to/file`). Avoid `git add -A` / `git add .` — tutorial runs leave behind `processor*/`, `postProcessing/`, time directories, and logs that are not meant for version control.
 - Do not push to `origin` unless the user explicitly asks.
+- **PRs land by squash-merge** (`CONTRIBUTING.md` → Merge strategy), usually by the maintainer. When a PR is ready, say so and propose a squash-merge; mark it ready or merge it only when the user asks in that session.
+- **Merge only after green CI.** Before a merge the user asked for, run `gh pr checks <N>` once. Merge (`gh pr merge <N> --squash`) only if every check passed; if any is pending or failing, report it and wait for the user. Never poll CI.
 
 ## GitHub Issues Workflow
 
-GitHub Issues + Project #4 ("PGF development") is the planning record for this
-repo. Each issue is public, like the repo, and should show an accurate
-Problem/Objective/Deliverables and rough progress. Detail goes in the PRs
-that resolve it and in issue comments. The project board is currently private
-to the maintainer, unlike the repo and its issues. When writing for an external
-audience, don't imply board access; cite the issue by number, label and state.
+GitHub Issues are the planning record for this repo. Each issue is public, like
+the repo, and should show an accurate Problem/Objective/Deliverables and rough
+progress. Detail goes in the PRs that resolve it and in issue comments. The
+`active`/`parked` labels and the issue state are what matter
+(`CONTRIBUTING.md` → Issue tracking); cite an issue by number, label and state.
+
+**Ignore the "PGF development" project board**: don't add issues to it, set its
+fields, mention it, or report it as a pending step.
+
+**Parking an issue**: swap `active` for `parked`, title unchanged. Leave the
+old `[=== PARKED ===]` prefix on older issues unless the user asks.
 
 **On creating a plan for this repo**: create an issue from the `Plan` template
 (`.github/ISSUE_TEMPLATE/plan.md`). The title is `Plan: <title>`. Fill in:
@@ -75,8 +82,7 @@ user; never silently overwrite it.
 **Branch / PR linkage**: create the branch that resolves an issue from the
 issue's own **Development** panel → "Create a branch", so GitHub links it
 automatically; don't link it by hand. PR bodies include `Closes #<issue>`, so
-merging auto-closes the issue. The project's "item closed → Done" workflow
-rule then moves the card to `Done` automatically, with no manual board edit.
+merging auto-closes the issue.
 
 ## Code navigation (Serena)
 
