@@ -158,12 +158,4 @@ The docs should read like a book: a reader can follow a page from start to end, 
 - **Heading renamed or removed** → fix the links to it; `grep -rn '<page>.md#<old-anchor>'` finds them.
 - **Duplicate found** → reduce it to one home plus links in the same PR. No need to wait for a cleanup branch.
 
-## Private companion repository
-
-The maintainer keeps work not meant for publication (e.g. third-party gasifier campaigns, server runs) in a private repo added as a second remote, `private`.
-
-- Private branches and issues live on `private`. Its `main` is public `main` plus private-only commits, synced by merging `origin/main` into it.
-- To publish, branch from `origin/main`, cherry-pick (or `git checkout <commit> -- <paths>`) only the wanted changes, push to `origin` and open a public PR.
-- `utilities/githooks/pre-push` refuses a push to the public repo when an outgoing commit touches a path listed in `utilities/githooks/private-paths`; deleting such a path is allowed. It needs the hooks enabled: [developer tools → Git hooks](doc/dev-tools.md#git-hooks).
-
 [← Back to the table of contents](doc/README.md)

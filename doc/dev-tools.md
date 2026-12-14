@@ -82,7 +82,6 @@ git config core.hooksPath utilities/githooks
 ```
 
 - `post-checkout`, `post-merge`, `post-rewrite`: run `utilities/gen-compile-commands.py --if-stale`, so `compile_commands.json` follows checkouts, merges and rebases ([clangd](#editor-navigation-clangd)).
-- `pre-push`: refuses a push to the public repository when an outgoing commit touches a path in `utilities/githooks/private-paths` ([Contributing → Private companion repository](../CONTRIBUTING.md#private-companion-repository)).
 
 ## API reference (Doxygen)
 

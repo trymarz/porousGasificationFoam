@@ -1,6 +1,6 @@
 # Your own case
 
-A PGF case is a normal OpenFOAM case plus extra files for the solid and its chemistry. This page walks you through your first case, then a DEM case, and ends with tips on what is easy to get wrong. Every key is explained in the [case reference](case-reference.md); the cases to start from are in [tutorials](tutorials.md).
+A PGF case is a normal OpenFOAM case plus extra files for the solid and its chemistry. This page walks you through your first case, then a DEM case and a case kept outside the tree, and ends with tips on what is easy to get wrong. Every key is explained in the [case reference](case-reference.md); the cases to start from are in [tutorials](tutorials.md).
 
 ## Your first case
 
@@ -57,6 +57,22 @@ Start from `MicroTGA-DEM_lambdaDotApparentVolume`. Its [README](../tutorials/cas
 Run the copy with `pgf run`. For a case with an active `constant/yadeProperties` it picks the `--yade` build by itself, and the template's `Allrun` decomposes the case and calls `pgf dem run` ([`pgf help dem`](pgf-reference.md#pgf-help-dem), [start and stop](dem-exchange.md#start-and-stop)).
 
 The solver always runs with `-parallel`, so the case must be decomposed into as many `processor*` directories as OpenFOAM ranks, even a one-piece `processor0` for one rank; the fixtures use 2. Run straight from a shell that lacks a `--yade` solver or `yade`, a DEM `Allrun` stops with exit 2 and `run this via: pgf run <case>`.
+
+## Cases kept outside the tree
+
+A case can live anywhere, for example in a repository of its own when its data cannot be published. `pgf copy <dir>` copies it like a tutorial, under the folder's name, and `pgf run` runs the copy with the build of the checkout that copied it. In a `pgf pack` image, `apptainer run IMAGE` runs the case in the current directory ([containers](containers.md)).
+
+Such a case reaches PGF only through `$PGF_ROOT`, which `pgf` sets to the checkout, or to `/opt/pgf/src` in an image. These paths stay stable for it; `applications/test/tooling/test_outOfTreeCase.sh` fails if one goes:
+
+| Path under `$PGF_ROOT` | Used for |
+|---|---|
+| `pgf` | `pgf dem run` in a DEM `Allrun` |
+| `thermoData/` | `#include "$PGF_ROOT/thermoData/solidThermoData"` ([skeletal density](#solid-thermophysical-properties-skeletal-density-not-bulk)) |
+| `tutorials/cases/DEM_common/foamTime.py` | the YADE script's times ([keeping time](dem-exchange.md#keeping-time)) |
+| `tutorials/cases/DEM_common/demGuard.sh` | stopping a DEM `Allrun` outside a `--yade` environment |
+| `utilities/py_utils/` | a `uv` environment with classy_blocks for mesh scripts |
+
+Write them as `"${PGF_ROOT:?run this via pgf run}/…"`. The `../../..` fallback the tutorials use only works inside the tree. Keep the PGF commit or tag the case was checked with next to the case, and run against that.
 
 ## Tips for preparing new simulations
 

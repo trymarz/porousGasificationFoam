@@ -137,6 +137,19 @@ check "status lists the copies per branch" \
 check "  and the detached copy under its commit" grep -qx "  $(g "$two" rev-parse --short HEAD)" "$TEST_TMP/status"
 check "  and where they go (cases, \$WM_PROJECT_USER_DIR/run by default)" grep -qE '^cases +~/u/run \[default: \$WM_PROJECT_USER_DIR/run\]' "$TEST_TMP/status"
 
+# A case kept outside any checkout (#434) copies under its own name and runs with
+# that checkout's PGF_ROOT.
+own="$TEST_TMP/elsewhere/myCase"
+mkdir -p "$own/system" && printf '#!/bin/sh\necho "$PGF_ROOT" >ran.txt\n' >"$own/Allrun" && chmod +x "$own/Allrun"
+echo 'FoamFile {}' >"$own/system/controlDict"
+p "$one" copy "$own" >/dev/null 2>&1
+rc=$?
+check "a case outside the checkout copies (rc=$rc) under its own name" \
+    bash -c '[ "$1" -eq 0 ] && [ -x "$2/Allrun" ]' _ "$rc" "$home/u/run/feature-x/myCase"
+(cd / && p "$two" run "$home/u/run/feature-x/myCase") >/dev/null 2>&1
+check "  and runs with the PGF_ROOT of the checkout that copied it" \
+    grep -qx "$(cd "$one" && pwd -P)" "$home/u/run/feature-x/myCase/ran.txt"
+
 # A case whose Allrun calls a bare ../ script can't run from a copy (#290).
 odd="$TEST_TMP/outside/needsParent"
 mkdir -p "$odd/system" && printf '#!/bin/sh\ncd "${0%%/*}" || exit\n# ../comment is fine\n../helper 1\n' >"$odd/Allrun"
