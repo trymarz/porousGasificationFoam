@@ -1,0 +1,49 @@
+#!/bin/sh
+cd "${0%/*}" || exit
+. "${PGF_ROOT:-../../..}/tutorials/cases/DEM_common/demGuard.sh"   # stop early outside a --yade env (#257)
+. "${PGF_ROOT:-../../..}/tutorials/cases/DEM_common/runYade.sh"    # exit with the run's status, not tee's
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+# Requires a Yade-enabled solver build: pgf build --yade
+#
+# Stop and resume (#322): MicroTGA-DEM_lambdaDotTemperature's run, stopped at
+# the solver write nearest half its endTime and resumed from there to the end.
+# reference/ is that case's uninterrupted baseline, so the comparison
+# runDEMCase.sh makes is resumed against uninterrupted.
+
+tools="${PGF_ROOT:-../../..}/applications/test/regression/tools"
+pgf="${PGF_ROOT:-../../..}/pgf"
+
+restore0Dir
+runApplication blockMesh
+runApplication topoSet
+runApplication setFields
+runApplication decomposePar
+mkdir -p spheres springs
+
+# The two runs edit system/controlDict (runDEMCase.sh's --short-steps may have
+# shortened it already); the original comes back however this script ends.
+cp system/controlDict system/controlDict.resume-orig
+trap 'mv -f system/controlDict.resume-orig system/controlDict' EXIT
+endTime=$(foamDictionary -entry endTime -value system/controlDict)
+stopTime=$(python3 -B -c "
+import sys; sys.path.insert(0, '${PGF_ROOT:-../../..}/tutorials/cases/DEM_common')
+import foamTime; t = foamTime.read()
+print(f'{round(t.endTime / 2 / t.writeInterval) * t.writeInterval:.12g}')")
+
+foamDictionary -entry endTime -set "$stopTime" system/controlDict > /dev/null
+runYade "$pgf" dem run -ndem 2 MPI_lambda.py || exit
+mv log.yade log.yade.stop
+
+foamDictionary -entry endTime -set "$endTime" system/controlDict > /dev/null
+foamDictionary -entry startFrom -set latestTime system/controlDict > /dev/null
+runYade "$pgf" dem run -ndem 2 MPI_lambda.py || exit
+grep -q "demState: resumed at time $stopTime," log.yade \
+    || { echo "Allrun: the second run did not resume Yade at $stopTime" >&2; exit 1; }
+
+python3 "$tools/mergeRestartPostProcessing.py" postProcessing || exit
+
+# The same field assertion as ...Temperature.
+python3 "$tools/checkFieldSign.py" . \
+    --dims lambdaDot="0 1 -1 0 0 0 0" \
+    --dims lambda="0 1 0 0 0 0 0" \
+    --sign lambdaDot=positive

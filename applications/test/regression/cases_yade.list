@@ -42,6 +42,11 @@ tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume
 # invariant: r <= 1, max(lambda) <= 1 and max(lambda-1) <= -1e-6 (regressionInvariants).
 tutorials/cases/MicroTGA-DEM_charCO2
 
+# Stop and resume (#322): ...Temperature's run stopped at its middle write and
+# resumed from the saved Yade state (DEM_common/demState.py). Its reference/ is
+# ...Temperature's uninterrupted baseline: recapture that case, never this one.
+tutorials/cases/MicroTGA-DEM_resume
+
 # tutorials/experimental/simple_line_case is NOT listed yet. It builds, meshes
 # and reaches the coupled loop, but its Allrun does not exit 0 under
 # tools/runDEMCase.sh: the run aborts on the heap corruption that also trips

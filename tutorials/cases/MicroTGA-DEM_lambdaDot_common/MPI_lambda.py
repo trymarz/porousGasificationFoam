@@ -30,6 +30,15 @@ O.dt    = foam.deltaT / DEM_SUBSTEPS
 writeInterval = foam.writeInterval                    # s, the solver's
 timeRatio = foamTime.FoamTime.iterations(writeInterval, O.dt)  # Yade iterations per write
 
+# Saves Yade's state at each solver write, and resumes from it when the solver
+# restarts later than its first time (#322); the script's own state is below.
+import demState
+dem = demState.DemState(foam, scriptState=lambda: {
+    'springsList': springsList, 'broken_springs': broken_springs,
+    'spring_frame_number': spring_frame_number, 'pvd_springs': pvd_springs,
+    'spring_force_added': spring_force_added,
+    'spring_force_window_max': spring_force_window_max, 'plotData': plot.data})
+
 if mp.rank == 0:
     print("[EXPORT TIMEs] O.dt=", O.dt, " writeInterval=", writeInterval, " iterPeriod=", timeRatio)
 
@@ -481,6 +490,7 @@ def spring_force_at_newton():
 
     
 O.engines = [
+        dem.saver(),  # first: a save holds no part of its iteration
         ForceResetter(),
         InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()], label='collider', allowBiggerThanPeriod=True),
         InteractionLoop(
@@ -517,7 +527,13 @@ mp.ERASE_REMOTE_MASTER = True
 mp.REALLOC_FREQUENCY = 12
 mp.fluidBodies = sphereIDs
 mp.DOMAIN_DECOMPOSITION = True
+if dem.resuming:
+    saved = dem.restore()
+    plot.data = saved.pop('plotData')
+    globals().update(saved)
+    fluidCoupling = mp.fluidCouplingEngine()
 mp.mpirun(foamTime.UNTIL_SOLVER_ENDS)   # np: the Yade ranks pgf dem run started
+dem.save()  # the solver's last step writes; this is Yade's state then
 vtkRec()  # end frame: the coupling's last pass is iter endTime/O.dt - 1
 mp.mprint("RUN FINISH")      
 

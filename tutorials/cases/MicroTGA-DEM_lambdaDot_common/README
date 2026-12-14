@@ -14,7 +14,8 @@ byte-identical across the six lambdaDot regression fixtures:
 Each of those six directories symlinks these files in (...ApparentVolume keeps
 its own constant/solidThermophysicalProperties). MicroTGA-DEM_charCO2 links
 the same files except its chemistry, gas thermo and solid thermo (see its
-README.md). So the fixtures still
+README.md), and MicroTGA-DEM_resume links ...Temperature's files but keeps
+its own system/controlDict, which its Allrun edits. So the fixtures still
 run standalone (`./Allrun`) and are still listed one-per-line in
 applications/test/regression/cases_yade.list — nothing in the regression
 runner knows this directory exists. It carries no entry there itself.

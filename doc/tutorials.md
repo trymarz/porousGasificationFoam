@@ -45,6 +45,7 @@ These cases couple PGF to YADE, which moves the solid as particles. They need a 
 |---|---|
 | `MicroTGA-DEM_lambdaDot*` | A small bed of linked wood particles pyrolysing; one case per setting in `constant/lambdaDict` |
 | `MicroTGA-DEM_charCO2/` | The MicroTGA-DEM bed as char, gasifying in CO₂ at 1273 K |
+| `MicroTGA-DEM_resume/` | `MicroTGA-DEM_lambdaDotTemperature`, stopped halfway and resumed ([Stop and resume](dem-exchange.md#stop-and-resume)) |
 | `shrinkingBedDEM/` | A column of particles with one reacting layer: the layer shrinks and the bed above settles |
 
 Two of these cases have a README that explains the setup: [MicroTGA-DEM_lambdaDotApparentVolume](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/README.md) and [MicroTGA-DEM_charCO2](../tutorials/cases/MicroTGA-DEM_charCO2/README.md). `MicroTGA-DEM_lambdaDot_common/` and `DEM_common/` hold files the DEM cases share; they are not cases.

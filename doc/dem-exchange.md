@@ -66,6 +66,32 @@ On a mismatch both stop with a message naming it. They also stop if the OpenFOAM
 
 The solver's last step ends YADE, with `PgfCoupling: OpenFOAM ran its last step` in the log. A YADE run that ends first stops the solver, and an MPI error on either side aborts both.
 
+## Stop and resume
+
+A coupled run can stop and go on later from its last solver write, with YADE's bodies where they were then. OpenFOAM restarts from a time directory as usual; `tutorials/cases/DEM_common/demState.py` gives YADE the matching state ([#322](https://github.com/trymarz/porousGasificationFoam/issues/322)).
+
+- **Saving.** At every solver write, each YADE rank saves its scene (`O.save`) and a pickle of the script's own state in `demState/<iter>/`. It saves at the start of the DEM iteration at the write time, before any engine runs, so a resumed run repeats nothing. The run's last state is saved when it ends. `purgeWrite` in `system/controlDict` limits the saves as it limits the time directories.
+- **Resuming.** Set `startFrom latestTime;` (or a `startTime` with a save) and start the run as before. When the solver starts later than its first time directory, every YADE rank loads the state saved at that time and the run goes on; if there is none, or it was saved by a different number of YADE ranks, both programs stop with a message naming the time.
+- **To stop a run**, set `stopAt writeNow;` in `system/controlDict`: the solver writes and ends, and YADE saves the same moment. A run that is killed resumes from its last regular write.
+
+<details>
+<summary>What a YADE script must do to resume</summary>
+
+`MicroTGA-DEM_lambdaDot_common/MPI_lambda.py` shows the steps; the module's docstring lists them. The script builds its scene as usual, then `restore()` replaces it with the saved one and returns the script state it passed as `scriptState` (springs, plot data, frame counters). Python state the script keeps outside that dictionary is lost.
+
+The coupling engine is new after a restore: it handshakes with the new solver, and gets the saved list of coupled bodies. That list is not part of `O.save`, so bodies taken out with `eraseId` (parked) stay out only through it.
+
+</details>
+
+<details>
+<summary>How close a resumed run comes to an uninterrupted one</summary>
+
+YADE's state is restored exactly. PGF reads its fields back from the time directory, with two that only a restart needs: `lambdaDot`, which the next exchange sends, and `TsForLambdaOld`, the `Ts` that `exactDifferential` takes its next `dTs/dt` from. With `writeFormat ascii` the fields come back rounded to `writePrecision`, which a resume does not forgive: at 8 digits, cells with porosity 0.99999999 came back in another solid regime, and λ − 1 drifted from the uninterrupted run by up to 0.5 %. Use `writePrecision 17` (a double's full precision) or `writeFormat binary` in a run you may resume. `MicroTGA-DEM_resume` (in the DEM tier) stops `MicroTGA-DEM_lambdaDotTemperature` at its middle write, resumes it, and must match that case's uninterrupted baseline within the regression tolerance.
+
+The saves assume a fixed `deltaT`: a case with `adjustTimeStep yes` stops at startup.
+
+</details>
+
 ## The fixtures' spring model
 
 What a body does with λ is up to the DEM script ([DEM coupling](theory-DEM.md#pgf--dem-the-body-length-scale-λ)); YADE itself only updates λ, sends it to PGF and writes it to its VTK output ([DEM coupling → Limitations](theory-DEM.md#limitations)).
@@ -94,6 +120,7 @@ The `springForceAtNewton` output records the spring force `NewtonIntegrator` act
 | The body size models | `porousGasificationMedia/DEM/lambdaDotModels/` |
 | YADE side | `PgfCoupling` engine, `pkg/openfoam/PgfCoupling.cpp` in [yade-pgf](https://github.com/trymarz/yade-pgf) (`submodules/yade-pgf`) |
 | λ integration in YADE | `NewtonIntegrator` |
+| Stop and resume, YADE side | `tutorials/cases/DEM_common/demState.py` |
 | Shared protocol | [PgfDemBridge](https://github.com/trymarz/PgfDemBridge) (`submodules/PgfDemBridge`), described in `src/PgfDemBridge.hpp` |
 
 Both sides build the same protocol core, and neither includes the other's headers.

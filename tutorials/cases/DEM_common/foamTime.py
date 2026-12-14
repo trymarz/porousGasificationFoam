@@ -79,3 +79,32 @@ def read(caseDir="."):
     elif writeControl not in ("runTime", "adjustableRunTime"):
         raise ValueError(f"{path}: writeControl {writeControl} has no fixed write time")
     return FoamTime(number("startTime", 0.0), number("endTime"), deltaT, writeInterval)
+
+
+def timeDirs(caseDir="."):
+    """Sorted times of the solver's time directories; processor0's, as a coupled run is -parallel."""
+    d = os.path.join(caseDir, "processor0")
+    if not os.path.isdir(d):
+        d = caseDir
+    times = []
+    for name in os.listdir(d):
+        try:
+            times.append(float(name))
+        except ValueError:
+            pass
+    return sorted(times)
+
+
+def solverStartTime(caseDir="."):
+    """The time the solver will start from: controlDict's startFrom (startTime, firstTime, latestTime)."""
+    path = os.path.join(caseDir, "system", "controlDict")
+    d = _topLevelEntries(path)
+    startFrom = d.get("startFrom", "startTime")
+    if startFrom == "startTime":
+        return read(caseDir).startTime
+    if startFrom not in ("firstTime", "latestTime"):
+        raise ValueError(f"{path}: startFrom {startFrom} is not startTime, firstTime or latestTime")
+    times = timeDirs(caseDir)
+    if not times:
+        raise ValueError(f"{caseDir}: startFrom {startFrom} but no time directory")
+    return times[0] if startFrom == "firstTime" else times[-1]
