@@ -173,10 +173,10 @@ tutorials/cases/canonical/radiationGasSlab                          fast  expect
 # fields (asserts the transported Ycharm and the porosityF recovered from it,
 # max(porosityF) included so an unbounded void fraction fails the tier).
 #
-# Seven of the eleven are dilute: the solid never comes close to filling a
+# Seven of the thirteen are dilute: the solid never comes close to filling a
 # cell, so the solid flux limiter's receiver cap never binds and they assert
 # the transport alone. convergingJam, convergingJamTight,
-# rightWallSolidAccumulationFromLeftInlet and tetrisCompaction are dense
+# rightWallSolidAccumulationFromLeftInlet and the tetrisCompaction* cases are dense
 # variants that drive the bed onto its packing limit, so min(porosityF) sits
 # pinned at each case's 1 - maxSolidFraction — that flat value is the assertion that
 # solidReceiverLimit() refused a flux rather than the solver aborting.
@@ -189,6 +189,10 @@ tutorials/cases/prescribedUsCases/tetrisCompaction fast
 # fixture for the #31 inflow guard. With the guard off, flips destroy ~4x the
 # solid and volIntegrate(Ycharm) fails (#175).
 tutorials/cases/prescribedUsCases/tetrisCompactionEmptying fast
+# tetrisCompactionSideways is tetrisCompaction with a small horizontal Us, so
+# packed cells fill through two faces at once: the fixture for #405. With the
+# limiter factors combined by min instead of a product, it aborts at t = 0.27 s.
+tutorials/cases/prescribedUsCases/tetrisCompactionSideways fast
 tutorials/cases/prescribedUsCases/diverging          fast
 tutorials/cases/prescribedUsCases/shear              fast
 tutorials/cases/prescribedUsCases/vortexIrrotational fast
