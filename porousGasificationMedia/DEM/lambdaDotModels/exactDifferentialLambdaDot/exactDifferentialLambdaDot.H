@@ -81,7 +81,8 @@ private:
     dictionary dlambdaOverDYmiPerSpecie_;
 
     //- Ts sampled at this point of the previous step, which dTs/dt is
-    //  differenced against; the flag is false until the first call fills it.
+    //  differenced against; the flag is false until the first call fills it,
+    //  or a restart reads the sample written at its start time.
     volScalarField TsForLambdaOld_;
     bool haveTsForLambdaOld_;
 

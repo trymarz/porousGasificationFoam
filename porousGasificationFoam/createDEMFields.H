@@ -76,8 +76,8 @@ volScalarField nParticles
 );
 
 // lambdaDot [m/s]: rate of change of the particle length scale. Assembled by
-// SolidSpeciesTransport::solve(); lambdaDotModel gates it outside the solid
-// region and pushes it to the YADE particles.
+// SolidSpeciesTransport::solve(); the next step's exchange sends it to YADE,
+// so a restart reads it (#322). lambdaDotModel gates it outside the solid.
 volScalarField lambdaDot
 (
     IOobject
@@ -85,7 +85,7 @@ volScalarField lambdaDot
         "lambdaDot",
         runTime.timeName(),
         mesh,
-        IOobject::NO_READ,
+        IOobject::READ_IF_PRESENT,
         IOobject::AUTO_WRITE
     ),
     mesh,

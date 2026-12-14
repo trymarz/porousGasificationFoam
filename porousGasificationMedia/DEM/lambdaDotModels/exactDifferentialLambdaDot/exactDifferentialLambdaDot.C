@@ -56,14 +56,13 @@ exactDifferentialLambdaDot::exactDifferentialLambdaDot
             "TsForLambdaOld",
             mesh.time().timeName(),
             mesh,
-            IOobject::NO_READ,
-            IOobject::NO_WRITE,
-            false // unregistered helper field
+            IOobject::READ_IF_PRESENT, // written, so a restart differences
+            IOobject::AUTO_WRITE       // its first step as the run would (#322)
         ),
         mesh,
         dimensionedScalar("TsOld", dimTemperature, 0.0)
     ),
-    haveTsForLambdaOld_(false)
+    haveTsForLambdaOld_(TsForLambdaOld_.headerOk())
 {
     // Two accepted spellings, told apart by findDict() returning nullptr for
     // a non-dictionary entry:
