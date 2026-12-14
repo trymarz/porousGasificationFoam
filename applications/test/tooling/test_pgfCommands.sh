@@ -408,7 +408,7 @@ out="$(penv build --yade --libs-only 2>"$TEST_TMP/err")"
 check "pgf build's banner leaves the build line to build.sh, and MPI out" \
     bash -c 'grep -q "^  INFO using OpenFOAM" "$1" && ! grep -q "using no build" "$1" && ! grep -q MPI "$1"' _ "$TEST_TMP/err"
 check "  and ends with the next: block" bash -c 'grep -qx "next:" "$1" && grep -q "pgf copy --list" "$1" && grep -q "pgf test fast" "$1"' _ "$TEST_TMP/err"
-check "build runs build.sh --isolated --yade with the extra options" grep -qx "build.sh --isolated --yade --libs-only" <<<"$out"
+check "build runs build.sh --isolated --yade with the extra options" grep -qx "build.sh --isolated --libs-only --yade" <<<"$out"
 check "  in a bare env (user dir is the build root)" grep -qx "user=/keep" <<<"$out"
 out="$(root Allwmake --yade 2>/dev/null)"
 check "Allwmake is pgf build --all --no-DEM" grep -qx "build.sh --isolated --all --no-DEM --yade" <<<"$out"
