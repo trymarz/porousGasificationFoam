@@ -81,6 +81,10 @@ Opening a PR auto-populates the description from `.github/pull_request_template.
 
 Aim for terse and specific. The body becomes part of `main`'s history once squash-merged, so future-you (and `git log`) benefit from precision now.
 
+## Code changes
+
+- **Crash explicitly.** When the solver reaches an invalid state, stop with a `FatalError` that says what went wrong. Do not add new numerical floors, clamps or silent fallbacks to keep a run going: they hide the bug. The guards that exist are documented with their model.
+
 ## Documentation
 
 ### The code wins
