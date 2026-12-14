@@ -285,19 +285,11 @@ void SolidFluxLimiter::applySolidFaceLimit
 
         if (phiYmTotal[faceI] > 0.0)
         {
-            fluxScaleIn[faceI] = min
-            (
-                fluxScaleIn[faceI],
-                min(donorScale[own], receiverScale[nei])
-            );
+            fluxScaleIn[faceI] *= min(donorScale[own], receiverScale[nei]);
         }
         else
         {
-            fluxScaleIn[faceI] = min
-            (
-                fluxScaleIn[faceI],
-                min(donorScale[nei], receiverScale[own])
-            );
+            fluxScaleIn[faceI] *= min(donorScale[nei], receiverScale[own]);
         }
     }
 
@@ -314,13 +306,10 @@ void SolidFluxLimiter::applySolidFaceLimit
             // Only this side is visible here; a coupled patch gets the
             // other side's factor from the sync below. On a real
             // boundary: inflow held by room, outflow by mass.
-            fluxScaleP[i] = min
-            (
-                fluxScaleP[i],
+            fluxScaleP[i] *=
                 phiP[i] > 0.0
-              ? donorScale[faceCells[i]]
-              : receiverScale[faceCells[i]]
-            );
+                ? donorScale[faceCells[i]]
+                : receiverScale[faceCells[i]];
         }
     }
 
