@@ -31,6 +31,14 @@ pgf_detect_bashrc() {
     awk '!seen[$0]++' | awk -v t="${PGF_FOAM_TARGET#v}" 'index($0, t) {print; next} {rest[++n]=$0} END {for (i=1;i<=n;i++) print rest[i]}'
 }
 
+# pgf_find_uv — the uv on the caller's PATH (a nested pgf call's own PATH), links
+#   resolved; prints nothing when there is none.
+pgf_find_uv() {
+  local p
+  p="$(PATH="${PGF_ENV_CALLER_PATH-$PATH}" command -v uv)" && [ -n "$p" ] && readlink -f "$p"
+  return 0
+}
+
 # pgf_detect_yade — yade binaries on the caller's PATH, plain name first.
 pgf_detect_yade() {
   local d f
@@ -442,6 +450,14 @@ pgf_doctor() {
     _r OK "python3 is $py ($v)${PGF_PYTHON:+, set by PGF_PYTHON}"
   else
     _r FAIL "python3 $py does not run; fix: sudo apt-get install python3, or set PGF_PYTHON to an absolute python3"
+  fi
+  p="$(pgf_find_uv)"
+  if [ -z "$p" ]; then
+    st SKIP "no uv on PATH; only case scripts that use utilities/py_utils need it"
+  elif v="$("$p" --version 2>/dev/null)"; then
+    v="${v#uv }"; _r OK "uv is $(pgf_tilde "$p") (${v%% *}), for case scripts that use utilities/py_utils"
+  else
+    _r WARN "uv $(pgf_tilde "$p") does not run; case scripts that use utilities/py_utils need it"
   fi
 
   yb="${YADE_BIN:-$(PATH="$PGF_ENV_CALLER_PATH" command -v yade)}"

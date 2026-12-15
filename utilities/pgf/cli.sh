@@ -513,6 +513,11 @@ YADE_BIN or the caller's PATH, linked as plain yade) and PYTHONPATH
 stamp and yade's version against the pin. If /tmp is read-only, it also
 preloads a small shim that moves yade's /tmp/yade-XXXXXX into \$TMPDIR.
 
+## uv
+When the caller's PATH has uv (e.g. in ~/.local/bin), pgf links it, and
+only it, into a directory at the end of PATH, so case scripts can run
+utilities/py_utils with uv run. pgf doctor says which uv it found.
+
 ## MPI (--mpi, PGF_MPI)
 loopback restricts Open MPI to self,vader,tcp on lo. A DEM run starts Yade and
 the solver in one mpirun (pgf dem run), so its ranks reach each other over shared
