@@ -97,6 +97,15 @@ if (Pstream::parRun())
                     continue;
                 }
                 const word procType(pd->getOrDefault<word>("type", ""));
+                // OpenFOAM fills a missing entry of an empty patch itself
+                // (GeometricBoundaryField::readField); decomposePar writes it
+                const bool impliedEmpty =
+                    isA<emptyPolyPatch>(bm[patchi])
+                 && procType == emptyPolyPatch::typeName;
+                if (!rd && impliedEmpty)
+                {
+                    continue;
+                }
                 if (!rd)
                 {
                     problems += "\n    " + timeName + "/" + fieldName
