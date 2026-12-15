@@ -42,7 +42,7 @@ check "a copied DEM Allrun finds demGuard.sh through PGF_ROOT (rc=$rc)" \
     bash -c '[ "$1" -eq 2 ] && grep -q "run this via: pgf run" "$2"' _ "$rc" "$TEST_TMP/alone.err"
 bad=""
 for f in $(grep -rl 'PGF_ROOT:-' "$PGF_ROOT/tutorials" --include=Allrun --include=Allclean); do
-    for rel in $(grep -o '${PGF_ROOT:-[^}]*}/[^" ]*' "$f" | sed 's/^${PGF_ROOT:-[^}]*}\///'); do
+    for rel in $(grep -o "\${PGF_ROOT:-[^}]*}/[^\"' ]*" "$f" | sed 's/^${PGF_ROOT:-[^}]*}\///'); do
         [ -e "$PGF_ROOT/$rel" ] || bad="$bad ${f#"$PGF_ROOT"/}:$rel"
     done
 done

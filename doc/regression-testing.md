@@ -168,6 +168,7 @@ This part says which tier runs on GitHub Actions and what it leaves out, and how
 
 - **Image.** The `From:` line of `container/pgf-toolchain.def` is the only place the image is pinned. A first job reads it and the test job runs in it, so changing that line changes both the local container and CI. The job fails unless the line is a digest-pinned `opencfd/openfoam-run` image.
 - **Not covered: DEM runs.** The `dem` tier is local-only. A separate job, `build-yade`, compiles the Yade variant on PRs and pushes, but runs no case: the image has no Yade, so run `./pgf test dem` before DEM-touching merges. That tier needs a yade built at the yade-pgf pin and refuses another before building (`PGF_YADE_OFF_PIN=1` overrides; see [build → YADE DEM coupling](build.md#yade-dem-coupling)).
+- **Tooling tests.** A job `tooling` runs every `applications/test/tooling/test_*.sh` and the Python unit tests in `applications/test/regression/tools/tests/` on PRs and pushes, and lists each test's outcome in the run summary. A test it cannot run is skipped by name in that job, with the reason. A stale `doc/pgf-reference.md` fails it (`test_pgfCommands.sh`).
 - **Not covered: parallel runs.** No case in `cases.list` runs in parallel past start-up (`startupChecks/staleDecomposition` decomposes only to check the start-up refusal).
 - **Baselines.** CI only compares against the committed `reference/`; it never captures one.
 
