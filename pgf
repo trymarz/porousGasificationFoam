@@ -95,7 +95,7 @@ if [ -z "${PGF_ENV_ACTIVE:-}" ]; then
   while IFS= read -r v; do
     keep+=("$v=${!v}")
   done < <(compgen -e | grep -E '^(PGF_|YADE_)')
-  # The caller's PATH is kept aside only to find yade; PATH is rebuilt below.
+  # The caller's PATH is kept aside only to find yade and uv; PATH is rebuilt below.
   exec env -i "${keep[@]}" PGF_ENV_CALLER_PATH="$PATH" PGF_ENV_ACTIVE=0 \
     /bin/bash "$SELF" "$@"
 fi
@@ -315,6 +315,7 @@ bashrc="${PGF_FOAM_BASHRC:-${WM_PROJECT_DIR:+$WM_PROJECT_DIR/etc/bashrc}}"
 [ -n "$bashrc" ] || die "set PGF_FOAM_BASHRC (or WM_PROJECT_DIR) to locate OpenFOAM's etc/bashrc"
 [ -r "$bashrc" ] || die "cannot read $bashrc"
 
+uv_bin="$(pgf_find_uv)" # before PATH is rebuilt; linked in step 6
 PATH="$PGF_LIB/python:/usr/local/bin:/usr/bin:/bin"
 # bashrc parses positional arguments as settings, and fails under -u / -e.
 set +eu
@@ -434,6 +435,13 @@ if [ "$yade" -eq 1 ] && { [ "$mode" != bare ] || [ -x "$yade_bin" ]; }; then
     export LD_PRELOAD="$so${LD_PRELOAD:+:$LD_PRELOAD}"
   fi
   export PATH
+fi
+
+# Only uv from the caller's PATH, last, for case scripts that use utilities/py_utils (#439).
+if [ -n "$uv_bin" ]; then
+  shim="$TMPDIR/pgf-uv"
+  [ "$(readlink "$shim/uv")" = "$uv_bin" ] || { mkdir -p "$shim" && ln -sfn "$uv_bin" "$shim/uv"; } || die "cannot create $shim/uv"
+  export PATH="$PATH:$shim"
 fi
 
 mpi_note=""
