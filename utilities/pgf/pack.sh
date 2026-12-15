@@ -15,6 +15,11 @@ python3-matplotlib python3-ipython python3-pygraphviz python3-xlib python3-sphin
 libvtk9-dev libsqlite3-dev libbz2-dev zlib1g-dev libopenblas-dev libsuitesparse-dev \
 libmetis-dev coinor-libclp-dev libmpfr-dev libmpfrc++-dev libmpc-dev"
 
+# uv, pinned, for case scripts that run utilities/py_utils (uv run --project);
+# the image holds that project's locked environment, so a run needs no network.
+PGF_PACK_UV_VERSION=0.11.32
+PGF_PACK_UV_SHA256=aab924fd522efd06f1c5f3b93a243864fc453132c94b2dc49f1371b528a4b967
+
 pgf_pack_usage() {
   cat <<'EOF'
 usage: pgf pack [BUILD] [--no-yade] [--output FILE] [--dry-run]
@@ -56,8 +61,15 @@ EOF
     set -eu
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -q
-    apt-get install -y --no-install-recommends --allow-downgrades python3 "$(pgf_pack_foam_dev)"$( [ "$variant" = yade1 ] && echo " $PGF_PACK_YADE_DEPS")
+    apt-get install -y --no-install-recommends --allow-downgrades python3 curl ca-certificates "$(pgf_pack_foam_dev)"$( [ "$variant" = yade1 ] && echo " $PGF_PACK_YADE_DEPS")
     mkdir -p /opt/pgf/src && tar -xf /opt/pgf/pgf-src.tar -C /opt/pgf/src && rm /opt/pgf/pgf-src.tar
+    curl -fsSL -o /tmp/uv.tar.gz https://github.com/astral-sh/uv/releases/download/$PGF_PACK_UV_VERSION/uv-x86_64-unknown-linux-gnu.tar.gz
+    echo "$PGF_PACK_UV_SHA256  /tmp/uv.tar.gz" | sha256sum -c -
+    tar -xzf /tmp/uv.tar.gz -C /usr/local/bin --strip-components=1 uv-x86_64-unknown-linux-gnu/uv && rm /tmp/uv.tar.gz
+    # py_utils/.venv, read-only at run time; Python in /opt, not /root. uv.toml: no cache,
+    # downloads or network at run time (pgf drops UV_* from the environment).
+    UV_PYTHON_INSTALL_DIR=/opt/pgf/uv/python UV_CACHE_DIR=/tmp/uv-cache uv sync --frozen --project /opt/pgf/src/utilities/py_utils
+    rm -rf /tmp/uv-cache && mkdir -p /etc/uv && printf 'no-cache = true\noffline = true\npython-downloads = "never"\n' >/etc/uv/uv.toml
 EOF
   if [ "$variant" = yade1 ]; then
     cat <<EOF
@@ -84,7 +96,10 @@ sh = lambda c: subprocess.run(c, shell=True, capture_output=True, text=True).std
 m = {"pgf_commit": "$commit", "variant": "$variant", "build_key": None,
      "foam_yade_pin": "$pin" or None, "bridge_pin": "$bpin" or None, "foam_yade_api_hash": "$api" or None,
      "base_image": "$(pgf_pack_from)", "gcc": sh("gcc -dumpfullversion"),
-     "os": sh(". /etc/os-release && echo \$PRETTY_NAME")}
+     "os": sh(". /etc/os-release && echo \$PRETTY_NAME"),
+     "open_mpi": sh("mpirun --version | head -1").rsplit(" ", 1)[-1] or None,
+     "vtk": sh("dpkg-query -W -f '\${Version}' libvtk9-dev") or None,
+     "uv": sh("uv --version").split(" ")[1] if sh("uv --version") else None}
 json.dump(m, open("/opt/pgf/manifest.json", "w"), indent=2)
 PY
     /opt/pgf/src/pgf build $build_flag

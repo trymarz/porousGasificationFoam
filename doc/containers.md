@@ -43,6 +43,53 @@ apptainer run pgf-<commit>-yade1.sif doctor       # check it works
 
 A `pgf` command (`status`, `doctor`, `run`, `help`, …) runs that command. Anything else, such as `./Allrun`, runs as a case with `pgf run`, so the run is recorded in the case's `.pgf-run.json`. The image's home is read-only, so pgf's run log outside the case is not written.
 
+`status` shows what the image was built from and holds: the PGF commit, the yade-pgf and PgfDemBridge pins, the OS, gcc, Open MPI, VTK and uv. A case script that meshes with `classy_blocks` (`uv run --project "$PGF_ROOT/utilities/py_utils" …`) works in the image without a network: the image holds `uv` and that project's locked environment.
+
+`mpirun` runs inside the image, so Open MPI comes from the image and the server's own MPI does not matter. That holds on one machine; an image does not span several nodes.
+
+## Running on a shared server
+
+On a server that others use, with no scheduler, give each run a fixed set of idle cores and keep it running after you log out.
+
+**Pick the cores.** Look at the load first, then choose idle cores on one NUMA node, one hardware thread per physical core:
+
+```bash
+mpstat -P ALL 5 1      # or htop: which CPUs are busy
+lscpu -e               # CPU, CORE and NODE of every hardware thread
+```
+
+A DEM run needs one core per rank: the yade ranks (`-ndem`) plus `numberOfSubdomains`.
+
+**Start the run, detached.** `taskset` fences the whole run to those CPUs, and Open MPI uses only the CPUs it is given. `PGF_MPIRUN_FLAGS` binds each rank of a `pgf dem run` to one core inside the fence; `--report-bindings` prints the binding once, to check it:
+
+```bash
+cd <scratch>/runs/<case>
+export PGF_MPIRUN_FLAGS="--bind-to core --report-bindings"
+setsid nohup taskset -c <cpu list> apptainer run -B <scratch>,<storage> \
+    <images>/pgf-<commit>-yade1.sif ./Allrun > run.log 2>&1 &
+```
+
+`-B` binds the server's directories that the run reads or writes into the image. `PGF_MPIRUN_FLAGS` applies to `pgf dem run` only, not to an `Allrun`'s own `mpirun`.
+
+**Watch it.**
+
+```bash
+tail -f run.log
+pgrep -u "$USER" -a 'yade|porousGasif'   # the run's processes
+df -h <scratch>                          # space left for time directories
+```
+
+A coupled run that stops exchanging is ended by pgf's stall watchdog with exit 124 (`pgf help dem`), not left hanging.
+
+**Stop and resume.** Set `stopAt writeNow;` in `system/controlDict`; the solver writes and ends, and yade saves the same moment. To go on, set `startFrom latestTime;` and start the coupled run again with the same image, for example with a case script that runs only `pgf dem run`, as `MicroTGA-DEM_resume/Allrun` does. Details: [Stop and resume](dem-exchange.md#stop-and-resume).
+
+**Keep the results.** Run cases on fast local scratch, then move finished ones to bulk storage and copy what you need home:
+
+```bash
+mv <scratch>/runs/<case> <storage>/results/                                   # on the server
+rsync -a --info=progress2 <server>:<storage>/results/<case>/ ~/pgf-results/<case>/   # at home
+```
+
 How the image is made: [The build system → Apptainer images](build.md#apptainer-images).
 
 [← Back to the table of contents](README.md)
