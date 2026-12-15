@@ -224,7 +224,8 @@ pgf_cmd_ex test "PGF_YADE_OFF_PIN=1 pgf test dem" "with a yade off the pin, on p
 pgf_cmd status "what pgf uses and where: files, the build, your case copies" "pgf status [PATH] [--json] [options]" "--json @env" dir
 pgf_cmd_desc status "One screen: the checkout pgf runs from and its branch, the settings files, the
 build store, the run records, scratch and the case root, the build pgf would
-use now and what chose it, that checkout's two builds (non-DEM, DEM), the yade
+use now and what chose it, in a pgf pack image its manifest (commit, pins, OS,
+gcc, Open MPI, VTK, uv), that checkout's two builds (non-DEM, DEM), the yade
 DEM runs would use against the yade-pgf pin (when one is set or on PATH), and your
 case copies (pgf copy) per branch. With PATH, asks that checkout instead. Every setting
 with its layer: pgf config. pgf with no command runs status. Old name: where.

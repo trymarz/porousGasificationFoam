@@ -48,6 +48,13 @@ check "yade is built with the pin in its version" grep -q "YADE_VERSION=.*-git-$
 check "the manifest records the commit and pin" \
     bash -c 'grep -q "\"pgf_commit\": \"$2\"" "$1" && grep -q "\"foam_yade_pin\": \"$3\"" "$1"' _ "$TEST_TMP/def" "$head" "$pin"
 check "PGF builds the yade1 variant" grep -q "pgf build --yade" "$TEST_TMP/def"
+check "the manifest records Open MPI, VTK and uv (#433)" \
+    bash -c 'grep -q "\"open_mpi\": sh(\"mpirun --version" "$1" && grep -q "\"vtk\": sh(\"dpkg-query -W" "$1" && grep -q "\"uv\": " "$1"' _ "$TEST_TMP/def"
+check "uv is fetched at its pinned version and checksum" \
+    bash -c 'grep -q "releases/download/$2/uv-" "$1" && grep -q "$3  /tmp/uv.tar.gz\" | sha256sum -c" "$1"' _ "$TEST_TMP/def" \
+    "$(sed -n "s/^PGF_PACK_UV_VERSION=//p" "$PGF_ROOT/utilities/pgf/pack.sh")" "$(sed -n "s/^PGF_PACK_UV_SHA256=//p" "$PGF_ROOT/utilities/pgf/pack.sh")"
+check "the image holds utilities/py_utils' locked environment, used offline" \
+    bash -c 'grep -q "uv sync --frozen --project /opt/pgf/src/utilities/py_utils" "$1" && grep -q "offline = true" "$1"' _ "$TEST_TMP/def"
 check "the pin manifest exists before pgf build" \
     bash -c 'awk "/manifest.json\", \"w\"/{m=NR} /pgf build --yade/{b=NR} END{exit !(m && b && m<b)}" "$1"' _ "$TEST_TMP/def"
 check "the image defaults to the yade1 variant" grep -q "PGF_YADE=1" "$TEST_TMP/def"

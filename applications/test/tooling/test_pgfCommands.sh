@@ -98,6 +98,11 @@ NO_COLOR=1 penv --color never status >/dev/null 2>&1
 check "--color never is accepted" [ $? -eq 0 ]
 penv --color=sometimes status >/dev/null 2>"$TEST_TMP/err"
 check "  and a bad --color value is refused" grep -q "color takes auto, always or never" "$TEST_TMP/err"
+printf '{"pgf_commit": "c0ffee", "open_mpi": "5.0.8", "vtk": null}\n' >"$TEST_TMP/manifest.json"
+env -i PATH="$yadedir:/usr/bin:/bin" HOME="$home" TMPDIR="$TEST_TMP" YADE_TRUNK="$trunk" \
+    PGF_IMAGE_MANIFEST="$TEST_TMP/manifest.json" "$tree/pgf" status >"$TEST_TMP/out" 2>&1
+check "in an image, status shows the manifest (#433)" \
+    bash -c 'grep -qE "^  open_mpi +5\.0\.8$" "$1" && grep -qE "^  vtk +-$" "$1"' _ "$TEST_TMP/out"
 
 # An uninitialised yade-pgf submodule is a WARN with the fix, and only for DEM (#308).
 mkdir -p "$tree/submodules/yade-pgf" "$TEST_TMP/home-sub"

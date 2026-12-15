@@ -8,4 +8,4 @@ uv sync                       # create .venv with the locked dependencies
 uv run python <script.py>     # run a script with them
 ```
 
-PGF itself, `pgf` and the tutorials do not need this project. A case script run by `pgf run` or `pgf shell` can call `uv` from your PATH (`pgf help environment` → uv).
+PGF itself, `pgf` and the tutorials do not need this project. A case script run by `pgf run` or `pgf shell` can call `uv` from your PATH (`pgf help environment` → uv). A `pgf pack` image holds `uv` and this environment ([The build system → Apptainer images](../../doc/build.md#apptainer-images)).

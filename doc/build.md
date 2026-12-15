@@ -154,7 +154,9 @@ The commit is HEAD, which must be clean, or the commit of an existing build name
 
 The base image is that of `container/pgf-toolchain.def` (ESI's OpenFOAM image), with the same `openfoam2606-dev` package. The image is named by commit, `pgf-<commit12>-yade<0|1>.sif`, not by build key: the key depends on the compiler, and the image's gcc differs from the host's.
 
-`/opt/pgf/manifest.json` records the commit, the image's own build key, the yade-pgf pin and coupling API hash, the PgfDemBridge pin, the base image, gcc and the OS; `pgf` reads the pin from it, so the [pin checks](#the-pin-checks) work inside the image.
+`/opt/pgf/manifest.json` records the commit, the image's own build key, the yade-pgf pin and coupling API hash, the PgfDemBridge pin, the base image, gcc, the OS, and the Open MPI, VTK (DEM image only) and uv versions; `pgf status` shows it, and `pgf` reads the pin from it, so the [pin checks](#the-pin-checks) work inside the image.
+
+The image also holds `uv`, pinned by version and checksum in `pack.sh`, and `utilities/py_utils/.venv` synced from its `uv.lock` at build time; `/etc/uv/uv.toml` keeps `uv run` offline and without a cache, since the image is read-only.
 
 </details>
 

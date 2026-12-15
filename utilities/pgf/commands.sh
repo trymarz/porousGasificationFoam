@@ -736,6 +736,12 @@ pgf_status() {
   printf 'cases     %s [%s]\n' "$(pgf_tilde "${PGF_INFO_CASES:-unknown}")" \
     "$([ -n "${PGF_CONF_SRC[PGF_CASE_ROOT]:-}" ] && pgf_layer PGF_CASE_ROOT || echo 'default: $WM_PROJECT_USER_DIR/run')"
   printf 'build     %s [%s; %s] %s\n' "$key" "$variant" "$src" "$state"
+  if [ -r "${PGF_IMAGE_MANIFEST:-}" ]; then # in a pgf pack image: what it was built from and holds
+    echo
+    st_head "this image ($(pgf_tilde "$PGF_IMAGE_MANIFEST")):"
+    python3 -c 'import json,sys
+for k, v in json.load(open(sys.argv[1])).items(): print(f"  {k:<19} {v if v is not None else chr(45)}")' "$PGF_IMAGE_MANIFEST"
+  fi
   echo
   st_head "builds of $(pgf_checkout_name):"
   for v in yade0 yade1; do
