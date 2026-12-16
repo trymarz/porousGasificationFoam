@@ -9,34 +9,55 @@
 hwloc_calc="$(command -v hwloc-calc)" || skip_test "no hwloc-calc; fix: sudo apt-get install hwloc-nox"
 fencePy="$PGF_ROOT/utilities/pgf/cpuFence.py"
 
-# tree NAME PACKAGES CORE... — a fake root NAME/sys: each CORE lists one core's CPUs
-#   ("0,4": two threads), PACKAGES each package's CPUs ("0,1 2,3"), all comma-separated.
+# mask LIST — a comma-separated CPU list as sysfs's hex mask.
+mask() {
+    local m=0 c
+    for c in ${1//,/ }; do m=$((m | 1 << c)); done
+    printf '%x\n' "$m"
+}
+
+# tree NAME PACKAGES CORE... — a fake root NAME/sys with the topology files hwloc reads:
+#   each CORE lists one core's CPUs ("0,4": two threads), PACKAGES each package's
+#   CPUs ("0,1 2,3"), all comma-separated.
 tree() {
-    local root="$TEST_TMP/$1" pkgs="$2" core c p cpus=()
+    local root="$TEST_TMP/$1" pkgs="$2" core c p n i=0 t
     shift 2
     for core in "$@"; do
         for c in ${core//,/ }; do
-            local t="$root/sys/devices/system/cpu/cpu$c/topology"
+            t="$root/sys/devices/system/cpu/cpu$c/topology"
             mkdir -p "$t"
-            echo "$core" >"$t/core_cpus_list"
-            echo "$core" >"$t/thread_siblings_list"
-            for p in $pkgs; do
-                [[ ",$p," == *",$c,"* ]] && echo "$p" >"$t/package_cpus_list"
+            for n in core_cpus thread_siblings; do
+                echo "$core" >"$t/${n}_list"
+                mask "$core" >"$t/$n"
             done
-            cpus+=("$c")
+            n=0
+            for p in $pkgs; do
+                if [[ ",$p," == *",$c,"* ]]; then
+                    echo "$p" | tee "$t/package_cpus_list" >"$t/core_siblings_list"
+                    mask "$p" | tee "$t/package_cpus" >"$t/core_siblings"
+                    echo "$n" >"$t/physical_package_id"
+                fi
+                n=$((n + 1))
+            done
+            echo "$i" >"$t/core_id"
+            echo 0 >"$t/die_id"
         done
+        i=$((i + 1))
     done
-    printf '%s\n' "${cpus[@]}" | sort -n | paste -sd, >"$root/sys/devices/system/cpu/online"
+    for n in online possible present; do
+        echo "0-$(($(echo "$@" | tr ' ,' '\n\n' | sort -n | tail -1)))" >"$root/sys/devices/system/cpu/$n"
+    done
     printf '%s' "$root"
 }
 
-# hwloc ROOT CPUS — hwloc-calc's logical core indices of the cores in CPUS.
+# hwloc ROOT CPUS — hwloc-calc's logical core indices of the cores in CPUS; -x86
+#   keeps this machine's own CPUID out of the fake topology.
 hwloc() {
     local r
     local -a ranges loc=()
     IFS=, read -ra ranges <<<"$2"
     for r in "${ranges[@]}"; do loc+=("pu:$r"); done
-    HWLOC_FSROOT="$1" "$hwloc_calc" --physical-input --intersect core "${loc[@]}" 2>"$TEST_TMP/hwloc.err"
+    HWLOC_FSROOT="$1" HWLOC_COMPONENTS=-x86 "$hwloc_calc" --physical-input --intersect core "${loc[@]}" 2>"$TEST_TMP/hwloc.err"
 }
 
 # same ROOT CPUS — cpuFence.py pelist and hwloc-calc agree on ROOT.
@@ -44,7 +65,7 @@ same() {
     local ours ref
     ours="$(PGF_SYSFS="$1/sys" python3 "$fencePy" pelist "$2")"
     ref="$(hwloc "$1" "$2")"
-    [ -n "$ref" ] && [ "$ours" = "$ref" ] && return 0
+    [ -n "$ref" ] && [ ! -s "$TEST_TMP/hwloc.err" ] && [ "$ours" = "$ref" ] && return 0
     echo "    cpuFence.py: $ours; hwloc-calc: $ref $(tr '\n' ' ' <"$TEST_TMP/hwloc.err")"
     return 1
 }
