@@ -52,7 +52,7 @@ def _abort(msg):
 
 class DemState:
     def __init__(self, foam, scriptState=lambda: {}, caseDir="."):
-        d = foamTime._topLevelEntries(os.path.join(caseDir, "system", "controlDict"))
+        d = foamTime.entries(caseDir)
         if d.get("adjustTimeStep", "no") in ("yes", "on", "true"):
             _abort("adjustTimeStep yes: the saves follow a fixed deltaT; set adjustTimeStep no")
         self.foam = foam

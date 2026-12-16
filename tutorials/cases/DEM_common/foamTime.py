@@ -4,6 +4,8 @@ controlDict is the one place that sets a coupled run's time (#328). The Yade
 script follows it: O.dt is deltaT divided by a whole number of DEM substeps,
 Yade writes at the solver's writeInterval, and it sets no step count of its
 own; the coupling ends Yade on the solver's last step (PgfCoupling::action).
+The keys are read with OpenFOAM's foamDictionary, the reference reader (#449),
+so it needs OpenFOAM on PATH, as inside pgf run, pgf shell and pgf dem run.
 
 Usage, before O.engines and mp.mpirun:
 
@@ -17,7 +19,7 @@ Usage, before O.engines and mp.mpirun:
 """
 
 import os
-import re
+import subprocess
 from collections import namedtuple
 
 # Yade's step budget: far more than any run takes; OpenFOAM's end stops Yade.
@@ -33,43 +35,49 @@ class FoamTime(namedtuple("FoamTime", "startTime endTime deltaT writeInterval"))
         return max(1, int(round(interval / dt)))
 
 
-def _strip_comments(text):
-    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
-    text = re.sub(r"//[^\n]*", " ", text)
-    return re.sub(r"(?m)^\s*#.*$", " ", text)
+def _foamDictionary(path, *args):
+    """foamDictionary's output for `args` on `path`: OpenFOAM's own reader, so #include and $macros resolve."""
+    try:
+        r = subprocess.run(["foamDictionary", *args, path], capture_output=True, text=True)
+    except FileNotFoundError:
+        raise ValueError(f"{path}: foamDictionary is not on PATH; run inside pgf run or pgf shell") from None
+    if r.returncode:
+        raise ValueError(f"{path}: foamDictionary {' '.join(args)} failed: {' '.join(r.stderr.split())}")
+    return r.stdout
 
 
-def _topLevelEntries(path):
-    """The top-level `key value;` entries of an OpenFOAM dictionary."""
-    with open(path) as f:
-        text = _strip_comments(f.read())
-    entries, depth, start = {}, 0, 0
-    for i, ch in enumerate(text):
-        if ch == "{":
-            depth += 1
-        elif ch == "}":
-            depth -= 1
-            start = i + 1
-        elif ch == ";" and depth == 0:
-            words = text[start:i].split()
-            if len(words) >= 2:
-                entries[words[0]] = " ".join(words[1:])
-            start = i + 1
-    return entries
+class Entries:
+    """The top-level entries of an OpenFOAM dictionary, as the solver reads them."""
+
+    def __init__(self, path):
+        self.path = path
+        self.keys = set(_foamDictionary(path, "-keywords").split())
+
+    def get(self, key, default=None):
+        """The entry's value as text (17 digits, foamDictionary's default is 6), or default if absent."""
+        if key not in self.keys:
+            return default
+        return _foamDictionary(self.path, "-entry", key, "-value", "-precision", "17").strip()
+
+
+def entries(caseDir="."):
+    """The Entries of caseDir/system/controlDict."""
+    return Entries(os.path.join(caseDir, "system", "controlDict"))
 
 
 def read(caseDir="."):
     """Return the FoamTime of caseDir/system/controlDict."""
-    path = os.path.join(caseDir, "system", "controlDict")
-    d = _topLevelEntries(path)
+    d = entries(caseDir)
+    path = d.path
 
     def number(key, default=None):
-        if key not in d and default is not None:
+        value = d.get(key)
+        if value is None and default is not None:
             return default
         try:
-            return float(d[key])
-        except (KeyError, ValueError):
-            raise ValueError(f"{path}: '{key}' must be a plain number") from None
+            return float(value)
+        except (TypeError, ValueError):
+            raise ValueError(f"{path}: '{key}' must be a number, got {value}") from None
 
     deltaT = number("deltaT")
     writeInterval = number("writeInterval")
@@ -97,8 +105,8 @@ def timeDirs(caseDir="."):
 
 def solverStartTime(caseDir="."):
     """The time the solver will start from: controlDict's startFrom (startTime, firstTime, latestTime)."""
-    path = os.path.join(caseDir, "system", "controlDict")
-    d = _topLevelEntries(path)
+    d = entries(caseDir)
+    path = d.path
     startFrom = d.get("startFrom", "startTime")
     if startFrom == "startTime":
         return read(caseDir).startTime

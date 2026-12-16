@@ -2,7 +2,8 @@
 # The Yade scripts follow the solver's controlDict through DEM_common/foamTime.py
 # (#328), without running either: every listed DEM case reads its times, write
 # intervals convert to seconds, and --short-steps' edit of a staged copy is what
-# Yade then follows, leaving the source case untouched.
+# Yade then follows, leaving the source case untouched. foamTime.py reads through
+# foamDictionary (#449), so #include and $macros resolve as in the solver.
 
 . "$(dirname "${BASH_SOURCE[0]}")/toolingLib.sh"
 . "$REGRESSION_DIR/tools/regressionLib.sh"
@@ -10,17 +11,18 @@
 HELPER_DIR="$PGF_ROOT/tutorials/cases/DEM_common"
 SHORTEN="$REGRESSION_DIR/tools/shortenControlDict.py"
 
-# times <caseDir> — "deltaT writeInterval endTime", or nothing when it cannot read them.
+# times <caseDir> [fmt] — "deltaT writeInterval endTime" (fmt g; r for repr), or "ValueError: <message>".
 times() {
-    python3 -I -B - "$HELPER_DIR" "$1" <<'PY' 2>/dev/null
+    "$PGF" exec --bare -- python3 -I -B - "$HELPER_DIR" "$1" "${2:-g}" <<'PY' 2>/dev/null
 import sys
 sys.path.insert(0, sys.argv[1])
 import foamTime
 try:
     t = foamTime.read(sys.argv[2])
-    print(f"{t.deltaT:g} {t.writeInterval:g} {t.endTime:g}")
-except ValueError:
-    pass
+    f = repr if sys.argv[3] == "r" else lambda x: f"{x:g}"
+    print(f(t.deltaT), f(t.writeInterval), f(t.endTime))
+except ValueError as e:
+    print(f"ValueError: {e}")
 PY
 }
 
@@ -41,9 +43,21 @@ fake_case() {
 check "writeControl timeStep counts solver steps (5 x 0.1 s)" \
     [ "$(times "$(fake_case 'endTime 1; deltaT 0.1; writeControl timeStep; writeInterval 5;')")" = "0.1 0.5 1" ]
 check "refuses writeControl cpuTime" \
-    [ -z "$(times "$(fake_case 'endTime 1; deltaT 0.1; writeControl cpuTime; writeInterval 5;')")" ]
-check "refuses a non-numeric deltaT" \
-    [ -z "$(times "$(fake_case 'endTime 1; deltaT $dt; writeInterval 1;')")" ]
+    grep -q "^ValueError: .*writeControl cpuTime" <<<"$(times "$(fake_case 'endTime 1; deltaT 0.1; writeControl cpuTime; writeInterval 5;')")"
+check "an undefined \$macro stops, with OpenFOAM's message naming it" \
+    grep -q "^ValueError: .*failed: .*variable name dt " <<<"$(times "$(fake_case 'endTime 1; deltaT $dt; writeInterval 1;')")"
+check "a non-numeric deltaT stops, naming deltaT" \
+    grep -q "^ValueError: .*'deltaT' must be a number, got abc" <<<"$(times "$(fake_case 'endTime 1; deltaT abc; writeInterval 1;')")"
+check "a missing endTime stops, naming endTime" \
+    grep -q "^ValueError: .*'endTime' must be a number, got None" <<<"$(times "$(fake_case 'deltaT 0.1; writeInterval 1;')")"
+check "a \$macro deltaT is expanded" \
+    [ "$(times "$(fake_case 'dt 0.1; endTime 1; deltaT $dt; writeInterval 1;')")" = "0.1 0.1 1" ]
+inc="$(fake_case '#include "times"
+endTime 1; writeControl timeStep; writeInterval 4;')"
+printf 'deltaT 0.25;\n' >"$inc/system/times"
+check "a deltaT from an #include'd file is read (4 x 0.25 s)" [ "$(times "$inc")" = "0.25 1 1" ]
+check "deltaT keeps every digit, not foamDictionary's default 6" \
+    [ "$(times "$(fake_case 'endTime 1; deltaT 1.234567891234e-6; writeControl runTime; writeInterval 0.5;')" r)" = "1.234567891234e-06 0.5 1.0" ]
 
 before="$(git -C "$PGF_ROOT" diff -- tutorials | sha1sum)"
 dem="tutorials/cases/MicroTGA-DEM_lambdaDotOff"
