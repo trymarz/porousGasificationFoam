@@ -462,6 +462,13 @@ Description:
   Open MPI gets --oversubscribe; PGF_MPIRUN_FLAGS adds mpirun options. Exit 2 on
   a usage or case error, otherwise mpirun's status.
 
+  Started inside a CPU fence (taskset -c LIST, or a cgroup cpuset), every rank
+  checks it may run only on the fence's cores, else the run stops with exit 2.
+  Open MPI 5 binds to cores of the whole machine, so --bind-to core without a
+  --map-by gets --map-by pe-list=<the fence's cores>:ordered, one rank per core
+  (pe-list counts hwloc's logical cores, not CPU numbers); fewer cores than ranks,
+  or another --bind-to without a --map-by, is exit 2.
+
   Unless S is 0, a stall watchdog runs mpirun in its own process group. When
   the run prints nothing for S seconds, it TERMs that group, KILLs it 10 s later
   (PGF_DEM_KILL_GRACE), prints the last output line and exits 124, the TIMEOUT

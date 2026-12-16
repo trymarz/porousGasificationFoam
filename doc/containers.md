@@ -60,7 +60,7 @@ lscpu -e               # CPU, CORE and NODE of every hardware thread
 
 A DEM run needs one core per rank: the yade ranks (`-ndem`) plus `numberOfSubdomains`.
 
-**Start the run, detached.** `taskset` fences the whole run to those CPUs, and Open MPI uses only the CPUs it is given. `PGF_MPIRUN_FLAGS` binds each rank of a `pgf dem run` to one core inside the fence; `--report-bindings` prints the binding once, to check it:
+**Start the run, detached.** `taskset` fences the whole run to those CPUs. `PGF_MPIRUN_FLAGS` binds each rank of a `pgf dem run` to one core inside the fence; `--report-bindings` prints the binding once, to check it:
 
 ```bash
 cd <scratch>/runs/<case>
@@ -70,6 +70,8 @@ setsid nohup taskset -c <cpu list> apptainer run -B <scratch>,<storage> \
 ```
 
 `-B` binds the server's directories that the run reads or writes into the image. `PGF_MPIRUN_FLAGS` applies to `pgf dem run` only, not to an `Allrun`'s own `mpirun`.
+
+Open MPI 5 does not keep `--bind-to core` inside the fence on its own: it would bind the ranks to the first cores of the whole machine, which may be another user's. So `pgf dem run` adds `--map-by pe-list=<the fence's cores>:ordered`, and every rank checks it was not bound outside the fence, else the run stops. The exact rules: [`pgf help dem`](pgf-reference.md#pgf-help-dem).
 
 **Watch it.**
 
