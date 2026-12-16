@@ -104,6 +104,25 @@ env -i PATH="$yadedir:/usr/bin:/bin" HOME="$home" TMPDIR="$TEST_TMP" YADE_TRUNK=
 check "in an image, status shows the manifest (#433)" \
     bash -c 'grep -qE "^  open_mpi +5\.0\.8$" "$1" && grep -qE "^  vtk +-$" "$1"' _ "$TEST_TMP/out"
 
+# In an image whose run root is not bound, status still finds the builds and doctor names the bind (#446).
+mkdir -p "$TEST_TMP/yade-pgf/pkg/openfoam" && cp "$trunk/pkg/openfoam/PgfCoupling.hpp" "$TEST_TMP/yade-pgf/pkg/openfoam/"
+env -i PATH="$yadedir:/usr/bin:/bin" HOME="$home" TMPDIR="$TEST_TMP" YADE_TRUNK="$TEST_TMP/yade-pgf" \
+    PGF_RUN_ROOT=/nonexistent/pgf-runs PGF_IMAGE_MANIFEST="$TEST_TMP/manifest.json" "$tree/pgf" status >"$TEST_TMP/out" 2>&1
+check "in an image with an unbound run root, status still computes the build keys" \
+    bash -c 'grep -qE "^  non-DEM yade0 +[0-9a-f]{12}-yade0-" "$1" && ! grep -q "key unknown" "$1"' _ "$TEST_TMP/out"
+env -i PATH="$yadedir:/usr/bin:/bin" HOME="$home" TMPDIR="$TEST_TMP" YADE_TRUNK="$TEST_TMP/yade-pgf" YADE_BIN="$yadedir/yade-2026.1" \
+    PGF_RUN_ROOT=/nonexistent/pgf-runs PGF_IMAGE_MANIFEST="$TEST_TMP/manifest.json" "$tree/pgf" doctor >"$TEST_TMP/doctor" 2>&1
+check "  doctor fails the run root and names the bind" \
+    bash -c 'grep -A1 "^  FAIL /nonexistent/pgf-runs cannot be created in the image" "$1" | grep -q "fix: bind its folder, apptainer run -B /nonexistent IMAGE"' _ "$TEST_TMP/doctor"
+check "  checks only the build the image holds (its manifest names none here)" grep -q "WARN no non-DEM build" "$TEST_TMP/doctor"
+printf '{"variant": "yade1"}\n' >"$TEST_TMP/manifest1.json"
+env -i PATH="$yadedir:/usr/bin:/bin" HOME="$home" TMPDIR="$TEST_TMP" YADE_TRUNK="$TEST_TMP/yade-pgf" YADE_BIN="$yadedir/yade-2026.1" \
+    PGF_IMAGE_MANIFEST="$TEST_TMP/manifest1.json" "$tree/pgf" doctor >"$TEST_TMP/doctor1" 2>&1
+check "  and in a yade1 image, no non-DEM build is asked for" \
+    bash -c '! grep -q "non-DEM build" "$1" && grep -q "WARN no DEM build of the sources" "$1"' _ "$TEST_TMP/doctor1"
+check "  and gives no YADE_TRUNK warning for the image's own trunk" \
+    bash -c 'grep -q "OK   PgfCoupling sources in $2/yade-pgf" "$1" && ! grep -q "YADE_TRUNK=.* comes from the environment" "$1"' _ "$TEST_TMP/doctor" "$TEST_TMP"
+
 # An uninitialised yade-pgf submodule is a WARN with the fix, and only for DEM (#308).
 mkdir -p "$tree/submodules/yade-pgf" "$TEST_TMP/home-sub"
 env -i PATH="$yadedir:/usr/bin:/bin" HOME="$TEST_TMP/home-sub" TMPDIR="$TEST_TMP" "$tree/pgf" setup --user --yes \

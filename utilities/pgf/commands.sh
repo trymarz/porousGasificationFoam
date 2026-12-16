@@ -380,15 +380,29 @@ pgf_install_link() {
 }
 
 # pgf_doctor_trunk_source TRUNK — warn (via _r) when YADE_TRUNK comes from the
-#   environment, and when the checkout's own submodule is off its pin.
+#   environment (not the pgf pack image's own, beside its manifest), and when the
+#   checkout's own submodule is off its pin.
 pgf_doctor_trunk_source() {
   local own="$PGF_ROOT/submodules/yade-pgf" line
-  if [ "${PGF_CONF_SRC[YADE_TRUNK]:-}" = env ]; then
+  if [ "${PGF_CONF_SRC[YADE_TRUNK]:-}" = env ] &&
+    { [ -z "${PGF_IMAGE_MANIFEST:-}" ] || [ "$1" != "$(dirname "$PGF_IMAGE_MANIFEST")/yade-pgf" ]; }; then
     _r WARN "YADE_TRUNK=$1 comes from the environment and overrides the checkout's submodule; find the export: grep -n YADE_TRUNK ~/.bashrc ~/.profile, or unset it"
   fi
   [ "$(cd "$1" 2>/dev/null && pwd -P)" = "$(cd "$own" 2>/dev/null && pwd -P)" ] && return 0
   [ -e "$own/.git" ] || return 0
   while IFS= read -r line; do _r "${line%% *}" "${line#* }"; done < <(pgf_trunk_pin_check "$own")
+}
+
+# pgf_run_root_check DIR — OK or FAIL line: can pgf create DIR/tmp? Read-only: tests the deepest existing parent.
+pgf_run_root_check() {
+  local d="$1"
+  while [ ! -e "$d" ] && [ "$d" != / ]; do d="$(dirname "$d")"; done
+  if [ -d "$d" ] && [ -w "$d" ]; then echo "OK $(pgf_tilde "$1")"; return; fi
+  if [ -n "${PGF_IMAGE_MANIFEST:-}" ]; then
+    echo "FAIL $(pgf_tilde "$1") cannot be created in the image ($(pgf_tilde "$d") is not writable there); fix: bind its folder, apptainer run -B /$(cut -d/ -f2 <<<"$1") IMAGE ..."
+  else
+    echo "FAIL $(pgf_tilde "$1") cannot be created ($(pgf_tilde "$d") is not writable); fix: pgf config set PGF_RUN_ROOT=DIR"
+  fi
 }
 
 # pgf_paraview_check — one OK, WARN or SKIP line on the ParaView on PATH, for pgf view:
@@ -465,7 +479,11 @@ pgf_doctor() {
     echo
     st_head "build"
     pgf_build_info
+    # A pgf pack image holds the one build its manifest names.
+    [ -z "${PGF_IMAGE_MANIFEST:-}" ] ||
+      m="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("variant") or "")' "$PGF_IMAGE_MANIFEST" 2>/dev/null)"
     for v in yade0 yade1; do
+      [ -n "${m:-}" ] && [ "$v" != "$m" ] && continue
       key="${PGF_INFO_KEY[$v]}"
       [ "$v" = yade1 ] && [ -z "$yb" ] && [ "${PGF_YADE:-0}" != 1 ] && continue
       [ "$v" = yade1 ] && [ "${PGF_YADE:-0}" != 1 ] && grp=dem
@@ -485,6 +503,11 @@ pgf_doctor() {
       _r WARN "the in-tree wmake cache of $(cut -f1 <<<"$out" | sed 's#/Make/.*##' | paste -sd' ') names files this OpenFOAM lacks, e.g. $(head -n1 <<<"$out" | cut -f2); pgf build stops on it; fix: pgf build clean (doc/build.md, Cleaning)"
     fi
   fi
+
+  echo
+  st_head "scratch"
+  line="$(pgf_run_root_check "${PGF_RUN_ROOT:-${TMPDIR:-/tmp}/pgf-runs-$(id -un)}")"
+  _r "${line%% *}" "${line#* }"
 
   echo
   st_head "yade and DEM"
@@ -724,7 +747,7 @@ pgf_status() {
     key="$sel" state="${prefix#*: }"
   fi
   if [ -z "${state:-}" ]; then
-    if [ -z "$key" ]; then key="?" state="key unknown: cannot source OpenFOAM"
+    if [ -z "$key" ]; then key="?" state="key unknown: ${PGF_INFO_ERR:-cannot source OpenFOAM}"
     elif [ -f "$PGF_INFO_ROOT/$key/.pgf-build.json" ]; then state="built"
     else state="not built: run pgf build"; [ "$variant" = yade1 ] && state+=" --yade"; fi
   fi
@@ -747,7 +770,7 @@ for k, v in json.load(open(sys.argv[1])).items(): print(f"  {k:<19} {v if v is n
   for v in yade0 yade1; do
     key="${PGF_INFO_KEY[$v]}" w="non-DEM"
     [ "$v" = yade1 ] && w="DEM"
-    if [ -z "$key" ]; then state="key unknown (cannot source OpenFOAM)"
+    if [ -z "$key" ]; then state="key unknown (${PGF_INFO_ERR:-cannot source OpenFOAM})"
     elif [ -f "$PGF_INFO_ROOT/$key/.pgf-build.json" ]; then state="built"
     else state="not built: pgf build$([ "$v" = yade1 ] && echo ' --yade')"; fi
     printf '  %-7s %-6s %-44s %s\n' "$w" "$v" "${key:--}" "$state"
@@ -769,12 +792,17 @@ for k, v in json.load(open(sys.argv[1])).items(): print(f"  {k:<19} {v if v is n
 }
 
 # pgf_build_info — set PGF_INFO_ROOT, PGF_INFO_CASES and PGF_INFO_KEY[yade0|yade1]
-#   for this checkout (empty when OpenFOAM cannot be sourced). Needs SELF, PGF_ROOT.
+#   for this checkout (empty, with pgf's reason in PGF_INFO_ERR, when pgf shell fails). Needs SELF, PGF_ROOT.
 pgf_build_info() {
-  local out
+  local out tmp err=/dev/null pre=()
   declare -gA PGF_INFO_KEY=()
-  out="$("$SELF" shell --bare --no-yade -- /bin/bash -c \
-    'printenv PGF_BUILD_ROOT; printenv PGF_CASE_ROOT; "$1" --print-key; "$1" --print-key --yade' _ "$PGF_LIB/build.sh" 2>/dev/null)"
+  PGF_INFO_ERR=""
+  # A throwaway run root: one that cannot be created (an unbound image mount) must not hide the builds.
+  tmp="$(mktemp -d 2>/dev/null)" && err="$tmp/err" pre=(env "PGF_RUN_ROOT=$tmp")
+  out="$("${pre[@]}" "$SELF" shell --bare --no-yade -- /bin/bash -c \
+    'printenv PGF_BUILD_ROOT; printenv PGF_CASE_ROOT; "$1" --print-key; "$1" --print-key --yade' _ "$PGF_LIB/build.sh" 2>"$err")"
+  [ -n "$out" ] || [ -z "$tmp" ] || PGF_INFO_ERR="$(sed -n 's/^pgf: //p' "$err" | tail -n1)"
+  [ -z "$tmp" ] || rm -rf -- "$tmp"
   { read -r PGF_INFO_ROOT; read -r PGF_INFO_CASES; read -r PGF_INFO_KEY[yade0]; read -r PGF_INFO_KEY[yade1]; } <<<"$out"
   [ -n "${PGF_INFO_ROOT:-}" ] || PGF_INFO_ROOT="${PGF_BUILD_ROOT:-}"
   [ -n "${PGF_INFO_CASES:-}" ] || PGF_INFO_CASES="${PGF_CASE_ROOT:-}"
