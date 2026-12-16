@@ -39,6 +39,30 @@ pgf_find_uv() {
   return 0
 }
 
+# pgf_hwloc_pelist HWLOC_CALC CPUS — hwloc's logical index of each core in CPUS
+#   (kernel list form, 0-3,8), the reference for cpuFence.py pelist (#449).
+pgf_hwloc_pelist() {
+  local r
+  local -a ranges loc=()
+  IFS=, read -ra ranges <<<"$2"
+  for r in "${ranges[@]}"; do loc+=("pu:$r"); done
+  "$1" --physical-input --intersect core "${loc[@]}"
+}
+
+# pgf_doctor_cpufence PY HWLOC_CALC — doctor's line: cpuFence.py pelist against
+#   hwloc-calc on this process's CPUs; they must agree, or pgf dem run binds wrong.
+pgf_doctor_cpufence() {
+  local cpus ours ref
+  cpus="$(taskset -cp $$ | sed 's/.*: *//')"
+  ours="$("$1" "$PGF_LIB/cpuFence.py" pelist "$cpus" 2>&1)" || { echo "FAIL cpuFence.py pelist $cpus failed: $ours"; return; }
+  ref="$(pgf_hwloc_pelist "$2" "$cpus" 2>&1)" || { echo "FAIL $(pgf_tilde "$2") failed: $ref"; return; }
+  if [ "$ours" = "$ref" ]; then
+    echo "OK pgf dem run's core numbers for CPUs $cpus match hwloc-calc: $ours"
+  else
+    echo "FAIL pgf dem run's core numbers for CPUs $cpus are $ours, hwloc-calc's $ref, so --bind-to core would use the wrong cores; fix: report it with both lists (#449)"
+  fi
+}
+
 # pgf_detect_yade — yade binaries on the caller's PATH, plain name first.
 pgf_detect_yade() {
   local d f
@@ -467,7 +491,7 @@ pgf_doctor() {
   fi
   p="$(pgf_find_uv)"
   if [ -z "$p" ]; then
-    st SKIP "no uv on PATH; only case scripts that use utilities/py_utils need it"
+    st SKIP "no uv on PATH; only case scripts that use utilities/py_utils, and the dem test tier, need it"
   elif v="$("$p" --version 2>/dev/null)"; then
     v="${v#uv }"; _r OK "uv is $(pgf_tilde "$p") (${v%% *}), for case scripts that use utilities/py_utils"
   else
@@ -578,6 +602,13 @@ pgf_doctor() {
     ;;
   *) _r OK "PGF_MPI=${PGF_MPI}, set by you; interfaces: $(pgf_mpi_ifaces | tr '\n' ' ' | sed 's/ $//')" ;;
   esac
+  p="$(PATH="$PGF_ENV_CALLER_PATH" command -v hwloc-calc)"
+  if [ -z "$p" ]; then
+    st SKIP "no hwloc-calc, so pgf dem run's core numbers are not cross-checked; fix: sudo apt-get install hwloc-nox"
+  else
+    line="$(pgf_doctor_cpufence "$py" "$p")"
+    _r "${line%% *}" "${line#* }"
+  fi
 
   echo
   st_head "ParaView"

@@ -61,7 +61,8 @@ EOF
     set -eu
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -q
-    apt-get install -y --no-install-recommends --allow-downgrades python3 curl ca-certificates "$(pgf_pack_foam_dev)"$( [ "$variant" = yade1 ] && echo " $PGF_PACK_YADE_DEPS")
+    # hwloc-nox: hwloc-calc, which pgf doctor checks cpuFence.py's core numbers against (#449).
+    apt-get install -y --no-install-recommends --allow-downgrades python3 curl ca-certificates hwloc-nox "$(pgf_pack_foam_dev)"$( [ "$variant" = yade1 ] && echo " $PGF_PACK_YADE_DEPS")
     mkdir -p /opt/pgf/src && tar -xf /opt/pgf/pgf-src.tar -C /opt/pgf/src && rm /opt/pgf/pgf-src.tar
     curl -fsSL -o /tmp/uv.tar.gz https://github.com/astral-sh/uv/releases/download/$PGF_PACK_UV_VERSION/uv-x86_64-unknown-linux-gnu.tar.gz
     echo "$PGF_PACK_UV_SHA256  /tmp/uv.tar.gz" | sha256sum -c -

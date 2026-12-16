@@ -18,7 +18,8 @@ runYade "${PGF_ROOT:-../../..}/pgf" dem run -ndem 2 MPI_lambda.py || exit
 # Case-specific assertion, beyond runDEMCase.sh's shared DEM checks:
 # dimensions of lambdaDot/lambda and the sign of lambdaDot over solid cells
 # (where the solid is connected).
-python3 "${PGF_ROOT:-../../..}/applications/test/regression/tools/checkFieldSign.py" . \
+uv run --project "${PGF_ROOT:-../../..}/utilities/py_utils" python \
+    "${PGF_ROOT:-../../..}/applications/test/regression/tools/checkFieldSign.py" . \
     --dims lambdaDot="0 1 -1 0 0 0 0" \
     --dims lambda="0 1 0 0 0 0 0" \
     --sign lambdaDot=zero

@@ -18,7 +18,8 @@ runYade "${PGF_ROOT:-../../..}/pgf" dem run -ndem 2 MPI_lambda.py || exit
 # Case-specific assertion: lambdaDot is the dimensionless factor r > 0. Per step
 # r is ~1-4e-9, below writePrecision, so shrinkage is checked on lambda instead
 # (started at 1, must end below 1).
-python3 "${PGF_ROOT:-../../..}/applications/test/regression/tools/checkFieldSign.py" . \
+uv run --project "${PGF_ROOT:-../../..}/utilities/py_utils" python \
+    "${PGF_ROOT:-../../..}/applications/test/regression/tools/checkFieldSign.py" . \
     --dims lambdaDot="0 0 0 0 0 0 0" \
     --dims lambda="0 1 0 0 0 0 0" \
     --sign lambdaDot=positive \
