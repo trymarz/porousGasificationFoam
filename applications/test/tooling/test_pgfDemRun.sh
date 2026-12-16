@@ -2,7 +2,8 @@
 # pgf dem run and its stall watchdog (#340), with a stub mpirun and no OpenFOAM
 # or Yade: usage errors exit 2, a silent run is stopped with 124, a chatty one
 # is not, --stall-timeout 0 turns the watchdog off, only the run's group is hit;
-# the pgfDemRun shim forwards to it.
+# the pgfDemRun shim forwards to it. The CPU fence (#445): --bind-to core gets a
+# pe-list of logical cores, a rank bound outside the fence stops the run.
 
 FAKE="$(mktemp -d "${TMPDIR:-/tmp}/pgf-fakefoam-XXXXXX")" || exit 2
 : "${PGF_FOAM_BASHRC:=$FAKE/etc/bashrc}"
@@ -19,7 +20,7 @@ touch "$case/x.py"
 # args (print its arguments, exit 0). It writes its children's pids to $STUB_PIDS.
 cat >"$bin/mpirun" <<'EOF'
 #!/bin/bash
-[ "$1" = --version ] && { echo "stub mpi"; exit 0; }
+[ "$1" = --version ] && { echo "${STUB_VERSION:-stub mpi}"; exit 0; }
 case "$STUB_MODE" in
 silent)
     echo "stub step 1"
@@ -56,20 +57,83 @@ check "  and so is pgf dem run -h" cmp -s <(cd "$case" && "$PGF" dem run -nfoam 
 # -- arguments reach mpirun and the ranks -------------------------------------
 out="$(STUB_MODE=args PGF_MPIRUN_FLAGS="--foo bar" dem -ndem 3 -nfoam 1 -solver mySolver x.py a "b c" 2>&1)"
 check "mpirun gets the flags, -np N+M, the role switch and the yade args" \
-    grep -qF "<--foo><bar><-np><4><$PGF_ROOT/utilities/pgf/dem.sh><--role><3><mySolver><yade><x.py><a><b c>" <<<"$out"
+    grep -qF "<--foo><bar><-np><4><$PGF_ROOT/utilities/pgf/dem.sh><--role><3><mySolver><-><yade><x.py><a><b c>" <<<"$out"
 shim="$PGF_ROOT/tutorials/cases/DEM_common/pgfDemRun"
 out="$(cd "$case" && env -u PGF_ROOT PATH="$bin:$PATH" STUB_MODE=args "$shim" -nfoam 1 x.py "b c" 2>"$TEST_TMP/err")"
 check "the pgfDemRun shim forwards its arguments to pgf dem run" \
-    grep -qF "<-np><3><$PGF_ROOT/utilities/pgf/dem.sh><--role><2><porousGasificationFoam><yade><x.py><b c>" <<<"$out"
+    grep -qF "<-np><3><$PGF_ROOT/utilities/pgf/dem.sh><--role><2><porousGasificationFoam><-><yade><x.py><b c>" <<<"$out"
 check "  and says it is deprecated" grep -q "^pgfDemRun: deprecated; use: pgf dem run" "$TEST_TMP/err"
 printf '#!/bin/sh\necho "yade $*"\n' >"$bin/yade"
 printf '#!/bin/sh\necho "solver $*"\n' >"$bin/mySolver"
 chmod +x "$bin/yade" "$bin/mySolver"
-role=("$PGF_ROOT/utilities/pgf/dem.sh" --role 3 mySolver yade x.py a)
+role=("$PGF_ROOT/utilities/pgf/dem.sh" --role 3 mySolver - yade x.py a)
 check "a rank below -ndem runs yade with the script" \
     [ "$(PATH="$bin:$PATH" OMPI_COMM_WORLD_RANK=2 "${role[@]}")" = "yade x.py a" ]
 check "  the others the solver, -parallel" \
     [ "$(PATH="$bin:$PATH" PMIX_RANK=3 "${role[@]}")" = "solver -parallel -mpi-split-by-appnum -mpi-threads" ]
+
+# -- the CPU fence (#445) -----------------------------------------------------
+fencePy="$PGF_ROOT/utilities/pgf/cpuFence.py"
+# A fake sysfs: 8 single-thread cores, package 0 holds CPUs 0,1,4,5, package 1 2,3,6,7;
+# hwloc numbers package 0's cores first, so CPUs 2,3 are logical cores 4,5.
+sysfs="$TEST_TMP/sys"
+for c in 0 1 2 3 4 5 6 7; do
+    t="$sysfs/devices/system/cpu/cpu$c/topology"
+    mkdir -p "$t"
+    echo "$c" >"$t/core_cpus_list"
+    case $c in 0 | 1 | 4 | 5) echo "0-1,4-5" ;; *) echo "2-3,6-7" ;; esac >"$t/package_cpus_list"
+done
+echo 0-7 >"$sysfs/devices/system/cpu/online"
+check "cpuFence.py pelist gives hwloc's logical core indices, package by package" \
+    [ "$(PGF_SYSFS=$sysfs python3 "$fencePy" pelist 2,3,5)" = "3,4,5" ]
+# dem_on CPUS ARGS — dem under taskset -c CPUS, with a stub that says it is Open MPI.
+dem_on() {
+    local cpus="$1"
+    shift
+    (cd "$case" && PATH="$bin:$PATH" STUB_VERSION="mpirun (Open MPI) 5.0.10" STUB_MODE=args \
+        taskset -c "$cpus" "$PGF" dem run "$@")
+}
+mine="$(python3 -c 'import os; print(",".join(map(str, sorted(os.sched_getaffinity(0)))))')"
+cpu0="${mine%%,*}"
+check "a rank inside the fence goes on" \
+    [ "$(OMPI_COMM_WORLD_RANK=0 "$PGF_ROOT/utilities/pgf/dem.sh" --role 1 s "$mine" echo ok)" = ok ]
+if [ "$mine" != "$cpu0" ]; then
+    out="$(OMPI_COMM_WORLD_RANK=0 "$PGF_ROOT/utilities/pgf/dem.sh" --role 1 s "$cpu0" echo ok 2>&1)"
+    check "a rank that may run outside the fence stops with exit 2, before its program" \
+        bash -c '[ "$1" -eq 2 ] && grep -q "outside the CPUs the run was started on ($3)" <<<"$2"' _ "$?" "$out" "$cpu0"
+    out="$(PGF_MPIRUN_FLAGS="--bind-to core" dem_on "$cpu0" -nfoam 1 x.py 2>&1)"
+    check "--bind-to core, 3 ranks, a one-core fence: exit 2, says why" \
+        bash -c '[ "$1" -eq 2 ] && grep -q "^pgf dem run: --bind-to core needs 3 cores, the CPU fence .* has 1$" <<<"$2"' _ "$?" "$out"
+    out="$(PGF_MPIRUN_FLAGS="--bind-to numa" dem_on "$cpu0" -nfoam 1 x.py 2>&1)"
+    check "--bind-to numa under a fence without --map-by: exit 2" \
+        bash -c '[ "$1" -eq 2 ] && grep -q "give --map-by too" <<<"$2"' _ "$?" "$out"
+    out="$(PGF_MPIRUN_FLAGS="--map-by pe-list=0:ordered --bind-to core" dem_on "$cpu0" -nfoam 1 x.py 2>&1)"
+    check "  a --map-by of the user's own is passed on unchanged, with the fence for the ranks" \
+        grep -qF "<--oversubscribe><--map-by><pe-list=0:ordered><--bind-to><core><-np><3><$PGF_ROOT/utilities/pgf/dem.sh><--role><2><porousGasificationFoam><$(taskset -c "$cpu0" python3 "$fencePy" fence)><yade>" <<<"$out"
+    out="$(PGF_MPIRUN_FLAGS="--bind-to none" dem_on "$cpu0" -nfoam 1 x.py 2>&1)"
+    check "  --bind-to none gets no pe-list" bash -c '[ "$1" -eq 0 ] && ! grep -q pe-list <<<"$2"' _ "$?" "$out"
+fi
+# Two cores of a machine with more: --bind-to core gets their logical indices.
+two="$(python3 - "$mine" <<'PY'
+import sys
+cpus = [int(c) for c in sys.argv[1].split(",")]
+cores = []
+for c in cpus:
+    sib = open(f"/sys/devices/system/cpu/cpu{c}/topology/thread_siblings_list").read().strip()
+    if sib not in cores:
+        cores.append(sib)
+print(",".join(cores[:2]) if len(cores) > 2 else "")
+PY
+)"
+if [ -n "$two" ]; then
+    pes="$(taskset -c "$two" python3 "$fencePy" pelist)"
+    out="$(PGF_MPIRUN_FLAGS="--bind-to core" dem_on "$two" -ndem 1 -nfoam 1 x.py 2>&1)"
+    check "--bind-to core under a two-core fence: mpirun gets --map-by pe-list=$pes:ordered" \
+        grep -qF "<--oversubscribe><--map-by><pe-list=$pes:ordered><--bind-to><core><-np><2>" <<<"$out"
+    check "  and the banner names the fence" grep -q "(CPU fence: " <<<"$out"
+else
+    echo "  SKIP  --bind-to core pe-list through pgf dem run: fewer than 3 cores here"
+fi
 
 # -- a silent run is stopped; nothing outside its group is touched ------------
 sleep 120 &
