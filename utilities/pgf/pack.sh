@@ -97,7 +97,7 @@ m = {"pgf_commit": "$commit", "variant": "$variant", "build_key": None,
      "foam_yade_pin": "$pin" or None, "bridge_pin": "$bpin" or None, "foam_yade_api_hash": "$api" or None,
      "base_image": "$(pgf_pack_from)", "gcc": sh("gcc -dumpfullversion"),
      "os": sh(". /etc/os-release && echo \$PRETTY_NAME"),
-     "open_mpi": sh("mpirun --version | head -1").rsplit(" ", 1)[-1] or None,
+     "open_mpi": sh("ompi_info --version | head -1").rsplit(" v", 1)[-1] or None,
      "vtk": sh("dpkg-query -W -f '\${Version}' libvtk9-dev") or None,
      "uv": sh("uv --version").split(" ")[1] if sh("uv --version") else None}
 json.dump(m, open("/opt/pgf/manifest.json", "w"), indent=2)

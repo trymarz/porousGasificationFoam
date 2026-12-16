@@ -237,13 +237,14 @@ pgf_cmd_ex status "pgf status ~/Code/pgf-feature" "another checkout"
 
 pgf_cmd doctor "check that pgf can build and run, with a fix for each problem" "pgf doctor [options]" "@env" none
 pgf_cmd_desc doctor "Read-only checks in groups: OpenFOAM, Python, the builds of the checkout pgf
-runs from, yade and DEM, MPI, ParaView, and PATH. Each check is one OK, WARN
-or FAIL line; under a WARN or FAIL, the detail and the command that fixes it. It ends with a one-line
+runs from, scratch, yade and DEM, MPI, ParaView, and PATH. Each check is one OK,
+WARN or FAIL line; under a WARN or FAIL, the detail and the command that fixes it. It ends with a one-line
 verdict and exits 1 when a check fails. The settings themselves: pgf config.
 
 It checks the OpenFOAM bashrc and version, pgf's python3, the builds of the
-checkout pgf runs from (skipped after a FAIL), yade (the binary, MPI among its
-features, its Python and modules, its version against the yade-pgf pin, that
+checkout pgf runs from (in a pgf pack image, the one it holds; skipped after a
+FAIL), that the run root (PGF_RUN_ROOT) can be created, yade (the binary, MPI
+among its features, its Python and modules, its version against the yade-pgf pin, that
 it was built against PGF's PgfDemBridge), the coupling sources, the MPI
 decision, whether the ParaView on your PATH has Python for pgf view, whether
 pgf is on PATH and whether the installed bash completion is current.

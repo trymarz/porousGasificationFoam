@@ -43,7 +43,7 @@ apptainer run pgf-<commit>-yade1.sif doctor       # check it works
 
 A `pgf` command (`status`, `doctor`, `run`, `help`, …) runs that command. Anything else, such as `./Allrun`, runs as a case with `pgf run`, so the run is recorded in the case's `.pgf-run.json`. The image's home is read-only, so pgf's run log outside the case is not written.
 
-`status` shows what the image was built from and holds: the PGF commit, the yade-pgf and PgfDemBridge pins, the OS, gcc, Open MPI, VTK and uv. A case script that meshes with `classy_blocks` (`uv run --project "$PGF_ROOT/utilities/py_utils" …`) works in the image without a network: the image holds `uv` and that project's locked environment.
+`status` shows what the image was built from and holds: the PGF commit, the yade-pgf and PgfDemBridge pins, the OS, gcc, Open MPI, VTK and uv. Apptainer binds your home and the current directory; a run root (`PGF_RUN_ROOT`) outside them needs its folder bound too (`-B /scratch`), and `doctor` fails its scratch check until it is. A case script that meshes with `classy_blocks` (`uv run --project "$PGF_ROOT/utilities/py_utils" …`) works in the image without a network: the image holds `uv` and that project's locked environment.
 
 `mpirun` runs inside the image, so Open MPI comes from the image and the server's own MPI does not matter. That holds on one machine; an image does not span several nodes.
 
