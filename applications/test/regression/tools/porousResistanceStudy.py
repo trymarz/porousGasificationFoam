@@ -2,8 +2,8 @@
 """Run and assess disposable Darcy/Forchheimer resistance studies.
 
 The study copies the canonical one-dimensional Darcy case into a disposable
-work directory, changes ``Df``, ``forchheimerCoeff``, and inlet velocity, then
-runs the case's own ``Allrun``.  It reports pressure drop, mass-flow closure,
+work directory, changes ``Df``, ``forchheimerCoeff``, and inlet velocity with
+OpenFOAM's ``foamDictionary -set`` (#449), then runs the case's own ``Allrun``.  It reports pressure drop, mass-flow closure,
 average velocity, and an isothermal ideal-gas Darcy-Forchheimer estimate.
 
 This is a verification study, not a replacement for the registered regression
@@ -96,48 +96,37 @@ def replace_required(text: str, pattern: str, replacement: str, label: str) -> s
     return updated
 
 
+def foam_dictionary(path: Path, *args: str) -> str:
+    """Run foamDictionary, OpenFOAM's own dictionary reader and editor, on path."""
+    try:
+        done = subprocess.run(
+            ["foamDictionary", *args, str(path)], capture_output=True, text=True, check=False
+        )
+    except FileNotFoundError:
+        raise StudyError("foamDictionary is not on PATH; run inside pgf shell") from None
+    if done.returncode != 0:
+        raise StudyError(f"{path}: foamDictionary {' '.join(args)} failed: {' '.join(done.stderr.split())}")
+    return done.stdout
+
+
+def set_entry(path: Path, entry: str, value: str) -> None:
+    """Set an entry that must already exist (foamDictionary -set would add a missing one)."""
+    foam_dictionary(path, "-entry", entry, "-value")
+    foam_dictionary(path, "-entry", entry, "-set", value)
+
+
 def configure_case(case_dir: Path, spec: StudySpec) -> None:
     """Apply one study point to a copied case."""
-    df_path = case_dir / "0.orig/Df"
-    df_text = df_path.read_text(encoding="utf-8")
     diagonal = f"({spec.df:g} 0 0 0 {spec.df:g} 0 0 0 {spec.df:g})"
-    df_text = replace_required(
-        df_text,
-        r"(internalField\s+uniform\s+)\([^;]+\);",
-        rf"\g<1>{diagonal};",
-        "Df internalField",
-    )
-    df_path.write_text(df_text, encoding="utf-8")
-
-    resistance_path = case_dir / "constant/porosityProperties"
-    resistance_text = resistance_path.read_text(encoding="utf-8")
-    resistance_text = replace_required(
-        resistance_text,
-        r"forchheimerCoeff\s+[^;]+;",
-        f"forchheimerCoeff {spec.forchheimer:g};",
-        "forchheimerCoeff",
-    )
-    resistance_path.write_text(resistance_text, encoding="utf-8")
-
-    velocity_path = case_dir / "0.orig/U"
-    velocity_text = velocity_path.read_text(encoding="utf-8")
-    vector = f"({spec.velocity:g} 0 0)"
-    velocity_text = replace_required(
-        velocity_text,
-        r"(internalField\s+uniform\s+)\([^;]+\);",
-        rf"\g<1>{vector};",
-        "U internalField",
-    )
-    velocity_text = replace_required(
-        velocity_text,
-        r"(value\s+uniform\s+)\([^;]+\);",
-        rf"\g<1>{vector};",
-        "U inlet value",
-    )
-    velocity_path.write_text(velocity_text, encoding="utf-8")
+    set_entry(case_dir / "0.orig/Df", "internalField", f"uniform {diagonal}")
+    set_entry(case_dir / "constant/porosityProperties", "forchheimerCoeff", f"{spec.forchheimer:g}")
+    vector = f"uniform ({spec.velocity:g} 0 0)"
+    set_entry(case_dir / "0.orig/U", "internalField", vector)
+    set_entry(case_dir / "0.orig/U", "boundaryField/inlet/value", vector)
 
     # The copy is outside the checkout: point its dp expectation here, at this spec.
-    # The canonical Allruns quote the script path (#284), hence the optional quote.
+    # Allrun is a shell script, not a dictionary: edited by pattern; the canonical
+    # Allruns quote the script path (#284), hence the optional quote.
     allrun_path = case_dir / "Allrun"
     expectation = (
         f"python3 {shlex.quote(str(Path(__file__).resolve()))} \\\n"

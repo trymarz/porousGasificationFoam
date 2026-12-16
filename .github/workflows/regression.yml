@@ -321,9 +321,10 @@ jobs:
           echo "PGF_BUILD_ROOT=$GITHUB_WORKSPACE/pgf-builds" >>"$GITHUB_ENV"
           echo "PGF_RUN_ROOT=$GITHUB_WORKSPACE/pgf-runs" >>"$GITHUB_ENV"
 
+      # Under pgf exec: porousResistanceStudy.py edits dictionaries with foamDictionary.
       - name: Python unit tests
         working-directory: pgf
-        run: python3 -m unittest discover -v -s applications/test/regression/tools/tests -p 'test_*.py'
+        run: ./pgf exec --bare -- python3 -m unittest discover -v -s applications/test/regression/tools/tests -p 'test_*.py'
 
       # The same prefix as the regression job: the tests that need a build reuse it.
       - name: Build key

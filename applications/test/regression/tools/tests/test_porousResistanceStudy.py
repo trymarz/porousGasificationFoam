@@ -70,6 +70,22 @@ class ExpectationTests(unittest.TestCase):
         allrun = (self.case / "Allrun").read_text()
         self.assertIn(f"python3 {TOOLS_DIR / 'porousResistanceStudy.py'} \\\n", allrun)
         self.assertIn("--expect . --df 1e+09 --forchheimer 200000 ", allrun)
+        # Read back with foamDictionary, the tool that wrote them.
+        def tokens(file: str, entry: str) -> list[str]:
+            text = study.foam_dictionary(self.case / file, "-entry", entry, "-value")
+            return text.replace("(", " ( ").replace(")", " ) ").split()
+
+        self.assertEqual(tokens("0.orig/Df", "internalField"), "uniform ( 1e+09 0 0 0 1e+09 0 0 0 1e+09 )".split())
+        self.assertEqual(tokens("constant/porosityProperties", "forchheimerCoeff"), ["200000"])
+        self.assertEqual(tokens("0.orig/U", "internalField"), "uniform ( 0.2 0 0 )".split())
+        self.assertEqual(tokens("0.orig/U", "boundaryField/inlet/value"), "uniform ( 0.2 0 0 )".split())
+
+    def test_study_refuses_a_case_without_the_entry(self) -> None:
+        shutil.copytree(study.DEFAULT_TEMPLATE / "0.orig", self.case / "0.orig")
+        shutil.copytree(study.DEFAULT_TEMPLATE / "constant", self.case / "constant")
+        study.foam_dictionary(self.case / "constant/porosityProperties", "-entry", "forchheimerCoeff", "-remove")
+        with self.assertRaisesRegex(study.StudyError, "-entry forchheimerCoeff -value failed"):
+            study.configure_case(self.case, study.StudySpec("x", 1e9, 2e5, 0.2))
 
 
 if __name__ == "__main__":
