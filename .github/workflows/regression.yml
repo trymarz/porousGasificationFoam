@@ -302,7 +302,7 @@ jobs:
           export DEBIAN_FRONTEND=noninteractive
           apt-get update -q
           apt-get install -y --no-install-recommends --allow-downgrades python3 git ca-certificates zstd procps \
-            "openfoam2606-dev=$FOAM_DEV_VERSION"
+            hwloc-nox "openfoam2606-dev=$FOAM_DEV_VERSION"
 
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -375,8 +375,8 @@ jobs:
             runuser -u pgf -- timeout 1200 "$t"
             rc=$?
             echo "::endgroup::"
-            case $rc in 0) r=PASS ;; 1) r=FAIL ;; 2) r=ERROR ;; 124) r=TIMEOUT ;; *) r="rc $rc" ;; esac
-            [ "$rc" -eq 0 ] || { bad=$((bad + 1)); echo "::error::$n: $r"; }
+            case $rc in 0) r=PASS ;; 1) r=FAIL ;; 2) r=ERROR ;; 77) r=SKIP ;; 124) r=TIMEOUT ;; *) r="rc $rc" ;; esac
+            [ "$rc" -eq 0 ] || [ "$rc" -eq 77 ] || { bad=$((bad + 1)); echo "::error::$n: $r"; }
             rows+=("| $n | $r | $((SECONDS - s)) s |")
           done
           { echo "| test | result | time or reason |"; echo "|---|---|---|"; printf '%s\n' "${rows[@]}"; } |

@@ -53,6 +53,8 @@ check "the manifest records Open MPI, VTK and uv (#433)" \
 check "uv is fetched at its pinned version and checksum" \
     bash -c 'grep -q "releases/download/$2/uv-" "$1" && grep -q "$3  /tmp/uv.tar.gz\" | sha256sum -c" "$1"' _ "$TEST_TMP/def" \
     "$(sed -n "s/^PGF_PACK_UV_VERSION=//p" "$PGF_ROOT/utilities/pgf/pack.sh")" "$(sed -n "s/^PGF_PACK_UV_SHA256=//p" "$PGF_ROOT/utilities/pgf/pack.sh")"
+check "the image installs hwloc-nox, for pgf doctor's core-number check (#449)" \
+    grep -q "apt-get install .* hwloc-nox " "$TEST_TMP/def"
 check "the image holds utilities/py_utils' locked environment, used offline" \
     bash -c 'grep -q "uv sync --frozen --project /opt/pgf/src/utilities/py_utils" "$1" && grep -q "offline = true" "$1"' _ "$TEST_TMP/def"
 check "the pin manifest exists before pgf build" \

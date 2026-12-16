@@ -216,7 +216,8 @@ Description:
   checkout pgf runs from (skipped after a FAIL), yade (the binary, MPI among its
   features, its Python and modules, its version against the yade-pgf pin, that
   it was built against PGF's PgfDemBridge), the coupling sources, the MPI
-  decision, whether the ParaView on your PATH has Python for pgf view, whether
+  decision, that pgf dem run's core numbers match hwloc-calc (when installed;
+  a mismatch is a FAIL), whether the ParaView on your PATH has Python for pgf view, whether
   pgf is on PATH and whether the installed bash completion is current.
   With --yade it always checks the DEM build, and a missing yade, a PgfDemBridge
   mismatch or missing yade-pgf sources is a FAIL, not a WARN. --use, --prefix,

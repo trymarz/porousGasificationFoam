@@ -13,6 +13,8 @@ the whole machine, not inside the taskset fence it was started in; its
 --map-by pe-list takes hwloc's logical core indices, not CPU numbers. hwloc
 numbers cores depth-first through the topology, every level sorted by its
 first CPU; pelist rebuilds that order from sysfs (PGF_SYSFS, default /sys).
+hwloc-calc is the reference: pgf doctor and test_cpuFenceHwloc.sh compare
+pelist with it where it is installed (#449).
 """
 
 import os

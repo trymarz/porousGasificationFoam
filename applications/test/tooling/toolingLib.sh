@@ -6,7 +6,7 @@
 #   PGF_BUILD_ROOT=/scratch/pgf-builds  applications/test/tooling/test_<name>.sh
 # PGF_BUILD_ROOT defaults to ${TMPDIR:-/tmp}/pgf-tooling-builds, so a test never
 # builds into the default $WM_PROJECT_USER_DIR/pgf-builds. Exit 0 PASS, 1 FAIL,
-# 2 ERROR (could not set the test up).
+# 2 ERROR (could not set the test up), 77 SKIP (a tool it needs is missing).
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
     echo "toolingLib.sh is source-only" >&2
@@ -40,6 +40,7 @@ trap 'rm -rf "$TEST_TMP"' EXIT
 pass() { echo "  PASS  $*"; }
 fail() { echo "  FAIL  $*"; TEST_FAILURES=$((TEST_FAILURES + 1)); }
 die()  { echo "  ERROR $*" >&2; exit 2; }
+skip_test() { echo "$TEST_NAME: SKIP ($*)"; exit 77; }
 
 # check <description> <command ...> — run a predicate and record the result.
 check() {
