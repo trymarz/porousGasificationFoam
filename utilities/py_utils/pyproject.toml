@@ -9,8 +9,11 @@ dependencies = [
     "vtk>=9.5.2",
     "classy-blocks>=1.9.6",
     "typing-extensions>=4.15.0",
+    "foamlib>=1.7.8",
 ]
 
-# Dependency-only project (classy_blocks for LEIgasifierDEM meshing); no package code.
+# Dependency-only project (classy_blocks for LEIgasifierDEM meshing, foamlib for
+# checkFieldSign.py); no package code. numpy < 2: classy-blocks' nptyping needs it.
 [tool.uv]
 package = false
+constraint-dependencies = ["numpy<2"]

@@ -26,48 +26,54 @@ Usage:
                     [--sign FIELD=positive|negative|zero]...
                     [--mean-below FIELD=VALUE]...
 
+Fields are read with foamlib (utilities/py_utils), so run it through
+uv run --project "$PGF_ROOT/utilities/py_utils".
+
 Exit codes: 0 pass, 1 assertion failure, 2 infrastructure error.
 """
 
 import argparse
 import glob
 import os
-import re
 import sys
 
-DIMS_RE = re.compile(r"dimensions\s+\[\s*([^\]]*?)\s*\]")
-NONUNIFORM_RE = re.compile(
-    r"internalField\s+nonuniform\s+List<scalar>\s*\n?\s*(\d+)\s*\(\s*(.*?)\s*\)\s*;",
-    re.S,
-)
-UNIFORM_RE = re.compile(r"internalField\s+uniform\s+([\-0-9.eE+]+)\s*;")
+try:
+    from foamlib import FoamFieldFile
+except ImportError:
+    print("ERROR: no foamlib; run checkFieldSign.py through "
+          'uv run --project "$PGF_ROOT/utilities/py_utils" python', file=sys.stderr)
+    sys.exit(2)
+
+
+def dims_text(dims):
+    """A dimension set as the 7 numbers of a `dimensions` line, e.g. "0 0 -1 0 0 0 0"."""
+    return " ".join(f"{float(d):g}" for d in dims)
 
 
 def read_field(path):
     """Return (dims_string, values) -- values is a list, or a bare float for
-    a uniform field (the caller broadcasts it to cell count as needed)."""
-    text = open(path).read()
+    a uniform field (the caller broadcasts it to cell count as needed).
+    foamlib, the reference reader, takes ASCII, binary and compressed (.gz) fields."""
+    try:
+        field = FoamFieldFile(path)
+        cls = field["FoamFile"]["class"]
+        dims = dims_text(field.dimensions)
+        value = field.internal_field
+    except Exception as exc:  # foamlib's parse errors have no common base class
+        raise ValueError(f"cannot read {path}: {exc}") from exc
+    if cls != "volScalarField":
+        raise ValueError(f"{path}: class {cls}, expected volScalarField")
+    if isinstance(value, (int, float)):
+        return dims, float(value)
+    return dims, [float(v) for v in value]
 
-    dims_match = DIMS_RE.search(text)
-    if not dims_match:
-        raise ValueError(f"no dimensions line found in {path}")
-    dims = " ".join(dims_match.group(1).split())
 
-    nonuniform = NONUNIFORM_RE.search(text)
-    if nonuniform:
-        n = int(nonuniform.group(1))
-        vals = [float(x) for x in nonuniform.group(2).split()]
-        if len(vals) != n:
-            raise ValueError(
-                f"{path}: header says {n} cells, parsed {len(vals)} values"
-            )
-        return dims, vals
-
-    uniform = UNIFORM_RE.search(text)
-    if uniform:
-        return dims, float(uniform.group(1))
-
-    raise ValueError(f"could not parse internalField in {path}")
+def field_path(time_dir, field):
+    """The field's file in time_dir, plain or compressed; None if neither exists."""
+    for path in (os.path.join(time_dir, field), os.path.join(time_dir, field + ".gz")):
+        if os.path.isfile(path):
+            return path
+    return None
 
 
 def broadcast(value, n):
@@ -123,7 +129,11 @@ def main():
               file=sys.stderr)
         return 2
 
-    dims_checks = dict(parse_field_arg(s) for s in args.dims)
+    try:
+        dims_checks = {f: dims_text(d.split()) for f, d in (parse_field_arg(s) for s in args.dims)}
+    except ValueError as exc:
+        print(f"ERROR: --dims: {exc}", file=sys.stderr)
+        return 2
     sign_checks = dict(parse_field_arg(s) for s in args.sign)
     try:
         below_checks = {f: float(v) for f, v in
@@ -157,9 +167,9 @@ def main():
 
         parsed = {}
         for field in needed_fields:
-            path = os.path.join(proc_dir, time_dir, field)
-            if not os.path.isfile(path):
-                print(f"ERROR: {path} not found", file=sys.stderr)
+            path = field_path(os.path.join(proc_dir, time_dir), field)
+            if path is None:
+                print(f"ERROR: {os.path.join(proc_dir, time_dir, field)} not found", file=sys.stderr)
                 return 2
             try:
                 parsed[field] = read_field(path)

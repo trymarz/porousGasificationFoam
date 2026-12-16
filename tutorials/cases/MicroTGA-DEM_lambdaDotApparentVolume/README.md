@@ -58,7 +58,8 @@ stops both sides by name on a protocol mismatch. `Allrun` launches
 
 Most files here are symlinks into `../MicroTGA-DEM_lambdaDot_common/`.
 `MPI_lambda.py` also imports `../DEM_common/foamTime.py`, and `Allrun`
-calls `../../../applications/test/regression/tools/checkFieldSign.py`. So:
+calls `../../../applications/test/regression/tools/checkFieldSign.py` through
+`uv run` with `utilities/py_utils`. So:
 
 ```sh
 cp -rL MicroTGA-DEM_lambdaDotApparentVolume myCase   # -L: copy files, not links

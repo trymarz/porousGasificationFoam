@@ -43,7 +43,7 @@ grep -q "demState: resumed at time $stopTime," log.yade \
 python3 "$tools/mergeRestartPostProcessing.py" postProcessing || exit
 
 # The same field assertion as ...Temperature.
-python3 "$tools/checkFieldSign.py" . \
+uv run --project "${PGF_ROOT:-../../..}/utilities/py_utils" python "$tools/checkFieldSign.py" . \
     --dims lambdaDot="0 1 -1 0 0 0 0" \
     --dims lambda="0 1 0 0 0 0 0" \
     --sign lambdaDot=positive
