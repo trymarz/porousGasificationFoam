@@ -92,7 +92,11 @@ case "$ndem$nfoam" in *[!0-9]*) dem_die "-ndem and -nfoam must be whole numbers 
   dem_die "the case is not decomposed into $nfoam processor* directories (run decomposePar, numberOfSubdomains $nfoam)"
 
 flags="" ompi=""
-if mpirun --version 2>&1 | grep -q "Open MPI\|OpenRTE"; then
+# An install without mpirun's help texts (a packed image, #452) gives no name for
+# --version; ompi_info beside that mpirun still does.
+mpi="$(command -v mpirun)"
+if mpirun --version 2>&1 | grep -q "Open MPI\|OpenRTE" ||
+  { [ -n "$mpi" ] && "${mpi%/*}/ompi_info" --version 2>/dev/null | grep -q "Open MPI"; }; then
   flags="--oversubscribe" ompi=1
   [ "$(id -u)" = 0 ] && flags="$flags --allow-run-as-root"
 fi

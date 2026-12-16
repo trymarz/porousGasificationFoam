@@ -63,6 +63,15 @@ out="$(cd "$case" && env -u PGF_ROOT PATH="$bin:$PATH" STUB_MODE=args "$shim" -n
 check "the pgfDemRun shim forwards its arguments to pgf dem run" \
     grep -qF "<-np><3><$PGF_ROOT/utilities/pgf/dem.sh><--role><2><porousGasificationFoam><-><yade><x.py><b c>" <<<"$out"
 check "  and says it is deprecated" grep -q "^pgfDemRun: deprecated; use: pgf dem run" "$TEST_TMP/err"
+# An Open MPI whose mpirun has no help texts (#452): ompi_info beside it names it.
+nohelp="$TEST_TMP/nohelp"
+mkdir -p "$nohelp" && cp "$bin/mpirun" "$nohelp/mpirun"
+printf '#!/bin/sh\necho "Open MPI v5.0.10"\n' >"$nohelp/ompi_info"
+chmod +x "$nohelp/ompi_info"
+out="$(cd "$case" && PATH="$nohelp:$PATH" STUB_VERSION="Sorry!  You were supposed to get help about:" STUB_MODE=args \
+    "$PGF" dem run -nfoam 1 x.py 2>&1)"
+check "an mpirun without help texts is still Open MPI, by ompi_info beside it" \
+    grep -qF "<--oversubscribe><-np><3>" <<<"$out"
 printf '#!/bin/sh\necho "yade $*"\n' >"$bin/yade"
 printf '#!/bin/sh\necho "solver $*"\n' >"$bin/mySolver"
 chmod +x "$bin/yade" "$bin/mySolver"
