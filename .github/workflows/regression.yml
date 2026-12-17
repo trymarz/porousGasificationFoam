@@ -80,8 +80,8 @@ jobs:
             echo "image: $REF (on ghcr.io)"; exit 0
           fi
           echo "image: $REF not on ghcr.io; building it"
-          # BuildKit pushes itself (--push): a plain docker push from the
-          # containerd image store fails on ghcr.io with "unknown blob".
+          # BuildKit pushes itself (--push): a plain docker push after the
+          # build failed on ghcr.io with "unknown blob" (#459).
           for wait in 60 120 240 480 600 0; do
             if docker buildx build --pull --push -f container/ci.Dockerfile \
                  --build-arg "BASE=$BASE" --build-arg "FOAM_DEV_VERSION=$DEV" \
