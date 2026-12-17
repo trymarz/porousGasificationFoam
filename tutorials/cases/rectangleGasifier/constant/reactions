@@ -1,6 +1,6 @@
-// Gas reactions (Ibrahim 2025, Table 5.5; reactions as numbered in its section
-// 3.3.3). H2 and CO oxidation and the shift are reversible, kr = kf/Kc: see
-// doc/reversible-gas-reactions.md. Provisional: the form of R8 and R10 is open.
+// Gas set fitted to detailed chemistry with Cantera: our own fit, not published
+// rates. Units are kmol, m3, s and K; O2^1 means first order in O2. The fit, how
+// good it is and where it is wrong: doc/gas-reaction-check.md.
 species
 (
     N2 H2O CO O2 H2 CO2 CH4 tar
@@ -12,62 +12,63 @@ reactions
     {
         type     reversibleArrheniusReaction;
         reaction "2 H2 + O2 = 2 H2O";
-        A        2.2e9;
+        A        1.29e12;
         beta     0;
-        Ta       13110.42;
+        Ta       11131;
     }
 
     OxidationOfCarbonMonoxide
     {
         type     reversibleArrheniusReaction;
         reaction "2 CO + O2 = 2 CO2";
-        A        1e10;
+        A        3.43e12;
         beta     0;
-        Ta       15155.16;
-    }
-
-    OxidationOfMethane
-    {
-        type     irreversibleArrheniusReaction;
-        reaction "CH4 + 1.5 O2 = CO + 2 H2O";
-        A        4.4e11;
-        beta     0;
-        Ta       15155.16;
-    }
-
-    SteamReformingReaction
-    {
-        type     irreversibleArrheniusReaction;
-        reaction "CH4 + H2O = CO + 3 H2";
-        A        3e8;
-        beta     0;
-        Ta       15034.88;
-    }
-
-    SteamReformingReaction2
-    {
-        type     irreversibleArrheniusReaction;
-        reaction "CH4 + 0.5 O2 = CO + 2 H2";
-        A        4.996e13;
-        beta     0;
-        Ta       24368.535;
+        Ta       16968;
     }
 
     WaterGasShiftReaction
     {
         type     reversibleArrheniusReaction;
         reaction "CO + H2O = CO2 + H2";
-        A        2.778e2;
+        A        4.78e11;
         beta     0;
-        Ta       1510.705;
+        Ta       32506;
     }
 
-    tarCracking
+    PartialOxidationOfMethane
     {
         type     irreversibleArrheniusReaction;
-        reaction "tar + 3 O2 = 6 CO + 3 H2";
-        A        1.58e15;
+        reaction "CH4 + 0.5 O2^1 = CO + 2 H2";
+        A        1.04e14;
         beta     0;
-        Ta       24368.535;
+        Ta       32054;
+    }
+
+    SteamReformingOfMethane
+    {
+        type     irreversibleArrheniusReaction;
+        reaction "CH4 + H2O = CO + 3 H2";
+        A        2.29e16;
+        beta     0;
+        Ta       47176;
+    }
+
+    // tar is benzene in the fit
+    PartialOxidationOfTar
+    {
+        type     irreversibleArrheniusReaction;
+        reaction "tar + 3 O2^1 = 6 CO + 3 H2";
+        A        6.37e13;
+        beta     0;
+        Ta       31945;
+    }
+
+    SteamReformingOfTar
+    {
+        type     irreversibleArrheniusReaction;
+        reaction "tar + 6 H2O^1 = 6 CO + 9 H2";
+        A        3.57e20;
+        beta     0;
+        Ta       60579;
     }
 }
