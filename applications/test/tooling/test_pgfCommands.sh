@@ -143,6 +143,19 @@ check "doctor warns about a dangling yade link on PATH, with the fix" \
     bash -c 'grep -A1 "^  WARN $2/yade on PATH is a dangling link to $3/gone/yade$" "$1" | grep -q "fix: remove it, or point it at a yade"' \
     _ "$TEST_TMP/doctor" "$TEST_TMP/deadbin" "$TEST_TMP"
 
+# doctor compares hwloc-calc's stdout only; a warning on its stderr is not a mismatch (#452).
+mkdir -p "$TEST_TMP/hwlocbin"
+cat >"$TEST_TMP/hwlocbin/hwloc-calc" <<EOF
+#!/bin/bash
+echo "Authorization required, but no authorization protocol specified" >&2
+python3 "$tree/utilities/pgf/cpuFence.py" pelist "\$(taskset -cp \$\$ | sed 's/.*: *//')"
+EOF
+chmod +x "$TEST_TMP/hwlocbin/hwloc-calc"
+env -i PATH="$TEST_TMP/hwlocbin:/usr/bin:/bin" HOME="$home" TMPDIR="$TEST_TMP" YADE_TRUNK="$trunk" \
+    "$tree/pgf" doctor >"$TEST_TMP/doctor" 2>&1
+check "doctor's hwloc cross-check ignores a warning on hwloc-calc's stderr" \
+    bash -c 'grep -q "OK   pgf dem run.s core numbers for CPUs .* match hwloc-calc" "$1" && ! grep -q "Authorization required" "$1"' _ "$TEST_TMP/doctor"
+
 # help: one page per command, the same as <cmd> --help (#285)
 penv help >"$TEST_TMP/help" 2>&1
 check "pgf help has Usage, Description, the Settings/Build/Run/Other groups, Help Topics, Options, Examples, in order" \

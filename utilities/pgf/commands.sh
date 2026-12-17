@@ -52,10 +52,13 @@ pgf_hwloc_pelist() {
 # pgf_doctor_cpufence PY HWLOC_CALC — doctor's line: cpuFence.py pelist against
 #   hwloc-calc on this process's CPUs; they must agree, or pgf dem run binds wrong.
 pgf_doctor_cpufence() {
-  local cpus ours ref
+  local cpus ours ref err
   cpus="$(taskset -cp $$ | sed 's/.*: *//')"
   ours="$("$1" "$PGF_LIB/cpuFence.py" pelist "$cpus" 2>&1)" || { echo "FAIL cpuFence.py pelist $cpus failed: $ours"; return; }
-  ref="$(pgf_hwloc_pelist "$2" "$cpus" 2>&1)" || { echo "FAIL $(pgf_tilde "$2") failed: $ref"; return; }
+  # Compare stdout only: hwloc-calc may warn on stderr (an X11 notice in a packed image, #452).
+  err="$(mktemp)" || return
+  ref="$(pgf_hwloc_pelist "$2" "$cpus" 2>"$err")" || { echo "FAIL $(pgf_tilde "$2") failed: $(cat "$err")"; rm -f "$err"; return; }
+  rm -f "$err"
   if [ "$ours" = "$ref" ]; then
     echo "OK pgf dem run's core numbers for CPUs $cpus match hwloc-calc: $ours"
   else
