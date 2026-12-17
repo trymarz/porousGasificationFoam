@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Compare the PGF cells with the references; see README.md.
+
+compare.py SET... [--label NAME] [--plot]
+"""
+import argparse
+import json
+import os
+import pathlib
+
+import numpy as np
+
+import gasSets as gs
+
+OUT = pathlib.Path(os.environ.get("GASCHEM_OUT", "."))
+
+
+def load(path):
+    return np.load(path) if path.exists() else None
+
+
+def heat_up(t, T, T0):
+    """Time of half the final temperature change; None if it is under 20 K."""
+    change = T[-1] - T0
+    return None if abs(change) < 20 else float(t[np.argmax((T - T0)/change >= 0.5)])
+
+
+def entry(t, T, T0):
+    h = heat_up(t, T, T0)
+    return f"{T[-1]:.0f} K, {h:.0e} s" if h else f"{T[-1]:.0f} K, -"
+
+
+def table(name, label):
+    cells = OUT / "cells" / label / name
+    res = {(r["mix"], r["T0"]): r for r in json.loads((cells / "summary.json").read_text())}
+    print(f"\n{name} ({label}): end temperature, time of half the temperature change")
+    print("%-14s%20s%20s%20s%9s" % ("cell", "PGF", "same set", "detailed", "end dT"))
+    worst = 0
+    for (mix, T0), r in res.items():
+        p = load(cells / f"{mix}_{T0}/hist.npz")
+        s, d = (load(OUT / "refs" / f"{k}_{mix}_{T0}.npz") for k in (name, "detail"))
+        pgf = entry(p["Time"], p["T"], T0) if r["rc"] == 0 else f"failed ({r['rc']})"
+        diff = p["T"][-1] - s["T"][-1] if r["rc"] == 0 and s is not None else None
+        worst = max(worst, abs(diff or 0))
+        print("%-14s%20s%20s%20s%9s" % (
+            f"{mix} {T0}", pgf, *("--" if x is None else entry(x["t"], x["T"], T0)
+                                  for x in (s, d)),
+            "--" if diff is None else f"{diff:+.2f}"))
+    ok = [r for r in res.values() if r["rc"] == 0]
+    print(f"failed {len(res) - len(ok)} of {len(res)}; largest end difference from the same "
+          f"set {worst:.2f} K; largest C/H/O error "
+          f"{max((abs(e) for r in ok for e in r['CHO']), default=0):.1e}")
+
+
+def plot(sets, label, T0=1200):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, axes = plt.subplots(2, 4, figsize=(15, 7), sharex=True, constrained_layout=True)
+    colours = ("#2a78d6", "#eb6834", "#1baf7a", "#4a3aa7")
+    for ax, mix in zip(axes.flat, gs.MIXTURES):
+        d = load(OUT / "refs" / f"detail_{mix}_{T0}.npz")
+        if d is not None:
+            ax.plot(d["t"], d["T"], color="0.2", lw=2, label="detailed chemistry")
+        for name, c in zip(sets, colours):
+            s = load(OUT / "refs" / f"{name}_{mix}_{T0}.npz")
+            p = load(OUT / "cells" / label / name / f"{mix}_{T0}/hist.npz")
+            if s is not None:
+                ax.plot(s["t"], s["T"], color=c, lw=1.6, label=f"{name}, reference")
+            if p is not None:
+                k = np.unique(np.geomspace(1, len(p["T"]), 14).astype(int)) - 1
+                ax.plot(p["Time"][k], p["T"][k], "o", ms=5, mfc="white", color=c,
+                        label=f"{name}, PGF")
+        ax.set_xscale("log")
+        ax.set_xlim(1e-6, 1)
+        ax.set_title(f"{mix}, from {T0} K")
+        ax.grid(alpha=.25)
+    for ax in axes[1]:
+        ax.set_xlabel("time, s")
+    for ax in axes[:, 0]:
+        ax.set_ylabel("gas temperature, K")
+    handles, names = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, names, loc="outside lower center", ncols=4, frameon=False)
+    path = OUT / f"cells_{label}_{'_'.join(sets)}_{T0}K.png"
+    fig.savefig(path, dpi=150)
+    print("wrote", path)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("sets", nargs="+", choices=list(gs.SETS), metavar="set")
+    p.add_argument("--label", default="stock")
+    p.add_argument("--plot", action="store_true")
+    o = p.parse_args()
+    for name in o.sets:
+        table(name, o.label)
+    if o.plot:
+        plot(o.sets, o.label)
+
+
+if __name__ == "__main__":
+    main()
