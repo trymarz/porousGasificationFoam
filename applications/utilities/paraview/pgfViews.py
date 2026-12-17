@@ -152,15 +152,20 @@ class Case:
                       out, indent=1)
         return series
 
-    def viewSpec(self):
-        """The (name, options) list from system/paraviewViews.py."""
+    def viewSpec(self, only=None):
+        """The (name, options) list from system/paraviewViews.py; with `only`
+        (names, from --views), those views, with the file's options if it lists them."""
         path = self.file(VIEW_FILE)
-        if not os.path.exists(path):
-            return DEFAULT_VIEWS
-        spec = runpy.run_path(path).get("views")
-        if spec is None:
-            raise SystemExit("pgfView: %s defines no `views` list" % path)
-        return [(v, {}) if isinstance(v, str) else (v[0], dict(v[1])) for v in spec]
+        spec = DEFAULT_VIEWS
+        if os.path.exists(path):
+            spec = runpy.run_path(path).get("views")
+            if spec is None:
+                raise SystemExit("pgfView: %s defines no `views` list" % path)
+            spec = [(v, {}) if isinstance(v, str) else (v[0], dict(v[1])) for v in spec]
+        if only:
+            opts = dict(spec)
+            spec = [(n, opts.get(n, {})) for n in only]
+        return spec
 
 
 # --------------------------------------------------------------------------
@@ -452,8 +457,83 @@ def overTimeCharts(cases, opts):
     return out
 
 
+def _upAxis(case):
+    """The mesh's longest axis, drawn upwards in `overview`."""
+    b = case.mesh().GetDataInformation().GetBounds()
+    return max(range(3), key=lambda i: b[2 * i + 1] - b[2 * i])
+
+
+def _overviewSlice(case, opts):
+    """opts['slice'], else none for a 2D mesh and a mid-plane along the up axis for 3D."""
+    if "slice" in opts or _is2D(case):
+        return opts.get("slice")
+    n = [0, 0, 0]
+    n[0 if _upAxis(case) != 0 else 1] = 1
+    return {"normal": n}
+
+
+def _is2D(case):
+    """One mesh axis far thinner than the others (a one-cell-thick case)."""
+    b = case.mesh().GetDataInformation().GetBounds()
+    ext = sorted(b[2 * i + 1] - b[2 * i] for i in range(3))
+    return ext[0] < 0.05 * ext[1]
+
+
+def _lookUp(view, look, up):
+    """Look along axis `look`, axis `up` pointing up the screen."""
+    view.CameraFocalPoint = [0, 0, 0]
+    view.CameraPosition = [1.0 if i == look else 0.0 for i in range(3)]
+    view.CameraViewUp = [1.0 if i == up else 0.0 for i in range(3)]
+    view.ResetCamera(False)
+
+
+def overview(case, opts):
+    """One tab: mesh fields (default T, Ts) | DEM spheres, linked cameras, the long axis up."""
+    sl = _overviewSlice(case, opts)
+    fopts = dict(opts, slice=sl) if sl else {k: v for k, v in opts.items() if k != "slice"}
+    have = set(case.cellArrays())
+    src = _sliced(case, fopts, case.label + " overview slice")
+    up = _upAxis(case)
+    if sl:
+        look = max(range(3), key=lambda i: abs(sl["normal"][i]))
+    else:
+        b = case.mesh().GetDataInformation().GetBounds()
+        look = min((i for i in range(3) if i != up), key=lambda i: b[2 * i + 1] - b[2 * i])
+    views = []
+    for f in opts.get("fields", ["T", "Ts"]):
+        if f not in have:
+            continue
+        v = _renderView("overview " + f)
+        rep = pv.Show(src, v)
+        _color(rep, v, "CELLS", f, opts)
+        _unlit(rep)
+        if sl:
+            _outline(case, v)
+        views.append(v)
+    spheres = _spheres(case)
+    if spheres is not None:
+        keys = spheres.PointData.keys()
+        f = next((c for c in opts.get("colorBy", ["lambda", "velocity", _radiusArray(spheres)])
+                  if c in keys), None)
+        if f:
+            v = _renderView("overview spheres " + f)
+            rep = pv.Show(_sphereGlyphs(spheres, case.label + " overview glyphs"), v)
+            _color(rep, v, "POINTS", f, opts)
+            _outline(case, v)
+            views.append(v)
+    for i, v in enumerate(views):
+        v.OrientationAxesVisibility = 0
+        _lookUp(v, look, up)
+        if i:
+            pv.AddCameraLink(views[0], v, "overview camera %d" % i)
+    return [("overview", views)] if views else []
+
+
 VIEWS = {f.__name__: f for f in
-         (meshFields, solidRegime, porosityThreshold, demSpheres, demSprings, overTime)}
+         (meshFields, solidRegime, porosityThreshold, demSpheres, demSprings, overTime, overview)}
+
+#: Views whose builder returns several panes for one tab: (title, [view, ...]).
+MULTI_PANE = {"overview"}
 
 
 # --------------------------------------------------------------------------
@@ -533,16 +613,16 @@ def _setTime(times, time):
     return t
 
 
-def build(case, time=None):
+def build(case, time=None, only=None):
     """Build the case's views at `time` (default: last mesh time); returns
-    them and the time shown."""
+    [(title, [view, ...])], one tab each, and the time shown."""
     # Set the time first: colour ranges are fitted to the data shown at build.
     t = _setTime(case.times(), time)
     out = []
-    for name, opts in case.viewSpec():
+    for name, opts in case.viewSpec(only):
         if name not in VIEWS:
             raise SystemExit("pgfView: unknown view %r (have: %s)" % (name, ", ".join(VIEWS)))
-        out += VIEWS[name](case, opts)
+        out += [(title, v if name in MULTI_PANE else [v]) for title, v in VIEWS[name](case, opts)]
     if not out:
         raise SystemExit("pgfView: no views apply to " + case.path)
     return out, t
@@ -567,12 +647,12 @@ def _showTabs(startup, tabs):
     pv.SetActiveView(tabs[0][1][0])
 
 
-def showGui(case, palette=None, time=None):
+def showGui(case, palette=None, time=None, only=None):
     """One layout tab per view, the time bar on `time` (default: last mesh time)."""
     startup = _startup()
-    built, t = build(case, time)
-    _backgrounds(palette, [v for _, v in built])
-    _showTabs(startup, [(title, [v]) for title, v in built])
+    built, t = build(case, time, only)
+    _backgrounds(palette, [v for _, views in built for v in views])
+    _showTabs(startup, built)
     note("OK", "%d views of %s at t = %s" % (len(built), case.label, _fmt(t)))
 
 
@@ -581,16 +661,19 @@ def _tilde(p):
     return "~" + p[len(home):] if p == home or p.startswith(home + os.sep) else p
 
 
-def writePngs(case, outDir, time=None, size=(1000, 750), palette=PNG_PALETTE):
+def writePngs(case, outDir, time=None, size=(1000, 750), palette=PNG_PALETTE, only=None):
     """Render every view at `time` (default: last mesh time) to outDir/*.png."""
     os.makedirs(outDir, exist_ok=True)
     _palette(palette)
-    built, t = build(case, time)
+    built, t = build(case, time, only)
     written = []
-    for title, v in built:
-        v.ViewTime = t
+    for title, views in built:
+        for v in views:
+            v.ViewTime = t
+        # A multi-pane tab is rendered whole at `size`.
+        target = views[0] if len(views) == 1 else _paneLayout(title, views)
         path = os.path.join(outDir, re.sub(r"[^\w.-]+", "_", title) + ".png")
-        pv.SaveScreenshot(path, v, ImageResolution=list(size), FontScaling="Do not scale fonts")
+        pv.SaveScreenshot(path, target, ImageResolution=list(size), FontScaling="Do not scale fonts")
         written.append(path)
     note("OK", "wrote %d PNGs at t = %s to %s" % (len(written), _fmt(t), _tilde(outDir)))
     return written
@@ -657,7 +740,7 @@ def diffSource(srcA, srcB, field, name, time):
     return d
 
 
-def buildCompare(a, b, time=None):
+def buildCompare(a, b, time=None, only=None):
     """[(title, [view A, view B, (A - B)])] for caseA's views, and the time.
 
     B may hold postProcessing only (a reference/): then only overTime is shown.
@@ -669,9 +752,12 @@ def buildCompare(a, b, time=None):
     time = _setTime(times, time)
     diff = meshes and _sameMesh(a, b)
     out = []
-    for name, opts in a.viewSpec():
+    for name, opts in a.viewSpec(only):
         if name not in VIEWS:
             raise SystemExit("pgfView: unknown view %r (have: %s)" % (name, ", ".join(VIEWS)))
+        if name in MULTI_PANE:
+            note("WARN", "%s is not shown with --compare" % name)
+            continue
         if name == "overTime":
             out += [(t, [v]) for t, v in overTimeCharts([a, b], opts)]
             continue
@@ -697,31 +783,30 @@ def buildCompare(a, b, time=None):
 def _paneLayout(title, views):
     """A layout tab with the views side by side."""
     layout = pv.CreateLayout(title)
-    cells = [0]
-    if len(views) > 1:
-        layout.SplitHorizontal(0, 1.0 / len(views))
-        cells = [1, 2]
-    if len(views) > 2:
-        layout.SplitHorizontal(2, 0.5)
-        cells = [1, 5, 6]
+    cells, rest = [], 0
+    for k in range(len(views) - 1):  # split off one equal pane at a time; children of c are 2c+1, 2c+2
+        layout.SplitHorizontal(rest, 1.0 / (len(views) - k))
+        cells.append(2 * rest + 1)
+        rest = 2 * rest + 2
+    cells.append(rest)
     for c, v in zip(cells, views):
         layout.AssignView(c, v)
     return layout
 
 
-def showCompareGui(a, b, palette=None, time=None):
+def showCompareGui(a, b, palette=None, time=None, only=None):
     startup = _startup()
-    built, t = buildCompare(a, b, time)
+    built, t = buildCompare(a, b, time, only)
     _backgrounds(palette, [v for _, views in built for v in views])
     _showTabs(startup, built)
     note("OK", "%d views of %s vs %s at t = %s" % (len(built), a.label, b.label, _fmt(t)))
 
 
-def writeComparePngs(a, b, outDir, time=None, size=(1000, 750), palette=PNG_PALETTE):
+def writeComparePngs(a, b, outDir, time=None, size=(1000, 750), palette=PNG_PALETTE, only=None):
     """One PNG per view, its panes side by side, each `size` large."""
     os.makedirs(outDir, exist_ok=True)
     _palette(palette)
-    built, t = buildCompare(a, b, time)
+    built, t = buildCompare(a, b, time, only)
     written = []
     for title, views in built:
         for v in views:

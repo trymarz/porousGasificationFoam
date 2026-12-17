@@ -10,6 +10,9 @@
 #           [--time T] [--size WxH] [--xvfb]
 #   pgfView <case> --compare <other> ...  <case> | <other> | difference
 #   pgfView <case> --palette NAME ...     a ParaView palette, e.g. BlackBackground
+#   pgfView <case> --views a,b ...        only these views (e.g. overview), in this order
+#   pgfView user@host:/path/<case> ...    rsync the case (no logs) to
+#           [--into DIR]                  DIR (default ~/OpenFOAM/remote/<host>/<case>), then open it
 #
 # <case> is a tutorial case or a finished run copy of one; <other> is another
 # one, or a postProcessing-only <case>/reference (charts only). Both modes show
@@ -23,9 +26,9 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-usage() { sed -n '7,20s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit "${1:-0}"; }
+usage() { sed -n '7,23s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit "${1:-0}"; }
 
-case_dir="" compare="" png="" time="" size="1000x750" xvfb="" palette=""
+case_dir="" compare="" png="" time="" size="1000x750" xvfb="" palette="" views="" into=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --png)  png="${2:?--png needs a directory}"; shift 2 ;;
@@ -33,6 +36,8 @@ while [ $# -gt 0 ]; do
         --time) time="${2:?--time needs a value}"; shift 2 ;;
         --size) size="${2:?--size needs WxH}"; shift 2 ;;
         --palette) palette="${2:?--palette needs a name}"; shift 2 ;;
+        --views) views="${2:?--views needs a list}"; shift 2 ;;
+        --into) into="${2:?--into needs a directory}"; shift 2 ;;
         --xvfb) xvfb=1; shift ;;
         -h|--help) usage 0 ;;
         -*) echo "pgfView: unknown option $1" >&2; usage 2 ;;
@@ -40,6 +45,17 @@ while [ $# -gt 0 ]; do
     esac
 done
 [ -n "$case_dir" ] || usage 2
+
+# host:path -> a local copy, updated in place: only what changed is fetched.
+if [[ "$case_dir" == *:* && ! -e "$case_dir" ]]; then
+    host="${case_dir%%:*}" host="${host#*@}" remote="${case_dir#*:}"
+    into="${into:-$HOME/OpenFOAM/remote/$host/$(basename "$remote")}"
+    mkdir -p "$into"
+    echo "pgfView: rsync ${case_dir%/}/ -> $into/" >&2
+    rsync -az --delete --info=stats1 --exclude 'log.*' --exclude '*.foam' \
+        --exclude 'png/' --exclude '__pycache__/' "${case_dir%/}/" "$into/"
+    case_dir="$into"
+fi
 [ -d "$case_dir/system" ] || { echo "pgfView: not a case: $case_dir" >&2; exit 2; }
 
 export PGFVIEW_CASE="$(cd "$case_dir" && pwd)"
@@ -49,7 +65,7 @@ if [ -n "$compare" ]; then
 fi
 # paraview --script execs the main script without __file__; it finds pgfViews here.
 export PGFVIEW_DIR="$here"
-export PGFVIEW_TIME="$time" PGFVIEW_SIZE="$size" PGFVIEW_PALETTE="$palette"
+export PGFVIEW_TIME="$time" PGFVIEW_SIZE="$size" PGFVIEW_PALETTE="$palette" PGFVIEW_VIEWS="$views"
 # Open MPI's UCX probe prints a harmless VFS error under ParaView.
 export UCX_VFS_ENABLE="${UCX_VFS_ENABLE:-n}"
 

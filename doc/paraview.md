@@ -50,17 +50,20 @@ pgf view $case                                      # GUI, one layout tab per vi
 pgf view $case --png $case/png                      # headless: $case/png/<view>.png
 pgf view $case --png $case/png --time 0.5 --size 1600x1200
 pgf view $case --palette BlackBackground            # any ParaView palette
+pgf view $case --views overview                     # only the views named, here one tab
 ```
 
 Every option: [`pgf help view`](pgf-reference.md#pgf-help-view).
 
 **Which case.** `<case>` is a finished copy of a tutorial (`pgf copy`, then `pgf run`; the path above is for a checkout on `main`, `pgf copy` prints it for yours) or a `--keep-runs` copy from the regression runner. `pgf view` also works inside `pgf shell`.
 
-**Where the PNGs go.** Give `--png` a path such as `$case/png`: a relative `out/` lands wherever you run the command, the checkout included. Each view becomes one PNG named after it.
+**Where the PNGs go.** Give `--png` a path such as `$case/png`: a relative `out/` lands wherever you run the command, the checkout included. Each view becomes one PNG named after it. `overview` becomes one PNG of its whole tab, `--size` large.
 
 **Which time.** Both the GUI and `--png` show the last written time unless `--time T` is given. When T is not a written time, the time at or before it is shown (the first one if T is earlier) with a `WARN` naming the nearest written times; the closing `OK` line names the time shown.
 
 **Colours.** The GUI keeps your own ParaView palette (Edit → Settings → Color Palette); `--png` renders on `WhiteBackground` unless `--palette` names another. `--palette` lasts for that run only (in the GUI it sets the views' backgrounds); your saved ParaView palette is never changed.
+
+**Which views.** The case's `system/paraviewViews.py` lists them ([Add views to a case](#add-views-to-a-case)). `--views overview,demSpheres` shows only the views named, in that order, with the options the file gives them; a view the file does not list runs with its defaults.
 
 **Decomposed cases.** `pgf view` reads a case as decomposed when `processor0` has more time directories than the case root, so a large case needs no reconstruction. It creates a `<case>.foam` file in the case on first use.
 
@@ -86,27 +89,27 @@ pgf view $a --compare ~/OpenFOAM/$USER-v2606/run/main/canonical/pyrolysisE   # G
 - `overTime`: each chart overlays both cases, the first solid and `<other>` dashed in the same colour, labelled `<function> (<case name>)`.
 - Mesh and DEM views, when `<other>` has a mesh: panes `A | B` with linked cameras and one shared colour range. `meshFields` adds a third pane `A - B` when both meshes have the same number of cells: the cell-by-cell difference on a colour map symmetric about 0 (the magnitude of the difference for vectors).
 - Against a `reference/` there are no fields, so only the charts are shown.
+- `overview` is left out, with a `WARN`.
 
 The time is the last one both cases have, unless `--time` is given (as above, a T neither case wrote warns). With `--png` each view is one PNG with its panes side by side, each `--size` large; the GUI opens one layout tab per view.
 
 ## A case on a remote server
 
-To look at a case that runs on a server, copy it to your machine with `rsync` and open the copy with `pgf view`. A decomposed case needs no `reconstructPar` first.
+`pgf view` opens a case on a server when you give it as `user@host:/path`. It first copies the case to your machine with `rsync`, leaving out the solver logs, then opens the copy. A decomposed case needs no `reconstructPar` first.
 
 ```bash
-rsync -az --delete --exclude 'log.*' --exclude '*.foam' --exclude 'png/' \
-    user@server:/home/user/OpenFOAM/user-v2606/run/main/CASE/ ~/OpenFOAM/$USER-v2606/run/remote/server/CASE/
-pgf view ~/OpenFOAM/$USER-v2606/run/remote/server/CASE
+pgf view user@server:/home/user/OpenFOAM/user-v2606/run/main/CASE --views overview
+pgf view user@server:/home/user/OpenFOAM/user-v2606/run/main/CASE --into ~/remote/CASE
 ```
 
-- Run the same `rsync` again to update the copy; it only transfers what changed. In ParaView, press **Reload Files** to see the new times.
-- Write the server path in full, with `user@`. A relative path starts in the home directory of the user SSH logs in as.
-- Keep the copy outside the checkout, as for any case.
-- `--delete` removes from the copy what was removed on the server. The excludes skip the solver logs and keep your local `.foam` file and PNGs.
+- The copy goes to `~/OpenFOAM/remote/<host>/<case>` unless `--into DIR` names another folder. Keep it outside the checkout, as for any case.
+- Run the same command again to update the copy; `rsync` only transfers what changed. In an open ParaView, press **Reload Files** to see the new times.
+- Write the server path in full. A relative path starts in the home directory of the user SSH logs in as.
+- The copy mirrors the server: what was removed there is removed from the copy (`rsync --delete`). Your local `.foam` file and `png/` stay.
 
 ## The views
 
-PGF has six kinds of view:
+PGF has seven kinds of view:
 
 | View | What it shows | Options |
 |---|---|---|
@@ -115,6 +118,7 @@ PGF has six kinds of view:
 | **`porosityThreshold`** | The cells with `porosityF` below `below` (default 0.999), i.e. where solid is left | `below`, `ranges`, `camera` |
 | **`demSpheres`** | The YADE spheres (`spheres/vtk-spheres_<iter>.pvtu`, else `spheres/spheres.pvd`) as glyphs scaled by `radii` (or `radius`), one view per colour field. Fields the spheres do not carry are skipped | `colorBy` (default `["radii", "lambda"]`), `ranges`, `camera` |
 | **`demSprings`** | The springs (`springs/springs.pvd`) coloured by `springType`, over translucent spheres | `ranges`, `camera` |
+| **`overview`** | One tab for a DEM-coupled case: the mesh `fields` (default `T`, `Ts`) and the spheres side by side, sharing one camera, with the mesh's longest axis up. A 3D mesh is cut by a mid-plane along that axis unless `slice` says otherwise. The spheres are glyphs scaled by their radius, coloured by the first `colorBy` array they carry (default `lambda`, `velocity`, then the radius) | `fields`, `colorBy`, `slice`, `ranges` |
 | **`overTime`** | `postProcessing/<function>/*/*.dat` against time, parsed with the regression runner's own `compareScalars.parse_dat` | `groups`, `skip` (default `["residuals"]`) |
 
 Views take these options:

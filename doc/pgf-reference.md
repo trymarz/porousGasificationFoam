@@ -496,7 +496,7 @@ Global options: --color WHEN, -h/--help. All commands: pgf help.
 pgf view: look at a case's results in ParaView (pgfView)
 
 Usage:
-  pgf view <caseDir> [--time T] [--png DIR [--size WxH] [--xvfb]] [--compare OTHER] [--palette NAME]
+  pgf view <caseDir|user@host:/path/caseDir> [--views LIST] [--time T] [--png DIR [--size WxH] [--xvfb]] [--compare OTHER] [--palette NAME] [--into DIR]
 
 Description:
   Opens the case in ParaView with the views its system/paraviewViews.py asks for,
@@ -505,8 +505,9 @@ Description:
   it for both. Both show the last written time common to the cases, or the
   written time at or before --time T (with a warning if T was not written).
   ParaView comes
-  from your PATH, not pgf's clean environment. This is
-  applications/utilities/paraview/pgfView; more in doc/paraview.md.
+  from your PATH, not pgf's clean environment. A user@host:/path case is first
+  copied with rsync (no logs) into a local folder, which a second run updates.
+  This is applications/utilities/paraview/pgfView; more in doc/paraview.md.
 
 Options:
   --png DIR        write DIR/<view>.png instead of opening the GUI
@@ -515,10 +516,13 @@ Options:
   --xvfb           with --png: render under xvfb-run (also when DISPLAY is unset)
   --compare OTHER  the case, OTHER and their difference, side by side
   --palette NAME   a ParaView palette, e.g. BlackBackground
+  --views LIST     only these views, comma-separated, e.g. overview (default: the case's system/paraviewViews.py)
+  --into DIR       for a user@host:/path case: the local copy (default: ~/OpenFOAM/remote/<host>/<case>)
 
 Examples:
   $ pgf view ~/OpenFOAM/$USER-v2606/run/main/solidAdvection
   $ pgf view <caseDir> --png out/  # headless: out/<view>.png
+  $ pgf view user@server:/scratch/run/CASE --views overview  # copy a server's case, then T | Ts | spheres in one tab
 
 Global options: --color WHEN, -h/--help. All commands: pgf help.
 ```
