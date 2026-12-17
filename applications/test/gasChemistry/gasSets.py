@@ -26,7 +26,8 @@ TAR3 = ("tar + 3 O2 = 6 CO + 3 H2", False, 1.58e15, 0, 24368.53)
 TAR1 = ("tar + 3 O2^1 = 6 CO + 3 H2", False, 1.58e15, 0, 24368.53)
 PRESENT = whole(1) + [("CO + H2O = CO2 + H2", True, 2.35e10, 0, 34640.4)] + CH4_O2
 
-# A and Ta fitted to heat-up times of detailed chemistry by fit.py, not published
+# A and Ta fitted to heat-up times of detailed chemistry by fit.py, not published;
+# the set in the tutorials, e.g. flameEquilibrium/base/constant/reactions
 FIT = [("2 H2 + O2 = 2 H2O", True, 1.29e12, 0, 11131),
        ("2 CO + O2 = 2 CO2", True, 3.43e12, 0, 16968),
        ("CO + H2O = CO2 + H2", True, 4.78e11, 0, 32506),
@@ -42,7 +43,7 @@ def half(reversible):
 
 
 SETS = {
-    # flameEquilibrium/base/constant/reactions
+    # the tutorials' set before they changed to `fitted`
     "present": PRESENT + [TAR3],
     # the same, tar oxidation first order in O2
     "tar_only": PRESENT + [TAR1],

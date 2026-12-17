@@ -1,13 +1,13 @@
 # Gas reactions against detailed chemistry
 
-This page shows how close PGF's gas reactions come to real gas, and where they do not. It also gives a set of rates fitted to detailed chemistry. No tutorial uses the fitted set yet ([issue 467](https://github.com/trymarz/porousGasificationFoam/issues/467)).
+This page shows how close PGF's gas reactions come to real gas, and where they do not. It also gives a set of rates fitted to detailed chemistry, which the tutorials use ([issue 467](https://github.com/trymarz/porousGasificationFoam/issues/467)). Below, the *old set* is the one they had before.
 
 In short:
 
 - PGF solves the reactions it is given correctly: in sealed test cells it ends within 0.1 K of an independent solution of the same reactions.
-- The present tutorial set is not a good picture of the gas. It burns CO and H₂ tens to thousands of times too slowly, and it leaves tar behind, so pyrolysis gas ends about 350 to 400 K too hot.
+- The old set was not a good picture of the gas. It burned CO and H₂ tens to thousands of times too slowly, and it left tar behind, so pyrolysis gas ended about 350 to 400 K too hot.
 - The fitted set burns at about the right speed and brings pyrolysis gas to within about 80 K.
-- The fitted set needs the chemistry model of [issue 470](https://github.com/trymarz/porousGasificationFoam/issues/470). With OpenFOAM's own model it crashes in hot cells.
+- The fitted set needs `method fullJacobian;` ([reversible gas reactions](reversible-gas-reactions.md#use-the-full-jacobian)). With OpenFOAM's own model it crashes in hot cells.
 
 ## Why the gas reactions matter
 
@@ -27,7 +27,7 @@ There are eleven mixtures, each from 1000, 1200, 1500 and 2000 K at 1 bar. Nine 
 
 ![Gas temperature over time from 1200 K, for eleven mixtures](img/gas-chemistry/cells-fitted-1200K.png)
 
-Black is detailed chemistry, blue the present tutorial set, orange the fitted set. Lines are the reference and circles are PGF. The circles lie on the lines of their own colour, so PGF solves both sets correctly. The first circle or two after a fast flame can sit above the line, because PGF takes 1 ms steps and the flame is shorter than that.
+Black is detailed chemistry, blue the old set (*present* in the legend), orange the fitted set. Lines are the reference and circles are PGF. The circles lie on the lines of their own colour, so PGF solves both sets correctly. The first circle or two after a fast flame can sit above the line, because PGF takes 1 ms steps and the flame is shorter than that.
 
 ## The fitted set
 
@@ -43,22 +43,24 @@ Units are kmol, m³, s and K. Reactions are written as OpenFOAM reads them: `O2^
 | `CH4 + H2O = CO + 3 H2` | irreversible | 2.29e16 | 47176 |
 | `tar + 6 H2O^1 = 6 CO + 9 H2` | irreversible | 3.57e20 | 60579 |
 
+The ready file is [`canonical/flameEquilibrium/base/constant/reactions`](../tutorials/cases/canonical/flameEquilibrium/base/constant/reactions). `charOnlyMoveCases/*` and `solidAdvection` have the same one.
+
 **These rates are a fit, not published values.** `A` and `Ta` of each step were chosen so that its own mixtures reach half of their temperature change at the time detailed chemistry does. The steps with steam were fitted up to 2500 K and the others up to 2000 K, so hotter cells use an extrapolation. Producer gas and pyrolysis gas were left out of the fit, so they are a fair test of it.
 
-The last reaction is not in the present set. Without it, tar at its fitted speed loses the race for O₂ against CO and H₂, about 2 % of it survives, and pyrolysis gas from 1000 and 1200 K ends about 270 to 310 K too hot. In detailed chemistry the left-over tar reacts on with steam, which cools the gas.
+The last reaction is not in the old set. Without it, tar at its fitted speed loses the race for O₂ against CO and H₂, about 2 % of it survives, and pyrolysis gas from 1000 and 1200 K ends about 270 to 310 K too hot. In detailed chemistry the left-over tar reacts on with steam, which cools the gas.
 
 ## How good it is
 
 Final temperature minus that of detailed chemistry, from 1000 / 1200 / 1500 / 2000 K:
 
-| Mixture | Present set | Fitted set |
+| Mixture | Old set | Fitted set |
 |---|---|---|
 | Pyrolysis gas with tar + O₂ | +347 / +407 / +389 / +352 K | −81 / −6 / +6 / +66 K |
 | Producer gas + O₂ | +17 / +3 / +17 / +119 K | +1 / +3 / +17 / +119 K |
 
 Time to half of the temperature change, divided by that of detailed chemistry (1 is perfect):
 
-| Mixture | Present set | Fitted set |
+| Mixture | Old set | Fitted set |
 |---|---|---|
 | CO + O₂ | 16 to 490 | 0.25 to 5.3 |
 | H₂ + O₂ | 540 to 8600 | 0.26 to 3.6 |
@@ -67,11 +69,11 @@ Time to half of the temperature change, divided by that of detailed chemistry (1
 
 ## In a 2D gasifier case
 
-The fitted set also ran for 10 s in the 2D downdraft rectangle of [issue 463](https://github.com/trymarz/porousGasificationFoam/issues/463). C, H and O balanced within 0.25 %, and the hottest gas was 1750 K, against 1457 K with the case's own set. Faster burning makes the oxygen zone hotter, not cooler. The first 10 s are start-up, so they say nothing yet about the gas a steady gasifier makes.
+The fitted set ran for 10 s in the 2D downdraft rectangle of [issue 463](https://github.com/trymarz/porousGasificationFoam/issues/463). C, H and O balanced within 0.25 %, and the hottest gas was 1750 K, against 1457 K with the case's own set. Faster burning makes the oxygen zone hotter, not cooler. The first 10 s are start-up, so they say nothing yet about the gas a steady gasifier makes.
 
 This run needed two things:
 
-- **A solver that rejects impossible trial steps.** OpenFOAM's ODE solver can try a temperature below zero in a flame cell and crash before it rejects the step. The run used a test version that rejects it ([issue 470](https://github.com/trymarz/porousGasificationFoam/issues/470#issuecomment-7819911194)).
+- **A solver that rejects impossible trial steps**, which `fullJacobian` does ([when a trial step leaves the valid range](reversible-gas-reactions.md#when-a-trial-step-leaves-the-valid-range)).
 - **A flow time step of 1 ms.** At 2, 5 and 10 ms the case crashed within 0.6 s.
 
 ## What it still gets wrong

@@ -21,6 +21,6 @@ export GASCHEM_OUT=/path/outside/the/checkout
 
 - `pgf shell` starts with a clean environment, so `runCells.py` takes the output directory as `--out`.
 - 44 cells per set take about 30 s on 4 cores at the default 1 ms step (`--dt`).
-- `--label NAME --lib DIR` runs with another build of OpenFOAM's `libchemistryModel.so` in `DIR`, to test a change to the chemistry solver. `--ode` and `--euler` choose the solver, `--method` the chemistry model (`fullJacobian` needs the fix of issue 470).
+- `--label NAME --lib DIR` runs with another build of OpenFOAM's `libchemistryModel.so` in `DIR`, to test a change to the chemistry solver. `--ode` and `--euler` choose the solver, `--method` the chemistry model (default `fullJacobian`; `--lib` and `--euler` need `--method standard`).
 - `detail` is GRI-Mech 3.0; for the tar mixture it is `nDodecane_Reitz.yaml` (shipped with Cantera, has benzene), run as an ideal gas.
 - A reference that does not finish in 40 s, or drifts to negative concentrations, is skipped and reported. This happens for sets with half orders and traces of O2.

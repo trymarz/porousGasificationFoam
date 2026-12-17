@@ -9,7 +9,7 @@ reactions
     {
         type     irreversibleArrheniusReaction;
         reaction "2 CO + O2 = 2 CO2";
-        // 1000x the 1e10 the other tutorials use, so one 1e-6 s step
+        // High for this fixture, not a rate to copy, so one 1e-6 s step
         // changes CO by ~1e-6 relative: well above roundoff, still linear.
         A        1e13;
         beta     0;

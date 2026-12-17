@@ -62,7 +62,7 @@ def build(d, o, name, mix, T):
         with chem.open("a") as f:
             f.write("EulerImplicitCoeffs { cTauChem 0.05; equilibriumRateLimiter off; }\n")
     if o.method:
-        edit(chem, r"chemistryType\s*\{", f"chemistryType\n{{\n    method            {o.method};")
+        edit(chem, r"method\s+fullJacobian;", f"method            {o.method};")
     (d / "constant/reactions").write_text(gs.foam_reactions(name))
 
 
@@ -121,7 +121,7 @@ def main():
     p.add_argument("--end", type=float, default=1)
     p.add_argument("--ode", default="seulex")
     p.add_argument("--euler", action="store_true", help="EulerImplicit, not an ODE solver")
-    p.add_argument("--method", help="chemistryType method, e.g. fullJacobian (issue 470)")
+    p.add_argument("--method", help="chemistryType method (default: the base case's, fullJacobian)")
     p.add_argument("--rel", type=float, default=1e-4)
     p.add_argument("--abs", type=float, default=1e-10)
     p.add_argument("--timeout", type=float, default=90)
