@@ -17,8 +17,10 @@ FoamFile
 
 // Yade multiplies each sphere's lambda by r = cbrt(1 + dV_chem/V_old) once per
 // exchange, and MPI_lambda.py's changeRadius() sets radius = r0 * lambda.
-// wood = tar leaves no solid, so lambda falls towards 0 and changeRadius()
-// erases a sphere once its radius drops below 0.1 mm.
+
+// r is one value per cell. Inert solid descends into the layer's cells, so r
+// returns to 1 as their wood runs out: the spheres level off near half their
+// radius and none reaches changeRadius()'s 0.1 mm erase limit.
 lambdaMode apparentVolume;
 
 // Optional guards, shown at their defaults.

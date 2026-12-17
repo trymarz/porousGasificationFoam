@@ -4,9 +4,10 @@
 # ========================
 # Smallest coupled test of lambdaMode apparentVolume with bed motion: a 2D
 # column of inert solid with one reactive layer (wood = tar, no heat of
-# reaction, isothermal 600 K). The layer's solid volume falls, its spheres
-# shrink and vanish, and the bed above settles into the space; the DEM
-# velocities come back to PGF as Us and move the FVM solid.
+# reaction, isothermal 600 K). The layer's wood reacts away, its spheres
+# shrink to about half their radius (constant/lambdaDict says why they do not
+# vanish), and the bed above settles into the space; the DEM velocities come
+# back to PGF as Us and move the FVM solid.
 #
 # PREREQUISITES
 #   - porousGasificationFoam built with pgf build --yade
