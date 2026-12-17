@@ -74,6 +74,20 @@ In plain ParaView, open `<case>.foam` with the built-in OpenFOAM reader (`paraFo
 
 </details>
 
+## A DEM-coupled case at a glance
+
+The `overview` view shows a DEM-coupled case in one tab: the gas temperature `T` on the left half of the mesh and the solid temperature `Ts` on the right, `porosityF`, and the DEM spheres. The panes share one camera and the time bar.
+
+```bash
+pgf view $case --views overview                        # GUI
+pgf view $case --views overview --png $case/png         # one PNG of the whole tab
+pgf view user@server:/path/to/CASE --views overview     # a case on a server, copied first
+```
+
+- **Play the run.** The time controls at the top of ParaView move every pane together.
+- **Colour the spheres by something else.** Click the sphere pane and pick an array (`radius`, `lambda`, `velocity`) in the colour drop-down of the toolbar. To make another choice the default, or to show other fields, give `overview` options in the case's `system/paraviewViews.py`, e.g. `("overview", {"fields": ["T|Ts", "O2"], "colorBy": ["radius"]})` ([the views](#the-views)).
+- **Keep watching a server run.** Run the same `user@server:` command again: only new files are copied ([A case on a remote server](#a-case-on-a-remote-server)).
+
 ## Compare two cases
 
 ```bash
