@@ -71,6 +71,8 @@ def history(d):
     head = [re.sub(r"volAverage\((\w+)\)", r"\1", h) for h in head]
     rows = [l.split() for l in lines if l[:1] != "#"]
     data = np.array([[float(v) for v in r] for r in rows if len(r) == len(head)])
+    if not data.size:
+        raise ValueError("crashed in the first step")
     return dict(zip(head, data.T))
 
 
