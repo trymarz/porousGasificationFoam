@@ -1,0 +1,73 @@
+// Gas reactions (Ibrahim 2025, Table 5.5; reactions as numbered in its section
+// 3.3.3). H2 and CO oxidation and the shift are reversible, kr = kf/Kc: see
+// doc/reversible-gas-reactions.md. Provisional: the form of R8 and R10 is open.
+species
+(
+    N2 H2O CO O2 H2 CO2 CH4 tar
+);
+
+reactions
+{
+    OxidationOfHydrogen
+    {
+        type     reversibleArrheniusReaction;
+        reaction "2 H2 + O2 = 2 H2O";
+        A        2.2e9;
+        beta     0;
+        Ta       13110.42;
+    }
+
+    OxidationOfCarbonMonoxide
+    {
+        type     reversibleArrheniusReaction;
+        reaction "2 CO + O2 = 2 CO2";
+        A        1e10;
+        beta     0;
+        Ta       15155.16;
+    }
+
+    OxidationOfMethane
+    {
+        type     irreversibleArrheniusReaction;
+        reaction "CH4 + 1.5 O2 = CO + 2 H2O";
+        A        4.4e11;
+        beta     0;
+        Ta       15155.16;
+    }
+
+    SteamReformingReaction
+    {
+        type     irreversibleArrheniusReaction;
+        reaction "CH4 + H2O = CO + 3 H2";
+        A        3e8;
+        beta     0;
+        Ta       15034.88;
+    }
+
+    SteamReformingReaction2
+    {
+        type     irreversibleArrheniusReaction;
+        reaction "CH4 + 0.5 O2 = CO + 2 H2";
+        A        4.996e13;
+        beta     0;
+        Ta       24368.535;
+    }
+
+    WaterGasShiftReaction
+    {
+        type     reversibleArrheniusReaction;
+        reaction "CO + H2O = CO2 + H2";
+        A        2.778e2;
+        beta     0;
+        Ta       1510.705;
+    }
+
+    tarCracking
+    {
+        type     irreversibleArrheniusReaction;
+        reaction "tar + 3 O2 = 6 CO + 3 H2";
+        A        1.58e15;
+        beta     0;
+        Ta       24368.535;
+    }
+}

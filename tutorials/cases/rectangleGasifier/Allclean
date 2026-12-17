@@ -1,0 +1,4 @@
+#!/bin/sh
+
+cd "${0%/*}" || exit
+rm -rf processor* 0 0.[0-9]* [1-9]* log.* *.foam postProcessing constant/polyMesh system/blockMeshDict __pycache__
