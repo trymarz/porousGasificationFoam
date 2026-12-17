@@ -479,13 +479,17 @@ def _is2D(case):
     return ext[0] < 0.05 * ext[1]
 
 
+def _screenRight(look, up):
+    """+1 or -1: the sign of the `across` axis pointing right on screen (-e_look x e_up)."""
+    return -1 if (up - look) % 3 == 1 else 1
+
+
 def _lookUp(view, bounds, look, up):
     """Look along axis `look`, axis `up` pointing up the screen, the scene's
     height filling the pane and the scene left of centre: the scalar bar is on the right."""
     across = 3 - look - up
     c = [(bounds[2 * i] + bounds[2 * i + 1]) / 2 for i in range(3)]
-    right = -1 if (up - look) % 3 == 1 else 1  # screen right = -e_look x e_up, along `across`
-    c[across] += right * 0.18 * (bounds[2 * across + 1] - bounds[2 * across])
+    c[across] += _screenRight(look, up) * 0.18 * (bounds[2 * across + 1] - bounds[2 * across])
     far = 10 * max(bounds[2 * i + 1] - bounds[2 * i] for i in range(3))
     view.CameraFocalPoint = c
     view.CameraPosition = [c[i] + (far if i == look else 0.0) for i in range(3)]
@@ -502,38 +506,62 @@ def _sharedTemperatureRange(src, fields):
     return {"T": [tlo, max(thi, shi)], "Ts": [tlo, max(thi, shi)]}
 
 
-def _narrowBar(lut, view):
+def _narrowBar(lut, view, title=None):
     """A scalar bar that fits a narrow pane: title on top, inside the right edge."""
     bar = pv.GetScalarBar(lut, view)
     bar.HorizontalTitle = 1
     bar.Position, bar.ScalarBarLength = [0.80, 0.1], 0.75
     bar.RangeLabelFormat = "%-#.4g"
+    if title:
+        bar.Title = title
+
+
+def _halves(case, src, bounds, look, up):
+    """The screen-left and screen-right halves of `src`, whole cells, split at the mesh centre."""
+    across = 3 - look - up
+    n = [0.0] * 3
+    n[across] = float(_screenRight(look, up))
+    out = []
+    for side, invert in (("left", 1), ("right", 0)):
+        c = pv.Clip(registrationName="%s overview %s half" % (case.label, side), Input=src)
+        c.ClipType = "Plane"
+        c.ClipType.Origin = [(bounds[2 * i] + bounds[2 * i + 1]) / 2 for i in range(3)]
+        c.ClipType.Normal = n
+        c.Crinkleclip, c.Invert = 1, invert
+        out.append(c)
+    return out
 
 
 def overview(case, opts):
-    """One tab: mesh fields (default T, Ts) | DEM spheres, linked cameras, the long axis up."""
+    """One tab: mesh field panes (default T|Ts halves, porosityF) | DEM spheres,
+    linked cameras, the long axis up. "A|B" puts A on the left half and B on the right."""
     sl = _overviewSlice(case, opts)
     fopts = dict(opts, slice=sl) if sl else {k: v for k, v in opts.items() if k != "slice"}
     have = set(case.cellArrays())
     src = _sliced(case, fopts, case.label + " overview slice")
+    bounds = case.mesh().GetDataInformation().GetBounds()
     up = _upAxis(case)
     if sl:
         look = max(range(3), key=lambda i: abs(sl["normal"][i]))
     else:
-        b = case.mesh().GetDataInformation().GetBounds()
-        look = min((i for i in range(3) if i != up), key=lambda i: b[2 * i + 1] - b[2 * i])
-    fields = [f for f in opts.get("fields", ["T", "Ts"]) if f in have]
-    opts = dict(opts, ranges=dict(_sharedTemperatureRange(src, fields), **opts.get("ranges", {})))
+        look = min((i for i in range(3) if i != up), key=lambda i: bounds[2 * i + 1] - bounds[2 * i])
+    panes = [[f for f in p.split("|") if f in have] for p in opts.get("fields", ["T|Ts", "porosityF"])]
+    panes = [p for p in panes if p]
+    opts = dict(opts, ranges=dict(_sharedTemperatureRange(src, sum(panes, [])), **opts.get("ranges", {})))
     views = []
-    for f in fields:
-        v = _renderView("overview " + f)
-        rep = pv.Show(src, v)
-        lut = _color(rep, v, "CELLS", f, opts)
-        _narrowBar(lut, v)
-        if f in ("T", "Ts"):  # Ts is 0 where there is no solid: grey, not cold
-            lut.UseBelowRangeColor, lut.BelowRangeColor = 1, [0.8, 0.8, 0.8]
-        _unlit(rep)
-        if sl:
+    for fields in panes:
+        v = _renderView("overview " + "|".join(fields))
+        parts = _halves(case, src, bounds, look, up) if len(fields) == 2 else [src]
+        for k, (part, f) in enumerate(zip(parts, fields)):
+            rep = pv.Show(part, v)
+            lut = _color(rep, v, "CELLS", f, opts)
+            # One bar for both halves: their ranges match when they are T and Ts.
+            rep.SetScalarBarVisibility(v, k == 0)
+            _narrowBar(lut, v, "%s left, %s right" % tuple(fields) if len(fields) == 2 else None)
+            if f in ("T", "Ts"):  # Ts is 0 where there is no solid: grey, not cold
+                lut.UseBelowRangeColor, lut.BelowRangeColor = 1, [0.8, 0.8, 0.8]
+            _unlit(rep)
+        if parts[0] is not case.mesh():  # the outline would replace the mesh's own surface
             _outline(case, v)
         views.append(v)
     spheres = _spheres(case)
@@ -551,7 +579,6 @@ def overview(case, opts):
         t = pv.Show(pv.AnnotateTime(registrationName=case.label + " overview time",
                                     Format="t = {time:g} s"), views[0])
         t.WindowLocation, t.FontSize, t.Color = "Upper Left Corner", 14, [0.1, 0.1, 0.1]
-    bounds = case.mesh().GetDataInformation().GetBounds()
     for i, v in enumerate(views):
         v.OrientationAxesVisibility = 0
         _lookUp(v, bounds, look, up)
