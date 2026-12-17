@@ -1,13 +1,15 @@
 #!/bin/sh
 # Run flameEquilibrium cell $1 (COO2, H2O2) with the gas set $2 in the calling
-# case: reversible as in base/constant/reactions, or irreversible with every
-# reversible step made irreversible. Then check the end state (flameCell.py).
+# case: reversible as in base/constant/reactions; irreversible with every
+# reversible step made irreversible; or fast with half-order reversible oxidation.
+# Then check the end state (flameCell.py).
 f="${0%/*}"
 cp -r "$f/base/0.orig" "$f/base/constant" "$f/base/system" . || exit
 python3 "$f/flameCell.py" setup "$1" || exit
 case "$2" in
     reversible) ;;
     irreversible) sed -i 's/type     reversibleArrheniusReaction/type     irreversibleArrheniusReaction/' constant/reactions || exit ;;
+    fast) sed -i 's/"2 H2 + O2 = 2 H2O"/"H2 + 0.5 O2 = H2O"/; s/"2 CO + O2 = 2 CO2"/"CO + 0.5 O2 = CO2"/' constant/reactions || exit ;;
     *) echo "flameCell: unknown gas set '$2'" >&2; exit 1 ;;
 esac
 

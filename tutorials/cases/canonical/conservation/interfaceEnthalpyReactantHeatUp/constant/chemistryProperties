@@ -20,6 +20,7 @@ chemistry           on;
 chemistryType
 {
     solver            ode;
+    method            fullJacobian;
 }
 
 solidChemistryType

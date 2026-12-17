@@ -41,6 +41,7 @@ EXE_LIBS = \
     -lHGSheterogeneousPyrolysisModels \
     -lfieldPorosityModel \
     -lporousSolidChemistryModel \
+    -lgasChemistryModel \
     -lHGSsolid \
     -lHGSSolidThermo \
     $(PLIBS)
