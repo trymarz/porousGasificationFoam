@@ -479,12 +479,35 @@ def _is2D(case):
     return ext[0] < 0.05 * ext[1]
 
 
-def _lookUp(view, look, up):
-    """Look along axis `look`, axis `up` pointing up the screen."""
-    view.CameraFocalPoint = [0, 0, 0]
-    view.CameraPosition = [1.0 if i == look else 0.0 for i in range(3)]
+def _lookUp(view, bounds, look, up):
+    """Look along axis `look`, axis `up` pointing up the screen, the scene's
+    height filling the pane and the scene left of centre: the scalar bar is on the right."""
+    across = 3 - look - up
+    c = [(bounds[2 * i] + bounds[2 * i + 1]) / 2 for i in range(3)]
+    right = -1 if (up - look) % 3 == 1 else 1  # screen right = -e_look x e_up, along `across`
+    c[across] += right * 0.18 * (bounds[2 * across + 1] - bounds[2 * across])
+    far = 10 * max(bounds[2 * i + 1] - bounds[2 * i] for i in range(3))
+    view.CameraFocalPoint = c
+    view.CameraPosition = [c[i] + (far if i == look else 0.0) for i in range(3)]
     view.CameraViewUp = [1.0 if i == up else 0.0 for i in range(3)]
-    view.ResetCamera(False)
+    view.CameraParallelScale = 0.53 * (bounds[2 * up + 1] - bounds[2 * up])
+
+
+def _sharedTemperatureRange(src, fields):
+    """{T: r, Ts: r}, one range from min T to the larger max, so gas and solid compare."""
+    if not {"T", "Ts"} <= set(fields):
+        return {}
+    src.UpdatePipeline(pv.GetAnimationScene().AnimationTime)
+    (tlo, thi), (_, shi) = (src.CellData[f].GetRange() for f in ("T", "Ts"))
+    return {"T": [tlo, max(thi, shi)], "Ts": [tlo, max(thi, shi)]}
+
+
+def _narrowBar(lut, view):
+    """A scalar bar that fits a narrow pane: title on top, inside the right edge."""
+    bar = pv.GetScalarBar(lut, view)
+    bar.HorizontalTitle = 1
+    bar.Position, bar.ScalarBarLength = [0.80, 0.1], 0.75
+    bar.RangeLabelFormat = "%-#.4g"
 
 
 def overview(case, opts):
@@ -499,13 +522,16 @@ def overview(case, opts):
     else:
         b = case.mesh().GetDataInformation().GetBounds()
         look = min((i for i in range(3) if i != up), key=lambda i: b[2 * i + 1] - b[2 * i])
+    fields = [f for f in opts.get("fields", ["T", "Ts"]) if f in have]
+    opts = dict(opts, ranges=dict(_sharedTemperatureRange(src, fields), **opts.get("ranges", {})))
     views = []
-    for f in opts.get("fields", ["T", "Ts"]):
-        if f not in have:
-            continue
+    for f in fields:
         v = _renderView("overview " + f)
         rep = pv.Show(src, v)
-        _color(rep, v, "CELLS", f, opts)
+        lut = _color(rep, v, "CELLS", f, opts)
+        _narrowBar(lut, v)
+        if f in ("T", "Ts"):  # Ts is 0 where there is no solid: grey, not cold
+            lut.UseBelowRangeColor, lut.BelowRangeColor = 1, [0.8, 0.8, 0.8]
         _unlit(rep)
         if sl:
             _outline(case, v)
@@ -518,12 +544,17 @@ def overview(case, opts):
         if f:
             v = _renderView("overview spheres " + f)
             rep = pv.Show(_sphereGlyphs(spheres, case.label + " overview glyphs"), v)
-            _color(rep, v, "POINTS", f, opts)
+            _narrowBar(_color(rep, v, "POINTS", f, opts), v)
             _outline(case, v)
             views.append(v)
+    if views:
+        t = pv.Show(pv.AnnotateTime(registrationName=case.label + " overview time",
+                                    Format="t = {time:g} s"), views[0])
+        t.WindowLocation, t.FontSize, t.Color = "Upper Left Corner", 14, [0.1, 0.1, 0.1]
+    bounds = case.mesh().GetDataInformation().GetBounds()
     for i, v in enumerate(views):
         v.OrientationAxesVisibility = 0
-        _lookUp(v, look, up)
+        _lookUp(v, bounds, look, up)
         if i:
             pv.AddCameraLink(views[0], v, "overview camera %d" % i)
     return [("overview", views)] if views else []
