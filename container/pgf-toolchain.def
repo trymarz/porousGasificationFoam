@@ -6,8 +6,7 @@
 # from ESI's apt repo (already configured in the image) and python3 for the
 # comparator. ESI publishes no openfoam-dev:2606 image.
 # TODO(#326): openfoam2606-dev is only on apt as release candidate 2606.0~rc2-1.
-# Switch FOAM_DEV_VERSION here and in .github/workflows/regression.yml to the
-# final package once ESI publishes it.
+# Switch FOAM_DEV_VERSION here to the final package once ESI publishes it.
 # PGF itself is not built into the image: pgf test builds the tree it is given
 # with pgf build (build.sh --isolated), so one image serves any commit.
 # No Yade: the experiment covers the fast and convergence tiers only.
@@ -15,7 +14,7 @@
 # Build (outside the checkout; needs unprivileged user namespaces or root):
 #   apptainer build --fakeroot pgf-toolchain.sif container/pgf-toolchain.def
 # Use: container/compareToolchains.sh --image pgf-toolchain.sif
-# The From: line below is also the image of .github/workflows/regression.yml.
+# The From: line and FOAM_DEV_VERSION below also pin the CI image (ci.Dockerfile).
 
 Bootstrap: docker
 From: opencfd/openfoam-run@sha256:4229997e74defb81548222d511b8e3b95b98305e5df41b8e88b031813fe47eeb
