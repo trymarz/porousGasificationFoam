@@ -184,6 +184,11 @@ tutorials/cases/canonical/flameEquilibrium/H2O2Irreversible  fast  expectLog  ^H
 # reached so fast that both crash with OpenFOAM's method standard.
 tutorials/cases/canonical/flameEquilibrium/COO2Fast          fast  expectLog  ^COO2 fast: PASS
 tutorials/cases/canonical/flameEquilibrium/H2O2Fast          fast  expectLog  ^H2O2 fast: PASS
+# H2 oxidation so fast that the ODE solver tries a state with an impossible
+# temperature (#472): the step must be repeated and the equilibrium reached.
+# With thermo data that end below that equilibrium, the run must stop instead.
+tutorials/cases/canonical/flameEquilibrium/H2O2Stiff         fast  expectLog  ^H2O2 stiff: PASS
+tutorials/cases/canonical/flameEquilibrium/H2O2NarrowThermo  fast  expectFail  No gas chemistry step keeps the temperature within the thermo data
 
 # Prescribed-Us solid-transport suite — Ycharm advection under analytic Us
 # fields (asserts the transported Ycharm and the porosityF recovered from it,

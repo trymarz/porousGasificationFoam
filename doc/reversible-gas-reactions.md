@@ -58,7 +58,13 @@ chemistryType
 
 Near equilibrium the forward and reverse rates are both large and nearly cancel. To step over such a *stiff* balance, the gas ODE solver needs the Jacobian: how each rate responds to each concentration and to the temperature. OpenFOAM's own model (`method standard`, the default) leaves one row of it at zero, the response of the temperature. The solver then does not see that burning heats the gas, which shifts the equilibrium, and a fast exothermic step overshoots until the run stops with a floating point exception.
 
-`fullJacobian` is PGF's model that fills in that row, [`gasChemistryModel/`](../porousGasificationMedia/thermophysicalModels/gasChemistryModel/). Rates, heat release and the integration are OpenFOAM's, so a case that runs with `standard` ends in the same state. Every tutorial with gas reactions selects it; a case without the line gets `standard`. Use it with `seulex`: the `rodas*` and `Rosenbrock*` solvers still fail more often on these sets.
+`fullJacobian` is PGF's model that fills in that row, [`gasChemistryModel/`](../porousGasificationMedia/thermophysicalModels/gasChemistryModel/). Rates and heat release are OpenFOAM's, and so are the ODE solvers, so a case that runs with `standard` ends in the same state. Every tutorial with gas reactions selects it; a case without the line gets `standard`. Use it with `seulex`: the `rodas*` and `Rosenbrock*` solvers still fail more often on these sets.
+
+### When a trial step leaves the valid range
+
+An ODE solver judges a step only after it has evaluated the rates along the way. In a hot cell with fast reactions a trial state can land on an impossible temperature, even below 0 K, and the rates there are a floating point exception. With `fullJacobian` such a step is undone and repeated with a tenth of its size, for every ODE solver in `odeCoeffs`. The valid range is the one all species share in the thermo data (`Tlow` to `Thigh`); with constant heat capacities it is any temperature above zero.
+
+No value is made up or clamped. If no step size stays in the range, the run stops with `No gas chemistry step keeps the temperature within the thermo data`, the last trial temperature and the state of the cell. A flame that really gets hotter than `Thigh` stops this way too, so check the gas set and the time step first.
 
 One failure is left. An order below one, such as `0.5 O2`, has an infinitely steep rate at zero concentration, so a cell with almost no O₂ can still stop the ODE solver. Whole-number orders avoid it.
 
@@ -82,10 +88,11 @@ One sealed cell in PGF, 8 mixtures from 4 start temperatures (32 runs per set), 
 
 ## The canonical check
 
-[`tutorials/cases/canonical/flameEquilibrium`](../tutorials/cases/canonical/flameEquilibrium) holds six sealed, adiabatic one-cell cases in the fast tier: `COO2` and `H2O2` with the ready set, `COO2Irreversible` and `H2O2Irreversible` with its reversible steps made irreversible, and `COO2Fast` and `H2O2Fast` with the oxidation written as `CO + 0.5 O2` and `H2 + 0.5 O2`. The cell is rigid, so it conserves internal energy and volume, and the energy is solved as `e`. [`applications/test/regression/tools/flameEquilibriumReference.py`](../applications/test/regression/tools/flameEquilibriumReference.py) (run it with `uv run`) builds the gas in Cantera from the case's own JANAF coefficients and writes the end states to `reference.json`; `flameCell.py` checks each run against it without Cantera.
+[`tutorials/cases/canonical/flameEquilibrium`](../tutorials/cases/canonical/flameEquilibrium) holds eight sealed, adiabatic one-cell cases in the fast tier: `COO2` and `H2O2` with the ready set, `COO2Irreversible` and `H2O2Irreversible` with its reversible steps made irreversible, `COO2Fast` and `H2O2Fast` with the oxidation written as `CO + 0.5 O2` and `H2 + 0.5 O2`, `H2O2Stiff` with the H₂ oxidation 10000 times faster, and `H2O2NarrowThermo`, the same with thermo data that end at 3000 K. The cell is rigid, so it conserves internal energy and volume, and the energy is solved as `e`. [`applications/test/regression/tools/flameEquilibriumReference.py`](../applications/test/regression/tools/flameEquilibriumReference.py) (run it with `uv run`) builds the gas in Cantera from the case's own JANAF coefficients and writes the end states to `reference.json`; `flameCell.py` checks each run against it without Cantera.
 
 - With the reversible set each cell ends at Cantera's equilibrium within 0.1 K and 5·10⁻⁵ in each mass fraction. On the first run they ended 0.000 K (CO) and 0.014 K (H₂) from it.
 - The fast cells must reach the same equilibrium within the same tolerances. With `method standard` both crash.
+- The stiff cell must reach it too, although the ODE solver tries [an impossible temperature](#when-a-trial-step-leaves-the-valid-range) on the way. In the cell with the narrow thermo data the equilibrium is out of range, and the run must stop with the message above.
 - With the irreversible set each cell overshoots that equilibrium by over 0.9 of the gap to complete conversion: by 1245 K (CO) and 845 K (H₂) at 3 s.
 
 ## Which tutorials keep the irreversible set

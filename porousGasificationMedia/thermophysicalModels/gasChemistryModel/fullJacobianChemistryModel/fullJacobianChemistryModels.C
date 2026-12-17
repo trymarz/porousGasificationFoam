@@ -24,8 +24,8 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "addToRunTimeSelectionTable.H"
+#include "checkedOde.H"
 #include "fullJacobianChemistryModel.H"
-#include "ode.H"
 #include "psiReactionThermo.H"
 #include "thermoPhysicsTypes.H"
 
@@ -45,7 +45,7 @@ License
         0                                                                      \
     );                                                                         \
                                                                                \
-    typedef ode<fullJacobian##Thermo> odeFullJacobian##Thermo;                 \
+    typedef checkedOde<fullJacobian##Thermo> odeFullJacobian##Thermo;          \
                                                                                \
     defineTemplateTypeNameAndDebugWithName                                     \
     (                                                                          \
