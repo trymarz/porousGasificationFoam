@@ -1,7 +1,6 @@
 # Regression tiers in the pinned OpenFOAM v2606 image (#130; v2606 since #326).
-# The image is openfoam-run:2606 plus openfoam2606-dev from ESI's apt repo.
-# TODO(#326): FOAM_DEV_VERSION is release candidate 2606.0~rc2-1; switch it (and
-# the one in container/pgf-toolchain.def) to the final package once ESI publishes it.
+# The image is openfoam-run:2606 plus openfoam2606-dev from ESI's apt repo, both
+# pinned in container/pgf-toolchain.def, built once by the image job (#459).
 # fast: every PR to main and every push to main; convergence: nightly and on demand.
 # build-yade: compile-only check of the DEM (WITH_YADE) variant on PRs and pushes.
 # tooling: pgf's own tests and the regression tools' Python unit tests, on PRs and pushes.
@@ -25,32 +24,77 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: regression-${{ github.event_name }}-${{ github.ref }}-${{ inputs.tier || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The image is pinned in one place: the From: line of container/pgf-toolchain.def.
+  # The image is pinned in one place: container/pgf-toolchain.def (From: and
+  # FOAM_DEV_VERSION). This job builds container/ci.Dockerfile on it once per
+  # distinct input and keeps it on ghcr.io, so the other jobs never touch ESI's
+  # apt mirror or Docker Hub. A build retries for ~25 min: a mirror sync passes.
   image:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
     outputs:
-      ref: ${{ steps.def.outputs.ref }}
+      ref: ${{ steps.build.outputs.ref }}
     steps:
       - name: Check out the container recipe
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: container
-      - name: Read the image from pgf-toolchain.def
+      - name: Read the pins from pgf-toolchain.def
         id: def
         run: |
           set -eu
-          ref="$(sed -n 's/^From:[[:space:]]*//p' container/pgf-toolchain.def)"
-          [[ "$ref" =~ ^opencfd/openfoam-run@sha256:[0-9a-f]{64}$ ]] ||
-            { echo "::error::pgf-toolchain.def From: is not a digest-pinned opencfd/openfoam-run image: '$ref'"; exit 1; }
-          echo "ref=$ref" >>"$GITHUB_OUTPUT"
-          echo "image: $ref"
+          def=container/pgf-toolchain.def
+          base="$(sed -n 's/^From:[[:space:]]*//p' "$def")"
+          [[ "$base" =~ ^opencfd/openfoam-run@sha256:[0-9a-f]{64}$ ]] ||
+            { echo "::error::pgf-toolchain.def From: is not a digest-pinned opencfd/openfoam-run image: '$base'"; exit 1; }
+          dev="$(sed -n 's/^[[:space:]]*FOAM_DEV_VERSION=//p' "$def" | head -1)"
+          [ -n "$dev" ] || { echo "::error::pgf-toolchain.def sets no FOAM_DEV_VERSION"; exit 1; }
+          tag="$(printf '%s\n%s\n' "$base" "$dev" | cat - container/ci.Dockerfile | sha256sum | cut -c1-16)"
+          {
+            echo "base=$base"
+            echo "dev=$dev"
+            echo "ref=ghcr.io/${GITHUB_REPOSITORY,,}/ci-toolchain:$tag"
+          } >>"$GITHUB_OUTPUT"
+          echo "base: $base"; echo "openfoam2606-dev: $dev"; echo "tag: $tag"
+      - name: Build and push the image unless ghcr.io has it
+        id: build
+        env:
+          REF: ${{ steps.def.outputs.ref }}
+          BASE: ${{ steps.def.outputs.base }}
+          DEV: ${{ steps.def.outputs.dev }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          echo "ref=$REF" >>"$GITHUB_OUTPUT"
+          if docker manifest inspect "$REF" >/dev/null 2>&1; then
+            echo "image: $REF (on ghcr.io)"; exit 0
+          fi
+          echo "image: $REF not on ghcr.io; building it"
+          # BuildKit pushes itself (--push): a plain docker push after the
+          # build failed on ghcr.io with "unknown blob" (#459).
+          for wait in 60 120 240 480 600 0; do
+            if docker buildx build --pull --push -f container/ci.Dockerfile \
+                 --build-arg "BASE=$BASE" --build-arg "FOAM_DEV_VERSION=$DEV" \
+                 --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+                 -t "$REF" container; then
+              exit 0
+            fi
+            [ "$wait" -gt 0 ] || break
+            echo "::warning::image build or push failed (ESI apt mirror, Docker Hub or ghcr.io); retrying in $wait s"
+            sleep "$wait"
+          done
+          echo "::error::could not build the CI image for ~25 min: ESI's apt mirror (dl.openfoam.com) or Docker Hub stayed unreachable. Re-run the workflow later."
+          exit 1
 
   regression:
     needs: image
@@ -60,22 +104,16 @@ jobs:
     container:
       image: ${{ needs.image.outputs.ref }}
       options: --user root
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     env:
       TIER: ${{ github.event_name == 'schedule' && 'convergence' || inputs.tier || 'fast' }}
       PGF_FOAM_BASHRC: /usr/lib/openfoam/openfoam2606/etc/bashrc
-      FOAM_DEV_VERSION: 2606.0~rc2-1  # rc2; see the TODO at the top
     defaults:
       run:
         shell: bash
     steps:
-      - name: Install openfoam2606-dev, python3 and git
-        run: |
-          set -eu
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get update -q
-          apt-get install -y --no-install-recommends --allow-downgrades python3 git ca-certificates zstd \
-            "openfoam2606-dev=$FOAM_DEV_VERSION"
-
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -146,7 +184,7 @@ jobs:
           set -u
           out="$GITHUB_WORKSPACE/artifacts"
           mkdir -p "$out"
-          cd "$PGF_RUN_ROOT" || exit 0
+          cd "${PGF_RUN_ROOT:-/nonexistent}" 2>/dev/null || exit 0  # unset if an early step failed
           for f in ci-build.log run/build.log run/driver.log "state/pgf/runs/last/$TIER.json"; do
             [ -f "$f" ] && cp --parents "$f" "$out/"
           done
@@ -179,21 +217,15 @@ jobs:
     container:
       image: ${{ needs.image.outputs.ref }}
       options: --user root
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     env:
       PGF_FOAM_BASHRC: /usr/lib/openfoam/openfoam2606/etc/bashrc
-      FOAM_DEV_VERSION: 2606.0~rc2-1  # rc2; see the TODO at the top
     defaults:
       run:
         shell: bash
     steps:
-      - name: Install openfoam2606-dev, python3 and git
-        run: |
-          set -eu
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get update -q
-          apt-get install -y --no-install-recommends --allow-downgrades python3 git ca-certificates zstd \
-            "openfoam2606-dev=$FOAM_DEV_VERSION"
-
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -289,21 +321,15 @@ jobs:
     container:
       image: ${{ needs.image.outputs.ref }}
       options: --user root
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     env:
       PGF_FOAM_BASHRC: /usr/lib/openfoam/openfoam2606/etc/bashrc
-      FOAM_DEV_VERSION: 2606.0~rc2-1  # rc2; see the TODO at the top
     defaults:
       run:
         shell: bash
     steps:
-      - name: Install openfoam2606-dev, python3 and git
-        run: |
-          set -eu
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get update -q
-          apt-get install -y --no-install-recommends --allow-downgrades python3 git ca-certificates zstd procps \
-            hwloc-nox "openfoam2606-dev=$FOAM_DEV_VERSION"
-
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

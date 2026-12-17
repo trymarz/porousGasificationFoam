@@ -108,4 +108,5 @@ nav:
       - build.md
       - regression-testing.md
       - fresh-install-testing.md
+      - dev-workflow.md
       - dev-tools.md

@@ -56,4 +56,5 @@ Changing PGF safely.
 - [The build system](build.md): variants, targets and where things land
 - [Regression testing](regression-testing.md): run the tests, add a case
 - [Testing a fresh install](fresh-install-testing.md): the install page in a clean container
+- [Development workflow](dev-workflow.md): one worktree per task, from branch to server run to merge
 - [Developer tools](dev-tools.md): clangd, Serena, git hooks, Doxygen
