@@ -50,6 +50,12 @@ SETS = {
     "whole1": whole(1) + [shift(2778)] + CH4_O2_1 + [TAR1],
     "whole10": whole(10) + [shift(2778)] + CH4_O2_1 + [TAR1],
     "whole100": whole(100) + [shift(2778)] + CH4_O2_1 + [TAR1],
+    # A and Ta of the first four steps fitted to heat-up times of GRI-Mech 3.0
+    "fitted": [("2 H2 + O2 = 2 H2O", True, 1.32e12, 0, 11156),
+               ("2 CO + O2 = 2 CO2", True, 5.35e12, 0, 17588),
+               ("CO + H2O = CO2 + H2", True, 1.61e12, 0, 34741),
+               ("CH4 + 0.5 O2^1 = CO + 2 H2", False, 6.1e13, 0, 31188),
+               SMR, TAR1],
 }
 
 MIXTURES = {  # moles

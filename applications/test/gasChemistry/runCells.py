@@ -61,6 +61,8 @@ def build(d, o, name, mix, T):
         edit(chem, r"solver\s+ode;", "solver            EulerImplicit;")
         with chem.open("a") as f:
             f.write("EulerImplicitCoeffs { cTauChem 0.05; equilibriumRateLimiter off; }\n")
+    if o.method:
+        edit(chem, r"chemistryType\s*\{", f"chemistryType\n{{\n    method            {o.method};")
     (d / "constant/reactions").write_text(gs.foam_reactions(name))
 
 
@@ -92,6 +94,8 @@ def run(job):
                                     stderr=subprocess.STDOUT, timeout=o.timeout).returncode
             except subprocess.TimeoutExpired:
                 rc = "stalled"
+    tail = (d / "log").read_bytes()[-50000:]   # a full log is 5 to 30 MB
+    (d / "log").write_bytes(tail)
     r = dict(mix=mix, T0=T, rc=rc, wall=round(time.time() - start, 1))
     try:
         h = history(d)
@@ -117,6 +121,7 @@ def main():
     p.add_argument("--end", type=float, default=1)
     p.add_argument("--ode", default="seulex")
     p.add_argument("--euler", action="store_true", help="EulerImplicit, not an ODE solver")
+    p.add_argument("--method", help="chemistryType method, e.g. fullJacobian (issue 470)")
     p.add_argument("--rel", type=float, default=1e-4)
     p.add_argument("--abs", type=float, default=1e-10)
     p.add_argument("--timeout", type=float, default=90)
