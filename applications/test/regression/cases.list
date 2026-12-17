@@ -181,7 +181,7 @@ tutorials/cases/canonical/flameEquilibrium/H2O2              fast  expectLog  ^H
 tutorials/cases/canonical/flameEquilibrium/COO2Irreversible  fast  expectLog  ^COO2 irreversible: PASS
 tutorials/cases/canonical/flameEquilibrium/H2O2Irreversible  fast  expectLog  ^H2O2 irreversible: PASS
 # The same cells with CO + 0.5 O2 and H2 + 0.5 O2 (#470): the same equilibrium,
-# reached so fast that both crash unless method fullJacobian is selected.
+# reached so fast that both crash with OpenFOAM's method standard.
 tutorials/cases/canonical/flameEquilibrium/COO2Fast          fast  expectLog  ^COO2 fast: PASS
 tutorials/cases/canonical/flameEquilibrium/H2O2Fast          fast  expectLog  ^H2O2 fast: PASS
 
