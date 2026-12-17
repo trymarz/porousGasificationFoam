@@ -80,15 +80,17 @@ jobs:
             echo "image: $REF (on ghcr.io)"; exit 0
           fi
           echo "image: $REF not on ghcr.io; building it"
+          # BuildKit pushes itself (--push): a plain docker push from the
+          # containerd image store fails on ghcr.io with "unknown blob".
           for wait in 60 120 240 480 600 0; do
-            if docker build --pull -f container/ci.Dockerfile \
+            if docker buildx build --pull --push -f container/ci.Dockerfile \
                  --build-arg "BASE=$BASE" --build-arg "FOAM_DEV_VERSION=$DEV" \
                  --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
                  -t "$REF" container; then
-              docker push "$REF"; exit 0
+              exit 0
             fi
             [ "$wait" -gt 0 ] || break
-            echo "::warning::image build failed (ESI apt mirror or Docker Hub); retrying in $wait s"
+            echo "::warning::image build or push failed (ESI apt mirror, Docker Hub or ghcr.io); retrying in $wait s"
             sleep "$wait"
           done
           echo "::error::could not build the CI image for ~25 min: ESI's apt mirror (dl.openfoam.com) or Docker Hub stayed unreachable. Re-run the workflow later."
