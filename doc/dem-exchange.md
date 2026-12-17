@@ -21,6 +21,12 @@ Since [#235](https://github.com/trymarz/porousGasificationFoam/pull/235), only a
 
 </details>
 
+## Adding and removing bodies during a run
+
+A script that feeds, parks or erases bodies must change the list of coupled bodies on the engine that runs: `mp.fluidCouplingEngine().insertBodyId(id)` and `.eraseId(id)`. The `PgfCoupling()` object the script built is not that engine on a worker, because `mp.mpirun` splits the scene and gives each worker a copy. Edits to the script's object are lost without an error: a new body never sends its velocity or receives a λ value, and a parked one stays coupled ([#462](https://github.com/trymarz/porousGasificationFoam/issues/462)).
+
+Coupling a body adds no solid to the mesh. It only lets the body take part in the exchange above ([The idea](theory-DEM.md#the-idea)).
+
 ## Keeping time
 
 The solver's `system/controlDict` alone sets the run's time. The YADE script reads `deltaT` and `writeInterval` from it through `tutorials/cases/DEM_common/foamTime.py` and sets no step count of its own: the solver's last step ends YADE ([Start and stop](#start-and-stop)).
