@@ -4,7 +4,7 @@
   flameCell.py setup CELL        write the cell's initial Y, T and p into 0.orig
   flameCell.py check CELL MODE   check the last step (see check())
 
-MODE is reversible or irreversible, the gas set the cell ran with.
+MODE is reversible, irreversible or fast, the gas set the cell ran with.
 reference.json is written by
 applications/test/regression/tools/flameEquilibriumReference.py.
 """
@@ -48,7 +48,7 @@ def last_row():
 
 
 def check(cell, mode):
-    """reversible: the end state is Cantera's equilibrium. irreversible: T has
+    """reversible, fast: the end state is Cantera's equilibrium. irreversible: T has
     passed the equilibrium and covered OVERSHOOT of the way to complete
     conversion, whose third-order tail is too slow to finish in the run."""
     got = last_row()

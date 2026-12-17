@@ -180,6 +180,10 @@ tutorials/cases/canonical/flameEquilibrium/COO2              fast  expectLog  ^C
 tutorials/cases/canonical/flameEquilibrium/H2O2              fast  expectLog  ^H2O2 reversible: PASS
 tutorials/cases/canonical/flameEquilibrium/COO2Irreversible  fast  expectLog  ^COO2 irreversible: PASS
 tutorials/cases/canonical/flameEquilibrium/H2O2Irreversible  fast  expectLog  ^H2O2 irreversible: PASS
+# The same cells with CO + 0.5 O2 and H2 + 0.5 O2 (#470): the same equilibrium,
+# reached so fast that both crash unless method fullJacobian is selected.
+tutorials/cases/canonical/flameEquilibrium/COO2Fast          fast  expectLog  ^COO2 fast: PASS
+tutorials/cases/canonical/flameEquilibrium/H2O2Fast          fast  expectLog  ^H2O2 fast: PASS
 
 # Prescribed-Us solid-transport suite — Ycharm advection under analytic Us
 # fields (asserts the transported Ycharm and the porosityF recovered from it,

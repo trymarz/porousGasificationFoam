@@ -137,7 +137,7 @@ pgf build --all --no-DEM                       # everything except DEM
 | DEM (off unless `--yade`) | library | — |
 | fieldPorosityModel | library | — |
 | radiationModels | library | — |
-| thermophysicalModels | 3 libraries | — |
+| thermophysicalModels | 4 libraries | — |
 | pyrolysisModels | library | thermophysicalModels; DEM with `--yade` |
 | porousGasificationFoam | executable | all libraries (DEM with `--yade`) |
 

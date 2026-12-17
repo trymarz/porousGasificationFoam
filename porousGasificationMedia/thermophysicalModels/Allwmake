@@ -5,3 +5,4 @@ makeType=${1:-libso}
 wmake -j "$makeType" solid
 wmake -j "$makeType" HGSSolidThermo
 wmake -j "$makeType" porousSolidChemistryModel
+wmake -j "$makeType" gasChemistryModel

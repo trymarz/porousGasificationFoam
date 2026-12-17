@@ -9,7 +9,7 @@ The next pages zoom in on two steps of that order: the [solid step](solid-step.m
 | Model | Configured in | Implemented in |
 |---|---|---|
 | Gas flow | `thermophysicalProperties`, `turbulenceProperties` | `{rho,U,Y,E,p,pc}Eqn.H` |
-| Gas reactions | `combustionProperties`, `chemistryProperties`, `reactions` | OpenFOAM `CombustionModel` |
+| Gas reactions | `combustionProperties`, `chemistryProperties`, `reactions` | OpenFOAM `CombustionModel`; `thermophysicalModels/gasChemistryModel/` |
 | Darcy–Forchheimer | `0/Df`, `porosityProperties` | `fieldPorosityModel/` |
 | Solid chemistry | `chemistryProperties`, `reactions`, `solidThermophysicalProperties` | `thermophysicalModels/porousSolidChemistryModel/` |
 | Diffusion limit | `specieTransferProperties` | `thermophysicalModels/solid/specieTransfer/` |
