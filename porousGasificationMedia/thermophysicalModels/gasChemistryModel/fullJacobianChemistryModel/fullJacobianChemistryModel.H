@@ -30,7 +30,11 @@ Description
     StandardChemistryModel::jacobian leaves the dT/dt row at zero, so the
     stiff ODE solvers do not see the heat release. Fast exothermic reversible
     reactions then go unstable near equilibrium. This model fills that row;
-    the rates, heat release and integration loop stay OpenFOAM's.
+    the rates and heat release stay OpenFOAM's.
+
+    An ODE solver judges a step only after evaluating the rates along it, and
+    a trial state can have an impossible temperature. derivatives() and
+    jacobian() throw invalidTemperature there; checkedOde repeats the step.
 
     Selected in constant/chemistryProperties:
     \verbatim
@@ -68,6 +72,35 @@ class fullJacobianChemistryModel
 {
 public:
 
+    //- Thrown for a state whose temperature is outside the thermo data
+    struct invalidTemperature
+    {
+        scalar T;
+    };
+
+
+private:
+
+    // Private Data
+
+        //- Temperature range covered by the thermo data of every species
+        scalar Tlow_;
+        scalar Thigh_;
+
+
+    // Private Member Functions
+
+        //- Narrow the range to that of a specie with limits (janaf)
+        template<class Thermo>
+        auto narrowRange(const Thermo& specie, int) -> decltype(specie.Tlow());
+
+        //- A specie without limits (hConst) leaves the range as it is
+        template<class Thermo>
+        scalar narrowRange(const Thermo&, long);
+
+
+public:
+
     //- Runtime type information
     TypeName("fullJacobian");
 
@@ -83,6 +116,29 @@ public:
 
 
     // Member Functions
+
+        //- Lowest valid temperature
+        scalar Tlow() const
+        {
+            return Tlow_;
+        }
+
+        //- Highest valid temperature
+        scalar Thigh() const
+        {
+            return Thigh_;
+        }
+
+        //- Throw invalidTemperature if T is outside [Tlow, Thigh] or NaN
+        void checkTemperature(const scalar T) const;
+
+        //- OpenFOAM's rates, for a state with a valid temperature
+        virtual void derivatives
+        (
+            const scalar t,
+            const scalarField& c,
+            scalarField& dcdt
+        ) const;
 
         //- Explicit time derivative dfdt (zero) and Jacobian dfdc of
         //  derivatives(), with c = (concentrations, T, p)

@@ -34,11 +34,78 @@ fullJacobianChemistryModel
     ReactionThermo& thermo
 )
 :
-    StandardChemistryModel<ReactionThermo, ThermoType>(thermo)
-{}
+    StandardChemistryModel<ReactionThermo, ThermoType>(thermo),
+    Tlow_(SMALL),
+    Thigh_(GREAT)
+{
+    for (const ThermoType& specie : this->specieThermo_)
+    {
+        narrowRange(specie, 0);
+    }
+}
+
+
+// * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
+
+template<class ReactionThermo, class ThermoType>
+template<class Thermo>
+auto Foam::fullJacobianChemistryModel<ReactionThermo, ThermoType>::narrowRange
+(
+    const Thermo& specie,
+    int
+) -> decltype(specie.Tlow())
+{
+    Tlow_ = max(Tlow_, specie.Tlow());
+    Thigh_ = min(Thigh_, specie.Thigh());
+    return Tlow_;
+}
+
+
+template<class ReactionThermo, class ThermoType>
+template<class Thermo>
+Foam::scalar
+Foam::fullJacobianChemistryModel<ReactionThermo, ThermoType>::narrowRange
+(
+    const Thermo&,
+    long
+)
+{
+    return Tlow_;
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+
+template<class ReactionThermo, class ThermoType>
+void
+Foam::fullJacobianChemistryModel<ReactionThermo, ThermoType>::checkTemperature
+(
+    const scalar T
+) const
+{
+    if (!(T >= Tlow_ && T <= Thigh_))
+    {
+        throw invalidTemperature{T};
+    }
+}
+
+
+template<class ReactionThermo, class ThermoType>
+void Foam::fullJacobianChemistryModel<ReactionThermo, ThermoType>::derivatives
+(
+    const scalar t,
+    const scalarField& c,
+    scalarField& dcdt
+) const
+{
+    checkTemperature(c[this->nSpecie_]);
+
+    StandardChemistryModel<ReactionThermo, ThermoType>::derivatives
+    (
+        t, c, dcdt
+    );
+}
+
 
 template<class ReactionThermo, class ThermoType>
 void Foam::fullJacobianChemistryModel<ReactionThermo, ThermoType>::jacobian
@@ -49,6 +116,8 @@ void Foam::fullJacobianChemistryModel<ReactionThermo, ThermoType>::jacobian
     scalarSquareMatrix& dfdc
 ) const
 {
+    checkTemperature(c[this->nSpecie_]);
+
     // The species rows; sets c_ = max(c, 0) and returns the rates in dfdt
     StandardChemistryModel<ReactionThermo, ThermoType>::jacobian
     (
