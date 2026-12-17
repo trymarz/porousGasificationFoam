@@ -99,6 +99,7 @@ nav:
       - theory.md
       - theory-reaction-energy.md
       - heat-of-reaction.md
+      - gas-reaction-check.md
       - theory-DEM.md
       - code-map.md
       - solid-step.md

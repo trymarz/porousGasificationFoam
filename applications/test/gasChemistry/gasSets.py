@@ -26,6 +26,15 @@ TAR3 = ("tar + 3 O2 = 6 CO + 3 H2", False, 1.58e15, 0, 24368.53)
 TAR1 = ("tar + 3 O2^1 = 6 CO + 3 H2", False, 1.58e15, 0, 24368.53)
 PRESENT = whole(1) + [("CO + H2O = CO2 + H2", True, 2.35e10, 0, 34640.4)] + CH4_O2
 
+# A and Ta fitted to heat-up times of detailed chemistry by fit.py, not published
+FIT = [("2 H2 + O2 = 2 H2O", True, 1.29e12, 0, 11131),
+       ("2 CO + O2 = 2 CO2", True, 3.43e12, 0, 16968),
+       ("CO + H2O = CO2 + H2", True, 4.78e11, 0, 32506),
+       ("CH4 + 0.5 O2^1 = CO + 2 H2", False, 1.04e14, 0, 32054)]
+FIT_TAR = ("tar + 3 O2^1 = 6 CO + 3 H2", False, 6.37e13, 0, 31945)
+FIT_STEAM = [("CH4 + H2O = CO + 3 H2", False, 2.29e16, 0, 47176),
+             ("tar + 6 H2O^1 = 6 CO + 9 H2", False, 3.57e20, 0, 60579)]
+
 
 def half(reversible):
     return [("H2 + 0.5 O2 = H2O", reversible, *H2),
@@ -50,12 +59,9 @@ SETS = {
     "whole1": whole(1) + [shift(2778)] + CH4_O2_1 + [TAR1],
     "whole10": whole(10) + [shift(2778)] + CH4_O2_1 + [TAR1],
     "whole100": whole(100) + [shift(2778)] + CH4_O2_1 + [TAR1],
-    # A and Ta of the first four steps fitted to heat-up times of GRI-Mech 3.0
-    "fitted": [("2 H2 + O2 = 2 H2O", True, 1.32e12, 0, 11156),
-               ("2 CO + O2 = 2 CO2", True, 5.35e12, 0, 17588),
-               ("CO + H2O = CO2 + H2", True, 1.61e12, 0, 34741),
-               ("CH4 + 0.5 O2^1 = CO + 2 H2", False, 6.1e13, 0, 31188),
-               SMR, TAR1],
+    "fitted": FIT + [FIT_TAR] + FIT_STEAM,
+    # without the tar + steam step
+    "fitted_nosteam": FIT + [FIT_TAR] + FIT_STEAM[:1],
 }
 
 MIXTURES = {  # moles
@@ -64,6 +70,9 @@ MIXTURES = {  # moles
     "H2_lean": dict(H2=1, O2=1, N2=3.76),
     "H2_rich": dict(H2=2, O2=.5, N2=1.88),
     "CH4_rich": dict(CH4=1, O2=.75, N2=2.82),
+    "tar_rich": dict(tar=1, O2=3, N2=11.28),
+    "CH4_steam": dict(CO=.3, H2=.2, CO2=.1, H2O=.35, CH4=.08),
+    "tar_steam": dict(CO=.3, H2=.2, CO2=.1, H2O=.35, tar=.03),
     "shift": dict(CO=1, H2O=1),
     "producer": dict(CO=.25, H2=.25, CO2=.15, H2O=.2, CH4=.05, N2=.1, O2=.08),
     "pyro": dict(CO=.25, CO2=.15, H2=.1, H2O=.35, CH4=.08, tar=.03, O2=.12),

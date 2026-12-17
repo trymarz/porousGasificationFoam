@@ -52,11 +52,18 @@ def table(name, label):
           f"{max((abs(e) for r in ok for e in r['CHO']), default=0):.1e}")
 
 
+TITLES = dict(CO_lean="CO + much O2", CO_rich="CO + little O2", H2_lean="H2 + much O2",
+              H2_rich="H2 + little O2", CH4_rich="CH4 + little O2",
+              tar_rich="tar + little O2", CH4_steam="CH4 + steam, no O2",
+              tar_steam="tar + steam, no O2", shift="CO + steam, no O2",
+              producer="producer gas + O2", pyro="pyrolysis gas with tar + O2")
+
+
 def plot(sets, label, T0=1200):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    fig, axes = plt.subplots(2, 4, figsize=(15, 7), sharex=True, constrained_layout=True)
+    fig, axes = plt.subplots(3, 4, figsize=(15, 9), constrained_layout=True)
     colours = ("#2a78d6", "#eb6834", "#1baf7a", "#4a3aa7")
     for ax, mix in zip(axes.flat, gs.MIXTURES):
         d = load(OUT / "refs" / f"detail_{mix}_{T0}.npz")
@@ -73,14 +80,19 @@ def plot(sets, label, T0=1200):
                         label=f"{name}, PGF")
         ax.set_xscale("log")
         ax.set_xlim(1e-6, 1)
-        ax.set_title(f"{mix}, from {T0} K")
+        low, high = ax.get_ylim()
+        if high - low < 100:              # do not magnify a change of a few K
+            ax.set_ylim(T0 - 50, T0 + 50)
+        ax.set_title(TITLES[mix])
         ax.grid(alpha=.25)
-    for ax in axes[1]:
+    for ax in axes[2]:
         ax.set_xlabel("time, s")
     for ax in axes[:, 0]:
         ax.set_ylabel("gas temperature, K")
     handles, names = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, names, loc="outside lower center", ncols=4, frameon=False)
+    for ax in axes.flat[len(gs.MIXTURES):]:
+        ax.axis("off")
+    axes[2, 3].legend(handles, names, loc="center", frameon=False)
     path = OUT / f"cells_{label}_{'_'.join(sets)}_{T0}K.png"
     fig.savefig(path, dpi=150)
     print("wrote", path)

@@ -96,9 +96,13 @@ class GlobalSet:
         def top(t, y):
             return 5990 - y[-1]
         top.terminal = True  # end of the JANAF range
-        r = solve_ivp(self.rhs, (0, TIMES[-1]), y0, "Radau", rtol=1e-7, events=top,
-                      atol=np.append(np.full(len(SP), 1e-13), 1e-5), t_eval=TIMES)
-        return r.y[-1], r.y[:-1]/r.y[:-1].sum(0)
+        for method in ("Radau", "BDF"):
+            r = solve_ivp(self.rhs, (0, TIMES[-1]), y0, method, rtol=1e-7, events=top,
+                          atol=np.append(np.full(len(SP), 1e-13), 1e-5), t_eval=TIMES)
+            X = r.y[:-1]/r.y[:-1].sum(0)
+            if X.min() > -1e-5:       # Radau can drift below zero once O2 is gone
+                return r.y[-1], X
+        raise ArithmeticError("negative concentrations")
 
 
 def detail(mix, T):
@@ -134,6 +138,8 @@ def one(job):
         hist, X = detail(mix, T) if name == "detail" else GlobalSet(name).solve(mix, T)
     except TimeoutError:
         return f"{name} {mix} {T}: skipped, not finished in {LIMIT} s"
+    except ArithmeticError as e:
+        return f"{name} {mix} {T}: skipped, {e}"
     finally:
         signal.alarm(0)
     np.savez(out / f"{name}_{mix}_{T}.npz", t=TIMES[:len(hist)], T=hist, X=X)
