@@ -81,6 +81,7 @@ nav:
       - Your own case: case-guide.md
   - How-to guides:
       - Choose a heatOfReaction: choose-heat-of-reaction.md
+      - Write reversible gas reactions: reversible-gas-reactions.md
       - Install the DEM coupling: install-dem.md
       - ParaView and YADE's VTK: paraview-vtk.md
       - View results in ParaView: paraview.md

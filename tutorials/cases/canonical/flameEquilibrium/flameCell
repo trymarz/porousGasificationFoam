@@ -1,0 +1,20 @@
+#!/bin/sh
+# Run flameEquilibrium cell $1 (COO2, H2O2) with the gas set $2 in the calling
+# case: reversible as in base/constant/reactions, or irreversible with every
+# reversible step made irreversible. Then check the end state (flameCell.py).
+f="${0%/*}"
+cp -r "$f/base/0.orig" "$f/base/constant" "$f/base/system" . || exit
+python3 "$f/flameCell.py" setup "$1" || exit
+case "$2" in
+    reversible) ;;
+    irreversible) sed -i 's/type     reversibleArrheniusReaction/type     irreversibleArrheniusReaction/' constant/reactions || exit ;;
+    *) echo "flameCell: unknown gas set '$2'" >&2; exit 1 ;;
+esac
+
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+restore0Dir
+runApplication blockMesh || exit
+runApplication $(getApplication) || exit
+L=log.flameCell
+python3 "$f/flameCell.py" check "$1" "$2" > $L 2>&1 || { cat $L >&2; exit 1; }
+cat $L

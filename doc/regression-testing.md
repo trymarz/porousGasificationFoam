@@ -100,7 +100,7 @@ The regression runner's run copy follows these links too. Copy such a case with 
 <details>
 <summary>Helper scripts a family shares</summary>
 
-Helper scripts a family shares (`canonical/solveForE`, `canonical/solidRates/solidRates.py`, `solidBoundaryPolicy/copyBase`) are called through `${PGF_ROOT:-…}`, whose fallback is the `../` path up to the checkout root, so a copy finds them in the checkout; `pgf copy` refuses a case whose `Allrun` or `Allclean` still reaches a bare `../`.
+Helper scripts a family shares (`canonical/solveForE`, `canonical/solidRates/solidRates.py`, `canonical/flameEquilibrium/flameCell`, `solidBoundaryPolicy/copyBase`) are called through `${PGF_ROOT:-…}`, whose fallback is the `../` path up to the checkout root, so a copy finds them in the checkout; `pgf copy` refuses a case whose `Allrun` or `Allclean` still reaches a bare `../`.
 
 </details>
 

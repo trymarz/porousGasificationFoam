@@ -1,0 +1,29 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     |                                                 |
+|   \\  /    A nd           |                                                 |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+// The state after each step, read by ../checkFlame.py: the gas composition,
+// T, e, rho and p of the one cell, at full precision.
+regressionGasState
+{
+    type            volFieldValue;
+    libs            (fieldFunctionObjects);
+    regionType      all;
+    operation       volAverage;
+    fields          (N2 H2O CO O2 H2 CO2 T e rho p);
+    postOperation   none;
+    weightField     none;
+    writeFields     false;
+    writePrecision  16;
+    writeToFile     true;
+    log             false;
+    executeControl  timeStep;
+    executeInterval 1;
+    writeControl    timeStep;
+    writeInterval   1;
+}
+
+// ************************************************************************* //
