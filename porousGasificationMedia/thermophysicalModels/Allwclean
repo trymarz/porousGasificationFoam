@@ -4,4 +4,5 @@ makeType=${1:-libso}
 
 wclean "$makeType" solid
 wclean "$makeType" porousSolidChemistryModel
+wclean "$makeType" gasChemistryModel
 wclean "$makeType" HGSSolidThermo

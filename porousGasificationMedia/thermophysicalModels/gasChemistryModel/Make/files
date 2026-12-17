@@ -1,0 +1,3 @@
+fullJacobianChemistryModel/fullJacobianChemistryModels.C
+
+LIB = $(FOAM_USER_LIBBIN)/libgasChemistryModel

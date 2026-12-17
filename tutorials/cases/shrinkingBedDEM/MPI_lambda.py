@@ -92,7 +92,8 @@ def changeRadius():
         b = O.bodies[i]
         new_rad = sphere_radius * b.state.lambda_
         if new_rad < 1e-4:
-            fluidCoupling.eraseId(b.id)
+            # Not fluidCoupling: on a worker, mpy's scene split replaced it (#462).
+            mp.fluidCouplingEngine().eraseId(b.id)
             mp.bodyErase(b.id)
         else:
             b.shape.radius = new_rad
