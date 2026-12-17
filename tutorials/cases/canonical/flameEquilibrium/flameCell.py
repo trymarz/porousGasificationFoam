@@ -5,7 +5,8 @@
   flameCell.py check CELL MODE   check the last step (see check())
 
 MODE is reversible or irreversible, the gas set the cell ran with.
-reference.json is written by equilibriumReference.py.
+reference.json is written by
+applications/test/regression/tools/flameEquilibriumReference.py.
 """
 
 import glob

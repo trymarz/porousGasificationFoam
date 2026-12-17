@@ -174,7 +174,7 @@ tutorials/cases/canonical/radiationGasSlab                          fast  expect
 # Sealed adiabatic gas cells (#456): CO/O2 and H2/O2, diluted with their
 # product, from 1500 K. With the reversible gas set of flameEquilibrium/base the
 # cell must end at Cantera's constant-u,v equilibrium from the same JANAF data
-# (reference.json, from equilibriumReference.py); with the set made
+# (reference.json, from tools/flameEquilibriumReference.py); with the set made
 # irreversible it must overshoot that by 0.9 of the way to complete conversion.
 tutorials/cases/canonical/flameEquilibrium/COO2              fast  expectLog  ^COO2 reversible: PASS
 tutorials/cases/canonical/flameEquilibrium/H2O2              fast  expectLog  ^H2O2 reversible: PASS

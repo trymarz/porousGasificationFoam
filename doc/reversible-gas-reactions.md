@@ -36,7 +36,7 @@ The oxidation steps are irreversible in effect below about 2000 K, and reversibl
 
 ## What the reverse global steps leave out
 
-A reverse global step returns CO₂ to CO and O₂, and H₂O to H₂ and O₂. Real dissociation also makes the radicals O, H and OH, which absorb more heat. The flameEquilibrium cells below show the size of the gap, from `equilibriumReference.py`:
+A reverse global step returns CO₂ to CO and O₂, and H₂O to H₂ and O₂. Real dissociation also makes the radicals O, H and OH, which absorb more heat. The flameEquilibrium cells below show the size of the gap, from [`flameEquilibriumReference.py`](../applications/test/regression/tools/flameEquilibriumReference.py):
 
 | Cell, from 1500 K at constant volume | Complete conversion | Equilibrium, case species | Equilibrium with O, H, OH (GRI-Mech 3.0 and its own data) |
 |---|---|---|---|
@@ -53,7 +53,7 @@ The reverse steps remove most of the overshoot and keep the gas well inside the 
 
 ## The canonical check
 
-[`tutorials/cases/canonical/flameEquilibrium`](../tutorials/cases/canonical/flameEquilibrium) holds four sealed, adiabatic one-cell cases in the fast tier: `COO2` and `H2O2` with the ready set, and `COO2Irreversible` and `H2O2Irreversible` with its reversible steps made irreversible. The cell is rigid, so it conserves internal energy and volume, and the energy is solved as `e`. `equilibriumReference.py` (run with `uv run equilibriumReference.py`) builds the gas in Cantera from the case's own JANAF coefficients and writes the end states to `reference.json`; `flameCell.py` checks each run against it without Cantera.
+[`tutorials/cases/canonical/flameEquilibrium`](../tutorials/cases/canonical/flameEquilibrium) holds four sealed, adiabatic one-cell cases in the fast tier: `COO2` and `H2O2` with the ready set, and `COO2Irreversible` and `H2O2Irreversible` with its reversible steps made irreversible. The cell is rigid, so it conserves internal energy and volume, and the energy is solved as `e`. [`applications/test/regression/tools/flameEquilibriumReference.py`](../applications/test/regression/tools/flameEquilibriumReference.py) (run it with `uv run`) builds the gas in Cantera from the case's own JANAF coefficients and writes the end states to `reference.json`; `flameCell.py` checks each run against it without Cantera.
 
 - With the reversible set each cell ends at Cantera's equilibrium within 0.1 K and 5·10⁻⁵ in each mass fraction. On the first run they ended 0.000 K (CO) and 0.014 K (H₂) from it.
 - With the irreversible set each cell overshoots that equilibrium by over 0.9 of the gap to complete conversion: by 1245 K (CO) and 845 K (H₂) at 3 s.

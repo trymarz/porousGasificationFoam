@@ -2,10 +2,11 @@
 # requires-python = ">=3.10"
 # dependencies = ["cantera>=3.0"]
 # ///
-"""Write reference.json: the end states the flameEquilibrium cells must reach.
+"""Write the flameEquilibrium cells' reference.json: the end states they must reach.
 
-Run it with `uv run equilibriumReference.py` after changing a mixture, T0, p0
-or base/constant/thermo.compressibleGas; the cells' check needs no Cantera.
+Run `uv run applications/test/regression/tools/flameEquilibriumReference.py`
+after changing a mixture, T0, p0 or the cells' thermo.compressibleGas. It lives
+here, not in the tutorial, because the cells' own check needs no Cantera.
 
 Each cell is a sealed, rigid, adiabatic gas cell, so u and v stay at their
 initial values. Cantera builds the gas from the case's own JANAF (NASA-7)
@@ -24,7 +25,8 @@ import re
 
 import cantera as ct
 
-HERE = pathlib.Path(__file__).resolve().parent
+HERE = (pathlib.Path(__file__).resolve().parents[4]
+        / "tutorials/cases/canonical/flameEquilibrium")
 THERMO = HERE / "base/constant/thermo.compressibleGas"
 T0, P0 = 1500.0, 1e5
 # Moles. A product diluent keeps the complete-conversion temperature inside
