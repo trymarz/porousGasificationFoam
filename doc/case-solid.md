@@ -70,7 +70,7 @@ Rates are per kg of solid substrate, and every coefficient is a mass per kg of s
 
 The reaction heat comes either from the components' `Hf` or from each reaction's `heatOfReaction`, as `solidReactionEnergyFromEnthalpy` picks ([theory → reaction heat](theory.md#reaction-heat)). The tutorials mostly set `false`, and [choose a `heatOfReaction`](choose-heat-of-reaction.md) says which value to give. `solidChemistryTimeStepControl` lets the solid chemistry shorten the time step when `adjustTimeStep` is on; step 1 of the [code map](code-map.md#per-time-step-flow) says what the cap does.
 
-Gas reactions are separate from all of this. They go through OpenFOAM's `CombustionModel`, set up by `chemistryType`, `odeCoeffs`, the gas `reactions` and, where a case has one, `constant/combustionProperties`. Their keys are OpenFOAM's, as in its `reactingFoam` tutorials.
+Gas reactions are separate from all of this. They go through OpenFOAM's `CombustionModel`, set up by `chemistryType`, `odeCoeffs`, the gas `reactions` and, where a case has one, `constant/combustionProperties`. Their keys are OpenFOAM's, as in its `reactingFoam` tutorials. To let equilibrium cap the flame temperature, make the oxidation and shift steps reversible: [write reversible gas reactions](reversible-gas-reactions.md).
 
 ```cpp
 chemistry           on;

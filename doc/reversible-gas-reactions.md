@@ -1,0 +1,65 @@
+# Write reversible gas reactions
+
+This page makes the gas oxidation and shift steps of a case reversible, so that chemical equilibrium limits the flame temperature. Only `constant/reactions` changes; the gas equations do not.
+
+In short:
+
+- Change `type` from `irreversibleArrheniusReaction` to `reversibleArrheniusReaction` on the H₂ and CO oxidation and on the water-gas shift. Keep `A`, `beta` and `Ta`.
+- Keep the steps irreversible whose species have only proxy JANAF data (a lumped `tar`), and the CH₄ steps, whose reverse is negligible where they run.
+- Do this whenever the oxidant is pure or nearly pure O₂, or the gas can get hotter than about 2000 K.
+
+A ready set is [`canonical/flameEquilibrium/base/constant/reactions`](../tutorials/cases/canonical/flameEquilibrium/base/constant/reactions): the usual gasification gas set with those three steps reversible.
+
+## Why an irreversible set overheats
+
+With every step irreversible, CO and H₂ meeting O₂ burn to CO₂ and H₂O completely, whatever the temperature. In air the N₂ carries away enough heat to keep the flame moderate. With pure O₂ nothing does, and the gas can heat up to the end of the JANAF range, 6000 K, where the solver stops. A real flame is held near 3000 K because CO₂ and H₂O dissociate back as it heats. A reverse step supplies that heat sink. No floor or clamp on `T` replaces it.
+
+## What a reversible step does
+
+For a `reversibleArrheniusReaction` OpenFOAM computes the reverse rate constant as `kr = kf/Kc`, where `kf` is the forward Arrhenius rate and `Kc` the equilibrium constant from the species' JANAF data in `constant/thermo.compressibleGas` (`ReversibleReaction::kr` in OpenFOAM's `src/thermophysicalModels/specie/reaction/Reactions/ReversibleReaction/ReversibleReaction.C`). The net rate is zero exactly at equilibrium, so the forward kinetics set how fast the gas gets there, and the thermodynamic data alone set where it ends.
+
+The equilibrium constants of the gas set, from the JANAF data of the ready set, show where reversal matters:
+
+| Reaction | log₁₀ Kp at 1000 K | 1500 K | 2000 K | 2500 K | 3000 K |
+|---|---|---|---|---|---|
+| 2 CO + O₂ = 2 CO₂ | 20.4 | 10.6 | 5.8 | 2.9 | 1.0 |
+| 2 H₂ + O₂ = 2 H₂O | 20.1 | 11.5 | 7.1 | 4.5 | 2.7 |
+| CO + H₂O = CO₂ + H₂ | 0.16 | −0.41 | −0.66 | −0.79 | −0.87 |
+
+The oxidation steps are irreversible in effect below about 2000 K, and reversible above. The shift is near equilibrium at every temperature, so it should always be reversible; an irreversible shift is only harmless where its high activation temperature freezes it.
+
+## Requirements on a reversible step
+
+1. **Real thermodynamic data.** `Kc` is only as good as the JANAF data of every species in the step, up to the temperatures reached. A proxy (`tar` as benzene, [case guide → gas species without JANAF data](case-guide.md#gas-species-without-janaf-data)) gives a meaningless `Kc`: keep such steps irreversible.
+2. **Orders equal to the coefficients.** Write the reaction without `^` exponents, so each species' order is its stoichiometric coefficient. With global orders (`CO^1 + O2^0.25`), the rates no longer vanish where the concentrations satisfy `Kc`, and the cell settles at a wrong composition.
+3. **Element balance.** The step must balance in elements, or the equilibrium it drives to is not that of any real mixture.
+
+## What the reverse global steps leave out
+
+A reverse global step returns CO₂ to CO and O₂, and H₂O to H₂ and O₂. Real dissociation also makes the radicals O, H and OH, which absorb more heat. The flameEquilibrium cells below show the size of the gap, from [`flameEquilibriumReference.py`](../applications/test/regression/tools/flameEquilibriumReference.py):
+
+| Cell, from 1500 K at constant volume | Complete conversion | Equilibrium, case species | Equilibrium with O, H, OH (GRI-Mech 3.0 and its own data) |
+|---|---|---|---|
+| 2 CO + O₂ + 2 CO₂ | 4072 K | 2808 K | 2785 K |
+| 2 H₂ + O₂ + 2 H₂O | 4101 K | 3224 K | 2946 K |
+
+The reverse steps remove most of the overshoot and keep the gas well inside the JANAF range. For CO-rich gas they are within a few tens of kelvin of the full equilibrium. For hot H₂-rich gas they stay about 10 % high; a case that needs that flame temperature right needs the radicals and their elementary reactions, which the gasification set does not have.
+
+## Time step and stiffness
+
+- Near equilibrium the forward and reverse rates are both large and nearly cancel. The gas ODE solver (`odeCoeffs`, `seulex` in the ready set) handles this stiffness; it takes more sub-steps in hot cells, which costs run time but does not shorten the flow time step.
+- `Kc` here is in concentrations, so the equilibrium shifts with pressure: dissociation is stronger at low pressure.
+- The flameEquilibrium cells reach equilibrium within 0.25 s at a fixed 1 ms step, with `initialChemicalTimeStep 1e-5`. Where a case still blows up, check which limit sets the step before tuning ([case guide → time-step coupling](case-guide.md#time-step-coupling-between-gas-and-solid-chemistry)).
+
+## The canonical check
+
+[`tutorials/cases/canonical/flameEquilibrium`](../tutorials/cases/canonical/flameEquilibrium) holds four sealed, adiabatic one-cell cases in the fast tier: `COO2` and `H2O2` with the ready set, and `COO2Irreversible` and `H2O2Irreversible` with its reversible steps made irreversible. The cell is rigid, so it conserves internal energy and volume, and the energy is solved as `e`. [`applications/test/regression/tools/flameEquilibriumReference.py`](../applications/test/regression/tools/flameEquilibriumReference.py) (run it with `uv run`) builds the gas in Cantera from the case's own JANAF coefficients and writes the end states to `reference.json`; `flameCell.py` checks each run against it without Cantera.
+
+- With the reversible set each cell ends at Cantera's equilibrium within 0.1 K and 5·10⁻⁵ in each mass fraction. On the first run they ended 0.000 K (CO) and 0.014 K (H₂) from it.
+- With the irreversible set each cell overshoots that equilibrium by over 0.9 of the gap to complete conversion: by 1245 K (CO) and 845 K (H₂) at 3 s.
+
+## Which tutorials keep the irreversible set
+
+Every tutorial other than flameEquilibrium keeps the irreversible set: `charOnlyMoveCases/*`, `solidAdvection`, `canonical/gasification` and the `canonical/conservation` gas-reaction cases. They are air-blown cases or sealed cells whose recorded temperatures peak near 1000 K or lower, where log₁₀ Kp of both oxidation steps is about 20 and a reverse rate changes nothing (`solidAdvection` runs with `chemistry off`). They are regression fixtures whose baselines would have to be recaptured. `canonical/conservation/gasReactionPorosity` also checks its step against a hand forward Arrhenius rate. Switch a tutorial only with a recaptured baseline, agreed in its own issue.
+
+[← Back to the table of contents](README.md)
