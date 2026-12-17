@@ -9,7 +9,7 @@ In short:
 - Set `method fullJacobian;` in `chemistryType` ([why](#use-the-full-jacobian)). Without it, fast reversible oxidation crashes.
 - Do this whenever the oxidant is pure or nearly pure O₂, or the gas can get hotter than about 2000 K.
 
-A ready set is [`canonical/flameEquilibrium/base/constant/reactions`](../tutorials/cases/canonical/flameEquilibrium/base/constant/reactions): the usual gasification gas set with those three steps reversible.
+A ready set is [`canonical/flameEquilibrium/base/constant/reactions`](../tutorials/cases/canonical/flameEquilibrium/base/constant/reactions): a gasification gas set fitted to detailed chemistry, with those three steps reversible ([rates and limits](gas-reaction-check.md#the-fitted-set)).
 
 ## Why an irreversible set overheats
 
@@ -74,7 +74,7 @@ One sealed cell in PGF, 8 mixtures from 4 start temperatures (32 runs per set), 
 
 | Reversible oxidation written as | `standard` | `fullJacobian` |
 |---|---|---|
-| `2 CO + O2`, `2 H2 + O2` (the ready set) | 0 | 0 |
+| `2 CO + O2`, `2 H2 + O2`, with the slow rates the tutorials had then | 0 | 0 |
 | the same, 100 times faster | 9 | 0 |
 | `CO + 0.5 O2`, `H2 + 0.5 O2` | 23 | 2 |
 
@@ -84,19 +84,19 @@ One sealed cell in PGF, 8 mixtures from 4 start temperatures (32 runs per set), 
 
 - The ODE solver takes more sub-steps in hot cells, which costs run time but does not shorten the flow time step.
 - `Kc` here is in concentrations, so the equilibrium shifts with pressure: dissociation is stronger at low pressure.
-- The flameEquilibrium cells reach equilibrium within 0.25 s at a fixed 1 ms step, with `initialChemicalTimeStep 1e-5`. Where a case still blows up, check which limit sets the step before tuning ([case guide → time-step coupling](case-guide.md#time-step-coupling-between-gas-and-solid-chemistry)).
+- The flameEquilibrium cells reach equilibrium within 5 ms at a fixed 1 ms step, with `initialChemicalTimeStep 1e-5`. Where a case still blows up, check which limit sets the step before tuning ([case guide → time-step coupling](case-guide.md#time-step-coupling-between-gas-and-solid-chemistry)).
 
 ## The canonical check
 
-[`tutorials/cases/canonical/flameEquilibrium`](../tutorials/cases/canonical/flameEquilibrium) holds eight sealed, adiabatic one-cell cases in the fast tier: `COO2` and `H2O2` with the ready set, `COO2Irreversible` and `H2O2Irreversible` with its reversible steps made irreversible, `COO2Fast` and `H2O2Fast` with the oxidation written as `CO + 0.5 O2` and `H2 + 0.5 O2`, `H2O2Stiff` with the H₂ oxidation 10000 times faster, and `H2O2NarrowThermo`, the same with thermo data that end at 3000 K. The cell is rigid, so it conserves internal energy and volume, and the energy is solved as `e`. [`applications/test/regression/tools/flameEquilibriumReference.py`](../applications/test/regression/tools/flameEquilibriumReference.py) (run it with `uv run`) builds the gas in Cantera from the case's own JANAF coefficients and writes the end states to `reference.json`; `flameCell.py` checks each run against it without Cantera.
+[`tutorials/cases/canonical/flameEquilibrium`](../tutorials/cases/canonical/flameEquilibrium) holds eight sealed, adiabatic one-cell cases in the fast tier: `COO2` and `H2O2` with the ready set, `COO2Irreversible` and `H2O2Irreversible` with its reversible steps made irreversible, `COO2Fast` and `H2O2Fast` with the oxidation written as `CO + 0.5 O2` and `H2 + 0.5 O2`, `H2O2Stiff` with a much faster H₂ oxidation, and `H2O2NarrowThermo`, the same with thermo data that end at 3000 K. The cell is rigid, so it conserves internal energy and volume, and the energy is solved as `e`. [`applications/test/regression/tools/flameEquilibriumReference.py`](../applications/test/regression/tools/flameEquilibriumReference.py) (run it with `uv run`) builds the gas in Cantera from the case's own JANAF coefficients and writes the end states to `reference.json`; `flameCell.py` checks each run against it without Cantera.
 
 - With the reversible set each cell ends at Cantera's equilibrium within 0.1 K and 5·10⁻⁵ in each mass fraction. On the first run they ended 0.000 K (CO) and 0.014 K (H₂) from it.
 - The fast cells must reach the same equilibrium within the same tolerances. With `method standard` both crash.
 - The stiff cell must reach it too, although the ODE solver tries [an impossible temperature](#when-a-trial-step-leaves-the-valid-range) on the way. In the cell with the narrow thermo data the equilibrium is out of range, and the run must stop with the message above.
-- With the irreversible set each cell overshoots that equilibrium by over 0.9 of the gap to complete conversion: by 1245 K (CO) and 845 K (H₂) at 3 s.
+- With the irreversible set each cell overshoots that equilibrium by over 0.9 of the gap to complete conversion: by 1263 K (CO) and 875 K (H₂) at 3 s.
 
-## Which tutorials keep the irreversible set
+## Which tutorials keep an irreversible step
 
-Every tutorial other than flameEquilibrium keeps the irreversible set: `charOnlyMoveCases/*`, `solidAdvection`, `canonical/gasification` and the `canonical/conservation` gas-reaction cases. They are air-blown cases or sealed cells whose recorded temperatures peak near 1000 K or lower, where log₁₀ Kp of both oxidation steps is about 20 and a reverse rate changes nothing (`solidAdvection` runs with `chemistry off`). They are regression fixtures whose baselines would have to be recaptured. `canonical/conservation/gasReactionPorosity` also checks its step against a hand forward Arrhenius rate. Switch a tutorial only with a recaptured baseline, agreed in its own issue.
+`charOnlyMoveCases/*` and `solidAdvection` have the same reversible set as flameEquilibrium. `canonical/gasification`, `canonical/conservation/gasReactionPorosity` and the `interfaceEnthalpy*` cases next to it that burn CO keep one irreversible step, `2 CO + O2 = 2 CO2`, with a high rate chosen for the fixture. They check energy and mass against hand calculations, and `gasReactionPorosity` against a forward Arrhenius rate, so do not copy that rate into a real case. Their recorded temperatures stay near 1000 K or lower, where log₁₀ Kp of the step is about 20 and a reverse rate changes nothing.
 
 [← Back to the table of contents](README.md)
