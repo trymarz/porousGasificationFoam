@@ -8,7 +8,7 @@ This file may lag the codebase. Before acting on any specific claim below, sanit
 
 Also flag if the *Last verified* date below predates significant recent commits in the affected area; in that case, propose a refresh rather than acting on stale guidance.
 
-*Last verified: 2026-12-11*
+*Last verified: 2026-12-17*
 
 ## Documentation split
 
@@ -36,11 +36,15 @@ The rules are in `CONTRIBUTING.md` → Documentation: the code wins, each fact h
 - **Do not modify `git config --global`.** Pass identity per-invocation when needed: `git -c user.name="…" -c user.email="…" commit -m "…"`.
 - **Never add a `Co-Authored-By:` footer naming the agent (or any other AI).** Commits must be attributed to the human user only. The user's identity (passed via `-c user.name` / `user.email` or already set in `git config`) is the sole author of every commit.
 - Match the commit-message style of recent log entries (`git log --oneline -10`). The repo currently mixes Conventional-Commits-style prefixes (`docs:`, `fix:`) with short imperative subjects; pick the style of the area you are touching.
-- **Never** use `--no-verify`, `--force-push`, or skip signing unless the user explicitly asks. If a pre-commit hook fails, fix the underlying issue and create a *new* commit — do not `--amend` around it.
+- **Never** use `--no-verify` or skip signing unless the user explicitly asks. If a pre-commit hook fails, fix the underlying issue and create a *new* commit — do not `--amend` around it.
+- **Never force-push or delete a remote branch or tag.** `main` moves only by `git merge --ff-only`, when the user says so.
+- **One task, one branch, one worktree.** Work for an issue happens on its `NNN-slug` branch in a worktree of its own ([Development workflow](doc/dev-workflow.md)); never edit, build or clean another worktree.
 - Stage specific files by name (`git add path/to/file`). Avoid `git add -A` / `git add .` — tutorial runs leave behind `processor*/`, `postProcessing/`, time directories, and logs that are not meant for version control.
 - Do not push to `origin` unless the user explicitly asks.
+- **Open PRs as drafts**, titled and filled in as `CONTRIBUTING.md` → PR titles and PR body say, with `Closes #<issue>`.
+- **GitHub writes** (issues, PRs, comments, labels) go through the `gh` CLI. Never read, print or log an access token.
 - **PRs land by squash-merge** (`CONTRIBUTING.md` → Merge strategy), usually by the maintainer. When a PR is ready, say so and propose a squash-merge; mark it ready or merge it only when the user asks in that session.
-- **Merge only after green CI.** Before a merge the user asked for, run `gh pr checks <N>` once. Merge (`gh pr merge <N> --squash`) only if every check passed; if any is pending or failing, report it and wait for the user. Never poll CI.
+- **Merge only after green CI.** Before a merge the user asked for, run `gh pr checks <N>` once. Merge (`gh pr merge <N> --squash`) only if every check passed (skipped is fine; pending, failing or cancelled is not); otherwise report it and wait for the user. Never poll CI, and never chain `gh pr checks --watch` into a merge: a check cancelled by a later push counts as not failing there.
 
 ## GitHub Issues Workflow
 
@@ -108,13 +112,19 @@ After adding, renaming or deleting sources with Bash (`git mv`, `git rm`), run `
 
 - Substantial work is tracked in its GitHub issue (see "GitHub Issues Workflow"); read the issue and its comments before acting.
 - For host-run OpenFOAM campaigns, guide the user through bounded checkpoints rather than silently running the campaign. Explain the purpose and expected evidence before each checkpoint, have the user run it, then interpret the output against the current source and plan.
-- Keep disposable case output, logs, state directories, and post-processing data outside the checkout, normally below a user-selected test root such as `$PGF_TEST_ROOT`.
+- Keep disposable case output, logs, state directories, and post-processing data outside the checkout: cases in `$PGF_CASE_ROOT`, scratch in `$PGF_RUN_ROOT` (`doc/pgf.md` → Runs).
+- **Machine budget.** On a shared workstation, use at most 4 MPI ranks machine-wide (all sessions together) unless the user sets another limit, and ask before starting a run expected to take over 10 minutes.
 - Distinguish build success, solver completion, numerical comparison, and physical or diagnostic correctness. Do not call a test green from a tally alone; inspect per-case outcomes, relevant log diagnostics, and the actual fields or metrics under test.
 
 ## When to act vs ask
 
 - **False-positive rule.** When in doubt whether something is in scope or what the user prefers, surface it. False questions are cheap; unsanctioned changes are expensive.
+- **Gas equations** (`YEqn.H`, `EEqn.H`, `pEqn.H`, `pcEqn.H`, `rhoEqn.H`) change only through an issue the user agreed to.
+- **Confidential data stays out.** Data a partner shared privately (measurements, drawings, operating values) never goes into this repository, its issues or its PRs. Name such a value by its role and call it provisional.
+- **No drag on DEM bodies.** The gas puts no drag on the YADE spheres by design (`doc/theory-DEM.md` → The idea); do not propose adding it.
 - **Do not expand scope.** No incidental refactors, no "while I'm here" cleanups, no new abstractions for hypothetical future needs. Bug fixes do not need surrounding cleanup.
+- **Cite places, not memories.** Point at each claim by `file:line` plus the section heading, checked in the current tree.
+- **End a task with a short report** (at most 15 lines): commit SHAs, what was built, run, compared and physically checked, per case, and what is still open.
 - **Be explicit about what kind of verification you did.** This is a numerical solver: "type-checks and lints pass" is not the same as "the run produces correct results", and a successful build is not a successful regression. State what was actually exercised — not what the change *should* do, but what was observed.
 
 ## Pointers into the docs
@@ -139,4 +149,5 @@ When you need a load-bearing fact, go to `README.md` and `doc/` rather than re-d
 | Apptainer images: packing and running (internals in `doc/build.md` → "Apptainer images") | `doc/containers.md` |
 | clangd, Serena, Doxygen | `doc/dev-tools.md` |
 | Regression framework — hook a case, capture a baseline, run comparisons | `doc/regression-testing.md` |
+| Day-to-day loop: worktrees, cases outside the checkout, images, a shared server, remote viewing | `doc/dev-workflow.md` |
 | GitHub Issues workflow — plan issues, checkbox ticks, reconciliation, branch/PR linkage | "GitHub Issues Workflow" (this file) |
