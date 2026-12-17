@@ -47,6 +47,29 @@ pgfViews._palette(None); assert simple.loaded == [], simple.loaded
 printf '#!/bin/sh\necho "palette=$PGFVIEW_PALETTE"\n' >"$bin/paraview"
 check "--palette NAME reaches the script" \
     bash -c '[ "$(PATH="$1:$PATH" "$2" view "$3" --palette BlackBackground)" = palette=BlackBackground ]' _ "$bin" "$PGF" "$TEST_TMP/case"
+printf '#!/bin/sh\necho "views=$PGFVIEW_VIEWS"\n' >"$bin/paraview"
+check "--views LIST reaches the script" \
+    bash -c '[ "$(PATH="$1:$PATH" "$2" view "$3" --views overview,T)" = views=overview,T ]' _ "$bin" "$PGF" "$TEST_TMP/case"
+printf 'views = [("meshFields", {"fields": ["T"]}), "overTime"]\n' >"$TEST_TMP/case/system/paraviewViews.py"
+check "--views: the views named, in order, with the file's options" \
+    env PYTHONPATH="$stub:$PGF_ROOT/applications/utilities/paraview" python3 -c '
+import sys, pgfViews as P
+c = P.Case(sys.argv[1])
+assert c.viewSpec() == [("meshFields", {"fields": ["T"]}), ("overTime", {})], c.viewSpec()
+assert c.viewSpec(["overview", "meshFields"]) == [("overview", {}), ("meshFields", {"fields": ["T"]})]
+' "$TEST_TMP/case"
+rm "$TEST_TMP/case/system/paraviewViews.py"
+
+# A user@host:/path case is copied with rsync first (a fake rsync records its arguments).
+printf '#!/bin/sh\necho "rsync $*" >"%s/rsync.args"; mkdir -p "$(eval echo \\${$#})system"\n' "$TEST_TMP" >"$bin/rsync"
+printf '#!/bin/sh\necho "case=$PGFVIEW_CASE"\n' >"$bin/paraview" && chmod +x "$bin/rsync"
+out3="$(HOME="$TEST_TMP/home" PATH="$bin:$PATH" "$PGF" view me@srv:/scratch/run/CASE/ --views overview 2>/dev/null)"
+check "host:path: copied to ~/OpenFOAM/remote/<host>/<case>, then opened" \
+    bash -c '[ "$1" = "case=$2/home/OpenFOAM/remote/srv/CASE" ]' _ "$out3" "$TEST_TMP"
+check "  with rsync of the whole case, logs left out" \
+    grep -q -- "--delete .*--exclude log\.\* .* me@srv:/scratch/run/CASE/ $TEST_TMP/home/OpenFOAM/remote/srv/CASE/\$" "$TEST_TMP/rsync.args"
+out4="$(HOME="$TEST_TMP/home" PATH="$bin:$PATH" "$PGF" view me@srv:/scratch/run/CASE --into "$TEST_TMP/mine" 2>/dev/null)"
+check "  --into DIR puts the copy there" bash -c '[ "$1" = "case=$2/mine" ]' _ "$out4" "$TEST_TMP"
 printf '#!/bin/sh\necho "pvbatch $*"\n' >"$bin/pvbatch" && chmod +x "$bin/pvbatch"
 check "--png runs pvbatch --dr: the user's ParaView settings are not saved (#290)" \
     bash -c 'DISPLAY=:9 PATH="$1:$PATH" "$2" view "$3" --png "$4" | grep -q "^pvbatch --dr "' _ "$bin" "$PGF" "$TEST_TMP/case" "$TEST_TMP/png"
@@ -77,10 +100,12 @@ check "showGui: a tab per view named after it, the startup tab and RenderView1 g
     env PYTHONPATH="$stub:$PGF_ROOT/applications/utilities/paraview" python3 -c '
 import pgfViews as P
 from paraview import simple as S
-P.build = lambda case, time: ([("Ychar", S.View("Ychar")), ("T", S.View("T"))], 0.5)
+P.build = lambda case, time, only: ([("Ychar", [S.View("Ychar")]), ("T", [S.View("T")]),
+                                     ("overview", [S.View(n) for n in ("oT", "oTs", "oS", "oX")])], 0.5)
 P.showGui(type("C", (), {"label": "demo"})())
 assert {n: [repr(v) for v in l.cells.values()] for n, l in S.layouts.items()} == \
-    {"Ychar": ["Ychar"], "T": ["T"]}, S.layouts
+    {"Ychar": ["Ychar"], "T": ["T"], "overview": ["oT", "oTs", "oS", "oX"]}, S.layouts
+assert sorted(S.layouts["overview"].cells) == [1, 5, 13, 14], S.layouts["overview"].cells
 assert ("RemoveLayout", "Layout #1") in S.calls and ("Delete", "RenderView1") in S.calls, S.calls
 assert repr(S.GetActiveView()) == "Ychar"
 '

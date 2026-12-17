@@ -183,24 +183,28 @@ pgf_cmd_opt dem "--stall-timeout S" "stop a run silent for S seconds; 0: never" 
 pgf_cmd_ex dem "pgf dem run -ndem 2 MPI_lambda.py" "in an Allrun, from the case directory"
 
 pgf_cmd view "look at a case's results in ParaView (pgfView)" \
-  "pgf view <caseDir> [--time T] [--png DIR [--size WxH] [--xvfb]] [--compare OTHER] [--palette NAME]" \
-  "--png --time --size --compare --palette --xvfb" dir
+  "pgf view <caseDir|user@host:/path/caseDir> [--views LIST] [--time T] [--png DIR [--size WxH] [--xvfb]] [--compare OTHER] [--palette NAME] [--into DIR]" \
+  "--views --png --time --size --compare --palette --xvfb --into" dir
 pgf_cmd_desc view "Opens the case in ParaView with the views its system/paraviewViews.py asks for,
 one layout tab each, or with --png renders them to PNGs without a screen. The
 GUI keeps your ParaView palette; --png uses WhiteBackground; --palette sets
 it for both. Both show the last written time common to the cases, or the
 written time at or before --time T (with a warning if T was not written).
 ParaView comes
-from your PATH, not pgf's clean environment. This is
-applications/utilities/paraview/pgfView; more in doc/paraview.md."
+from your PATH, not pgf's clean environment. A user@host:/path case is first
+copied with rsync (no logs) into a local folder, which a second run updates.
+This is applications/utilities/paraview/pgfView; more in doc/paraview.md."
 pgf_cmd_opt view "--png DIR" "write DIR/<view>.png instead of opening the GUI"
 pgf_cmd_opt view "--time T" "the written time at or before T" "the last common written time"
 pgf_cmd_opt view "--size WxH" "with --png: the image size" 1000x750
 pgf_cmd_opt view --xvfb "with --png: render under xvfb-run (also when DISPLAY is unset)"
 pgf_cmd_opt view "--compare OTHER" "the case, OTHER and their difference, side by side"
 pgf_cmd_opt view "--palette NAME" "a ParaView palette, e.g. BlackBackground"
+pgf_cmd_opt view "--views LIST" "only these views, comma-separated, e.g. overview" "the case's system/paraviewViews.py"
+pgf_cmd_opt view "--into DIR" "for a user@host:/path case: the local copy" '~/OpenFOAM/remote/<host>/<case>'
 pgf_cmd_ex view "pgf view ~/OpenFOAM/\$USER-v2606/run/main/solidAdvection"
 pgf_cmd_ex view "pgf view <caseDir> --png out/" "headless: out/<view>.png"
+pgf_cmd_ex view "pgf view user@server:/scratch/run/CASE --views overview" "copy a server's case, then T | Ts | spheres in one tab"
 
 pgf_cmd test "run a test tier against the checkout's build" \
   "pgf test <tier|all> [--rebuild] [--if-stale AGE] [--run-root DIR]
