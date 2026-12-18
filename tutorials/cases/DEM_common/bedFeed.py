@@ -1,0 +1,199 @@
+"""Keep a moving sphere bed full from a parked pool, and remove the spheres the mesh flags (#490).
+
+doc/theory-DEM.md ("The mesh and its scaffold", rule 5) puts the bed's
+mechanical boundaries in the DEM. The grate is a wall only. A sphere leaves when
+the mesh flags it (its cell stopped being connected, #493) and joins a pool of
+spares parked out of the way: not dynamic, colliding with nothing, out of the
+coupling. Every period, columns whose top lies below the fill level take spares
+from the pool at full size (lambda = 1), lowest column first, so the scaffold
+top follows the mesh bed level. No body is inserted into mpy's split scene. An
+empty pool while a column is still low stops every rank.
+
+Usage in a coupled Yade script, after the spheres and fluidCoupling exist:
+
+    import bedFeed
+    spares = bedFeed.park_new(nSpares, sphere_radius, (0.0, 0.0, -1.0), "spheremat")
+    feed = bedFeed.BedFeed(sphereIDs, spares, r0=sphere_radius, xRange=(-0.1, 0.1),
+                           level=0.36, period=0.05)   # flagged: State.action == 1 (#493)
+    O.engines = [...] + [feed.runner()]
+
+Each rank sends the coupled spheres it owns and the flagged ones among them;
+every rank takes the same decision from the gathered lists and moves only its
+own bodies. mpy reallocates a moved body to the subdomain it now lies in.
+"""
+
+import math
+import sys
+
+_FEED = None
+
+
+class Sphere:
+    """What the decisions need of one body: id, centre x and z, radius."""
+
+    __slots__ = ("id", "x", "z", "r")
+
+    def __init__(self, id, x, z, r):
+        self.id, self.x, self.z, self.r = id, x, z, r
+
+
+def columns(xRange, r0):
+    """Centres of the columns a spare can drop into: one sphere wide, clear of the walls."""
+    x0, x1 = xRange[0] + 1.01 * r0, xRange[1] - 1.01 * r0
+    n = max(1, int((x1 - x0) // (2.02 * r0)) + 1)
+    return [x0 + i * (x1 - x0) / max(1, n - 1) for i in range(n)]
+
+
+def column_tops(spheres, xs, r0, floor):
+    """Highest sphere top over each column; floor where the column is empty."""
+    tops = [floor] * len(xs)
+    for s in spheres:
+        for i, x in enumerate(xs):
+            if abs(s.x - x) < s.r + r0:
+                tops[i] = max(tops[i], s.z + s.r)
+    return tops
+
+
+def refill(spheres, pool, xRange, r0, level, floor):
+    """(placed {id: (x, z)}, short): spares into the lowest column below level until none is, or the pool runs out."""
+    xs = columns(xRange, r0)
+    tops = column_tops(spheres, xs, r0, floor)
+    pool, placed = list(pool), {}
+    while True:
+        i = min(range(len(xs)), key=lambda k: (tops[k], k))
+        if tops[i] >= level:
+            return placed, False
+        if not pool:
+            return placed, True
+        z = tops[i] + 1.05 * r0
+        placed[pool.pop(0)] = (xs[i], z)
+        for k, x in enumerate(xs):   # a neighbour column now sits on this sphere
+            if abs(x - xs[i]) < 2.0 * r0:
+                tops[k] = max(tops[k], z + r0)
+
+
+class BedFeed:
+    """Every period: park the flagged spheres, then refill low columns from the pool."""
+
+    def __init__(self, ids, spares, r0, xRange, level, period, floor=0.0,
+                 flagged=None, setRadius=None, parkAt=None):
+        flagged = flagged or mesh_says_remove
+        self.active = list(ids)
+        self.pool = list(spares)
+        self.r0, self.xRange, self.level, self.period, self.floor = r0, tuple(xRange), level, period, floor
+        self.flagged = flagged            # flagged(body) -> bool; default: the mesh's flag
+        self.setRadius = setRadius        # setRadius(body, r); default: body.shape.radius = r
+        self.parkAt = parkAt              # parking centre; default: where the spares were made
+        self.removed = 0
+        self.refilled = 0
+
+    def step(self, spheres, flaggedIds):
+        """(parked ids, placed {id: (x, z)}): the decision every rank takes alike."""
+        gone = sorted(set(flaggedIds) & {s.id for s in spheres})
+        keep = [s for s in spheres if s.id not in set(gone)]
+        self.active = [i for i in self.active if i not in set(gone)]
+        self.pool += gone
+        placed, short = refill(keep, self.pool, self.xRange, self.r0, self.level, self.floor)
+        if short:
+            raise RuntimeError(f"pool of spare spheres empty with a column below the level "
+                               f"{self.level:.4g} m: declare more spares")
+        self.pool = [i for i in self.pool if i not in placed]
+        self.active += list(placed)
+        self.removed += len(gone)
+        self.refilled += len(placed)
+        return gone, placed
+
+    # Yade side ---------------------------------------------------------------
+    def runner(self):
+        """The PyRunner that calls apply() every period, counted in DEM steps (O.dt set first).
+
+        apply() is collective: steps, unlike virtual time, fire on the same iteration on every rank."""
+        global _FEED
+        _FEED = self
+        from yade.wrapper import PyRunner
+        from yade.system import O
+        return PyRunner(command="sys.modules['bedFeed']._FEED.apply()",
+                        iterPeriod=max(1, round(self.period / O.dt)), label="bedFeed")
+
+    def apply(self):
+        from yade import mpy as mp
+        from yade.system import O
+        parallel = bool(mp.numThreads and mp.numThreads > 1)
+        mine, flags = [], []
+        for i in self.active:
+            b = O.bodies[i] if i < len(O.bodies) else None
+            if b is None or (parallel and b.subdomain != mp.rank):
+                continue
+            mine.append((i, b.state.pos[0], b.state.pos[2], b.shape.radius))
+            if self.flagged(b):
+                flags.append(i)
+        parts = mp.comm.allgather((mine, flags)) if parallel else [(mine, flags)]
+        spheres = [Sphere(*t) for m, _ in parts for t in m]
+        try:
+            gone, placed = self.step(spheres, [i for _, f in parts for i in f])
+        except RuntimeError as e:
+            _abort(str(e))
+        coupling = mp.fluidCouplingEngine() if parallel else None
+        for i in gone:
+            if _owned(O.bodies[i], parallel, mp.rank):
+                self._park(O.bodies[i])
+            if coupling:
+                coupling.eraseId(i)
+        for i, (x, z) in placed.items():
+            if _owned(O.bodies[i], parallel, mp.rank):
+                self._place(O.bodies[i], x, z)
+            if coupling:
+                coupling.insertBodyId(i)
+        if gone or placed:
+            if not parallel or mp.rank == 0:
+                print(f"[bedFeed] t={O.time:.6g} removed {len(gone)} refilled {len(placed)} "
+                      f"pool {len(self.pool)}", flush=True)
+
+    def _park(self, b):
+        V = type(b.state.pos)   # Yade's own Vector3 (minieigen or minieigenHP)
+        b.state.vel, b.state.angVel = V(0, 0, 0), V(0, 0, 0)
+        if self.parkAt:
+            b.state.pos = V(*self.parkAt)
+        b.dynamic, b.mask = False, 0
+
+    def _place(self, b, x, z):
+        V = type(b.state.pos)
+        b.state.pos = V(x, b.state.pos[1] if not self.parkAt else 0.0, z)
+        b.state.vel, b.state.angVel = V(0, 0, 0), V(0, 0, 0)
+        b.state.lambda_ = 1.0
+        if hasattr(b.state, "action"):   # yade-pgf with #493: a fresh body is kept
+            b.state.action = 0
+        if self.setRadius:
+            self.setRadius(b, self.r0)
+        else:
+            b.shape.radius = self.r0
+        b.dynamic, b.mask = True, 1
+
+
+def mesh_says_remove(b):
+    """The mesh's per-body flag (#493): PgfCoupling sets State.action to 1 to remove the body."""
+    return b.state.action == 1
+
+
+def park_new(n, r0, at, material, blockedDOFs=""):
+    """Append n spare spheres, parked at `at`: not dynamic and colliding with nothing. Their ids."""
+    from yade import utils
+    from yade.system import O
+    ids = []
+    for _ in range(n):
+        b = utils.sphere(at, r0, material=material, dynamic=False)
+        b.mask = 0
+        b.state.blockedDOFs = blockedDOFs
+        ids.append(O.bodies.append(b))
+    return ids
+
+
+def _owned(b, parallel, rank):
+    return b is not None and (not parallel or b.subdomain == rank)
+
+
+def _abort(msg):
+    """Stop every rank of both programs, as demState does."""
+    print(f"bedFeed: {msg}", file=sys.stderr, flush=True)
+    from mpi4py import MPI
+    MPI.COMM_WORLD.Abort(1)
