@@ -1,0 +1,50 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  8
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      pyrolysisProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+active          true;
+
+heterogeneousPyrolysisModel  volPyrolysis;
+
+pyrolysisCoeffs
+{
+    subintegrateHeatTransfer true;
+
+    // Solid regimes, by solid volume fraction alpha = 1 - porosityF.
+    // Each threshold ends the regime below it:
+    // empty (alpha = 0) | trace | dispersed | connected | maxSolidFraction
+    solidRegimes
+    {
+        dispersedAboveSolidFraction  1e-8;    // below: trace, Ts follows the gas
+        connectedAboveSolidFraction  0.0001;  // below: dispersed, no solid sources, may be emptied
+        maxSolidFraction             0.9999;  // connected up to here; never exceeded
+        dispersedSolidTemperature    solid;   // solid | gas
+    }
+
+    // Feed at the inlet (top, x = 0) at porosity 0.8; the bed starts
+    // looser (0.95) and must pack to the feed's particle fraction.
+    columnSolidVelocity
+    {
+        packedEnvelopeFraction 0.501111; // the inlet feed's, checkColumn.py
+        relaxationTime        0.1;
+        withdrawalVelocity    0.01;
+        direction             (1 0 0);
+    }
+}
+
+infoOutput      true;
+
+// ************************************************************************* //
