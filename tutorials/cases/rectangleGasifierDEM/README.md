@@ -26,7 +26,7 @@ Operating values are provisional, as there.
 ## Run
 
     ./Allrun               # 0.5 s smoke run, 2 Yade + 2 OpenFOAM ranks
-    ./Allrun --end 600     # longer; ask before anything over 10 minutes
+    ./Allrun --end 4000 --write 50   # longer; ask before anything over 10 minutes
     ./Allclean
 
 `log.coupled` carries the `[bedFeed]` removal and refill lines and the mesh's
