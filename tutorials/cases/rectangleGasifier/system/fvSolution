@@ -115,7 +115,7 @@ solvers
 PIMPLE
 {
     momentumPredictor yes;
-    nOuterCorrectors  2;
+    nOuterCorrectors  1;   // 2 re-solves the gas chemistry from the reacted state (#488)
     nCorrectors     2;
     nNonOrthogonalCorrectors 0;
     maxDeltaT	1e-3;
