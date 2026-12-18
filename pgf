@@ -74,6 +74,10 @@ esac
 [ "${1:-}" = dem ] && { shift; exec "$PGF_LIB/dem.sh" "$@"; }
 [ -n "${1:-}" ] && wants_help "$@" && pgf_help "$1"
 
+# pgf contract reads a run with utilities/py_utils, in pgf's environment (foamDictionary, uv).
+[ "${1:-}" = contract ] && { shift; exec "$SELF" shell --bare -- uv run --project "$PGF_ROOT/utilities/py_utils" \
+  python "$PGF_ROOT/utilities/contractCheck.py" "$@"; }
+
 # pgf view runs the caller's ParaView, in the caller's environment.
 [ "${1:-}" = view ] && { shift; exec "$PGF_ROOT/applications/utilities/paraview/pgfView" "$@"; }
 

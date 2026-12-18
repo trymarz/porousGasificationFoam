@@ -47,7 +47,7 @@ PGF_ENV_ROWS="--use SEL	the build: key or key prefix, commit, worktree, prefix p
 # of the list. Old names map to their command.
 PGF_HELP_GROUPS=("Settings Commands" "Build Commands" "Run Commands" "Other Commands")
 declare -gA PGF_HELP_GROUP=(["Settings Commands"]="setup config doctor" ["Build Commands"]="build builds use gc"
-  ["Run Commands"]="copy run dem view shell test" ["Other Commands"]="status pack tools help")
+  ["Run Commands"]="copy run dem view contract shell test" ["Other Commands"]="status pack tools help")
 declare -gA PGF_CMD_ALIAS=([where]=status [ls]=builds [exec]=shell)
 
 pgf_cmd setup "find OpenFOAM and yade, save them, put pgf on PATH" \
@@ -205,6 +205,23 @@ pgf_cmd_opt view "--into DIR" "for a user@host:/path case: the local copy" '~/Op
 pgf_cmd_ex view "pgf view ~/OpenFOAM/\$USER-v2606/run/main/solidAdvection"
 pgf_cmd_ex view "pgf view <caseDir> --png out/" "headless: out/<view>.png"
 pgf_cmd_ex view "pgf view user@server:/scratch/run/CASE --views overview" "copy a server's case, then T | Ts | spheres in one tab"
+
+pgf_cmd contract "report the mesh-scaffold contract checks of a coupled run" \
+  "pgf contract <caseDir> [--measure volume|area] [--zones N] [--reach R] [--solid-below P] [--rho-app NAME=VALUE]... [--decomposed]" \
+  "--measure --zones --reach --solid-below --rho-app --decomposed" dir
+pgf_cmd_desc contract "Reads a finished DEM-coupled run (mesh fields and body frames) and prints,
+per written time, the contract checks of doc/theory-DEM.md: solid cells out of
+reach of every body (rule 3), body volume against mesh apparent volume through
+chi0 (rule 4), and the highest solid fraction per zone. Report only: it changes
+nothing and fails no run. This is utilities/contractCheck.py, run with uv in
+utilities/py_utils; its docstring gives the formulas."
+pgf_cmd_opt contract "--measure volume|area" "compare body volume, or area for a scaffold one body thick" volume
+pgf_cmd_opt contract "--zones N" "bands along z over the solid" 4
+pgf_cmd_opt contract "--reach R" "largest gap to a body, in local cell sizes" 2
+pgf_cmd_opt contract "--solid-below P" "porosityF below which a cell is solid" 0.9999
+pgf_cmd_opt contract "--rho-app NAME=VALUE" "rhoApparent of a specie" "foamDictionary -expand"
+pgf_cmd_opt contract --decomposed "read processor* directories" "the reconstructed case"
+pgf_cmd_ex contract "pgf contract \$PGF_CASE_ROOT/main/shrinkingBedDEM --measure area" "a bed one sphere thick"
 
 pgf_cmd test "run a test tier against the checkout's build" \
   "pgf test <tier|all> [--rebuild] [--if-stale AGE] [--run-root DIR]

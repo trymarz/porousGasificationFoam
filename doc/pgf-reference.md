@@ -14,6 +14,7 @@ Every page of `pgf help`, as plain text. **Generated** by `utilities/gen-pgf-ref
 - [pgf help run](#pgf-help-run)
 - [pgf help dem](#pgf-help-dem)
 - [pgf help view](#pgf-help-view)
+- [pgf help contract](#pgf-help-contract)
 - [pgf help shell](#pgf-help-shell)
 - [pgf help test](#pgf-help-test)
 - [pgf help status](#pgf-help-status)
@@ -58,6 +59,7 @@ Run Commands:
   run              run a case script and record the run
   dem              coupled Yade + solver runs (DEM cases)
   view             look at a case's results in ParaView (pgfView)
+  contract         report the mesh-scaffold contract checks of a coupled run
   shell            a shell, or one command, in pgf's clean environment
   test             run a test tier against the checkout's build
 
@@ -523,6 +525,36 @@ Examples:
   $ pgf view ~/OpenFOAM/$USER-v2606/run/main/solidAdvection
   $ pgf view <caseDir> --png out/  # headless: out/<view>.png
   $ pgf view user@server:/scratch/run/CASE --views overview  # copy a server's case, then T | Ts | spheres in one tab
+
+Global options: --color WHEN, -h/--help. All commands: pgf help.
+```
+
+## pgf help contract
+
+```text
+pgf contract: report the mesh-scaffold contract checks of a coupled run
+
+Usage:
+  pgf contract <caseDir> [--measure volume|area] [--zones N] [--reach R] [--solid-below P] [--rho-app NAME=VALUE]... [--decomposed]
+
+Description:
+  Reads a finished DEM-coupled run (mesh fields and body frames) and prints,
+  per written time, the contract checks of doc/theory-DEM.md: solid cells out of
+  reach of every body (rule 3), body volume against mesh apparent volume through
+  chi0 (rule 4), and the highest solid fraction per zone. Report only: it changes
+  nothing and fails no run. This is utilities/contractCheck.py, run with uv in
+  utilities/py_utils; its docstring gives the formulas.
+
+Options:
+  --measure volume|area  compare body volume, or area for a scaffold one body thick (default: volume)
+  --zones N              bands along z over the solid (default: 4)
+  --reach R              largest gap to a body, in local cell sizes (default: 2)
+  --solid-below P        porosityF below which a cell is solid (default: 0.9999)
+  --rho-app NAME=VALUE   rhoApparent of a specie (default: foamDictionary -expand)
+  --decomposed           read processor* directories (default: the reconstructed case)
+
+Examples:
+  $ pgf contract $PGF_CASE_ROOT/main/shrinkingBedDEM --measure area  # a bed one sphere thick
 
 Global options: --color WHEN, -h/--help. All commands: pgf help.
 ```

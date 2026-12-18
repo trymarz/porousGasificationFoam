@@ -9,13 +9,15 @@ The mesh and its scaffold; #484). Per output time it prints:
               share of the solid volume, and the largest gap in cell sizes;
   kinematics  body volume (or area) in the mesh solid against chi0 times the
               mesh apparent volume sum_k Ym_k/rhoApparent_k, per zone along z;
-              chi0 is taken at the first time. The ratio of the losses since
-              then is the rule-4 figure: 1 is the promise, above 1 the scaffold
-              shrinks too fast, below 1 too slowly;
+              chi0 is taken at the first time. In total, the ratio of the
+              losses since then: 1 is the promise, above 1 the scaffold shrinks
+              too fast, below 1 too slowly. Per zone, the drift of the zone's own
+              ratio chi_k(t)/chi_k(t0): solid carried by Us moves both sides
+              together and cancels, so below 1 is too fast, above 1 too slow;
   solid       the highest solid fraction 1 - porosityF in each zone.
 
-Per zone, the mesh side includes solid carried between zones by Us; only the
-total is free of transport (apart from what leaves through a patch).
+The drift assumes bodies and mesh solid move together, which rule 2 makes
+true up to the interpolation; solid leaving through a patch counts as loss.
 
 Bodies come from spheres/spheres_<t>.vtp, spheres/spheres.pvd, or YADE
 vtk-spheres_<iter>.pvtu frames timed iter*deltaT; each needs a radii (or
@@ -71,14 +73,15 @@ def rho_apparent(case, species, given):
     rho = dict(given)
     missing = [s for s in species if s not in rho]
     if missing and shutil.which("foamDictionary"):
-        path = os.path.join(case, "constant", "solidThermophysicalProperties")
+        out = subprocess.run(
+            ["foamDictionary", "-expand",
+             os.path.join(case, "constant", "solidThermophysicalProperties")],
+            capture_output=True, text=True, cwd=case).stdout
         for s in missing:
-            out = subprocess.run(
-                ["foamDictionary", "-expand", "-value", "-entry",
-                 f"{s}Coeffs/density/rhoApparent", path],
-                capture_output=True, text=True, cwd=case)
-            if out.returncode == 0 and out.stdout.strip():
-                rho[s] = float(out.stdout.split()[-1])
+            m = re.search(rf"^\s*{re.escape(s)}Coeffs\b.*?\brhoApparent\s+([-+0-9.eE]+)\s*;",
+                          out, re.M | re.S)
+            if m:
+                rho[s] = float(m.group(1))
     missing = [s for s in species if s not in rho]
     if missing:
         die(f"no rhoApparent for {', '.join(missing)}; pass --rho-app NAME=VALUE "
@@ -263,7 +266,7 @@ def main():
         vapp = vol * sum(f[f"Y{s}m"] / rho[s] for s in species)
         z = centres[:, 2]
         if ref is None:
-            edges = np.linspace(z.min(), z.max(), a.zones + 1)
+            edges = np.linspace(z[solid].min(), z[solid].max(), a.zones + 1)
             edges[-1] += 1e-12
         zone = np.clip(np.searchsorted(edges, z, side="right") - 1, 0, a.zones - 1)
 
@@ -303,9 +306,10 @@ def main():
               f"chi0 x mesh lost {chi0 * (ref[1].sum() - mz.sum()):.4g}, "
               f"ratio {ratio(bz.sum(), mz.sum(), ref[0].sum(), ref[1].sum()):.3g}")
         for k in range(a.zones):
-            print(f"  zone {k} z {edges[k]:.4g}..{edges[k + 1]:.4g}: ratio "
-                  f"{ratio(bz[k], mz[k], ref[0][k], ref[1][k]):.3g} (mesh side includes transport), "
-                  f"max solid fraction {sf[k]:.3g}")
+            drift = (bz[k] / mz[k]) / (ref[0][k] / ref[1][k]) \
+                if mz[k] > 0 and ref[0][k] > 0 and ref[1][k] > 0 else float("nan")
+            print(f"  zone {k} z {edges[k]:.4g}..{edges[k + 1]:.4g}: drift {drift:.4g}, "
+                  f"body {bz[k]:.4g}, mesh {mz[k]:.4g} m3, max solid fraction {sf[k]:.3g}")
     return 0
 
 
