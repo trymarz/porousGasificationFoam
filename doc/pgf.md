@@ -8,7 +8,7 @@ To do that, `pgf` builds each checkout into its own build, keyed by sources, var
 
 - **[Settings](#settings):** which OpenFOAM, yade and directories to use (`setup`, `config`, `doctor`).
 - **[Builds](#builds):** a build of its own for each checkout (`build`, `builds`, `use`, `gc`).
-- **[Runs](#runs):** cases and tests, run with a known build (`copy`, `run`, `dem`, `shell`, `view`, `test`).
+- **[Runs](#runs):** cases and tests, run with a known build (`copy`, `run`, `dem`, `view`, `contract`, `shell`, `test`).
 - **Other:** what pgf uses now (`status`), an image of a commit ([`pack`](containers.md)), the root scripts (`tools`) and help (`help`).
 
 **Which checkout.** `pgf` works on *the checkout it runs from*: the one `pgf setup` put on your `PATH`, or another worktree when you call its `./pgf`. The directory you run it from does not change which checkout or build pgf uses; it only matters for a path you give, such as a case, which is read relative to it.
@@ -94,6 +94,7 @@ pgf run <case>                        # run its Allrun; or name Allclean or anot
 pgf dem run -ndem 2 MPI_lambda.py     # in a DEM Allrun: Yade and the solver in one mpirun
 pgf shell                             # an interactive shell in the same environment
 pgf view <case>                       # open the results in ParaView
+pgf contract <case>                   # check a DEM-coupled run against the mesh-scaffold contract
 pgf test <tier>                       # run a regression tier
 ```
 
@@ -102,6 +103,7 @@ pgf test <tier>                       # run a regression tier
 - **`dem run`** starts a coupled DEM run from the case directory: Yade and the solver in one `mpirun`. The DEM tutorials' `Allrun` scripts call it, so run them with `pgf run`. A stall watchdog stops a run that stays silent too long. Details: [`pgf help dem`](pgf-reference.md#pgf-help-dem); the coupled run itself: [DEM exchange → Start and stop](dem-exchange.md#start-and-stop).
 - **`shell`** gives you OpenFOAM and the build on `PATH`, and little else from your own environment. `pgf shell -- <command>` runs one command there. Details: [`pgf help environment`](pgf-reference.md#pgf-help-environment).
 - **`view`** opens the case in ParaView ([View results in ParaView](paraview.md)).
+- **`contract`** reports, for a finished DEM-coupled run, how well the bodies keep the contract of [DEM coupling](theory-DEM.md). Details: [`pgf help contract`](pgf-reference.md#pgf-help-contract).
 - **`test`** runs a regression tier ([regression testing](regression-testing.md)).
 
 ## Output
