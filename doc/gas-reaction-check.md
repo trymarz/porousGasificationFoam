@@ -69,12 +69,12 @@ Time to half of the temperature change, divided by that of detailed chemistry (1
 
 ## In a 2D gasifier case
 
-The fitted set ran for 10 s in the 2D downdraft rectangle of [issue 463](https://github.com/trymarz/porousGasificationFoam/issues/463). C, H and O balanced within 0.25 %, and the hottest gas was 1750 K, against 1457 K with the case's own set. Faster burning makes the oxygen zone hotter, not cooler. The first 10 s are start-up, so they say nothing yet about the gas a steady gasifier makes.
+The fitted set ran for 10 s in the 2D downdraft rectangle of [issue 463](https://github.com/trymarz/porousGasificationFoam/issues/463), which now uses it. C, H and O balanced within 0.25 %, and the hottest gas was 1750 K, against 1457 K with the set the case had before. Faster burning makes the oxygen zone hotter, not cooler. The first 10 s are start-up, so they say nothing yet about the gas a steady gasifier makes.
 
 This run needed two things:
 
 - **A solver that rejects impossible trial steps**, which `fullJacobian` does ([when a trial step leaves the valid range](reversible-gas-reactions.md#when-a-trial-step-leaves-the-valid-range)).
-- **A flow time step of 1 ms.** At 2, 5 and 10 ms the case crashed within 0.6 s.
+- **A short flow time step while the gas ignites.** At 1 ms single cells reach over 4000 K for a few steps around 0.5 s; at 0.5 ms the gas stays below 1900 K. After the ignition 1 ms is enough, 2 ms already loses several per cent of the H balance, and 5 ms crashes. `Allrun.long` of the case takes 0.5 ms for the first 3 s and 1 ms after.
 
 ## What it still gets wrong
 

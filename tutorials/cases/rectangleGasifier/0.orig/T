@@ -1,0 +1,51 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      T;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// internalField is set by setupCase.py.
+dimensions      [0 0 0 1 0 0 0];
+
+internalField   uniform 300;
+
+boundaryField
+{
+    ports
+    {
+        type            fixedValue;
+        value           uniform 300;
+    }
+    top
+    {
+        type            fixedValue;
+        value           uniform 300;
+    }
+    outlet
+    {
+        type            zeroGradient;
+    }
+    wall
+    {
+        // Insulated wall losing heat to the room. Without qr: the absorbed
+        // radiation through the gas's own conductivity swung the wall 200-2800 K (#463).
+        type            externalWallHeatFluxTemperature;
+        mode            coefficient;
+        h               constant 10;
+        Ta              constant 300;
+        thicknessLayers (0.05);
+        kappaLayers     (0.3);
+        kappaMethod     fluidThermo;
+        value           uniform 300;
+    }
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

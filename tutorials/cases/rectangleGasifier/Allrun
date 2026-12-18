@@ -1,0 +1,11 @@
+#!/bin/sh
+# setupCase.py takes the cell size and the CH4 yield: ./Allrun --ch4 0.06
+cd "${0%/*}" || exit
+. "${WM_PROJECT_DIR:?}/bin/tools/RunFunctions"
+set -e
+
+python3 setupCase.py "$@"
+runApplication blockMesh
+runApplication checkMesh
+runApplication $(getApplication)
+python3 checkGas.py

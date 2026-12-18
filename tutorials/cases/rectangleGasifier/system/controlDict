@@ -1,0 +1,79 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     porousGasificationFoam;
+libs            ("libthermoTools.so");   // externalWallHeatFluxTemperature (0/T)
+
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         10;
+deltaT          5e-4;
+adjustTimeStep  no;
+maxCo           1;
+maxDi           5000;
+
+writeControl    adjustableRunTime;
+writeInterval   1;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  8;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable yes;
+
+functions
+{
+    // Outflow of gas and species; inflow is negative.
+    outletGas
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        writeControl    timeStep;
+        writeInterval   20;
+        log             false;
+        regionType      patch;
+        name            outlet;
+        operation       weightedSum;
+        weightField     phi;
+        writeFields     false;
+        fields          (N2 O2 H2O CO CO2 H2 CH4 tar h);
+    }
+    TminMax
+    {
+        type            fieldMinMax;
+        libs            ("libfieldFunctionObjects.so");
+        writeControl    timeStep;
+        writeInterval   20;
+        log             false;
+        location        true;
+        mode            magnitude;
+        fields          (T Ts);
+    }
+    axis
+    {
+        type            probes;
+        libs            ("libsampling.so");
+        writeControl    timeStep;
+        writeInterval   20;
+        fields          (T Ts);
+        probeLocations
+        (
+            (0.01 0 0.75)
+            (0.01 0 0.61)
+            (0.01 0 0.43)
+            (0.01 0 0.21)
+            (0.01 0 0.01)
+        );
+    }
+}
+
+// ************************************************************************* //
