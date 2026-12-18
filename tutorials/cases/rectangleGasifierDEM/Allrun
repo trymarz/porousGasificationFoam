@@ -37,7 +37,7 @@ decomposePar > log.decomposePar
 yade -n -x relax.py > log.relax 2>&1
 
 # 4. Coupled run: 2 Yade ranks + 2 OpenFOAM ranks.
-"${PGF_ROOT:-../../..}/pgf" dem run -ndem 2 coupled.py 2>&1 | tee log.coupled
+"${PGF_ROOT:-../../..}/pgf" dem run -ndem 2 coupled.py > log.coupled 2>&1 || { tail -30 log.coupled; exit 1; }
 
 # 5. Checks: the contract (rules 3 and 4) and the gas and solid balances.
 reconstructPar > log.reconstructPar
