@@ -3,7 +3,7 @@
 `rectangleGasifier` with every piece of the DEM scaffold switched on, as the
 acceptance case of the mesh-scaffold contract (#482 step 6, #498). The gas,
 the solid chemistry, the mesh and the starting bed are rectangleGasifier's;
-`Allrun` copies them from `../rectangleGasifier` and lays `overlay/` on top.
+`Allrun` copies them from the checkout's `rectangleGasifier` and lays `overlay/` on top.
 Operating values are provisional, as there.
 
 ## In terms of the contract (doc/theory-DEM.md → The mesh and its scaffold)

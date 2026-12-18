@@ -20,7 +20,7 @@ end=
 if [ "$1" = "--end" ]; then end=$2; fi
 
 # 1. Case files: base case, then the DEM overlay.
-base=../rectangleGasifier
+base="${PGF_ROOT:-../../..}/tutorials/cases/rectangleGasifier"
 cp -r "$base/constant" "$base/system" "$base/0.orig" .
 cp "$base/setupCase.py" "$base/checkGas.py" .
 python3 setupCase.py                     # writes system/blockMeshDict and 0/
