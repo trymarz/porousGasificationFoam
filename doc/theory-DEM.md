@@ -39,7 +39,7 @@ What a body does with λ is up to the DEM script; YADE only stores and updates i
 
 **One-way, in cycles.** Each side takes the other's latest data as it is, updates its own state and sends its new fields back. PGF does not correct the body velocities, and YADE does not correct λ̇ or `r`.
 
-The two descriptions are not tied together beyond this exchange, so their coherence is hoped for, not enforced.
+The two descriptions are not tied together beyond this exchange. What each side must promise so that they stay coherent is the [contract](#the-mesh-and-its-scaffold) below; nothing checks it yet.
 
 **Left out on purpose.** The gas puts no drag or torque on the bodies, and λ changes nothing else in YADE ([Limitations](#limitations)).
 
@@ -51,6 +51,56 @@ The first coupler, Foam-Yade's `FoamYade`, is a general CFD–DEM coupling. On e
 Dropping it changed the physics: the drag had moved the spheres, and so `U_s`. On `MicroTGA-DEM_lambdaDotTemperature`, `U_s` moved by up to 11.5 % of its maximum, while λ − 1 moved by at most 3·10⁻⁴ and `T`, `T_s` and `p` by 10⁻⁷, relative.
 
 </details>
+
+## The mesh and its scaffold
+
+A coupled case has two representations of one solid, and they are not equals. The *mesh* is the model: it holds the solid's mass, species and energy, does all the thermochemistry, and can run on its own. The DEM bodies are a *scaffold*: they exist only to give the mesh a solid velocity `U_s`, and they may be as artificial as helps. What a scaffold adds over a prescribed `U_s` is the motion that mechanics creates: friction, walls, jamming, bridging, clogging and unclogging, a pellet shrinking or cracking.
+
+### The contract
+
+Five rules hold for any coupled case, whatever the scaffold looks like ([#482](https://github.com/trymarz/porousGasificationFoam/issues/482)).
+
+1. **Volume change, mesh → DEM.** Each body learns how much the material in its cell changes in volume: λ̇ in the rate modes, `r` under `apparentVolume`. What a body does with λ is the script's choice.
+2. **Motion, DEM → mesh.** The mesh moves its solid with the bodies' velocity, averaged per cell and smoothed into solid cells with no body.
+3. **Coverage.** The scaffold spans the whole mesh solid: no part of it lies beyond the reach of the bodies. A cell needs no body of its own, since the `U_s` interpolation fills the solid cells between bodies, and one body may span several cells. The scaffold may reach beyond the mesh solid; bodies there are *scenery*: they get the neutral value and do not shrink.
+4. **Kinematics.** Inside the mesh solid, the scaffold loses (or gains) volume where and as fast as the mesh does. This is the one physical promise the scaffold makes.
+5. **Split of boundary conditions.** Thermochemical boundaries (mass, species and energy in and out) live on the mesh. Mechanical ones (gravity, walls, supports, a grate, a feeder that keeps the scaffold full) live in the DEM.
+
+Rules 1 and 2 are the exchange itself ([DEM exchange](dem-exchange.md)). Rule 5 holds for patches ([Solid boundary conditions](case-fields.md#solid-boundary-conditions)); a mesh feed at a bed surface inside the domain does not exist yet ([#465](https://github.com/trymarz/porousGasificationFoam/issues/465)). Rules 3 and 4 are not checked yet ([#484](https://github.com/trymarz/porousGasificationFoam/issues/484)).
+
+<details>
+<summary>Where rule 3 stands in the code</summary>
+
+Many solid cells hold no body, by design: in `MicroTGA-DEM_lambdaDotApparentVolume` the beads are smaller than the cells, and the interpolation fills the cells between them. What breaks rule 3 is a solid region far from any body, where the smoothed `U_s` is set only by the background value and no body stands for it. Scenery half works: a cell above the connected-porosity threshold sends the neutral λ̇ or `r` (`porousGasificationMedia/DEM/lambdaDotModel.C:151-157`). Under `laplaceAnchored`, though, a cell holding a body keeps that body's velocity even when it has no solid; only cells with no body get the background value (`porousGasificationMedia/DEM/interpolationModels/laplaceAnchored/laplaceAnchored.C:254-264`). That moves no mass by itself, but scenery bodies can set `U_s` on the faces at the bed surface.
+
+</details>
+
+### Why rule 4 matters
+
+Where the scaffold shrinks, its bodies draw together and the bodies above fall into the space, so `U_s` converges on the burning zone and the bed above descends. The mesh carries its solid with that `U_s`.
+
+![Rule 4: a scaffold that shrinks too slowly thins the burning zone; one that shrinks too fast piles solid up in it](img/DEM-contract-kinematics.svg)
+
+If the scaffold shrinks too fast, `U_s` packs mesh solid into the burning zone faster than the chemistry removes it: solid piles up until the run stops at the solid-fraction limit. If it shrinks too slowly, the bed above descends too slowly, the burning zone empties faster than it refills, and its porosity rises for no physical reason.
+
+**The check compares rates, not states.** The mesh's volume is its apparent volume, `Σ Ym_k/ρ_app,k` per cell. Only the ratios of the `ρ_app` matter to the size model (`apparentVolumeLambdaDot.H:46`), so the two volumes are compared through a ratio χ₀ = (body volume) / (mesh apparent volume), measured once at the start over the covered region. Then, per zone and over time,
+
+$$
+\Delta V_{\mathrm{bodies}} \approx \chi_0 \, \Delta V_{\mathrm{app,mesh}}
+$$
+
+A cheaper symptom is the mesh's solid fraction in the burning zone: if it climbs, the scaffold is too fast. How each body shares the loss does not matter, only the total in each zone. `apparentVolume` is built to keep rule 4; the rate modes do not promise it, and there the case author answers for it.
+
+### Two examples
+
+**A moving-bed gasifier.** The scaffold is loose spheres, kept full at least up to the mesh bed top; spheres above it are scenery. The feed is a mesh boundary condition that adds solid of a declared composition and temperature to hold the mesh bed at a level. The discharge is a grate in the DEM, which sets the rate; the mesh outlet takes `U_s` from the spheres above it. A sphere whose material is gone may stay as scenery, as long as rule 4 holds in its zone. `shrinkingBedDEM` is the closest tutorial: no feed yet, and spheres erased below 0.1 mm radius (`tutorials/cases/shrinkingBedDEM/MPI_lambda.py:94-97`).
+
+**A single pellet.** The scaffold is beads joined by springs whose rest length follows λ ([the fixtures' spring model](dem-exchange.md#the-fixtures-spring-model)). As the pellet pyrolyses, λ falls, the springs shorten, `U_s` points inward, and the mesh solid contracts with the pellet instead of only growing more porous. The `MicroTGA-DEM_lambdaDot*` fixtures do this for a block of wood.
+
+### Where the contract stops
+
+- **Solid carried by the gas** (fluidised beds, entrained flow) needs drag on the bodies, which this model leaves out by design.
+- **Rules that depend on the material's state** rather than its volume change, such as sintering or telling "material gone" from "never had material", would need a further channel from mesh to DEM. That is outside this contract.
 
 ## Body size models
 

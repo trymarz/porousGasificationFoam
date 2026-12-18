@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" font-size="12">
+  <defs>
+    <marker id="dn" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,0 L5,10 z" fill="#2244dd"/></marker>
+  </defs>
+  <!-- three bed columns: unburnt bed (light), burning zone (orange band), grate below -->
+  <g id="col" stroke="#606060" stroke-width="1.5">
+    <rect x="40" y="40" width="140" height="200" fill="#f1e6cf"/>
+    <rect x="230" y="40" width="140" height="200" fill="#f1e6cf"/>
+    <rect x="420" y="40" width="140" height="200" fill="#f1e6cf"/>
+  </g>
+  <!-- burning zones: too slow = pale (thinned), steady = mid, too fast = dark (piled up) -->
+  <rect x="40" y="170" width="140" height="40" fill="#f5c79a" stroke="#d06010" stroke-dasharray="4 3"/>
+  <rect x="230" y="170" width="140" height="40" fill="#ec9a55" stroke="#d06010"/>
+  <rect x="420" y="160" width="140" height="50" fill="#b9540f" stroke="#d06010"/>
+  <!-- descent arrows: length = descent speed -->
+  <line x1="110" y1="70" x2="110" y2="95" stroke="#2244dd" stroke-width="3" marker-end="url(#dn)"/>
+  <line x1="300" y1="70" x2="300" y2="125" stroke="#2244dd" stroke-width="3" marker-end="url(#dn)"/>
+  <line x1="490" y1="60" x2="490" y2="145" stroke="#2244dd" stroke-width="3" marker-end="url(#dn)"/>
+  <g fill="#303030" text-anchor="middle">
+    <text x="110" y="28" font-weight="bold">Scaffold too slow</text>
+    <text x="300" y="28" font-weight="bold">As fast as the mesh</text>
+    <text x="490" y="28" font-weight="bold">Scaffold too fast</text>
+    <text x="110" y="195">burning zone thins</text>
+    <text x="300" y="195">steady</text>
+    <text x="490" y="190" fill="#ffffff">solid piles up</text>
+    <text x="110" y="262">porosity rises</text>
+    <text x="300" y="262">bed holds its level</text>
+    <text x="490" y="262">run stops at the</text>
+    <text x="490" y="277">solid-fraction limit</text>
+  </g>
+  <text x="20" y="298" fill="#808080" font-size="10">Arrow: descent speed of the bed above. Shading: solid fraction in the burning zone (illustrative).</text>
+</svg>
