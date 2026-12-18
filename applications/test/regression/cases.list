@@ -225,3 +225,8 @@ tutorials/cases/prescribedUsCases/vortexSolidBody    fast
 # fixed Us carries the solid out. checkMeshFeed.py closes the solid mass and
 # enthalpy balances every step (fed = held + left) and checks the steady bed.
 tutorials/cases/canonical/conservation/meshFeed      fast  expectLog  \[MESHFEED\] OK
+
+# columnSolidVelocity: a loose column (#494) packs to its inlet feed's particle
+# fraction with no chemistry. checkColumn.py closes the solid mass and enthalpy
+# every step and checks the packed bed is withdrawn and fed at w A bulk.
+tutorials/cases/canonical/conservation/columnSolidVelocity  fast  expectLog  \[COLUMNUS\] OK

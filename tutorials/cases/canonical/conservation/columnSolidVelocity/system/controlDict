@@ -1,0 +1,91 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  8
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application porousGasificationFoam;
+
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         3;
+deltaT          1e-3;
+writeControl    adjustableRunTime;
+writeInterval   0.5;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  17;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable yes;
+adjustTimeStep  no;
+maxCo           1;
+maxDi           5000;
+
+// Per step: the solid mass and enthalpy held in the domain, and their flow
+// out of the outlet. checkMeshFeed.py closes both balances with the feed.
+functions
+{
+    solidInventory
+    {
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      all;
+        operation       volIntegrate;
+        fields          (Yrubberwoodm Ycharm Yashm solidH);
+        writeFields     false;
+        writePrecision  17;
+        log             false;
+        writeControl    timeStep;
+        writeInterval   1;
+    }
+
+    solidOutflow
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      patch;
+        name            outlet;
+        operation       weightedSum;
+        weightField     phiSolid;
+        fields          (Yrubberwoodm Ycharm Yashm solidH);
+        writeFields     false;
+        writePrecision  17;
+        log             false;
+        writeControl    timeStep;
+        writeInterval   1;
+    }
+
+    solidInflow
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      patch;
+        name            inlet;
+        operation       weightedSum;
+        weightField     phiSolid;
+        fields          (Yrubberwoodm Ycharm Yashm solidH);
+        writeFields     false;
+        writePrecision  17;
+        log             false;
+        writeControl    timeStep;
+        writeInterval   1;
+    }
+
+    #includeIfPresent "regressionFunctions"
+}
+
+// ************************************************************************* //
