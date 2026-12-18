@@ -10,7 +10,7 @@ FoamFile
 
 // Set by the spheres every exchange. No solid enters through top: the feed
 // layer (solidFeed) adds it inside the mesh. The outlet is the grate, a wall
-// in the DEM, so the spheres hold the solid there.
+// in the DEM, so no solid crosses it either; solid leaves only by reacting.
 dimensions      [0 1 -1 0 0 0 0];
 
 internalField   uniform (0 0 0);
@@ -29,7 +29,8 @@ boundaryField
     }
     outlet
     {
-        type            zeroGradient;
+        type            fixedValue;      // the grate holds the spheres: no solid crosses
+        value           uniform (0 0 0);
     }
     wall
     {
