@@ -59,7 +59,11 @@ tmp<surfaceScalarField> SolidFluxLimiter::solidVolFlux() const
         )
     );
 
-    if (advectSolidFields_)
+    if (advectSolidFields_ && prescribedFlux_)
+    {
+        tSolidVolFlux.ref() = *prescribedFlux_;
+    }
+    else if (advectSolidFields_)
     {
         tSolidVolFlux.ref() = mesh_.Sf() & fvc::interpolate(Us_, "Us");
     }
@@ -574,7 +578,8 @@ SolidFluxLimiter::SolidFluxLimiter
     (
         coeffs.lookupOrDefault<label>("nSolidFluxLimiterCorrectors", 3)
     ),
-    solidState_(solid.state)
+    solidState_(solid.state),
+    prescribedFlux_(nullptr)
 {
     Info << "advectSolidFields        " << advectSolidFields_  << endl;
     Info << "nSolidFluxLimiterCorrectors " << nSolidFluxLimiterCorrectors_
