@@ -25,7 +25,7 @@ Since [#235](https://github.com/trymarz/porousGasificationFoam/pull/235), only a
 
 A script that feeds, parks or erases bodies must change the list of coupled bodies on the engine that runs: `mp.fluidCouplingEngine().insertBodyId(id)` and `.eraseId(id)`. The `PgfCoupling()` object the script built is not that engine on a worker, because `mp.mpirun` splits the scene and gives each worker a copy. Edits to the script's object are lost without an error: a new body never sends its velocity or receives a λ value, and a parked one stays coupled ([#462](https://github.com/trymarz/porousGasificationFoam/issues/462)).
 
-Bodies the mesh asks to remove are listed after each exchange in `mp.fluidCouplingEngine().removeRequests` (this rank's ids). The engine does not remove them: the script moves or erases each one and calls `.eraseId(id)`. A case that sets `removeDisconnected` without a script that reads the list keeps its bodies.
+The mesh's action code lands on each body it found as `b.state.action` (0 keep, 1 remove), next to λ. The engine does not remove the body: the script moves or erases it, calls `.eraseId(id)`, and resets `action` to 0 on a spare it puts back. A case that sets `removeDisconnected` without a script that reads the list keeps its bodies.
 
 Coupling a body adds no solid to the mesh. It only lets the body take part in the exchange above ([The idea](theory-DEM.md#the-idea)).
 
