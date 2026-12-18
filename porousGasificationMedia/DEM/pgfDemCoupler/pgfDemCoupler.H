@@ -37,8 +37,8 @@ Description
 
     Per exchange (once per PGF step): each body Yade sends here is
     {pos, vel, lambda}; the rank whose mesh holds its centre answers with
-    lambdaDot [m/s] (rate modes) or the apparentVolume factor r, the others
-    with NaN. Bodies found here are kept for lambdaDotModel. Then Foam's
+    {value, action}: lambdaDot [m/s] (rate modes) or the apparentVolume
+    factor r, and its cell's demAction code; the others with NaN. Bodies found here are kept for lambdaDotModel. Then Foam's
     deltaT, and whether this was the run's last step.
 
 SourceFiles
@@ -65,6 +65,7 @@ class pgfDemCoupler
 {
     const fvMesh& mesh_;
     const volScalarField& lambdaDot_;
+    const volScalarField& action_;
 
     std::unique_ptr<PgfDemBridge::FoamSide> side_;
 
@@ -78,6 +79,7 @@ public:
     (
         const fvMesh& mesh,
         const volScalarField& lambdaDot,
+        const volScalarField& action,
         PgfDemBridge::LambdaMode lambdaMode
     );
 

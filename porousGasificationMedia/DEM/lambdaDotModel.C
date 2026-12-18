@@ -41,6 +41,8 @@ lambdaDotModel::lambdaDotModel
     volScalarField& lambdaDEM,
     volScalarField& lambda,
     volScalarField& porosityF,
+    volScalarField& disconnectedExchanges,
+    volScalarField& demAction,
     const demParticleList& particles
 )
 :
@@ -53,6 +55,10 @@ lambdaDotModel::lambdaDotModel
     lambda_(lambda),
     porosityF_(porosityF),
     lambdaDotNeutral_(0.0),
+    disconnectedExchanges_(disconnectedExchanges),
+    demAction_(demAction),
+    removeDisconnected_(false),
+    removeAfterExchanges_(0),
     particles_(particles),
     interpolateUs_(true),
     solidPorosityCutoff_(1),
@@ -94,6 +100,21 @@ lambdaDotModel::lambdaDotModel
     lambdaDotNeutral_ =
         lambdaDict.lookupOrDefault<word>("lambdaMode", "constant")
      == "apparentVolume" ? 1.0 : 0.0;
+
+    // A body leaves when its cell has been not connected for the hold: the
+    // matrix failed, and the dispersed solid stays on the mesh (#493).
+    removeDisconnected_ =
+        lambdaDict.lookupOrDefault<Switch>("removeDisconnected", false);
+    if (removeDisconnected_)
+    {
+        removeAfterExchanges_ = lambdaDict.get<label>("removeAfterExchanges");
+        if (removeAfterExchanges_ < 1)
+        {
+            FatalIOErrorInFunction(lambdaDict)
+                << "removeAfterExchanges must be >= 1, got "
+                << removeAfterExchanges_ << exit(FatalIOError);
+        }
+    }
 
     interpolateUs_ =
         lambdaDict.lookupOrDefault<Switch>("interpolateUs", true);
@@ -150,13 +171,25 @@ void lambdaDotModel::updateLambdaDot()
     // particles here is the previous step's.
     forAll(lambdaDot_, cellI)
     {
-        if (porosityF_[cellI] >= connectedBelowPorosity_)
+        const bool connected = porosityF_[cellI] < connectedBelowPorosity_;
+        if (!connected)
         {
             lambdaDot_[cellI] = lambdaDotNeutral_;
         }
+
+        // Once per exchange, so the hold counts exchanges, not PIMPLE passes.
+        disconnectedExchanges_[cellI] =
+            connected ? 0 : disconnectedExchanges_[cellI] + 1;
+
+        demAction_[cellI] =
+            removeDisconnected_
+         && disconnectedExchanges_[cellI] >= removeAfterExchanges_
+          ? 1.0 : 0.0;
     }
 
     lambdaDot_.correctBoundaryConditions();
+    disconnectedExchanges_.correctBoundaryConditions();
+    demAction_.correctBoundaryConditions();
 }
 
 
