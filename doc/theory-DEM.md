@@ -62,7 +62,7 @@ Five rules hold for any coupled case, whatever the scaffold looks like ([#482](h
 
 1. **Volume change, mesh → DEM.** Each body learns how much the material in its cell changes in volume: λ̇ in the rate modes, `r` under `apparentVolume`. What a body does with λ is the script's choice.
 2. **Motion, DEM → mesh.** The mesh moves its solid with the bodies' velocity, averaged per cell and smoothed into solid cells with no body.
-3. **Coverage.** The scaffold covers every solid cell of the mesh. It may cover more, never less. Bodies outside the mesh solid are *scenery*: they get the neutral value and do not shrink.
+3. **Coverage.** The scaffold spans the whole mesh solid: no part of it lies beyond the reach of the bodies. A cell needs no body of its own, since the `U_s` interpolation fills the solid cells between bodies, and one body may span several cells. The scaffold may reach beyond the mesh solid; bodies there are *scenery*: they get the neutral value and do not shrink.
 4. **Kinematics.** Inside the mesh solid, the scaffold loses (or gains) volume where and as fast as the mesh does. This is the one physical promise the scaffold makes.
 5. **Split of boundary conditions.** Thermochemical boundaries (mass, species and energy in and out) live on the mesh. Mechanical ones (gravity, walls, supports, a grate, a feeder that keeps the scaffold full) live in the DEM.
 
@@ -71,7 +71,7 @@ Rules 1 and 2 are the exchange itself ([DEM exchange](dem-exchange.md)). Rule 5 
 <details>
 <summary>Where rule 3 stands in the code</summary>
 
-A solid cell with no body gets a smoothed `U_s` that no body stands for. Scenery half works: a cell above the connected-porosity threshold sends the neutral λ̇ or `r` (`porousGasificationMedia/DEM/lambdaDotModel.C:151-157`). Under `laplaceAnchored`, though, a cell holding a body keeps that body's velocity even when it has no solid; only cells with no body get the background value (`porousGasificationMedia/DEM/interpolationModels/laplaceAnchored/laplaceAnchored.C:254-264`). That moves no mass by itself, but scenery bodies can set `U_s` on the faces at the bed surface.
+Many solid cells hold no body, by design: in `MicroTGA-DEM_lambdaDotApparentVolume` the beads are smaller than the cells, and the interpolation fills the cells between them. What breaks rule 3 is a solid region far from any body, where the smoothed `U_s` is set only by the background value and no body stands for it. Scenery half works: a cell above the connected-porosity threshold sends the neutral λ̇ or `r` (`porousGasificationMedia/DEM/lambdaDotModel.C:151-157`). Under `laplaceAnchored`, though, a cell holding a body keeps that body's velocity even when it has no solid; only cells with no body get the background value (`porousGasificationMedia/DEM/interpolationModels/laplaceAnchored/laplaceAnchored.C:254-264`). That moves no mass by itself, but scenery bodies can set `U_s` on the faces at the bed surface.
 
 </details>
 
