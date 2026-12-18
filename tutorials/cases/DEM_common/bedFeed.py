@@ -1,22 +1,25 @@
-"""Mechanical boundaries of a moving sphere bed: a grate and a feeder that keeps it full (#490).
+"""Keep a moving sphere bed full from a parked pool, and remove the spheres the mesh flags (#490).
 
-doc/theory-DEM.md ("The mesh and its scaffold", rule 5) puts these in the DEM.
-The grate discharges spheres resting on it at a declared rate, lowest first, so
-the grate sets the bed's descent. A sphere that leaves, through the grate or
-burnt below a size, goes back on top of the bed at full size (lambda = 1): the
-body count stays constant and no body is inserted into mpy's split scene. If
-the scaffold's top still falls below the declared level, every rank stops.
+doc/theory-DEM.md ("The mesh and its scaffold", rule 5) puts the bed's
+mechanical boundaries in the DEM. The grate is a wall only. A sphere leaves when
+the mesh flags it (its cell stopped being connected, #493) and joins a pool of
+spares parked out of the way: not dynamic, colliding with nothing, out of the
+coupling. Every period, columns whose top lies below the fill level take spares
+from the pool at full size (lambda = 1), lowest column first, so the scaffold
+top follows the mesh bed level. No body is inserted into mpy's split scene. An
+empty pool while a column is still low stops every rank.
 
 Usage in a coupled Yade script, after the spheres and fluidCoupling exist:
 
     import bedFeed
-    feed = bedFeed.BedFeed(sphereIDs, r0=sphere_radius, xRange=(-0.1, 0.1),
-                           grateZ=0.0, rate=2e-7, level=0.36, period=0.05)
+    spares = bedFeed.park_new(nSpares, sphere_radius, (0.0, 0.0, -1.0), "spheremat")
+    feed = bedFeed.BedFeed(sphereIDs, spares, r0=sphere_radius, xRange=(-0.1, 0.1),
+                           level=0.36, period=0.05, flagged=lambda b: ...)
     O.engines = [...] + [feed.runner()]
 
-Each rank sends the coupled spheres it owns; every rank takes the same decision
-from the gathered list and moves only its own bodies. mpy reallocates a moved
-body to the subdomain it now lies in at its next reallocation.
+Each rank sends the coupled spheres it owns and the flagged ones among them;
+every rank takes the same decision from the gathered lists and moves only its
+own bodies. mpy reallocates a moved body to the subdomain it now lies in.
 """
 
 import math
@@ -34,43 +37,16 @@ class Sphere:
         self.id, self.x, self.z, self.r = id, x, z, r
 
 
-def size(r, measure):
-    """A sphere's volume, or its plane area for a one-body-thick bed."""
-    if measure == "volume":
-        return 4.0 / 3.0 * math.pi * r ** 3
-    if measure == "area":
-        return math.pi * r ** 2
-    raise ValueError(f"measure '{measure}': expected volume or area")
-
-
-def on_grate(spheres, grateZ, r0):
-    """Spheres whose lowest point is within 0.1 r0 of the grate, lowest first."""
-    hit = [s for s in spheres if s.z - s.r <= grateZ + 0.1 * r0]
-    return sorted(hit, key=lambda s: (s.z - s.r, s.id))
-
-
-def discharge(spheres, grateZ, r0, quota, measure):
-    """(ids, size used): spheres on the grate, lowest first, while their size fits the quota."""
-    ids, used = [], 0.0
-    for s in on_grate(spheres, grateZ, r0):
-        v = size(s.r, measure)
-        if used + v > quota:
-            break
-        ids.append(s.id)
-        used += v
-    return ids, used
-
-
 def columns(xRange, r0):
-    """Centres of the columns a returning sphere can drop into: one sphere wide, clear of the walls."""
+    """Centres of the columns a spare can drop into: one sphere wide, clear of the walls."""
     x0, x1 = xRange[0] + 1.01 * r0, xRange[1] - 1.01 * r0
     n = max(1, int((x1 - x0) // (2.02 * r0)) + 1)
     return [x0 + i * (x1 - x0) / max(1, n - 1) for i in range(n)]
 
 
-def column_tops(spheres, xs, r0):
-    """Highest sphere top over each column (bed bottom -inf where the column is empty)."""
-    tops = [-math.inf] * len(xs)
+def column_tops(spheres, xs, r0, floor):
+    """Highest sphere top over each column; floor where the column is empty."""
+    tops = [floor] * len(xs)
     for s in spheres:
         for i, x in enumerate(xs):
             if abs(s.x - x) < s.r + r0:
@@ -78,104 +54,136 @@ def column_tops(spheres, xs, r0):
     return tops
 
 
-def placements(spheres, n, xRange, r0):
-    """n centres (x, z) on top of the bed, each into the lowest column so far."""
+def refill(spheres, pool, xRange, r0, level, floor):
+    """(placed {id: (x, z)}, short): spares into the lowest column below level until none is, or the pool runs out."""
     xs = columns(xRange, r0)
-    tops = column_tops(spheres, xs, r0)
-    floor = min((s.z - s.r for s in spheres), default=0.0)
-    tops = [t if t > -math.inf else floor for t in tops]
-    out = []
-    for _ in range(n):
+    tops = column_tops(spheres, xs, r0, floor)
+    pool, placed = list(pool), {}
+    while True:
         i = min(range(len(xs)), key=lambda k: (tops[k], k))
+        if tops[i] >= level:
+            return placed, False
+        if not pool:
+            return placed, True
         z = tops[i] + 1.05 * r0
-        out.append((xs[i], z))
+        placed[pool.pop(0)] = (xs[i], z)
         for k, x in enumerate(xs):   # a neighbour column now sits on this sphere
             if abs(x - xs[i]) < 2.0 * r0:
                 tops[k] = max(tops[k], z + r0)
-    return out
-
-
-def lowest_top(spheres, xRange, r0):
-    """The scaffold's top where it is lowest: the minimum over the columns."""
-    return min(column_tops(spheres, columns(xRange, r0), r0))
 
 
 class BedFeed:
-    """Grate discharge, return of spent spheres to the top, and the level check, every period."""
+    """Every period: park the flagged spheres, then refill low columns from the pool."""
 
-    def __init__(self, ids, r0, xRange, grateZ, rate, level, period,
-                 rMin=1e-4, measure="volume", setRadius=None):
-        self.ids = list(ids)
-        self.r0, self.xRange, self.grateZ = r0, tuple(xRange), grateZ
-        self.rate, self.level, self.period = rate, level, period
-        self.rMin, self.measure = rMin, measure
+    def __init__(self, ids, spares, r0, xRange, level, period, floor=0.0,
+                 flagged=None, setRadius=None, parkAt=None):
+        self.active = list(ids)
+        self.pool = list(spares)
+        self.r0, self.xRange, self.level, self.period, self.floor = r0, tuple(xRange), level, period, floor
+        self.flagged = flagged            # flagged(body) -> bool: the mesh says remove it (#493)
         self.setRadius = setRadius        # setRadius(body, r); default: body.shape.radius = r
-        self.owed = 0.0                   # discharge due but not yet taken (size units)
-        self.discharged = 0.0
-        self.returned = 0
-        size(r0, measure)                 # reject a bad measure now, not mid-run
+        self.parkAt = parkAt              # parking centre; default: where the spares were made
+        self.removed = 0
+        self.refilled = 0
 
-    def step(self, spheres):
-        """The ids to return to the top and their new centres; also checks the level."""
-        self.owed += self.rate * self.period
-        out, used = discharge(spheres, self.grateZ, self.r0, self.owed, self.measure)
-        self.owed -= used
-        self.discharged += used
-        spent = sorted(s.id for s in spheres if s.r < self.rMin and s.id not in out)
-        move = out + spent
-        keep = [s for s in spheres if s.id not in set(move)]
-        where = placements(keep, len(move), self.xRange, self.r0)
-        moved = [Sphere(i, x, z, self.r0) for i, (x, z) in zip(move, where)]
-        top = lowest_top(keep + moved, self.xRange, self.r0)
-        if top < self.level:
-            raise RuntimeError(f"scaffold top {top:.4g} m fell below the level {self.level:.4g} m: "
-                               f"too few spheres to keep the bed full")
-        self.returned += len(move)
-        return dict(zip(move, where))
+    def step(self, spheres, flaggedIds):
+        """(parked ids, placed {id: (x, z)}): the decision every rank takes alike."""
+        gone = sorted(set(flaggedIds) & {s.id for s in spheres})
+        keep = [s for s in spheres if s.id not in set(gone)]
+        self.active = [i for i in self.active if i not in set(gone)]
+        self.pool += gone
+        placed, short = refill(keep, self.pool, self.xRange, self.r0, self.level, self.floor)
+        if short:
+            raise RuntimeError(f"pool of spare spheres empty with a column below the level "
+                               f"{self.level:.4g} m: declare more spares")
+        self.pool = [i for i in self.pool if i not in placed]
+        self.active += list(placed)
+        self.removed += len(gone)
+        self.refilled += len(placed)
+        return gone, placed
 
     # Yade side ---------------------------------------------------------------
     def runner(self):
-        """The PyRunner that calls apply() every period of virtual time."""
+        """The PyRunner that calls apply() every period, counted in DEM steps (O.dt set first).
+
+        apply() is collective: steps, unlike virtual time, fire on the same iteration on every rank."""
         global _FEED
         _FEED = self
         from yade.wrapper import PyRunner
+        from yade.system import O
         return PyRunner(command="sys.modules['bedFeed']._FEED.apply()",
-                        virtPeriod=self.period, label="bedFeed")
+                        iterPeriod=max(1, round(self.period / O.dt)), label="bedFeed")
 
     def apply(self):
         from yade import mpy as mp
         from yade.system import O
-        from yade.minieigen import Vector3
         parallel = bool(mp.numThreads and mp.numThreads > 1)
-        mine = []
-        for i in self.ids:
-            if i >= len(O.bodies) or O.bodies[i] is None:
-                continue
-            b = O.bodies[i]
-            if parallel and b.subdomain != mp.rank:
+        mine, flags = [], []
+        for i in self.active:
+            b = O.bodies[i] if i < len(O.bodies) else None
+            if b is None or (parallel and b.subdomain != mp.rank):
                 continue
             mine.append((i, b.state.pos[0], b.state.pos[2], b.shape.radius))
-        everyone = mp.comm.allgather(mine) if parallel else [mine]
-        spheres = [Sphere(*t) for part in everyone for t in part]
+            if self.flagged and self.flagged(b):
+                flags.append(i)
+        parts = mp.comm.allgather((mine, flags)) if parallel else [(mine, flags)]
+        spheres = [Sphere(*t) for m, _ in parts for t in m]
         try:
-            moves = self.step(spheres)
+            gone, placed = self.step(spheres, [i for _, f in parts for i in f])
         except RuntimeError as e:
             _abort(str(e))
-        for i, (x, z) in moves.items():
-            if not any(i == t[0] for t in mine):
-                continue
-            b = O.bodies[i]
-            b.state.pos = Vector3(x, b.state.pos[1], z)
-            b.state.vel = Vector3(0, 0, 0)
-            b.state.angVel = Vector3(0, 0, 0)
-            b.state.lambda_ = 1.0
-            if self.setRadius:
-                self.setRadius(b, self.r0)
-            else:
-                b.shape.radius = self.r0
-        if not parallel or mp.rank == 0:
-            print(f"[bedFeed] t={O.time:.6g} returned {len(moves)} discharged {self.discharged:.6g}",
-                  flush=True)
+        coupling = mp.fluidCouplingEngine() if parallel else None
+        for i in gone:
+            if _owned(O.bodies[i], parallel, mp.rank):
+                self._park(O.bodies[i])
+            if coupling:
+                coupling.eraseId(i)
+        for i, (x, z) in placed.items():
+            if _owned(O.bodies[i], parallel, mp.rank):
+                self._place(O.bodies[i], x, z)
+            if coupling:
+                coupling.insertBodyId(i)
+        if gone or placed:
+            if not parallel or mp.rank == 0:
+                print(f"[bedFeed] t={O.time:.6g} removed {len(gone)} refilled {len(placed)} "
+                      f"pool {len(self.pool)}", flush=True)
+
+    def _park(self, b):
+        V = type(b.state.pos)   # Yade's own Vector3 (minieigen or minieigenHP)
+        b.state.vel, b.state.angVel = V(0, 0, 0), V(0, 0, 0)
+        if self.parkAt:
+            b.state.pos = V(*self.parkAt)
+        b.dynamic, b.mask = False, 0
+
+    def _place(self, b, x, z):
+        V = type(b.state.pos)
+        b.state.pos = V(x, b.state.pos[1] if not self.parkAt else 0.0, z)
+        b.state.vel, b.state.angVel = V(0, 0, 0), V(0, 0, 0)
+        b.state.lambda_ = 1.0
+        if hasattr(b.state, "action"):   # the mesh's per-body flag (#493)
+            b.state.action = 0
+        if self.setRadius:
+            self.setRadius(b, self.r0)
+        else:
+            b.shape.radius = self.r0
+        b.dynamic, b.mask = True, 1
+
+
+def park_new(n, r0, at, material, blockedDOFs=""):
+    """Append n spare spheres, parked at `at`: not dynamic and colliding with nothing. Their ids."""
+    from yade import utils
+    from yade.system import O
+    ids = []
+    for _ in range(n):
+        b = utils.sphere(at, r0, material=material, dynamic=False)
+        b.mask = 0
+        b.state.blockedDOFs = blockedDOFs
+        ids.append(O.bodies.append(b))
+    return ids
+
+
+def _owned(b, parallel, rank):
+    return b is not None and (not parallel or b.subdomain == rank)
 
 
 def _abort(msg):
