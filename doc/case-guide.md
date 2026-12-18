@@ -142,6 +142,10 @@ Gas-phase reactions are typically orders of magnitude faster than heterogeneous 
 
 `maxCo`, `maxDi` and `initialChemicalTimeStep` (in `controlDict` and `chemistryProperties`) interact, so tightening any one of them can hide the real bottleneck. Check in the solver log which limit is binding before you tune ([how Δt is chosen](code-map.md#per-time-step-flow)).
 
+### Hot spots and the adiabatic limit
+
+Gas cannot be hotter than the adiabatic equilibrium of its own enthalpy and elements: burning everything in it gives no more heat. A cell above that temperature has energy and species out of step, which is a numerical error, not a flame (#488). `uv run utilities/adiabaticCheck.py <caseDir> --times all` checks every cell of the written times against it and exits with 1 if any cell is hotter; its header lists the options. Irreversible global steps can run past equilibrium at high temperature, so with them a small excess is the gas set, not the solver.
+
 ### When the numbers go wrong
 
 | Symptom | Likely cause | What to try |
