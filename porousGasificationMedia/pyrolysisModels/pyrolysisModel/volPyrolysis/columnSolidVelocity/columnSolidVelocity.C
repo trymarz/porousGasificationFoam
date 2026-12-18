@@ -37,15 +37,15 @@ namespace heterogeneousPyrolysisModels
 
 void ColumnSolidVelocity::readCoeffs(const dictionary& dict)
 {
-    alphaSPack_ = dict.get<scalar>("packedSolidFraction");
+    EPack_ = dict.get<scalar>("packedEnvelopeFraction");
     tau_ = dict.get<scalar>("relaxationTime");
     withdrawalVelocity_ = dict.get<scalar>("withdrawalVelocity");
 
-    if (alphaSPack_ <= 0 || alphaSPack_ > 1 || tau_ <= 0)
+    if (EPack_ <= 0 || EPack_ > 1 || tau_ <= 0)
     {
         FatalIOErrorInFunction(dict)
-            << "packedSolidFraction must lie in (0, 1] and relaxationTime"
-            << " be positive; got " << alphaSPack_ << " and " << tau_
+            << "packedEnvelopeFraction must lie in (0, 1] and relaxationTime"
+            << " be positive; got " << EPack_ << " and " << tau_
             << exit(FatalIOError);
     }
 }
@@ -161,7 +161,7 @@ void ColumnSolidVelocity::buildColumns()
 void ColumnSolidVelocity::setFaceFlux(const label faceI, const scalar Q)
 {
     const vector& Sf = mesh_.faceAreas()[faceI];
-    const scalar phi = Q/(alphaSPack_*mag(Sf))*(gHat_ & Sf);
+    const scalar phi = Q/(EPack_*mag(Sf))*(gHat_ & Sf);
 
     if (faceI < mesh_.nInternalFaces())
     {
@@ -185,12 +185,11 @@ ColumnSolidVelocity::ColumnSolidVelocity
 :
     mesh_(solid.mesh),
     Ym_(solid.Ym),
-    rho_(solid.rho),
-    T_(solid.T),
     chemistry_(solid.chemistry),
     Us_(solid.mesh.lookupObjectRef<volVectorField>("Us")),
     active_(coeffs.found("columnSolidVelocity")),
-    alphaSPack_(0),
+    EPack_(0),
+    rhoApparent_(solid.Ym.size(), Zero),
     tau_(0),
     withdrawalVelocity_(0),
     gHat_(Zero),
@@ -218,6 +217,19 @@ ColumnSolidVelocity::ColumnSolidVelocity
 
     readCoeffs(coeffs.subDict("columnSolidVelocity"));
 
+    const basicSolidMixture& mixture = solid.thermo.composition();
+    forAll(rhoApparent_, i)
+    {
+        rhoApparent_[i] = mixture.rhoApparent(i);
+        if (rhoApparent_[i] <= 0)
+        {
+            FatalErrorInFunction
+                << "columnSolidVelocity needs rhoApparent for every solid"
+                << " specie in solidThermophysicalProperties; "
+                << mixture.components()[i] << " has none" << exit(FatalError);
+        }
+    }
+
     const dictionary& dict = coeffs.subDict("columnSolidVelocity");
     const vector down = dict.getOrDefault<vector>
     (
@@ -234,7 +246,7 @@ ColumnSolidVelocity::ColumnSolidVelocity
 
     buildColumns();
 
-    Info<< "columnSolidVelocity: packedSolidFraction " << alphaSPack_
+    Info<< "columnSolidVelocity: packedEnvelopeFraction " << EPack_
         << ", relaxationTime " << tau_ << " s, withdrawalVelocity "
         << withdrawalVelocity_ << " m/s" << endl;
 }
@@ -249,16 +261,15 @@ void ColumnSolidVelocity::update()
         return;
     }
 
-    // alphaS and RRpor as the solid flux limiter takes them
-    scalarField alphaS(mesh_.nCells(), Zero);
+    // Envelope fraction E and its chemistry rate dE/dt
+    scalarField E(mesh_.nCells(), Zero);
+    scalarField dEdt(mesh_.nCells(), Zero);
     forAll(Ym_, i)
     {
-        alphaS += Ym_[i].primitiveField();
+        E += Ym_[i].primitiveField()/rhoApparent_[i];
+        dEdt += chemistry_.RRs(i)().primitiveField()/rhoApparent_[i];
     }
-    alphaS /= rho_.primitiveField();
 
-    const tmp<volScalarField> tRRpor = chemistry_.RRpor(T_);
-    const scalarField& RRpor = tRRpor().primitiveField();
     const scalarField& V = mesh_.V();
     const scalarField magSf(mag(mesh_.faceAreas()));
 
@@ -266,18 +277,17 @@ void ColumnSolidVelocity::update()
     {
         // Downward solid volume flux at the face below the current cell
         scalar Q =
-            withdrawalVelocity_*alphaSPack_*magSf[bottomFace_[column[0]]];
+            withdrawalVelocity_*EPack_*magSf[bottomFace_[column[0]]];
         setFaceFlux(bottomFace_[column[0]], Q);
 
         for (const label cellI : column)
         {
-            const scalar uBottom = Q/(alphaSPack_*magSf[bottomFace_[cellI]]);
+            const scalar uBottom = Q/(EPack_*magSf[bottomFace_[cellI]]);
 
-            Q += RRpor[cellI]*V[cellI]
-               + (alphaSPack_ - alphaS[cellI])*V[cellI]/tau_;
+            Q += -dEdt[cellI]*V[cellI] + (EPack_ - E[cellI])*V[cellI]/tau_;
             setFaceFlux(topFace_[cellI], Q);
 
-            const scalar uTop = Q/(alphaSPack_*magSf[topFace_[cellI]]);
+            const scalar uTop = Q/(EPack_*magSf[topFace_[cellI]]);
             Us_[cellI] = 0.5*(uBottom + uTop)*gHat_;
         }
     }

@@ -28,32 +28,31 @@ Description
     A solid velocity Us that follows the solid left, without DEM (#494).
 
     The cells must line up in columns along the descent direction, g by
-    default (a blockMesh grid), on one rank. Each step
-    the downward solid volume flux Q is swept up every column from its
-    bottom face:
+    default (a blockMesh grid), on one rank. The bed is counted in particle
+    (envelope) volume, E = sum_i Ym_i/rhoApparent_i, so char that keeps its
+    particle size is not taken for empty space. Each step the downward
+    envelope volume flux Q is swept up every column from its bottom face:
 
-        Q_top = Q_bottom + RRpor V + (alphaSPack - alphaS) V/tau
+        Q_top = Q_bottom - (sum_i RRs_i/rhoApparent_i) V + (EPack - E) V/tau
 
-    RRpor V is the solid volume chemistry removed in the cell, and the last
-    term relaxes the cell's solid fraction alphaS to the packing fraction.
-    The bottom face withdraws Q = withdrawalVelocity A alphaSPack; the top
-    face then admits whatever the column needs. A face's bulk velocity is
-    Q/(A alphaSPack): the bed moves as if packed, and the face carries
-    that velocity times the solid fraction of the cell above it.
+    The middle term is the envelope volume chemistry removed in the cell;
+    the last relaxes the cell's E to the packing EPack. The bottom face
+    withdraws Q = withdrawalVelocity A EPack; the top face then admits
+    whatever the column needs. A face's bulk velocity is Q/(A EPack).
 
     Read from the subdictionary columnSolidVelocity of the owning model's
     coefficients; absent, Us stays the field read from 0/Us:
 
         columnSolidVelocity
         {
-            packedSolidFraction   0.6;    // alphaSPack [-]
+            packedEnvelopeFraction 0.9;   // EPack [-]
             relaxationTime        10;     // tau [s]
             withdrawalVelocity    2e-5;   // at the bottom faces [m/s]
             direction             (0 0 -1);  // optional; default g
         }
 
     Field access:
-      reads   Ym, rho, Ts, the chemistry's RRpor, g;
+      reads   Ym, the chemistry's RRs, each specie's rhoApparent, g;
       writes  Us (cells: the mean of its two faces) and the face flux
               the solid flux limiter starts from.
 
@@ -89,10 +88,6 @@ class ColumnSolidVelocity
 
         const PtrList<volScalarField>& Ym_;
 
-        const volScalarField& rho_;
-
-        const volScalarField& T_;
-
         const porousThermoSolidChemistryModel<HGSSolidThermo>& chemistry_;
 
         //- The solver's Us, which this model sets
@@ -101,8 +96,11 @@ class ColumnSolidVelocity
         //- Whether a columnSolidVelocity subdictionary was given
         bool active_;
 
-        //- Packing solid fraction alphaSPack [-]
-        scalar alphaSPack_;
+        //- Packing envelope fraction EPack [-]
+        scalar EPack_;
+
+        //- Each specie's rhoApparent [kg/m3]
+        scalarList rhoApparent_;
 
         //- Relaxation time tau [s]
         scalar tau_;
@@ -153,7 +151,7 @@ public:
             return active_;
         }
 
-        //- Sweeps the columns with this step's RRpor and sets Us
+        //- Sweeps the columns with this step's RRs and sets Us
         void update();
 
         //- The face flux the last update() set [m3/s]

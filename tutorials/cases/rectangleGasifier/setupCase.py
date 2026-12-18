@@ -35,6 +35,8 @@ r_ignite = 0.03              # m, char this close to a port starts at T_ignite
 A_dry, Ta_dry = 5.13e10, 10585.0
 A_pyr, Ta_pyr = 1.38e10, 1.9e4
 rho = dict(wood=1050.0, char=1050.0, moisture=1000.0)
+# Envelope densities, as rhoApparent in solidThermophysicalProperties.
+rho_app = dict(wood=630.0, char=229.0, moisture=1e5)
 
 # Pyrolysis yields, kg per kg dry wood, at the reference CH4 yield.
 reference = dict(char=0.2, CO=0.105, CO2=0.2146, H2=0.01, H2O=0.25,
@@ -176,6 +178,10 @@ def write_fields(centres, y_char):
     for x, z in centres:
         M, X = rows[round(z / 1e-4)]
         m = dict(wood=wood0 * (1 - X), char=y_char * wood0 * X, moisture=water0 * M)
+        # Slumped as columnSolidVelocity packs it: the fresh particle fraction.
+        pack = sum(m0 / rho_app[s] for s, m0 in (("wood", wood0), ("moisture", water0)))
+        scale = pack / sum(m[s] / rho_app[s] for s in m)
+        m = {s: v * scale for s, v in m.items()}
         total = sum(m.values())
         near = min((x - s * width / 2) ** 2 + (z - sum(port) / 2) ** 2
                    for s in (-1, 1)) <= r_ignite ** 2

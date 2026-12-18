@@ -60,7 +60,7 @@ Kind: model (`GasSolidHeatExchange`).
 
 Kind: model. Does nothing unless `pyrolysisCoeffs` has a [`columnSolidVelocity`](case-solid.md#columnsolidvelocity-a-bed-that-follows-the-solid-left) subdictionary.
 
-- Reads: `Ym`, `rho`, `Ts`, this step's `RRpor`.
+- Reads: `Ym`, this step's `RRs`, each specie's `rhoApparent`.
 - Writes: `Us`, and the face flux stage 5 starts from instead of `Us`'s.
 - Checks: none per step; the column layout at start-up.
 

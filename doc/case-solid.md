@@ -229,14 +229,14 @@ Without DEM, `Us` is the field read from `0/Us`, fixed in time. A fixed `Us` can
 ```
 columnSolidVelocity
 {
-    packedSolidFraction   0.6;       // the bed's packing
+    packedEnvelopeFraction 0.9;      // the bed's packing, in particle volume
     relaxationTime        20;        // s
     withdrawalVelocity    2e-5;      // m/s, at the bottom of each column
     direction             (0 0 -1);  // optional; default g
 }
 ```
 
-Each column of cells is swept from its bottom face up: the solid entering a cell from above is what leaves it below, plus what its chemistry removed, plus what brings its solid fraction back to the packing within `relaxationTime`. The top face takes whatever feed the bed needs, with the composition of the top patch's `Yi`. The equation and keys are in the banner of [`volPyrolysis/columnSolidVelocity/columnSolidVelocity.H`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/columnSolidVelocity/columnSolidVelocity.H). The solid flux limiter still applies its donor and receiver limits to the flux it sets.
+The bed is counted in particle volume, the solid mass of each specie over its `rhoApparent` (envelope density), so char that keeps much of its particle size is not taken for empty space; every solid specie needs a `rhoApparent`. Each column of cells is swept from its bottom face up: the particle volume entering a cell from above is what leaves it below, plus what its chemistry removed, plus what brings it back to the packing within `relaxationTime`. A packing equal to the fresh feed's particle fraction leaves the fresh layer as it comes in. The top face takes whatever feed the bed needs, with the composition of the top patch's `Yi`. The equation and keys are in the banner of [`volPyrolysis/columnSolidVelocity/columnSolidVelocity.H`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/columnSolidVelocity/columnSolidVelocity.H). The solid flux limiter still applies its donor and receiver limits to the flux it sets.
 
 Assumptions: the solid moves only along the columns (no lateral motion, no wall friction), and a cell slumps within `relaxationTime`. The cells must line up in columns along `direction` (a blockMesh grid) and the case runs on one rank; the run stops at start-up otherwise. Example: [`rectangleGasifier`](../tutorials/cases/rectangleGasifier/constant/pyrolysisProperties).
 
