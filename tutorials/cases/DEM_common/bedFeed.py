@@ -14,7 +14,7 @@ Usage in a coupled Yade script, after the spheres and fluidCoupling exist:
     import bedFeed
     spares = bedFeed.park_new(nSpares, sphere_radius, (0.0, 0.0, -1.0), "spheremat")
     feed = bedFeed.BedFeed(sphereIDs, spares, r0=sphere_radius, xRange=(-0.1, 0.1),
-                           level=0.36, period=0.05, flagged=lambda b: ...)
+                           level=0.36, period=0.05)   # flagged: State.action == 1 (#493)
     O.engines = [...] + [feed.runner()]
 
 Each rank sends the coupled spheres it owns and the flagged ones among them;
@@ -77,10 +77,11 @@ class BedFeed:
 
     def __init__(self, ids, spares, r0, xRange, level, period, floor=0.0,
                  flagged=None, setRadius=None, parkAt=None):
+        flagged = flagged or mesh_says_remove
         self.active = list(ids)
         self.pool = list(spares)
         self.r0, self.xRange, self.level, self.period, self.floor = r0, tuple(xRange), level, period, floor
-        self.flagged = flagged            # flagged(body) -> bool: the mesh says remove it (#493)
+        self.flagged = flagged            # flagged(body) -> bool; default: the mesh's flag
         self.setRadius = setRadius        # setRadius(body, r); default: body.shape.radius = r
         self.parkAt = parkAt              # parking centre; default: where the spares were made
         self.removed = 0
@@ -124,7 +125,7 @@ class BedFeed:
             if b is None or (parallel and b.subdomain != mp.rank):
                 continue
             mine.append((i, b.state.pos[0], b.state.pos[2], b.shape.radius))
-            if self.flagged and self.flagged(b):
+            if self.flagged(b):
                 flags.append(i)
         parts = mp.comm.allgather((mine, flags)) if parallel else [(mine, flags)]
         spheres = [Sphere(*t) for m, _ in parts for t in m]
@@ -160,13 +161,18 @@ class BedFeed:
         b.state.pos = V(x, b.state.pos[1] if not self.parkAt else 0.0, z)
         b.state.vel, b.state.angVel = V(0, 0, 0), V(0, 0, 0)
         b.state.lambda_ = 1.0
-        if hasattr(b.state, "action"):   # the mesh's per-body flag (#493)
+        if hasattr(b.state, "action"):   # yade-pgf with #493: a fresh body is kept
             b.state.action = 0
         if self.setRadius:
             self.setRadius(b, self.r0)
         else:
             b.shape.radius = self.r0
         b.dynamic, b.mask = True, 1
+
+
+def mesh_says_remove(b):
+    """The mesh's per-body flag (#493): PgfCoupling sets State.action to 1 to remove the body."""
+    return b.state.action == 1
 
 
 def park_new(n, r0, at, material, blockedDOFs=""):
