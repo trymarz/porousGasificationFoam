@@ -47,6 +47,7 @@ SourceFiles
 #include "gasSolidHeatExchange.H"
 #include "solidEnergy.H"
 #include "porosityRecovery.H"
+#include "solidFeed.H"
 #include "solidSpeciesTransport.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -248,6 +249,9 @@ protected:
 
         //- Porosity from the solid mass, and the emptying of flip cells
         autoPtr<PorosityRecovery> porosityRecovery_;
+
+        //- The mesh feed that holds the bed at a level (#465)
+        autoPtr<SolidFeed> solidFeed_;
 
     // DEM (YADE) coupling — lambdaDot
 

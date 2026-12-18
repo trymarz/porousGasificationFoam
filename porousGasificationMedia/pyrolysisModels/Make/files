@@ -11,6 +11,7 @@ pyrolysisModel/volPyrolysis/demCoupling/demCoupling.C
 pyrolysisModel/volPyrolysis/gasSolidHeatExchange/gasSolidHeatExchange.C
 pyrolysisModel/volPyrolysis/solidEnergy/solidEnergy.C
 pyrolysisModel/volPyrolysis/porosityRecovery/porosityRecovery.C
+pyrolysisModel/volPyrolysis/solidFeed/solidFeed.C
 pyrolysisModel/volPyrolysis/solidSpeciesTransport/solidSpeciesTransport.C
 pyrolysisModel/volPyrolysis/solidState/solidState.C
 

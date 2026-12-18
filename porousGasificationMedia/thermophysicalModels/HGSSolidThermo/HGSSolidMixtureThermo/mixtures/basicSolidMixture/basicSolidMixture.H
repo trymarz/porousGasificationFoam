@@ -142,6 +142,15 @@ public:
 
         //- Specific heat capacity
         virtual scalar Cp(scalar T, label celli) const = 0;
+
+
+    // Properties of a given composition Y (mass fractions summing to 1)
+
+        //- Density
+        virtual scalar rhoOfComposition(scalar T, const scalarList& Y) const = 0;
+
+        //- Specific heat capacity
+        virtual scalar CpOfComposition(scalar T, const scalarList& Y) const = 0;
 };
 
 

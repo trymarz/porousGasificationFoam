@@ -220,3 +220,8 @@ tutorials/cases/prescribedUsCases/vortexIrrotational fast
 tutorials/cases/prescribedUsCases/vortexOneOverR2    fast
 tutorials/cases/prescribedUsCases/vortexRankine      fast
 tutorials/cases/prescribedUsCases/vortexSolidBody    fast
+
+# meshFeed: a mesh feed layer (#465) holds a column at porosity 0.6 while a
+# fixed Us carries the solid out. checkMeshFeed.py closes the solid mass and
+# enthalpy balances every step (fed = held + left) and checks the steady bed.
+tutorials/cases/canonical/conservation/meshFeed      fast  expectLog  \[MESHFEED\] OK

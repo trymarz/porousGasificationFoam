@@ -203,6 +203,18 @@ public:
             //- Specific heat capacity
             virtual scalar Cp(scalar T, label celli) const;
 
+            //- Density of composition Y
+            virtual scalar rhoOfComposition(scalar T, const scalarList& Y) const
+            {
+                return rhoOf(T, Y);
+            }
+
+            //- Specific heat capacity of composition Y
+            virtual scalar CpOfComposition(scalar T, const scalarList& Y) const
+            {
+                return CpOf(T, Y);
+            }
+
 
         // Patch values at patch temperatures Tp, of the composition
         // patchProperty() selects
