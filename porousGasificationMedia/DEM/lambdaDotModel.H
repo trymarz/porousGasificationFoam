@@ -50,6 +50,12 @@ private:
     scalar connectedBelowPorosity_; // from constant/pyrolysisProperties
     scalar lambdaDotNeutral_;     // what lambdaDot_ gates to: 0 rate, 1 factor
 
+    // Hold count per cell, and the action code sent to the DEM (#493).
+    volScalarField& disconnectedExchanges_;
+    volScalarField& demAction_;
+    Switch removeDisconnected_;
+    label removeAfterExchanges_;
+
     // Particles located on this rank at the last exchange (either backend).
     const demParticleList& particles_;
 
@@ -74,13 +80,16 @@ public:
         volScalarField& lambdaDEM, // raw per-cell average of particle lambda
         volScalarField& lambda, // interpolated particle length scale
         volScalarField& porosityF, // from the main solver
+        volScalarField& disconnectedExchanges,
+        volScalarField& demAction,
         const demParticleList& particles
     );
 
     ~lambdaDotModel();
 
     //- Zero lambdaDot outside the mechanically active solid region before
-    //  particles read it (volPyrolysis assembles the value itself).
+    //  particles read it (volPyrolysis assembles the value itself); count
+    //  each cell's not-connected exchanges and set demAction from them.
     void updateLambdaDot();
 
     //- Average the located particles' state onto the mesh (count, UsDEM_,
