@@ -50,6 +50,14 @@ def _abort(msg):
     MPI.COMM_WORLD.Abort(1)
 
 
+def _precision(d):
+    """'' if the solver's fields come back exactly on resume, else the setting that rounds them (#478)."""
+    if d.get("writeFormat", "ascii") == "binary":
+        return ""
+    digits = int(d.get("writePrecision", "6"))
+    return "" if digits >= 17 else f"ascii with writePrecision {digits}"
+
+
 class DemState:
     def __init__(self, foam, scriptState=lambda: {}, caseDir="."):
         d = foamTime.entries(caseDir)
@@ -58,12 +66,24 @@ class DemState:
         self.foam = foam
         self.scriptState = scriptState
         self.purgeWrite = int(d.get("purgeWrite", "0"))
+        self.precision = _precision(d)
+        if self.precision and mp.rank == 0:
+            print(f"demState: WARNING: fields written as {self.precision}; "
+                  "a resume from them is not exact (set writePrecision 17 or writeFormat binary)", flush=True)
         self.startTime = foamTime.solverStartTime(caseDir)
         times = foamTime.timeDirs(caseDir)
         self.resuming = bool(times) and self.startTime > times[0] + 0.5 * foam.deltaT
+        # Time from the iteration count, the same on every rank: O.time can differ
+        # between ranks (a time stepper on the workers), and a save is collective (#478).
+        self.k = foamTime.FoamTime.iterations(foam.deltaT, O.dt)
+        self.t0 = times[0] if times else self.startTime
         self.startIter = None
         global _DEM
         _DEM = self  # the saver engine's handle
+
+    def time(self):
+        """The solver time of this DEM iteration: k iterations per solver step from the first time."""
+        return self.t0 + O.iter / self.k * self.foam.deltaT
 
     def _writeIndex(self, t):
         # Time::operator++ for adjustableRunTime/runTime; timeStep gives the same steps.
@@ -74,9 +94,9 @@ class DemState:
         return PyRunner(command="sys.modules['demState']._DEM.saveIfDue()", iterPeriod=1, label="demStateSaver")
 
     def saveIfDue(self):
-        if O.iter == self.startIter or O.iter % foamTime.FoamTime.iterations(self.foam.deltaT, O.dt):
+        if O.iter == self.startIter or O.iter % self.k:
             return
-        t = O.time
+        t = self.time()
         if self._writeIndex(t) > self._writeIndex(t - self.foam.deltaT):
             self.save()
 
@@ -88,15 +108,15 @@ class DemState:
         self._relinkMaterials()
         O.save(base + ".tmp.yade.gz")  # Yade picks the format from the name's ending
         os.replace(base + ".tmp.yade.gz", base + ".yade.gz")
-        state = {"time": O.time, "iter": O.iter, "coupled": mp.fluidCouplingEngine().getIdList(),
-                 "script": self.scriptState()}
+        state = {"time": self.time(), "iter": O.iter, "coupled": mp.fluidCouplingEngine().getIdList(),
+                 "precision": self.precision, "script": self.scriptState()}
         with open(base + ".pkl.tmp", "wb") as f:
             pickle.dump(state, f)
         os.replace(base + ".pkl.tmp", base + ".pkl")
         mp.comm.barrier()
         if mp.rank == 0:
             with open(os.path.join(d, MARKER), "w") as f:
-                f.write(f"{O.time!r} {O.iter} {mp.numThreads}\n")
+                f.write(f"{self.time()!r} {O.iter} {mp.numThreads}\n")
             self._purge()
 
     def _relinkMaterials(self):
@@ -140,18 +160,22 @@ class DemState:
         t, it, n, d = match[-1]
         if n != mp.numThreads:
             _abort(f"the state at {t:g} was saved by {n} Yade ranks, this run has {mp.numThreads}")
-        if it % foamTime.FoamTime.iterations(self.foam.deltaT, O.dt):
+        if it % self.k:
             _abort(f"the state at {t:g} (iter {it}) is not at a coupling exchange")
         base = os.path.join(d, f"rank{mp.rank}")
         O.load(base + ".yade.gz")
         with open(base + ".pkl", "rb") as f:
             state = pickle.load(f)
-        if O.iter != it or abs(O.time - self.startTime) > 0.5 * self.foam.deltaT:
-            _abort(f"rank {mp.rank} loaded iter {O.iter}, time {O.time:g}; expected iter {it}, time {self.startTime:g}")
+        rounded = state.get("precision", self.precision)  # saves before #478: this run's setting
+        if rounded:
+            _abort(f"the fields at {t:g} were written as {rounded}, so a resume would not match the run; "
+                   "rerun with writePrecision 17 or writeFormat binary")
+        if O.iter != it or abs(self.time() - self.startTime) > 0.5 * self.foam.deltaT:
+            _abort(f"rank {mp.rank} loaded iter {O.iter}, time {self.time():g}; expected iter {it}, time {self.startTime:g}")
         self._resplit()
         self._newCoupling(state["coupled"])
         self.startIter = O.iter
-        mp.mprint(f"demState: resumed at time {O.time:g}, iter {O.iter}, from {d}")
+        mp.mprint(f"demState: resumed at time {self.time():g}, iter {O.iter}, from {d}")
         return state["script"]
 
     def _resplit(self):

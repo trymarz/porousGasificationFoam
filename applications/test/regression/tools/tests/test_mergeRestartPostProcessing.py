@@ -37,6 +37,12 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(first.read_text(), HEADER + "0.0002\t1.1\n0.001\t1.5\n0.0012\t1.6\n0.002\t2.0\n")
         self.assertFalse((self.post / "lambdaAverage/0.001").exists())
 
+    def test_rows_past_the_restart_of_a_killed_run_give_way(self) -> None:
+        first = self.write("lambdaAverage/0/volFieldValue.dat", "0.001\t1.5\n0.0012\t9.9\n")
+        self.write("lambdaAverage/0.001/volFieldValue.dat", "0.0012\t1.6\n0.002\t2.0\n")
+        merge.main(["merge", str(self.post)])
+        self.assertEqual(first.read_text(), HEADER + "0.001\t1.5\n0.0012\t1.6\n0.002\t2.0\n")
+
     def test_single_run_is_unchanged(self) -> None:
         first = self.write("lambdaAverage/0/volFieldValue.dat", "0.0002\t1.1\n")
         merge.main(["merge", str(self.post)])
