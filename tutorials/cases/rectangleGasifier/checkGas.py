@@ -23,9 +23,16 @@ SOLIDS = ("wood", "char", "moisture")
 
 
 def table(name):
-    path = sorted(Path("postProcessing", name).glob("*/*"))[-1]
-    return [l.split() for l in path.read_text().splitlines()
-            if l and l[0] != "#"]
+    """Rows of all parts of a restarted run, by time; a later part wins."""
+    rows = {}
+    for path in sorted(Path("postProcessing", name).glob("*/*"),
+                       key=lambda p: float(p.parent.name)):
+        part = [[float(v) for v in l.split()]
+                for l in path.read_text().splitlines() if l and l[0] != "#"]
+        start = float(path.parent.name)
+        rows = {t: r for t, r in rows.items() if t <= start}
+        rows.update((r[0], r) for r in part)
+    return [rows[t] for t in sorted(rows)]
 
 
 def field(time, name, n):
@@ -49,7 +56,7 @@ def elements():
 
 def main():
     window = float(sys.argv[1]) if len(sys.argv) > 1 else 2.0
-    rows = [[float(v) for v in r] for r in table("outletGas")]
+    rows = table("outletGas")
     end = rows[-1][0]
     last = [r for r in rows if r[0] > end - window]
     flow = [sum(r[i + 1] for r in last) / len(last) for i in range(len(GASES))]
@@ -92,9 +99,15 @@ def main():
         return gas, solid, out, max(T), max(Ts)
 
     t0, t1 = float(times[0].name), float(times[-1].name)
-    a, b = held(times[0]), held(times[-1])
-    sel = [r for r in rows if t0 < r[0] <= t1 + 1e-9]
-    out = [sum(r[i + 1] for r in sel) / len(sel) * (t1 - t0) for i in range(len(GASES))]
+    t = [float(p.name) for p in times]
+    state = [held(p) for p in times]
+    a, b = state[0], state[-1]
+    # Solid out of the bottom: trapezoids between the written times.
+    solid_out = [sum(0.5 * (u[2][i] + v[2][i]) * (tv - tu) for u, v, tu, tv
+                     in zip(state, state[1:], t, t[1:])) for i in range(3)]
+    sel = [r for r in rows if t0 - 1e-9 < r[0] <= t1 + 1e-9]
+    out = [sum(v[i + 1] * (v[0] - u[0]) for u, v in zip(sel, sel[1:]))
+           for i in range(len(GASES))]
     o2 = float(re.search(r"massFlowRate\s+constant\s+([\d.e+-]+)",
                          Path("0/U").read_text()).group(1)) * (t1 - t0)
     wood, water = (m * case.v_solid * case.width * case.depth * (t1 - t0)
@@ -103,7 +116,7 @@ def main():
           % (a[3], b[3], a[4], b[4], t0, t1))
     for i, e in enumerate("CHO"):
         fed = wood * el["wood"][i] + water * el["moisture"][i]
-        left = 0.5 * (a[2][i] + b[2][i]) * (t1 - t0)
+        left = solid_out[i]
         gas_out = sum(f * el[s][i] for f, s in zip(out, GASES))
         oxidant = o2 if e == "O" else 0.0
         res = fed + oxidant - left - gas_out - (b[0][i] - a[0][i]) - (b[1][i] - a[1][i])

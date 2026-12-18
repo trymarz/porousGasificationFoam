@@ -1,0 +1,31 @@
+#!/bin/sh
+# Long run, one core: 0.5 ms through the ignition (3 s), then 1 ms up to END.
+#     ./Allrun.long 4000 --ch4 0.06     (end time, then setupCase.py's options)
+# Run it again to go on from the last written time. 4000 s is one bed pass.
+cd "${0%/*}" || exit
+. "${WM_PROJECT_DIR:?}/bin/tools/RunFunctions"
+set -e
+END=${1:?end time first}; shift
+app=$(getApplication)
+
+set_key() { foamDictionary -entry "$1" -set "$2" system/controlDict > /dev/null; }
+
+# The full log is about 8 kB per step: filterLog.awk keeps a sample of it.
+stage() {
+    set_key endTime "$1"; set_key deltaT "$2"; set_key writeInterval "$3"
+    for f in outletGas TminMax axis; do
+        set_key "functions/$f/writeInterval" "$4"
+    done
+    { $app 2>&1 && echo ok > solver.ok; } | awk -f filterLog.awk >> "log.$app"
+    [ -f solver.ok ] || { echo "$app failed, see log.$app"; exit 1; }
+    rm solver.ok
+}
+
+if [ ! -d 3 ]; then
+    python3 setupCase.py "$@"
+    runApplication blockMesh
+    runApplication checkMesh
+    stage 3 5e-4 1 20
+fi
+stage "$END" 1e-3 50 100
+python3 checkGas.py 200
