@@ -21,7 +21,6 @@ for a in dir(mp):
 #print("YADE: current working directory:", os.getcwd())
 
 spring_frame_number = 0
-sphere_frame_number = 0
 
 # controlDict sets the run's time (#328): O.dt = deltaT / DEM_SUBSTEPS, outputs
 # every solver writeInterval, and the coupling ends Yade on the solver's last step.
@@ -555,7 +554,6 @@ def export_springs():
 # Export spheres as VTK ( not VTKRecorder )
 # ---------------------
 def export_spheres():
-    global sphere_frame_number
     os.makedirs("spheres", exist_ok=True)
 
 #    collection (each MPI rank)
@@ -584,7 +582,8 @@ def export_spheres():
 
         npts = len(centers)
 
-        """file_path = f"spheres/spheres_{sphere_frame_number:.1f}.vtk"
+        frame_time = round(O.time / writeInterval) * writeInterval   # the solver's write time
+        """file_path = f"spheres/spheres_{frame_time:.10g}.vtk"
         with open(file_path, "w") as f:
             f.write("# vtk DataFile Version 3.0\n")
             f.write("YADE spheres (manual export)\n")
@@ -613,7 +612,7 @@ def export_spheres():
 
         print(f"[VTK] Exported {npts} spheres -> {file_path}")"""
 
-        file_path = f"spheres/spheres_{sphere_frame_number:.1f}.vtp"
+        file_path = f"spheres/spheres_{frame_time:.10g}.vtp"
         with open(file_path, "w") as f:
             f.write('<?xml version="1.0"?>\n')
             f.write('<VTKFile type="PolyData" version="0.1" byte_order="LittleEndian">\n')
@@ -653,12 +652,9 @@ def export_spheres():
             f.write('</VTKFile>\n')
 
 
-        global pvd_spheres
         vtk_name = os.path.basename(file_path)
-        pvd_spheres.append((sphere_frame_number, vtk_name))
+        pvd_spheres.append((frame_time, vtk_name))
         write_pvd("spheres/spheres.pvd", pvd_spheres)
-
-        sphere_frame_number += float(writeInterval)
 
 
 

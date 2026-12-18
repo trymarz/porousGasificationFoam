@@ -102,10 +102,8 @@ def changeRadius():
 # VTK sphere output
 # ---------------------------------------------------------------------------
 pvd_spheres    = []
-sphere_frame   = 0
 
 def export_spheres():
-    global sphere_frame
     local_centers = []
     local_radii   = []
     local_vels    = []
@@ -125,7 +123,8 @@ def export_spheres():
         vels    = [v for sub in all_vels    for v in sub]
         npts    = len(centers)
 
-        fp = f"spheres/spheres_{sphere_frame:.1f}.vtp"
+        tf = round(O.time / writeInterval) * writeInterval   # the solver's write time
+        fp = f"spheres/spheres_{tf:.10g}.vtp"
         with open(fp, "w") as f:
             f.write('<?xml version="1.0"?>\n')
             f.write('<VTKFile type="PolyData" version="0.1" byte_order="LittleEndian">\n')
@@ -156,14 +155,12 @@ def export_spheres():
             f.write('        </DataArray>\n      </PointData>\n')
             f.write('    </Piece>\n  </PolyData>\n</VTKFile>\n')
 
-        pvd_spheres.append((float(sphere_frame), os.path.basename(fp)))
+        pvd_spheres.append((tf, os.path.basename(fp)))
         with open("spheres/spheres.pvd", "w") as f:
             f.write('<?xml version="1.0"?>\n<VTKFile type="Collection" version="0.1">\n  <Collection>\n')
             for t, fn in pvd_spheres:
                 f.write(f'    <DataSet timestep="{t:.6f}" file="{fn}"/>\n')
             f.write('  </Collection>\n</VTKFile>\n')
-
-        sphere_frame += float(writeInterval)
 
 # ---------------------------------------------------------------------------
 # Time-step diagnostics
