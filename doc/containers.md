@@ -29,7 +29,7 @@ On the machine where PGF is installed, commit your changes, then:
 
 The image is built from your last commit, not from the files on disk, so `pgf pack` stops if you have uncommitted changes. It writes one file, `pgf-<commit>-yade1.sif` (or `-yade0.sif` without DEM), in the current directory.
 
-Warnings about subuid and 'nodev' on /tmp in the build log are expected. Every option, such as packing an older build: [`pgf help pack`](pgf-reference.md#pgf-help-pack).
+Warnings about subuid and 'nodev' on /tmp in the build log are expected. A DEM image needs more than 16 GB of temporary space; if `/tmp` is smaller, point `APPTAINER_TMPDIR` at a folder on a larger disk before `pgf pack`. Every option, such as packing an older build: [`pgf help pack`](pgf-reference.md#pgf-help-pack).
 
 ## Running on a server
 
