@@ -148,6 +148,8 @@ class BedFeed:
             if not parallel or mp.rank == 0:
                 print(f"[bedFeed] t={O.time:.6g} removed {len(gone)} refilled {len(placed)} "
                       f"pool {len(self.pool)}", flush=True)
+                with open("bedFeed.log", "a") as f:   # read by pgf contract (#497)
+                    f.write(f"t {O.time:.10g} refill {len(placed)} {self.r0:.10g} remove {len(gone)}\n")
 
     def _park(self, b):
         V = type(b.state.pos)   # Yade's own Vector3 (minieigen or minieigenHP)
