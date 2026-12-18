@@ -50,6 +50,14 @@ def _abort(msg):
     MPI.COMM_WORLD.Abort(1)
 
 
+def _precision(d):
+    """'' if the solver's fields come back exactly on resume, else the setting that rounds them (#478)."""
+    if d.get("writeFormat", "ascii") == "binary":
+        return ""
+    digits = int(d.get("writePrecision", "6"))
+    return "" if digits >= 17 else f"ascii with writePrecision {digits}"
+
+
 class DemState:
     def __init__(self, foam, scriptState=lambda: {}, caseDir="."):
         d = foamTime.entries(caseDir)
@@ -58,6 +66,10 @@ class DemState:
         self.foam = foam
         self.scriptState = scriptState
         self.purgeWrite = int(d.get("purgeWrite", "0"))
+        self.precision = _precision(d)
+        if self.precision and mp.rank == 0:
+            print(f"demState: WARNING: fields written as {self.precision}; "
+                  "a resume from them is not exact (set writePrecision 17 or writeFormat binary)", flush=True)
         self.startTime = foamTime.solverStartTime(caseDir)
         times = foamTime.timeDirs(caseDir)
         self.resuming = bool(times) and self.startTime > times[0] + 0.5 * foam.deltaT
@@ -89,7 +101,7 @@ class DemState:
         O.save(base + ".tmp.yade.gz")  # Yade picks the format from the name's ending
         os.replace(base + ".tmp.yade.gz", base + ".yade.gz")
         state = {"time": O.time, "iter": O.iter, "coupled": mp.fluidCouplingEngine().getIdList(),
-                 "script": self.scriptState()}
+                 "precision": self.precision, "script": self.scriptState()}
         with open(base + ".pkl.tmp", "wb") as f:
             pickle.dump(state, f)
         os.replace(base + ".pkl.tmp", base + ".pkl")
@@ -146,6 +158,10 @@ class DemState:
         O.load(base + ".yade.gz")
         with open(base + ".pkl", "rb") as f:
             state = pickle.load(f)
+        rounded = state.get("precision", self.precision)  # saves before #478: this run's setting
+        if rounded:
+            _abort(f"the fields at {t:g} were written as {rounded}, so a resume would not match the run; "
+                   "rerun with writePrecision 17 or writeFormat binary")
         if O.iter != it or abs(O.time - self.startTime) > 0.5 * self.foam.deltaT:
             _abort(f"rank {mp.rank} loaded iter {O.iter}, time {O.time:g}; expected iter {it}, time {self.startTime:g}")
         self._resplit()

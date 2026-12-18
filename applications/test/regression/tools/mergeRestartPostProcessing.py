@@ -3,7 +3,8 @@
 
 A restarted solver writes postProcessing/<name>/<restartTime>/<file>.dat next
 to postProcessing/<name>/<firstTime>/. This appends each later directory's
-rows that come after the first file's last time, then removes that directory,
+rows after its restart time, then removes that directory; rows the first file
+holds past the restart time (a run killed after its last write) are dropped,
 so the case's postProcessing reads as one uninterrupted run and compares
 against a baseline (compareScalars.py). Used by MicroTGA-DEM_resume (#322).
 
@@ -37,19 +38,18 @@ def mergeOne(foDir):
         return 0
     first = os.path.join(foDir, times[0][1])
     added = 0
-    for _, name in times[1:]:
+    for restart, name in times[1:]:
         later = os.path.join(foDir, name)
         for f in sorted(os.listdir(later)):
             target = os.path.join(first, f)
             if not os.path.isfile(target):
                 raise SystemExit(f"{os.path.join(later, f)}: no {target} to merge into")
             with open(target) as t:
-                kept = _rows(t.readlines())
-            last = _time(kept[-1]) if kept else float("-inf")
+                kept = [l for l in t.readlines() if not _rows([l]) or _time(l) <= restart]
             with open(os.path.join(later, f)) as l:
-                new = [r for r in _rows(l.readlines()) if _time(r) > last]
-            with open(target, "a") as t:
-                t.writelines(r if r.endswith("\n") else r + "\n" for r in new)
+                new = [r for r in _rows(l.readlines()) if _time(r) > restart]
+            with open(target, "w") as t:
+                t.writelines(r if r.endswith("\n") else r + "\n" for r in kept + new)
             added += len(new)
         shutil.rmtree(later)
     return added

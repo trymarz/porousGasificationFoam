@@ -83,7 +83,7 @@ df -h <scratch>                          # space left for time directories
 
 A coupled run that stops exchanging is ended by pgf's stall watchdog with exit 124 (`pgf help dem`), not left hanging.
 
-**Stop and resume.** Set `stopAt writeNow;` in `system/controlDict`; the solver writes and ends, and yade saves the same moment. To go on, set `startFrom latestTime;` and start the coupled run again with the same image, for example with a case script that runs only `pgf dem run`, as `MicroTGA-DEM_resume/Allrun` does. Details: [Stop and resume](dem-exchange.md#stop-and-resume).
+**Stop and resume.** Stop at the next write, for example by creating the trigger file of an `abort` function object; the solver writes and ends, and yade saves the same moment. To go on, set `startFrom latestTime;` and start the coupled run again with the same image, for example with a case script that runs only `pgf dem run`, as `MicroTGA-DEM_resume/Allrun` does. Details: [Stop and resume](dem-exchange.md#stop-and-resume).
 
 **Keep the results.** Run cases on fast local scratch, then move finished ones to bulk storage and copy what you need home:
 
