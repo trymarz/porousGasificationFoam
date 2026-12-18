@@ -31,7 +31,8 @@ boundaryField
     }
     wall
     {
-        // Insulated wall losing heat to the room; qr is the radiation it absorbs.
+        // Insulated wall losing heat to the room. Without qr: the absorbed
+        // radiation through the gas's own conductivity swung the wall 200-2800 K (#463).
         type            externalWallHeatFluxTemperature;
         mode            coefficient;
         h               constant 10;
@@ -39,8 +40,6 @@ boundaryField
         thicknessLayers (0.05);
         kappaLayers     (0.3);
         kappaMethod     fluidThermo;
-        qr              qr;
-        qrRelaxation    0.02;   // qr lags one step; 1 diverges
         value           uniform 300;
     }
     frontAndBack
