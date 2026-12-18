@@ -24,8 +24,8 @@ startTime       0;
 stopAt          endTime;
 
 // Yade follows deltaT, writeInterval and endTime (#328). At k = 0.1 1/s the
-// reactive layer's spheres halve in radius by ~21 s and fall below the
-// 0.1 mm erase radius after ~110 s.
+// smallest sphere reaches 2.4 mm at 20 s and levels off at 2.05 mm from
+// ~60 s on (constant/lambdaDict says why).
 endTime         120;
 
 deltaT          4e-3;

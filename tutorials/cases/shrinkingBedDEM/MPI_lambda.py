@@ -12,8 +12,8 @@ Twin-domain case (issue #104): both coupling channels are live --
 
 The spheres start from relaxedSpheres.txt, written by relax.py: one
 hexagonal layer filling the bed, settled under gravity before coupling, so
-the run starts at rest. Only spheres in the reactive layer see r < 1; the
-inert bed's cells have no chemical volume change, so r = 1 there.
+the run starts at rest. Spheres in any cell that holds wood see r < 1, also
+inert-bed spheres next to the layer; in cells without wood r = 1.
 
 Usage (2 Yade ranks and the 2 OpenFOAM ranks in one mpirun, from Allrun):
     pgf dem run -ndem 2 MPI_lambda.py

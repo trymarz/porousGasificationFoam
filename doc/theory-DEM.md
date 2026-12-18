@@ -94,7 +94,7 @@ Only chemistry changes the size: solid transport moves bodies without resizing t
 ## Limitations
 
 - **The YADE radius, mass and inertia do not follow λ** ([#206](https://github.com/trymarz/porousGasificationFoam/issues/206)), and λ enters no PGF equation. PGF reads it back only as the output field `lambda`.
-- **One value per cell.** Every body in a cell gets the cell's `λ̇` or `r`, whatever its own composition.
+- **One value per cell.** Every body in a cell gets the cell's `λ̇` or `r`, whatever its own composition. Where reacting and inert solid share a cell, all its bodies shrink together and stop when the reacting solid is gone, so none vanishes. In `shrinkingBedDEM` the spheres level off at about half their radius for this reason.
 - **Units of λ.** `lambda` and `lambdaDEM` are declared in m, and `lambdaDot` in m/s. Under `apparentVolume`, `lambdaDot` holds `r` and has no unit. In the fixtures' spring model λ starts at 1 and multiplies a rest length, so it acts as a stretch ratio.
 
 How the data passes between the two codes in each time step: [DEM exchange](dem-exchange.md). The `lambdaDict` keys: [DEM case files → `constant/lambdaDict`](case-dem.md#constantlambdadict).
