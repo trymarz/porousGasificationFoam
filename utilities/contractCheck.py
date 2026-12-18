@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+"""Report rules 3 and 4 of the mesh-scaffold contract for a finished coupled run.
+
+Report only: it reads a case's output and changes nothing (doc/theory-DEM.md ->
+The mesh and its scaffold; #484). Per output time it prints:
+
+  coverage    solid cells (porosityF below --solid-below) whose centre lies
+              farther than --reach cell sizes from every body surface, their
+              share of the solid volume, and the largest gap in cell sizes;
+  kinematics  body volume (or area) in the mesh solid against chi0 times the
+              mesh apparent volume sum_k Ym_k/rhoApparent_k, per zone along z;
+              chi0 is taken at the first time. The ratio of the losses since
+              then is the rule-4 figure: 1 is the promise, above 1 the scaffold
+              shrinks too fast, below 1 too slowly;
+  solid       the highest solid fraction 1 - porosityF in each zone.
+
+Per zone, the mesh side includes solid carried between zones by Us; only the
+total is free of transport (apart from what leaves through a patch).
+
+Bodies come from spheres/spheres_<t>.vtp, spheres/spheres.pvd, or YADE
+vtk-spheres_<iter>.pvtu frames timed iter*deltaT; each needs a radii (or
+radius) point array. rhoApparent comes from foamDictionary -expand when it is
+on PATH, else from --rho-app.
+
+Run through uv run --project "$PGF_ROOT/utilities/py_utils" python, which has
+vtk and foamlib. Exit codes: 0 reported, 2 cannot read the case.
+"""
+
+import argparse
+import glob
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+
+try:
+    import numpy as np
+    from vtkmodules.util.numpy_support import vtk_to_numpy
+    from vtkmodules.vtkCommonDataModel import vtkPointLocator, vtkPolyData
+    from vtkmodules.vtkCommonCore import vtkPoints
+    from vtkmodules.vtkFiltersCore import vtkAppendFilter
+    from vtkmodules.vtkFiltersVerdict import vtkCellSizeFilter
+    from vtkmodules.vtkFiltersCore import vtkCellCenters
+    from vtkmodules.vtkIOParallel import vtkPOpenFOAMReader
+    from vtkmodules.vtkIOXML import vtkXMLGenericDataObjectReader
+    from foamlib import FoamFile
+except ImportError as exc:
+    print(f"ERROR: {exc}; run contractCheck.py through "
+          'uv run --project "$PGF_ROOT/utilities/py_utils" python', file=sys.stderr)
+    sys.exit(2)
+
+
+def die(msg):
+    print(f"ERROR: {msg}", file=sys.stderr)
+    sys.exit(2)
+
+
+def solid_species(case):
+    d = FoamFile(os.path.join(case, "constant", "solidThermophysicalProperties"))
+    try:
+        return [str(s) for s in d["solidComponents"]]
+    except Exception as exc:
+        die(f"no solidComponents in constant/solidThermophysicalProperties: {exc}")
+
+
+def rho_apparent(case, species, given):
+    """rhoApparent per specie: --rho-app first, then foamDictionary -expand."""
+    rho = dict(given)
+    missing = [s for s in species if s not in rho]
+    if missing and shutil.which("foamDictionary"):
+        path = os.path.join(case, "constant", "solidThermophysicalProperties")
+        for s in missing:
+            out = subprocess.run(
+                ["foamDictionary", "-expand", "-value", "-entry",
+                 f"{s}Coeffs/density/rhoApparent", path],
+                capture_output=True, text=True, cwd=case)
+            if out.returncode == 0 and out.stdout.strip():
+                rho[s] = float(out.stdout.split()[-1])
+    missing = [s for s in species if s not in rho]
+    if missing:
+        die(f"no rhoApparent for {', '.join(missing)}; pass --rho-app NAME=VALUE "
+            "or put foamDictionary on PATH (pgf shell)")
+    return rho
+
+
+def control(case, key):
+    return float(FoamFile(os.path.join(case, "system", "controlDict"))[key])
+
+
+def body_frames(case):
+    """{time: path} of the body frames the case wrote."""
+    frames = {}
+    for f in glob.glob(os.path.join(case, "spheres", "spheres_*.vtp")):
+        m = re.search(r"spheres_([0-9.eE+-]+)\.vtp$", f)
+        if m:
+            frames[float(m.group(1))] = f
+    pvd = os.path.join(case, "spheres", "spheres.pvd")
+    if not frames and os.path.isfile(pvd):
+        for ds in ET.parse(pvd).getroot().iter("DataSet"):
+            frames[float(ds.get("timestep"))] = os.path.join(case, "spheres", ds.get("file"))
+    if not frames:
+        files = glob.glob(os.path.join(case, "**", "vtk-spheres_*.pvtu"), recursive=True)
+        dt = control(case, "deltaT") if files else 1.0
+        for f in files:
+            m = re.search(r"_(\d+)\.pvtu$", f)
+            if m:
+                frames[round(int(m.group(1)) * dt, 12)] = f
+    return frames
+
+
+def read_bodies(path):
+    r = vtkXMLGenericDataObjectReader()
+    r.SetFileName(path)
+    r.Update()
+    data = r.GetOutput()
+    pd = data.GetPointData()
+    arr = pd.GetArray("radii") or pd.GetArray("radius")
+    if arr is None or data.GetNumberOfPoints() == 0:
+        die(f"{path}: no points with a radii or radius array")
+    return vtk_to_numpy(data.GetPoints().GetData()).astype(float), vtk_to_numpy(arr).astype(float)
+
+
+class Mesh:
+    """Internal cells of the case: centres, volumes and fields per time."""
+
+    def __init__(self, case, decomposed):
+        foam = os.path.join(case, "case.foam")
+        if not os.path.exists(foam):
+            open(foam, "w").close()
+        self.reader = vtkPOpenFOAMReader()
+        self.reader.SetFileName(foam)
+        self.reader.SetCaseType(0 if decomposed else 1)
+        self.reader.CreateCellToPointOff()
+        self.reader.DisableAllPatchArrays()
+        self.reader.SetPatchArrayStatus("internalMesh", 1)
+        self.reader.UpdateInformation()
+        tv = self.reader.GetTimeValues()
+        self.times = [tv.GetValue(i) for i in range(tv.GetNumberOfTuples())] if tv else []
+        self.geometry = None
+
+    def read(self, t, fields):
+        self.reader.UpdateTimeStep(t)
+        self.reader.Update()
+        mb = self.reader.GetOutput()
+        app = vtkAppendFilter()
+        it = mb.NewIterator()
+        it.InitTraversal()
+        while not it.IsDoneWithTraversal():
+            app.AddInputData(it.GetCurrentDataObject())
+            it.GoToNextItem()
+        app.Update()
+        grid = app.GetOutput()
+        if self.geometry is None:
+            size = vtkCellSizeFilter()
+            size.SetInputData(grid)
+            size.ComputeVolumeOn()
+            size.Update()
+            vol = vtk_to_numpy(size.GetOutput().GetCellData().GetArray("Volume")).astype(float)
+            cc = vtkCellCenters()
+            cc.SetInputData(grid)
+            cc.Update()
+            centres = vtk_to_numpy(cc.GetOutput().GetPoints().GetData()).astype(float)
+            self.geometry = (centres, np.abs(vol))
+        cd = grid.GetCellData()
+        out = {}
+        for f in fields:
+            a = cd.GetArray(f)
+            if a is None:
+                return None
+            out[f] = vtk_to_numpy(a).astype(float)
+        return out
+
+
+def nearest_gap(centres, pos, radii):
+    """Distance from each cell centre to the nearest body surface (0 inside)."""
+    pts = vtkPoints()
+    for p in pos:
+        pts.InsertNextPoint(*p)
+    poly = vtkPolyData()
+    poly.SetPoints(pts)
+    loc = vtkPointLocator()
+    loc.SetDataSet(poly)
+    loc.BuildLocator()
+    # the nearest centre is not always the nearest surface: take the best of a few
+    rmax = float(radii.max())
+    gap = np.empty(len(centres))
+    from vtkmodules.vtkCommonCore import vtkIdList
+    ids = vtkIdList()
+    for i, c in enumerate(centres):
+        j = loc.FindClosestPoint(c)
+        d = float(np.linalg.norm(pos[j] - c)) - radii[j]
+        loc.FindPointsWithinRadius(d + rmax, c, ids)
+        for k in range(ids.GetNumberOfIds()):
+            jj = ids.GetId(k)
+            d = min(d, float(np.linalg.norm(pos[jj] - c)) - radii[jj])
+        gap[i] = max(d, 0.0)
+    return gap
+
+
+def body_cells(centres, pos):
+    """Index of the cell whose centre is nearest each body centre."""
+    pts = vtkPoints()
+    for c in centres:
+        pts.InsertNextPoint(*c)
+    poly = vtkPolyData()
+    poly.SetPoints(pts)
+    loc = vtkPointLocator()
+    loc.SetDataSet(poly)
+    loc.BuildLocator()
+    return np.array([loc.FindClosestPoint(p) for p in pos], dtype=int)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("case")
+    ap.add_argument("--solid-below", type=float, default=0.9999,
+                    help="porosityF below which a cell is solid (default 0.9999)")
+    ap.add_argument("--reach", type=float, default=2.0,
+                    help="largest allowed gap to a body, in local cell sizes (default 2)")
+    ap.add_argument("--zones", type=int, default=4, help="bands along z (default 4)")
+    ap.add_argument("--measure", choices=("volume", "area"), default="volume",
+                    help="body volume, or area for a scaffold one body thick")
+    ap.add_argument("--rho-app", action="append", default=[], metavar="NAME=VALUE")
+    ap.add_argument("--decomposed", action="store_true",
+                    help="read processor* directories instead of the reconstructed case")
+    a = ap.parse_args()
+
+    case = os.path.abspath(a.case)
+    species = solid_species(case)
+    rho = rho_apparent(case, species,
+                       [(kv.split("=")[0], float(kv.split("=")[1])) for kv in a.rho_app])
+    frames = body_frames(case)
+    if not frames:
+        die("no body frames (spheres/spheres_<t>.vtp, spheres.pvd or vtk-spheres_*.pvtu)")
+    mesh = Mesh(case, a.decomposed)
+    times = [t for t in mesh.times
+             if any(abs(t - f) < 1e-9 * max(1.0, t) for f in frames)]
+    if not times:
+        die("no time written by both the mesh and the bodies")
+
+    fields = ["porosityF"] + [f"Y{s}m" for s in species]
+    print(f"case {case}")
+    print(f"species {' '.join(f'{s}(rhoApparent {rho[s]:g})' for s in species)}; "
+          f"measure {a.measure}; solid below porosityF {a.solid_below:g}; "
+          f"reach {a.reach:g} cells; {a.zones} zones along z")
+
+    def body_measure(r):
+        return math.pi * r**2 if a.measure == "area" else 4.0 / 3.0 * math.pi * r**3
+
+    chi0 = None
+    ref = None
+    for t in times:
+        f = mesh.read(t, fields)
+        if f is None:
+            print(f"t {t:g}: skipped, not every field of {' '.join(fields)} is written")
+            continue
+        centres, vol = mesh.geometry
+        pos, radii = read_bodies(frames[min(frames, key=lambda x: abs(x - t))])
+        solid = f["porosityF"] < a.solid_below
+        vapp = vol * sum(f[f"Y{s}m"] / rho[s] for s in species)
+        z = centres[:, 2]
+        if ref is None:
+            edges = np.linspace(z.min(), z.max(), a.zones + 1)
+            edges[-1] += 1e-12
+        zone = np.clip(np.searchsorted(edges, z, side="right") - 1, 0, a.zones - 1)
+
+        # rule 3
+        h = np.cbrt(vol)
+        gap = nearest_gap(centres[solid], pos, radii) / h[solid]
+        bare = gap > a.reach
+        share = vol[solid][bare].sum() / max(vol[solid].sum(), 1e-300)
+
+        # rule 4: bodies whose cell is solid
+        bc = body_cells(centres, pos)
+        inside = solid[bc]
+        bmeas = np.array([body_measure(r) for r in radii])
+        bz = np.zeros(a.zones)
+        np.add.at(bz, zone[bc][inside], bmeas[inside])
+        mz = np.zeros(a.zones)
+        np.add.at(mz, zone[solid], vapp[solid])
+        if chi0 is None:
+            chi0 = bz.sum() / max(mz.sum(), 1e-300)
+            ref = (bz.copy(), mz.copy())
+            print(f"chi0 {chi0:.4g} at t {t:g} ({bz.sum():.4g} body {a.measure} / "
+                  f"{mz.sum():.4g} m3 apparent volume)")
+
+        sf = np.zeros(a.zones)
+        for k in range(a.zones):
+            m = zone == k
+            sf[k] = (1.0 - f["porosityF"][m]).max() if m.any() else 0.0
+
+        def ratio(b, m, b0, m0):
+            lost_m = chi0 * (m0 - m)
+            return (b0 - b) / lost_m if abs(lost_m) > 1e-12 * max(abs(chi0 * m0), 1e-300) else float("nan")
+
+        print(f"t {t:g}: coverage {bare.sum()}/{solid.sum()} solid cells beyond reach "
+              f"({100 * share:.3g} % of solid volume), largest gap {gap.max() if gap.size else 0:.3g} cells; "
+              f"bodies {len(radii)}, {inside.sum()} in the solid")
+        print(f"  kinematics total: body lost {ref[0].sum() - bz.sum():.4g}, "
+              f"chi0 x mesh lost {chi0 * (ref[1].sum() - mz.sum()):.4g}, "
+              f"ratio {ratio(bz.sum(), mz.sum(), ref[0].sum(), ref[1].sum()):.3g}")
+        for k in range(a.zones):
+            print(f"  zone {k} z {edges[k]:.4g}..{edges[k + 1]:.4g}: ratio "
+                  f"{ratio(bz[k], mz[k], ref[0][k], ref[1][k]):.3g} (mesh side includes transport), "
+                  f"max solid fraction {sf[k]:.3g}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
