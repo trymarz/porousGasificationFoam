@@ -60,7 +60,7 @@ These are the steps of [YADE's installation guide](https://yade-dem.org/doc/inst
 - `-DENABLE_GUI=OFF`: PGF drives YADE from scripts; the GUI needs the Qt packages left out above.
 - `-DNOSUFFIX=ON`: the binary is `yade`, not `yade-2026.1.0`, so its path stays the same when the pin moves.
 - `-DPYTHON_EXECUTABLE=/usr/bin/python3`: YADE uses the `apt` packages of the system Python (Boost.Python, numpy, mpi4py), so it is built with `/usr/bin/python3` even when conda, a venv or pyenv comes first on `PATH`. Without the flag, CMake can stop with `NOT FOUND:libboost-python`. pgf runs on the same Python ([`pgf help environment`](pgf-reference.md#pgf-help-environment)), and `pgf doctor --yade` checks that yade does.
-- `-DPGFDEMBRIDGE_DIR`: the coupling core that YADE's `PgfCoupling` builds; required. `yade -v` then names its commit (`…-bridge-a0c549b`), which `pgf doctor --yade` checks against PGF's pin.
+- `-DPGFDEMBRIDGE_DIR`: the coupling core that YADE's `PgfCoupling` builds; required. `yade -v` then names its commit (`…-bridge-a403511`), which `pgf doctor --yade` checks against PGF's pin.
 
 The `<commit>` in `yade -v` is there because yade-pgf, built in a git checkout, puts its commit into its version; `pgf doctor` reads it from there.
 
