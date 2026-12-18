@@ -8,7 +8,7 @@ Once per PGF time step, YADE sends PGF where its DEM bodies are and how fast the
 
 1. **Bodies go up.** YADE sends each body's position, velocity and λ to every OpenFOAM rank whose mesh bounding box holds the body's centre.
 2. **Bodies land on the mesh.** Each rank finds the cell holding each body and averages the bodies per cell into `UsDEM` and `lambdaDEM`. These are smoothed over the solid region into `Us` and `lambda` ([`constant/lambdaDict`](case-dem.md#constantlambdadict)). `Us` then moves the solid in this step's solid transport; `lambda` is output only, since YADE owns each body's λ.
-3. **λ values go down.** Each rank returns one value per body: the rate `λ̇` or the factor `r`, depending on the [body size model](theory-DEM.md#body-size-models). It is the value the solid step assembled in the previous time step, because this step's solid step has not run yet. Cells that are almost all gas (`porosityF ≥ 1 − connectedAboveSolidFraction`, from `solidRegimes` in `pyrolysisProperties`) send the neutral value, 0 for a rate and 1 for `r`.
+3. **λ values and actions go down.** Each rank returns two numbers per body. The first is the rate `λ̇` or the factor `r`, depending on the [body size model](theory-DEM.md#body-size-models). It is the value the solid step assembled in the previous time step, because this step's solid step has not run yet. Cells that are almost all gas (`porosityF ≥ 1 − connectedAboveSolidFraction`, from `solidRegimes` in `pyrolysisProperties`) send the neutral value, 0 for a rate and 1 for `r`. The second is an action code: 0 keep, 1 remove ([Removing bodies whose solid has failed](theory-DEM.md#removing-bodies-whose-solid-has-failed)); YADE stops the run on a code it does not know.
 4. **YADE applies them.** A body near a rank boundary may be sent to several ranks. Only the ranks that found it in their cells answer, and YADE takes the lowest such rank's value. A body no rank found keeps its previous value and is counted in `PgfCoupling.nLost`. A rate is then integrated by YADE every DEM step; `r` multiplies λ once, here.
 5. **YADE runs to the next exchange.** The solver tells YADE its `deltaT` and whether this was its last step. YADE moves the bodies until the next exchange.
 
@@ -24,6 +24,8 @@ Since [#235](https://github.com/trymarz/porousGasificationFoam/pull/235), only a
 ## Adding and removing bodies during a run
 
 A script that feeds, parks or erases bodies must change the list of coupled bodies on the engine that runs: `mp.fluidCouplingEngine().insertBodyId(id)` and `.eraseId(id)`. The `PgfCoupling()` object the script built is not that engine on a worker, because `mp.mpirun` splits the scene and gives each worker a copy. Edits to the script's object are lost without an error: a new body never sends its velocity or receives a λ value, and a parked one stays coupled ([#462](https://github.com/trymarz/porousGasificationFoam/issues/462)).
+
+Bodies the mesh asks to remove are listed after each exchange in `mp.fluidCouplingEngine().removeRequests` (this rank's ids). The engine does not remove them: the script moves or erases each one and calls `.eraseId(id)`. A case that sets `removeDisconnected` without a script that reads the list keeps its bodies.
 
 Coupling a body adds no solid to the mesh. It only lets the body take part in the exchange above ([The idea](theory-DEM.md#the-idea)).
 
@@ -54,7 +56,7 @@ A wrong λ gave no message, so a rate mode now stops at startup instead. `appare
 
 At startup a `WITH_YADE` solver prints `DEM coupling: active`, or `inactive (yadeProperties absent or active=false)` (`createDEMFields.H`); a normal build prints no such line. `pgf dem run` prints `pgf dem run: N Yade + M OpenFOAM rank(s)` before its `mpirun`. The solver always runs with `-parallel`, so the case must be decomposed, into one `processor0` for one OpenFOAM rank.
 
-Once both sides agree, the solver prints `pgfDemCoupler: handshake ok, protocol v2, lambdaMode …, N DEM rank(s)` and YADE prints `PgfCoupling: handshake ok, protocol v2, lambdaMode …, M OpenFOAM rank(s)`; a tutorial's `Allrun` keeps both in `log.yade`.
+Once both sides agree, the solver prints `pgfDemCoupler: handshake ok, protocol v3, lambdaMode …, N DEM rank(s)` and YADE prints `PgfCoupling: handshake ok, protocol v3, lambdaMode …, M OpenFOAM rank(s)`; a tutorial's `Allrun` keeps both in `log.yade`.
 
 <details>
 <summary>What the handshake checks, and when it stops the run</summary>

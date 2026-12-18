@@ -97,7 +97,7 @@ pgf run ~/OpenFOAM/$USER-v2606/run/main/MicroTGA-DEM_lambdaDotOff   # the path p
 
 `pgf run` sees the copy's active `constant/yadeProperties` and picks the DEM build by itself. The case's `Allrun` starts 2 YADE and 2 solver ranks in one `mpirun` (`pgf dem run`), and the run takes a few minutes.
 
-The coupling works when the case's `log.yade` holds the solver's `DEM coupling: active` and the handshake on both sides: `pgfDemCoupler: handshake ok, protocol v2` and `PgfCoupling: handshake ok, protocol v2`. What else the two sides print: [DEM exchange → Start and stop](dem-exchange.md#start-and-stop).
+The coupling works when the case's `log.yade` holds the solver's `DEM coupling: active` and the handshake on both sides: `pgfDemCoupler: handshake ok, protocol v3` and `PgfCoupling: handshake ok, protocol v3`. What else the two sides print: [DEM exchange → Start and stop](dem-exchange.md#start-and-stop).
 
 <details>
 <summary>Checking the build without running a case</summary>

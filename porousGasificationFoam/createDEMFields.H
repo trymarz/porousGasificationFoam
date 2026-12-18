@@ -75,6 +75,38 @@ volScalarField nParticles
     dimensionedScalar("zero", dimless, 0.0)
 );
 
+// Consecutive exchanges each cell has been not connected (porosityF at or
+// above connectedBelowPorosity); lambdaDotModel counts, and with
+// removeDisconnected it asks the DEM to remove bodies past the hold (#493).
+volScalarField disconnectedExchanges
+(
+    IOobject
+    (
+        "disconnectedExchanges",
+        runTime.timeName(),
+        mesh,
+        IOobject::READ_IF_PRESENT,
+        IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimless, 0.0)
+);
+
+// PgfDemBridge::Action code sent with each body in the cell (0 keep, 1 remove).
+volScalarField demAction
+(
+    IOobject
+    (
+        "demAction",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimless, 0.0)
+);
+
 // lambdaDot [m/s]: rate of change of the particle length scale. Assembled by
 // SolidSpeciesTransport::solve(); the next step's exchange sends it to YADE,
 // so a restart reads it (#322). lambdaDotModel gates it outside the solid.
