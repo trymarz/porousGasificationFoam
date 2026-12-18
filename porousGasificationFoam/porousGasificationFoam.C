@@ -146,6 +146,13 @@ int main(int argc, char *argv[])
 
         while (pimple.loop())
         {
+            // Later passes: the previous pEqn re-solved rhoEqn with its new phi;
+            // match the YEqn/EEqn ddt weight to that rho, or sum Y drifts (#488).
+            if (!pimple.firstIter())
+            {
+                porosityRho = porosityF*rho;
+            }
+
             if (pimple.nCorrPIMPLE() > 0)
             {
                 p.storePrevIter();
