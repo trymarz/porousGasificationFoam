@@ -7,11 +7,12 @@
 Report only: reads a case's written times and changes nothing (#500). For each
 cell it builds the gas from the case's own JANAF data, keeps its enthalpy,
 pressure and elements, and lets Cantera equilibrate it (HP, Gibbs minimum over
-the case species). No mixing, heat exchange or reaction path can make gas
-with that enthalpy and those elements hotter than T_eq, except irreversible
-global steps that run past equilibrium (doc/case-guide.md -> "Hot spots and
-the adiabatic limit"). Per time it prints the cells with T > T_eq + margin,
-the largest T - T_eq with its cell and centre, and the largest |sum(Y) - 1|.
+the case species). Only lean or stoichiometric gas (equivalence ratio <= 1)
+is judged: there equilibrium releases the most heat, so T > T_eq means energy
+and species out of step. Rich gas is skipped and counted, since reforming takes
+heat and its T_eq can be below T (doc/case-guide.md -> "Hot spots and the
+adiabatic limit"). Per time: judged and skipped cells, those above T_eq + margin,
+the worst with cell and centre, and the largest |sum(Y) - 1|.
 
   uv run utilities/adiabaticCheck.py <caseDir> [--times all|latest|T1,T2...]
       [--margin K] [--top N] [--atoms NAME=FORMULA]...
@@ -129,8 +130,9 @@ def times(case, which):
 
 def check_cell(gas, T, p, Y):
     gas.TPY = T, p, Y
+    phi = gas.equivalence_ratio()
     gas.equilibrate("HP")
-    return gas.T
+    return gas.T, phi
 
 
 def check_time(case, tdir, gas, names, margin, top):
@@ -144,18 +146,21 @@ def check_time(case, tdir, gas, names, margin, top):
             fail("%s/%s missing" % (tdir.name, s))
         Ys.append(y)
     C = read_field(tdir / "C", n) or read_field(case / "0" / "C", n)
-    worst, above, sumdev = [], 0, 0.0
+    worst, above, rich, sumdev = [], 0, 0, 0.0
     for c in range(n):
         Y = [y[c] for y in Ys]
         sumdev = max(sumdev, abs(sum(Y) - 1))
-        Teq = check_cell(gas, T[c], p[c], Y)
+        Teq, phi = check_cell(gas, T[c], p[c], Y)
+        if phi > 1:
+            rich += 1
+            continue
         ex = T[c] - Teq
         if ex > margin:
             above += 1
         worst.append((ex, c, T[c], Teq))
     worst.sort(reverse=True)
-    print("time %s: %d cells, %d above T_eq + %g K, max |sum(Y)-1| %.2e"
-          % (tdir.name, n, above, margin, sumdev))
+    print("time %s: %d cells, %d rich (skipped), %d above T_eq + %g K,"
+          " max |sum(Y)-1| %.2e" % (tdir.name, n, rich, above, margin, sumdev))
     for ex, c, Tc, Teq in worst[:top]:
         where = (" at (%.4g %.4g %.4g)" % C[c]) if C else ""
         print("  cell %d%s: T %.1f K, T_eq %.1f K, T - T_eq %+.1f K"
@@ -164,19 +169,21 @@ def check_time(case, tdir, gas, names, margin, top):
 
 
 def self_test():
-    """Equilibrium cell not flagged; the same gas made hotter is."""
-    names = ["N2", "H2O", "CO", "O2", "H2", "CO2"]
+    """Lean equilibrium cell not flagged; under-dissociated hotter gas is."""
+    names = ["N2", "H2O", "CO", "O2", "H2", "CO2", "CH4"]
     thermo = (pathlib.Path(__file__).resolve().parents[1]
               / "tutorials/cases/rectangleGasifier/constant/thermo.compressibleGas")
     gas = make_gas(thermo.read_text(), names, {})
     gas.TPX = 1500, 1e5, "CO:2, O2:1, N2:4"
     gas.equilibrate("HP")
     Teq, Yeq = gas.T, list(gas.Y)
-    assert abs(check_cell(gas, Teq, 1e5, Yeq) - Teq) < 1.0
-    hot = check_cell(gas, Teq + 300, 1e5, Yeq)
-    assert Teq + 300 - hot > 100, (Teq, hot)
-    gas.TPX = 1500, 1e5, "CO:2, O2:1, N2:4"
-    assert check_cell(gas, 1500, 1e5, list(gas.Y)) > 1500 + 500
+    assert abs(check_cell(gas, Teq, 1e5, Yeq)[0] - Teq) < 1.0
+    gas.TPX = Teq + 150, 1e5, "CO2:2, N2:4"   # same atoms, fully burnt, hotter
+    Teq2, phi = check_cell(gas, Teq + 150, 1e5, list(gas.Y))
+    assert phi <= 1 and Teq + 150 - Teq2 > 10, (Teq, Teq2, phi)
+    gas.TPX = 1300, 1e5, "CH4:1, H2O:1, N2:2"  # rich: reforming cools
+    Teq3, phi = check_cell(gas, 1300, 1e5, list(gas.Y))
+    assert phi > 1 and Teq3 < 1300, (Teq3, phi)
     assert formula("C6H6") == {"C": 6, "H": 6} and formula("tar") is None
     print("self-test passed: T_eq %.1f K" % Teq)
 
