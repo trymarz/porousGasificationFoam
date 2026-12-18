@@ -206,6 +206,22 @@ pyrolysisCoeffs
 | `failOnInvalidSolidState` | Abort on an impossible solid state | `true` |
 | `maxSolidTemperature` | Highest credible `Ts` [K] | 1e5 |
 
+### `solidFeed`: hold the bed at a level
+
+A fed bed, such as a gasifier, needs fresh solid at the top of the bed as fast as the bed moves down. The optional `solidFeed` subdictionary of `pyrolysisCoeffs` gives it on the mesh, whatever moves the solid (a set `Us` or the DEM). A `cellZone` marks the feed layer, and its top is the bed level. At the end of each solid step, every cell of the layer whose solid fraction is below the feed's gets fresh solid of the feed's composition and temperature until it reaches it ([#465](https://github.com/trymarz/porousGasificationFoam/issues/465)). Solid is never removed there, so the feed rate is what the bed carries out of the layer. Solid leaves the domain as before, through an outlet patch the solid crosses ([solid boundary conditions](case-fields.md#solid-boundary-conditions)).
+
+```cpp
+solidFeed
+{
+    cellZone    feed;       // from topoSet; one cell layer is enough
+    Y           { Ywood 0.9; Ymoisture 0.1; }   // every solid specie, sum 1
+    porosity    0.6;        // of a freshly filled cell
+    T           400;        // [K]
+}
+```
+
+The run stops at start-up if the zone is missing, a specie is not named, `Y` does not sum to 1 or the feed's solid fraction is above `maxSolidFraction`. Each step that feeds prints a `solid feed:` line with the mass and enthalpy it added, and the `solid mass budget` line counts the mass fed. The fed enthalpy is `Cp(T)·T` per kilogram, as through a declaring patch. Example and balance check: [`canonical/conservation/meshFeed`](../tutorials/cases/canonical/conservation/meshFeed/). Read by [`volPyrolysis/solidFeed/solidFeed.C`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/solidFeed/solidFeed.C).
+
 <details>
 <summary>Old keys</summary>
 

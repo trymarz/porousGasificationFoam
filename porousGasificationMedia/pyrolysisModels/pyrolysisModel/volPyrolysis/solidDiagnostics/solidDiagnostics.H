@@ -265,7 +265,8 @@ public:
         void reportMassBudget
         (
             const scalar clipped,
-            const scalar flipped
+            const scalar flipped,
+            const scalar fed
         ) const;
 
         //- Info: range of each derived solid mass fraction

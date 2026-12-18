@@ -324,6 +324,8 @@ void volPyrolysis::createBedModels(const SolidFields& solid)
             infoOutput_
         )
     );
+
+    solidFeed_.reset(new SolidFeed(coeffs(), solid, solidDiagnostics_()));
 }
 
 void volPyrolysis::createEquations(const SolidFields& solid)
@@ -687,7 +689,8 @@ void volPyrolysis::reportStep()
     solidDiagnostics_->reportMassBudget
     (
         speciesTransport_->clippedMass(),
-        porosityRecovery_->flippedMass()
+        porosityRecovery_->flippedMass(),
+        solidFeed_->fedMass()
     );
     solidDiagnostics_->reportDerivedSpecies();
 
@@ -752,8 +755,9 @@ void volPyrolysis::evolveRegion()
     // Porosity and bed
     porosityRecovery_->updatePorosity();  // 1 - porosity = sum_i Ym_i/rho_i
     const bool bedMoved = moveBed();      // empty flip cells, if enabled
+    const bool fed = solidFeed_->feed();  // top up the feed layer, if set
     checkPorosity();
-    updateSolidState(bedMoved);           // masks, bed border, gate patches
+    updateSolidState(bedMoved || fed);           // masks, bed border, gate patches
 
     reportStep();
 }

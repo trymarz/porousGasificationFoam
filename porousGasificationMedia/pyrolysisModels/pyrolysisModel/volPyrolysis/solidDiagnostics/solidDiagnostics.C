@@ -298,13 +298,15 @@ void SolidDiagnostics::checkConsistency
 void SolidDiagnostics::reportMassBudget
 (
     const scalar clipped,
-    const scalar flipped
+    const scalar flipped,
+    const scalar fed
 ) const
 {
     Info<< "solid mass budget: sum(Ym_i * V) = " << totalYmMass()
         << ", initial = " << initialYmMass_
         << ", fabricated by clip = " << clipped
         << ", destroyed by flip = " << flipped
+        << ", fed = " << fed
         << endl;
 }
 

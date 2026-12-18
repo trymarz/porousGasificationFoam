@@ -11,7 +11,7 @@ The solid step runs in five groups of stages:
 1. **Rates and exchange** (stages 1–4): from the state at the start of the step, the solid chemistry computes its reaction rates, and the solid and gas exchange heat.
 2. **Solid flux** (stage 5): the solid flux is limited so that no cell gives more solid than it holds or takes more than it has room for.
 3. **Species, then energy** (stages 6–8): the solid masses are solved, then the solid temperature; the cells are sorted into solid regimes, and the DEM coupling gets its temperature term.
-4. **Porosity and bed** (stages 9–12): the porosity follows from the new solid mass, flipped cells may be emptied (`emptyFlippedCells`), and the result is checked.
+4. **Porosity and bed** (stages 9–12): the porosity follows from the new solid mass, flipped cells may be emptied (`emptyFlippedCells`), a feed layer may be topped up (`solidFeed`), and the result is checked.
 5. **Reports** (stage 13): the mass budget of the step.
 
 Each stage reads what the stages above it left, so the order sets the results.
@@ -150,6 +150,14 @@ This is the behaviour the code has today; whether each piece behaves well is sti
 
 </details>
 
+#### 10a. `SolidFeed::feed()`
+
+Kind: constraint. Does nothing unless `pyrolysisCoeffs` has a [`solidFeed`](case-solid.md#solidfeed-hold-the-bed-at-a-level) subdictionary.
+
+- Reads: `porosity` from stage 9 or 10, the solid thermo.
+- Writes: in each cell of the feed layer whose solid fraction is below the feed's, `Ym` (topped up to the feed's solid fraction), `solidH` (plus the fed enthalpy) and `Ts` (from the new enthalpy); then `Ys`, the solid thermo (`correct()`) and `porosity`. Books the fed mass and enthalpy.
+- Checks: **`firstInvalidPorosity()`** on the porosity it wrote; `Ts` that does not converge stops the run.
+
 #### 11. `checkPorosity()`
 
 Kind: diagnostics.
@@ -163,7 +171,7 @@ Kind: diagnostics.
 Kind: state update.
 
 - Reads: `porosity`, `Ym`, `rho`, `solidPresent`.
-- Writes: the `porosity` patches; if stage 10 rewrote any cell, `solidRegime` and the gate again, from what the motion left (the `Ts` rules are not re-applied); the `solidPresent` and gate patches; `cellOnBedBorder` (`PorosityRecovery::markBedBorderCells()`).
+- Writes: the `porosity` patches; if stage 10 or 10a rewrote any cell, `solidRegime` and the gate again, from what the motion left (the `Ts` rules are not re-applied); the `solidPresent` and gate patches; `cellOnBedBorder` (`PorosityRecovery::markBedBorderCells()`).
 - Checks: none.
 
 ### Reports
@@ -172,7 +180,7 @@ Kind: state update.
 
 Kind: diagnostics.
 
-- Reads: `clippedMass`, `flippedMass`, `chemistrySh`, `Ys`.
+- Reads: `clippedMass`, `flippedMass`, the fed mass, `chemistrySh`, `Ys`.
 - Writes: only the run totals.
 - Checks: none; it prints the mass budget (transported solid mass against the booked losses), the range of each derived mass fraction, and `volPyrolysis::info()`.
 
