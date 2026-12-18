@@ -1,0 +1,45 @@
+#!/bin/sh
+#
+# rectangleGasifierDEM — Allrun
+# =============================
+# rectangleGasifier with the full DEM scaffold (#498): a sphere pack over the
+# whole bed, removal of spheres whose cell stops being connected (#493), refill
+# from a parked pool (#490) and the mesh feed layer holding the bed level (#465).
+#
+#   ./Allrun                 0.5 s smoke run (system/controlDict)
+#   ./Allrun --end 600       a longer run; ask before anything over 10 min
+#
+# Builds the case from ../rectangleGasifier, then lays overlay/ on top.
+# Needs pgf build --yade and a yade-pgf with protocol v3 on PATH.
+
+cd "${0%/*}" || exit
+. "${PGF_ROOT:-../../..}/tutorials/cases/DEM_common/demGuard.sh"
+set -e
+
+end=
+if [ "$1" = "--end" ]; then end=$2; fi
+
+# 1. Case files: base case, then the DEM overlay.
+base=../rectangleGasifier
+cp -r "$base/constant" "$base/system" "$base/0.orig" .
+cp "$base/setupCase.py" "$base/checkGas.py" .
+python3 setupCase.py                     # writes system/blockMeshDict and 0/
+cp -r overlay/constant overlay/system .
+cp overlay/0.orig/Us 0/Us                # after setupCase, which sets the base Us
+[ -z "$end" ] || foamDictionary system/controlDict -entry endTime -set "$end"
+
+# 2. Mesh, feed zone, decomposition.
+blockMesh > log.blockMesh
+topoSet > log.topoSet
+decomposePar > log.decomposePar
+
+# 3. Settle the spheres up to the feed level (DEM only).
+yade -n -x relax.py > log.relax 2>&1
+
+# 4. Coupled run: 2 Yade ranks + 2 OpenFOAM ranks.
+"${PGF_ROOT:-../../..}/pgf" dem run -ndem 2 coupled.py 2>&1 | tee log.coupled
+
+# 5. Checks: the contract (rules 3 and 4) and the gas and solid balances.
+reconstructPar > log.reconstructPar
+"${PGF_ROOT:-../../..}/pgf" contract --measure area . | tee log.contract
+python3 checkGas.py --log log.coupled 0.1 | tee log.checkGas

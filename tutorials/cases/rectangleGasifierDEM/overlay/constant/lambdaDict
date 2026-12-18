@@ -1,0 +1,20 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      lambdaDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Each sphere's lambda is multiplied by r = cbrt(1 + dV_chem/V_old) once per
+// exchange; coupled.py sets radius = r0 * lambda.
+lambdaMode apparentVolume;
+
+// A cell not connected for 3 exchanges in a row asks for its spheres to be
+// removed (#493); bedFeed.py parks them.
+removeDisconnected      true;
+removeAfterExchanges    3;
+
+// ************************************************************************* //

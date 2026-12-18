@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Outlet gas, temperatures and C/H/O balance of a rectangleGasifier run.
 
-    python3 checkGas.py [window]     window: s averaged at the end (default 2)
+    python3 checkGas.py [--log LOG] [window]     window: s averaged at the end (default 2)
+
+With --log (a run whose solid comes from a solidFeed layer, as in
+rectangleGasifierDEM), the wood fed is read from the log's "solid feed:" run
+totals instead of v_solid; the solid out of the bottom always uses the written Us.
 
 The balance compares, between the first written time and the last, the change
 of what the domain holds with what crossed its boundary: O2 in at the ports,
@@ -43,6 +47,15 @@ def field(time, name, n):
     return [float(v) for v in re.search(r"\(\s*([^()]*)\)", body).group(1).split()]
 
 
+def vector_z(time, name, n):
+    txt = Path(time, name).read_text()
+    body = txt[txt.index("internalField"):]
+    if body.split()[1] == "uniform":
+        return [float(re.search(r"\(([^()]*)\)", body).group(1).split()[2])] * n
+    inner = body[body.index("(", body.index("List<vector>")):]
+    return [float(v.split()[2]) for v in re.findall(r"\(([^()]*)\)", inner)[:n]]
+
+
 def elements():
     """C, H, O mass fractions of every gas and solid species."""
     e = {s: case.mass_fractions(s) for s in case.atoms}
@@ -54,8 +67,29 @@ def elements():
     return e
 
 
+def fed_totals(log):
+    """[(time, kg fed so far)] from the solver log's "solid feed:" lines."""
+    out, t = [(0.0, 0.0)], 0.0
+    for line in Path(log).read_text(errors="replace").splitlines():
+        if line.startswith("Time = "):
+            t = float(line.split()[2])
+        elif line.startswith("solid feed:"):
+            out.append((t, float(re.search(r"run totals (\S+) kg", line).group(1))))
+    return out
+
+
+def fed_between(log, t0, t1):
+    rows = fed_totals(log)
+    at = lambda t: max((m for tt, m in rows if tt <= t + 1e-9), default=0.0)
+    return at(t1) - at(t0)
+
+
 def main():
-    window = float(sys.argv[1]) if len(sys.argv) > 1 else 2.0
+    args = sys.argv[1:]
+    log = None
+    if args[:1] == ["--log"]:
+        log, args = args[1], args[2:]
+    window = float(args[0]) if args else 2.0
     rows = table("outletGas")
     end = rows[-1][0]
     last = [r for r in rows if r[0] > end - window]
@@ -84,6 +118,7 @@ def main():
     def held(t):
         Y = {s: field(t, s, n) for s in GASES}
         T, Ts, p, por = (field(t, f, n) for f in ("T", "Ts", "p", "porosityF"))
+        Usz = vector_z(t, "Us", n)
         S = {s: field(t, "Y" + s, n) for s in SOLIDS}
         gas, solid, out = [0.0] * 3, [0.0] * 3, [0.0] * 3
         for c in range(n):
@@ -95,7 +130,7 @@ def main():
                 m = bulk * sum(S[s][c] * el[s][i] for s in SOLIDS)
                 solid[i] += vol * m
                 if c < nx:
-                    out[i] += dx * case.depth * case.v_solid * m
+                    out[i] += dx * case.depth * max(0.0, -Usz[c]) * m
         return gas, solid, out, max(T), max(Ts)
 
     t0, t1 = float(times[0].name), float(times[-1].name)
@@ -112,6 +147,10 @@ def main():
                          Path("0/U").read_text()).group(1)) * (t1 - t0)
     wood, water = (m * case.v_solid * case.width * case.depth * (t1 - t0)
                    for m in case.fresh_bulk())
+    if log:   # solidFeed: wet wood at the fresh bed's composition (setupCase)
+        fed = fed_between(log, t0, t1)
+        w0, m0 = case.fresh_bulk()
+        wood, water = fed * w0 / (w0 + m0), fed * m0 / (w0 + m0)
     print("max T %.0f -> %.0f K, max Ts %.0f -> %.0f K (%g -> %g s)"
           % (a[3], b[3], a[4], b[4], t0, t1))
     for i, e in enumerate("CHO"):

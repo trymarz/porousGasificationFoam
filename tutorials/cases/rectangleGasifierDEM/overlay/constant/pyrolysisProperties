@@ -1,0 +1,47 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  8
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      pyrolysisProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+active          true;
+
+heterogeneousPyrolysisModel  volPyrolysis;
+
+pyrolysisCoeffs
+{
+    subintegrateHeatTransfer true;
+    solidRegimes
+    {
+        connectedAboveSolidFraction  0.01;   // was criticalPorosity 0.99
+        // Packing limit for the solid flux limiter's receiver cap, and the
+        // bound above which PorosityRecovery aborts.
+        maxSolidFraction             0.9;    // was minPorosity 0.1
+    }
+
+    // Fresh wet wood fills the top cell row up to the fresh bed's solid
+    // fraction (setupCase: solid_fraction 0.6, moisture 0.10), so the mesh
+    // bed level stays at 0.8 m (#465). Provisional values, as in setupCase.
+    solidFeed
+    {
+        cellZone    feed;
+        Y           { Ywood 0.9; Ychar 0; Ymoisture 0.1; }
+        porosity    0.4;
+        T           300;
+    }
+}
+
+infoOutput      true;
+
+// ************************************************************************* //
