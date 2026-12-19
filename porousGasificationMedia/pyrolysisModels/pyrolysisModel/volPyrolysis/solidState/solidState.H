@@ -67,6 +67,11 @@ Description
     that step's species step, and the solid energy equation reads the same
     gate, so every reaction heat and exchanged joule is booked on both sides.
 
+    The exchange weight is that gate ramped over a band of solid fraction:
+    0 at connectedAboveSolidFraction, 1 at exchangeBlendSolidFraction above
+    it (#503). Gas-solid heat exchange and solid radiation take the weight;
+    the solid's reaction heat and the reacting flags keep the binary gate.
+
     refreshSolidPresent() keeps solidPresent on the porosity as it stands,
     for the flip search and the checks around the bed motion.
 
@@ -76,6 +81,7 @@ Description
         {
             dispersedAboveSolidFraction  1e-8;
             connectedAboveSolidFraction  1e-4;
+            exchangeBlendSolidFraction   0;       // 0: step at connected
             maxSolidFraction             0.9999;
             dispersedSolidTemperature    solid;   // solid | gas
         }
@@ -151,6 +157,9 @@ private:
         //- Solid fraction above which the solid is connected [-]
         scalar connectedAboveSolidFraction_;
 
+        //- Solid-fraction band above connected over which the exchange ramps
+        scalar exchangeBlendSolidFraction_;
+
         //- Solid fraction no cell may exceed [-]
         scalar maxSolidFraction_;
 
@@ -177,6 +186,9 @@ private:
         //  The gate on the volumetric solid sources. Stored rather than
         //  recomputed so the radiation model can hold a reference to it.
         volScalarField connectedAtStepStart_;
+
+        //- The gate ramped over the blend band: 0 to 1, 0 where not connected
+        volScalarField exchangeWeight_;
 
         //- Cells a step's reaction emptied: present at its start, empty after
         //  They take the trace rule, so their Ts stays defined.
@@ -295,6 +307,25 @@ public:
             const volScalarField& connectedAtStepStart() const
             {
                 return connectedAtStepStart_;
+            }
+
+            //- The gate ramped over the blend band (#503)
+            const volScalarField& exchangeWeight() const
+            {
+                return exchangeWeight_;
+            }
+
+            //- Weight of connected solid with solid fraction alpha [-]
+            scalar exchangeWeightOf(const scalar alpha) const
+            {
+                return exchangeBlendSolidFraction_ > 0
+                  ? min
+                    (
+                        scalar(1),
+                        (alpha - connectedAboveSolidFraction_)
+                       /exchangeBlendSolidFraction_
+                    )
+                  : scalar(1);
             }
 
             //- Solid volume fraction alpha = 1 - porosity [-]

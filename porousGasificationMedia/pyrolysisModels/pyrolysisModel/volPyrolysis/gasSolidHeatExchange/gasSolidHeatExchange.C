@@ -158,15 +158,16 @@ Foam::tmp<Foam::volScalarField> GasSolidHeatExchange::heatTransferCalc() const
         // Gate the emitted exchange at the producer so the solid TEqn and the
         // gas EEqn consume the same field: an ungated gas side would exchange
         // heat with a solid whose own equation refuses it, creating energy.
-        const volScalarField& connectedAtStepStart = solidState_.connectedAtStepStart();
+        // The weight is the gate ramped over the blend band (#503).
+        const volScalarField& exchangeWeight = solidState_.exchangeWeight();
 
         if (subintegrateSwitch_)
         {
-            subintegratedExchange(connectedAtStepStart, Sh_.ref());
+            subintegratedExchange(exchangeWeight, Sh_.ref());
         }
         else
         {
-            Sh_ = explicitExchange(connectedAtStepStart);
+            Sh_ = explicitExchange(exchangeWeight);
         }
     }
     return Sh_;
