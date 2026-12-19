@@ -25,6 +25,8 @@ pyrolysisCoeffs
     solidRegimes
     {
         connectedAboveSolidFraction  0.01;   // was criticalPorosity 0.99
+        // Exchange ramps from 0 to 1 over this band above connected (#503).
+        exchangeBlendSolidFraction   0.01;
         // Packing limit for the solid flux limiter's receiver cap, and the
         // bound above which PorosityRecovery aborts.
         maxSolidFraction             0.9;    // was minPorosity 0.1
