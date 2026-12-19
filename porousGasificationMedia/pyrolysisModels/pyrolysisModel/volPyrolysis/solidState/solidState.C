@@ -167,6 +167,25 @@ void SolidState::checkThresholds(const dictionary& regimes) const
             << exit(FatalIOError);
     }
 
+    if
+    (
+        exchangeBlendSolidFraction_ < 0.0
+     || connectedAboveSolidFraction_ + exchangeBlendSolidFraction_
+     >= maxSolidFraction_
+    )
+    {
+        FatalIOErrorInFunction(regimes)
+            << "exchangeBlendSolidFraction (" << exchangeBlendSolidFraction_
+            << ") must be at least 0, and connectedAboveSolidFraction plus it ("
+            << connectedAboveSolidFraction_ + exchangeBlendSolidFraction_
+            << ") must be below maxSolidFraction (" << maxSolidFraction_
+            << ")." << nl
+            << "The exchange ramps from 0 at connectedAboveSolidFraction to 1"
+            << " a band above it; a packed cell must reach the full exchange."
+            << " 0 keeps the step at connected."
+            << exit(FatalIOError);
+    }
+
     if (dispersedAboveSolidFraction_ >= connectedAboveSolidFraction_)
     {
         FatalIOErrorInFunction(regimes)
@@ -184,11 +203,24 @@ void SolidState::setGatePatches()
 {
     volScalarField::Boundary& gateBf = connectedAtStepStart_.boundaryFieldRef();
 
+    volScalarField::Boundary& weightBf = exchangeWeight_.boundaryFieldRef();
+
     forAll(gateBf, patchI)
     {
         gateBf[patchI] ==
             solidPresent_.boundaryField()[patchI]
            *pos(connectedBelowPorosity_ - porosity_.boundaryField()[patchI]);
+
+        scalarField w(gateBf[patchI]);
+        const scalarField& pp = porosity_.boundaryField()[patchI];
+        forAll(w, faceI)
+        {
+            if (w[faceI] > 0)
+            {
+                w[faceI] = exchangeWeightOf(1 - pp[faceI]);
+            }
+        }
+        weightBf[patchI] == w;
     }
 }
 
@@ -204,7 +236,8 @@ void SolidState::printRegimes() const
         << "  no solid sources; may be emptied; Ts from the "
         << (dispersedTakesGasTemperature_ ? "gas" : "solid") << nl
         << "    connected  alpha <= " << setw(10) << maxSolidFraction()
-        << "  full model" << nl
+        << "  full model; exchange and radiation ramp over "
+        << exchangeBlendSolidFraction_ << " above its lower end" << nl
         << "Solid state check tolerance " << checkTolerance() << nl
         << endl;
 }
@@ -233,6 +266,11 @@ SolidState::SolidState
     (
         coeffs.subOrEmptyDict("solidRegimes")
             .lookupOrDefault<scalar>("connectedAboveSolidFraction", 1e-4)
+    ),
+    exchangeBlendSolidFraction_
+    (
+        coeffs.subOrEmptyDict("solidRegimes")
+            .lookupOrDefault<scalar>("exchangeBlendSolidFraction", 0.0)
     ),
     maxSolidFraction_
     (
@@ -277,6 +315,19 @@ SolidState::SolidState
         IOobject
         (
             "solidConnectedAtStepStart",
+            mesh_.time().timeName(),
+            mesh_,
+            IOobject::NO_READ,
+            IOobject::NO_WRITE
+        ),
+        mesh_,
+        dimensionedScalar("zero", dimless, 0.0)
+    ),
+    exchangeWeight_
+    (
+        IOobject
+        (
+            "solidExchangeWeight",
             mesh_.time().timeName(),
             mesh_,
             IOobject::NO_READ,
@@ -512,6 +563,10 @@ void SolidState::classify
 
         solidRegime_[cellI] = scalar(label(regime));
         connectedAtStepStart_[cellI] = (regime == Regime::connected) ? 1.0 : 0.0;
+        exchangeWeight_[cellI] =
+            (regime == Regime::connected)
+          ? exchangeWeightOf(1 - porosity[cellI])
+          : 0.0;
 
         // Read by withTraceRule after the step's first classification,
         // while solidPresent_ still holds the step start.
