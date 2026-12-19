@@ -112,7 +112,11 @@ void SolidSpeciesTransport::clipNegativeSpecieMass(volScalarField& Ym_i)
     Ym_i.max(0.0);                       // mass concentration >= 0
 }
 
-void SolidSpeciesTransport::solveSpecieMass(const label i)
+void SolidSpeciesTransport::solveSpecieMass
+(
+    const label i,
+    const volScalarField& YmAfterChemistry_i
+)
 {
     volScalarField& Ym_i = Ym_[i];
     volScalarField sRhoSi = chemistry_.RRs(i);
@@ -128,14 +132,14 @@ void SolidSpeciesTransport::solveSpecieMass(const label i)
 
     Ym_i.correctBoundaryConditions();
 
-    // Kept for the energy step, taken from Ym_i before it is solved.
-    phiYm_.set(i, fvc::flux(phiSolid_, Ym_i, "div(phiSolid)"));
+    // Kept for the energy step: the mass that crosses, after chemistry.
+    phiYm_.set(i, fvc::flux(phiSolid_, YmAfterChemistry_i, "div(phiSolid)"));
 
     // The already-limited flux, settled once per step so every solid
     // field rides the same value at each face.
     volScalarField divYmFlux
     (
-        fvc::div(phiSolid_, Ym_i, "div(phiSolid)")
+        fvc::div(phiSolid_, YmAfterChemistry_i, "div(phiSolid)")
     );
 
     fvScalarMatrix YmEqn
@@ -162,7 +166,54 @@ void SolidSpeciesTransport::solveSpecieMass(const label i)
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
-void SolidSpeciesTransport::solve()
+void SolidSpeciesTransport::massAfterChemistry
+(
+    PtrList<volScalarField>& YmAfterChemistry
+) const
+{
+    YmAfterChemistry.setSize(Ym_.size());
+
+    forAll(Ym_, i)
+    {
+        const volScalarField sRhoSi(chemistry_.RRs(i));
+
+        YmAfterChemistry.set
+        (
+            i,
+            SolidState::massAfterChemistry(Ym_[i], sRhoSi).ptr()
+        );
+
+        const label badCell =
+            solidDiagnostics_.firstInvalidExtensive(YmAfterChemistry[i]);
+
+        if (badCell != -1)
+        {
+            OStringStream context;
+            context
+                << "    specie       = " << Ys_[i].name() << nl
+                << "    Ym           = " << Ym_[i][badCell] << nl
+                << "    dt*RRs       = "
+                << mesh_.time().deltaTValue()*sRhoSi[badCell] << nl
+                << "    Chemistry alone takes more of this specie than the"
+                << " cell holds in one step; no limit on the solid flux can"
+                << " keep it non-negative. Shorten deltaT.";
+
+            solidDiagnostics_.abort
+            (
+                "the solid chemistry step, applied before transport",
+                YmAfterChemistry[i],
+                badCell,
+                context.str()
+            );
+        }
+    }
+}
+
+
+void SolidSpeciesTransport::solve
+(
+    const PtrList<volScalarField>& YmAfterChemistry
+)
 {
     if (debug)
     {
@@ -180,7 +231,7 @@ void SolidSpeciesTransport::solve()
 
     for (label i = 0; i < Ys_.size(); ++i)
     {
-        solveSpecieMass(i);
+        solveSpecieMass(i, YmAfterChemistry[i]);
     }
 
     SolidState::deriveYiFromYm(Ym_, Ys_);
