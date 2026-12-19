@@ -359,6 +359,8 @@ $$
 {\color{blue}\frac{\partial\,\mathrm{Ym}_k}{\partial t}} + {\color{orange}\nabla\cdot(\varphi_s\,\mathrm{Ym}_k)} = {\color{red}R_k}
 $$
 
+Within a step the reactions act first: the faces carry `Ym_k + Δt R_k`, the mass the reactions leave, so a species they use up moves nothing and cannot hold the rest of its cell back in the limiter ([#505](https://github.com/trymarz/porousGasificationFoam/issues/505)).
+
 #### Porosity
 
 Porosity is not transported: each step it is derived from the solid mass (`PorosityRecovery::updatePorosity`, `volPyrolysis/porosityRecovery/porosityRecovery.H:31`), so both chemistry and solid motion change it. How nearly empty cells are handled: [Solid step](solid-step.md), stages 9–10.

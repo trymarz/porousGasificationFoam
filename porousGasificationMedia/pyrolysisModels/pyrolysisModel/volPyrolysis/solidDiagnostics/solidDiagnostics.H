@@ -53,7 +53,9 @@ Description
     entering declaring faces whose Yi sum to zero, which would bring enthalpy
     without mass, and on solid entering or leaving through a wall-type patch,
     whose Us should close it. A face counts once the volume crossing it over the step
-    exceeds the check slack of the face cell's volume.
+    exceeds the check slack of the face cell's volume. Solid crossing a
+    mapped patch stops the run whatever the policy: the flux limiter sees
+    no cell behind it, so the far side is neither checked nor debited.
 
     Owned directly by volPyrolysis (like SolidFluxLimiter) - no runtime
     selection, since only one checking policy exists.
@@ -154,6 +156,9 @@ class SolidDiagnostics
         //- Wall-type patches, which solid must neither enter nor leave
         labelList wallPatches_;
 
+        //- Mapped patches, which solid must not cross (#505)
+        labelList mappedPatches_;
+
         //- Patches already reported for inflow, indexed by patch
         boolList inflowReported_;
 
@@ -201,6 +206,13 @@ class SolidDiagnostics
 
         //- Error or warn per solidBoundaryPolicy
         void applyBoundaryPolicy(const string& what, const string& remedy);
+
+        //- Aborts if solid crosses a mapped patch, in either direction
+        void checkMappedCrossing
+        (
+            const surfaceScalarField& phiSolid,
+            const PtrList<volScalarField>& Ym
+        ) const;
 
 
 public:
@@ -292,7 +304,8 @@ public:
         );
 
         //- Applies solidBoundaryPolicy to solid entering a patch that does
-        //  not declare it, or crossing a wall. Reports each once.
+        //  not declare it, or crossing a wall. Reports each once. Solid
+        //  crossing a mapped patch aborts, whatever the policy.
         void checkSolidCrossing
         (
             const surfaceScalarField& phiSolid,

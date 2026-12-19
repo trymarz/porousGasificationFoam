@@ -97,10 +97,14 @@ bool volPyrolysis::read(const dictionary& dict)
     }
 }
 
-void volPyrolysis::limitSolidFlux()
+void volPyrolysis::limitSolidFlux
+(
+    const PtrList<volScalarField>& YmAfterChemistry
+)
 {
     // The Ym patches lag the bed motion and the porosity patches
-    // updateSolidState() rewrote since the species step set them.
+    // updateSolidState() rewrote since the species step set them;
+    // checkSolidCrossing() reads them.
     if (solidFluxLimiter_->limiting())
     {
         forAll(Ym_, i)
@@ -109,7 +113,7 @@ void volPyrolysis::limitSolidFlux()
         }
     }
 
-    phiSolid_ = solidFluxLimiter_->limit();
+    phiSolid_ = solidFluxLimiter_->limit(YmAfterChemistry);
 }
 
 void volPyrolysis::createYm()
@@ -732,15 +736,20 @@ void volPyrolysis::evolveRegion()
     solveChemistry();
     exchangeHeatWithGas();
 
+    // Chemistry acts first: the faces carry Ym_i + dt*RRs_i, so a specie
+    // it uses up moves nothing and holds nothing back (#505).
+    PtrList<volScalarField> YmAfterChemistry;
+    speciesTransport_->massAfterChemistry(YmAfterChemistry);
+
     // Settle how much solid each face may carry before any solid field is
     // transported. Judge the limited flux, the one that carries Ym and
     // solidH, before either moves.
-    limitSolidFlux();
+    limitSolidFlux(YmAfterChemistry);
     solidDiagnostics_->checkSolidCrossing(phiSolid_, Ys_, Ym_);
 
     // Species before energy: the enthalpy balance is closed on the mass
     // that remains, with the fluxes that moved it.
-    speciesTransport_->solve();
+    speciesTransport_->solve(YmAfterChemistry);
     solidEnergy_->solve(speciesTransport_->specieMassFlux());
 
     // One classification of the post-step state: both Ts rules and the

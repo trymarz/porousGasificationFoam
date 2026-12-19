@@ -31,9 +31,12 @@ Description
     [kg/m3], mass of specie i per unit total cell volume. For each
     specie solve() integrates
 
-        d(Ym_i)/dt = RRs_i - div(phiSolid, Ym_i)
+        d(Ym_i)/dt = RRs_i - div(phiSolid, Ym*_i),  Ym*_i = Ym_i + dt*RRs_i
 
-    on the already-limited solid flux, aborts on an invalid result,
+    on the already-limited solid flux: chemistry acts first, and transport
+    carries the mass it leaves (massAfterChemistry(), #505). With Euler
+    this is Ym_i^new = Ym*_i - dt*div(phiSolid, Ym*_i). It aborts on an
+    invalid result,
     clips negative Ym_i to zero (the mass that creates is booked in
     clippedMass()), then derives the mass fractions Ys from Ym.
 
@@ -47,8 +50,8 @@ Description
     selection.
 
     Field access (equation):
-      reads   phiSolid, the chemistry's RRs; Us and porosity in the abort
-              report;
+      reads   phiSolid, the chemistry's RRs, Ym*; Us and porosity in the
+              abort report;
       writes  Ym (solved, clipped, then its patches) and Ys from Ym; adds
               the chemistry term to lambdaDot through DemCoupling.
 
@@ -137,8 +140,13 @@ class SolidSpeciesTransport
         //- Clip negative Ym_i to zero; the mass added is booked
         void clipNegativeSpecieMass(volScalarField& Ym_i);
 
-        //- Solve the mass equation of solid specie i
-        void solveSpecieMass(const label i);
+        //- Solve the mass equation of solid specie i, whose faces carry
+        //  YmAfterChemistry_i
+        void solveSpecieMass
+        (
+            const label i,
+            const volScalarField& YmAfterChemistry_i
+        );
 
         //- Disallow default bitwise copy construct
         SolidSpeciesTransport(const SolidSpeciesTransport&);
@@ -182,8 +190,17 @@ public:
             return phiYm_;
         }
 
+        //- Ym*_i = Ym_i + dt*RRs_i for every specie, into YmAfterChemistry
+        //  Aborts where chemistry alone takes more than a cell holds: no
+        //  limit on the flux could keep that specie non-negative.
+        void massAfterChemistry
+        (
+            PtrList<volScalarField>& YmAfterChemistry
+        ) const;
+
         //- Solve solid species mass conservation, then Ys from Ym
-        void solve();
+        //  The faces carry YmAfterChemistry, as the limiter assumed.
+        void solve(const PtrList<volScalarField>& YmAfterChemistry);
 };
 
 
