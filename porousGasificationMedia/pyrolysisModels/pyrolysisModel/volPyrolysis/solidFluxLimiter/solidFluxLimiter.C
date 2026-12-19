@@ -190,9 +190,10 @@ scalar SolidFluxLimiter::budgetFactor
     const scalar demand
 )
 {
-    // A cell with nothing to give, or no room, passes nothing. A budget
-    // below zero is caught where it arises (massAfterChemistry, porosity).
-    return budget > 0.0 ? min(1.0, budget/demand) : 0.0;
+    // Nothing to give or no room passes nothing (a negative budget is caught
+    // where it arises); dividing only when budget < demand cannot overflow.
+    if (budget >= demand) return 1.0;
+    return budget > 0.0 ? budget/demand : 0.0;
 }
 
 
