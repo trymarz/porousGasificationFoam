@@ -1,6 +1,14 @@
 # Table of contents
 
-The documentation comes in four kinds, plus a part for developers. If you are new, start with the [quick start](../README.md#quick-start) in the README.
+New to PGF? Start with the [quick start](../README.md#quick-start) in the README. The pages fall into four kinds, plus one part for developers:
+
+| Kind | Read it when you want to |
+|---|---|
+| [Getting started](#getting-started) | learn PGF step by step |
+| [How-to guides](#how-to-guides) | do one task |
+| [Reference](#reference) | look up a key, field or command |
+| [Explanation](#explanation) | understand the model |
+| [Developing PGF](#developing-pgf) | change the code |
 
 Where a doc page and the source code file disagree, the source code wins.
 
