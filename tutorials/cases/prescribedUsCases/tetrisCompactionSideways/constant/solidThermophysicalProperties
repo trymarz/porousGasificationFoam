@@ -22,6 +22,6 @@ thermoType solidMixtureThermo<constHeterogeneous>;
 
 solidComponents ( char );
 
-charCoeffs { $park2010Char; }
+charCoeffs { $park2010Char; density { rho 1050; rhoApparent 1050; } }  // non-porous particles (#520)
 
 // ************************************************************************* //

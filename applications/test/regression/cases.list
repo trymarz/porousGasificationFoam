@@ -200,7 +200,7 @@ tutorials/cases/canonical/flameEquilibrium/H2O2NarrowThermo  fast  expectFail  N
 # the transport alone. convergingJam, convergingJamTight,
 # rightWallSolidAccumulationFromLeftInlet and the tetrisCompaction* cases are dense
 # variants that drive the bed onto its packing limit, so min(porosityF) sits
-# pinned at each case's 1 - maxSolidFraction — that flat value is the assertion that
+# pinned at each case's 1 - packingFraction (rhoApparent = rho there) — that flat value is the assertion that
 # solidReceiverLimit() refused a flux rather than the solver aborting.
 tutorials/cases/prescribedUsCases/converging         fast
 tutorials/cases/prescribedUsCases/convergingJam      fast
@@ -233,3 +233,9 @@ tutorials/cases/prescribedUsCases/traceDryingTiny      fast  expectLog  !solid f
 # fixed Us carries the solid out. checkMeshFeed.py closes the solid mass and
 # enthalpy balances every step (fed = held + left) and checks the steady bed.
 tutorials/cases/canonical/conservation/meshFeed      fast  expectLog  \[MESHFEED\] OK
+
+# Packing cap start-up checks (#520): a moving solid needs packingFraction, every
+# solid specie needs rhoApparent, and no cell may start above the cap.
+tutorials/cases/prescribedUsCases/packingStartup/missingKey          fast  expectFail  solidRegimes/packingFraction is not set
+tutorials/cases/prescribedUsCases/packingStartup/missingRhoApparent  fast  expectFail  solid specie char has no rhoApparent
+tutorials/cases/prescribedUsCases/packingStartup/aboveCap            fast  expectFail  produced by the initial fields

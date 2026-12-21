@@ -15,7 +15,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// T2 (#506): a column of char packed at maxSolidFraction 0.7 moves down as a
+// T2 (#506): a column of char packed at packingFraction 0.7 moves down as a
 // plug at 0.01 m/s, fed at the cap through the top and leaving through the
 // open bottom. In - out = 0 in every cell, so no face may be limited.
 defaultFieldValues

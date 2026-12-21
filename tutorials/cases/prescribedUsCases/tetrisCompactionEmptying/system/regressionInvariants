@@ -6,7 +6,7 @@
 # guard itself is watched by the volIntegrate(Ycharm) baseline (#175).
 # A void fraction above 1 is a negative volume of solid.
 regressionPorosityMax    max(porosityF)        <=  1
-# The receiver cap: no cell holds more than maxSolidFraction 0.7.
+# The receiver cap: no cell holds more than packingFraction 0.7.
 regressionPorosityMin    min(porosityF)        >=  0.3  1e-9
 # The same cap in mass: 0.7 * rho 1050 kg/m3.
 regressionYcharmMax      max(Ycharm)           <=  735  1e-6

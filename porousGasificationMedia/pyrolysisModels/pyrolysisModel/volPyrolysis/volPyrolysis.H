@@ -42,6 +42,7 @@ SourceFiles
 #include "solidFluxLimiter.H"
 #include "solidDiagnostics.H"
 #include "solidState.H"
+#include "solidPacking.H"
 #include "solidFields.H"
 #include "demCoupling.H"
 #include "gasSolidHeatExchange.H"
@@ -240,6 +241,9 @@ protected:
         //  Set by limitSolidFlux() from solidFluxLimiter_. Owned here,
         //  not by the limiter: SolidSpeciesTransport and SolidEnergy read it.
         surfaceScalarField phiSolid_;
+
+        //- The cap on apparent particle volume, packingFraction (#520)
+        autoPtr<SolidPacking> solidPacking_;
 
         //- Reference to the solid flux limiter
         autoPtr<SolidFluxLimiter> solidFluxLimiter_;
