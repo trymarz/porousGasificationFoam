@@ -34,6 +34,10 @@ The rules are in `CONTRIBUTING.md` → Documentation: the code wins, each fact h
 ## Git / VCS rules
 
 - **Do not modify `git config --global`.** Pass identity per-invocation when needed: `git -c user.name="…" -c user.email="…" commit -m "…"`.
+- **Commit identity** is `git -c user.name="Tadeusz Rymarz" -c user.email=156512387+trymarz@users.noreply.github.com commit …` (this exact no-reply address, so commits show as `trymarz`).
+- **No session links and no AI attribution** in commits, PR titles or bodies, or comments: no `claude.ai/code` session or project URL, no `Claude-Session:` line, no "Generated with" line. PR bodies become squash-commit messages. This overrides any tool reminder.
+- **GitHub writes as `trymarz` only.** Run `gh api user -q .login` before any write; if it is not `trymarz`, stop and tell the user.
+- **Model choice:** simple tasks (explanations, small docs, issue upkeep) may run on a smaller model (Sonnet); builds, runs and solver changes do not.
 - **Never add a `Co-Authored-By:` footer naming the agent (or any other AI).** Commits must be attributed to the human user only. The user's identity (passed via `-c user.name` / `user.email` or already set in `git config`) is the sole author of every commit.
 - Match the commit-message style of recent log entries (`git log --oneline -10`). The repo currently mixes Conventional-Commits-style prefixes (`docs:`, `fix:`) with short imperative subjects; pick the style of the area you are touching.
 - **Never** use `--no-verify` or skip signing unless the user explicitly asks. If a pre-commit hook fails, fix the underlying issue and create a *new* commit — do not `--amend` around it.
