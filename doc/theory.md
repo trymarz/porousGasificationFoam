@@ -171,7 +171,7 @@ Each solid reaction's rate is defined per kg of its solid substrate (Żuk et al.
 <details>
 <summary>Inputs written before this convention, and the road not taken</summary>
 
-- **Gas reactants in the divisor.** Until [#201](https://github.com/trymarz/porousGasificationFoam/issues/201) the code divided each rate by the sum of the solid *and* gas coefficients, so every reaction with a gas reactant ran that many times slower than Eq. 6. Inputs written for it need a rescale: [case guide → reaction inputs from before #201](case-guide.md#reaction-inputs-from-before-201).
+- **Gas reactants in the divisor.** Until [#201](https://github.com/trymarz/porousGasificationFoam/issues/201) the code divided each rate by the sum of the solid *and* gas coefficients, so every reaction with a gas reactant ran that many times slower than Eq. 6. Inputs written for it need a rescale: [case guide → reaction inputs from before #201](case-tips.md#reaction-inputs-from-before-201).
 - **A lone solid coefficient that scales the rate.** This would break the per-kg convention the inputs assume ([#92](https://github.com/trymarz/porousGasificationFoam/issues/92)). A mass-based extent of reaction, in which `2 wood = 2 tar` would run twice as fast, is parked as a possible opt-in ([#204](https://github.com/trymarz/porousGasificationFoam/issues/204), open).
 
 </details>

@@ -31,7 +31,7 @@ This file sets what PGF sends back to YADE about each body's size, and how the D
 `lambdaMode` picks one of three models, and its keys are read only under that mode:
 
 - `constant` sends a fixed `lambdaDot` everywhere.
-- `exactDifferential` sends `lambdaDot` from how fast `Ts` and each solid specie's mass change. With both coefficients at their `0.0` default it sends `lambdaDot = 0`, so there is no separate "off" mode. The comment above the class in `DEM/lambdaDotModels/exactDifferentialLambdaDot/exactDifferentialLambdaDot.H` gives the equations, and the [case guide](case-guide.md#starting-values-for-exactdifferential) helps you choose a value.
+- `exactDifferential` sends `lambdaDot` from how fast `Ts` and each solid specie's mass change. With both coefficients at their `0.0` default it sends `lambdaDot = 0`, so there is no separate "off" mode. The comment above the class in `DEM/lambdaDotModels/exactDifferentialLambdaDot/exactDifferentialLambdaDot.H` gives the equations, and the [case guide](case-tips.md#starting-values-for-exactdifferential) helps you choose a value.
 - `apparentVolume` sends the factor `r` that YADE multiplies λ by once per exchange (1 = no change). It needs `rhoApparent` for every solid specie, and counts the volume of every solid specie, none left out.
 
 Where the solid counts as connected is set in `pyrolysisProperties` by `solidRegimes/connectedAboveSolidFraction`, which a DEM case needs.

@@ -10,7 +10,7 @@ This file lists the solid components and the properties of each pure material. E
 
 `thermoType` picks how Cp and the conductivity K depend on temperature. `constHeterogeneous` keeps both constant; it is the simplest, and enough for most cases. `expoHeterogeneous` makes both a power of temperature, `Cp = C0·(T/Tref)^n0` and `K = K0·(T/Tref)^n0`, each with its own `n0` and `Tref`. `linearHeterogeneous` keeps Cp constant and makes `K = K0 + A·T`.
 
-`rho` and `rhoApparent` are different densities ([theory → notation](theory.md#notation)), and mixing them up is a common error ([why it matters](case-guide.md#solid-thermophysical-properties-skeletal-density-not-bulk)). `rhoApparent` is used only by DEM cases with `lambdaMode apparentVolume`, which need it for every component.
+`rho` and `rhoApparent` are different densities ([theory → notation](theory.md#notation)), and mixing them up is a common error ([why it matters](case-tips.md#solid-thermophysical-properties-skeletal-density-not-bulk)). `rhoApparent` is used only by DEM cases with `lambdaMode apparentVolume`, which need it for every component.
 
 ```cpp
 thermoType solidMixtureThermo<constHeterogeneous>;   // or expoHeterogeneous, linearHeterogeneous

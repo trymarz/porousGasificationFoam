@@ -18,7 +18,8 @@ Learning PGF step by step, from an empty machine to your own case.
 
 - [Installing](install.md): OpenFOAM and PGF on a clean machine
 - [Tutorials](tutorials.md): the example cases and what each one models
-- [Your own case](case-guide.md): set up, run and tune a case of your own
+- [Your own case](case-guide.md): set up and run a case of your own
+- [Tips for new cases](case-tips.md): what most often goes wrong, and how to fix it
 
 ## How-to guides
 

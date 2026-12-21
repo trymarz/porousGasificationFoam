@@ -78,7 +78,7 @@ A different state is a different heat. In practice it is mostly water:
 - PGF's gas carries water as **vapour**, the basis of the **lower heating value** (LHV).
 - A heat from **higher heating values** (HHV) ends with liquid water and includes its condensation, 2.44 MJ per kg of water at 25 °C. For C + H₂O → CO + H₂ that is 44 kJ/mol, a third of the heat.
 
-HHV-based formation enthalpies are fine if the water is liquid on both sides ([case guide](case-guide.md#consistent-hf-and-heatofreaction)); mixing the two bases is what breaks the balance. Solids likewise: char is not graphite, so a heat for pure carbon is per kg of carbon, not of char, and ash must pass through unchanged ([reaction energy](theory-reaction-energy.md), example 2).
+HHV-based formation enthalpies are fine if the water is liquid on both sides ([case guide](case-tips.md#consistent-hf-and-heatofreaction)); mixing the two bases is what breaks the balance. Solids likewise: char is not graphite, so a heat for pure carbon is per kg of carbon, not of char, and ash must pass through unchanged ([reaction energy](theory-reaction-energy.md), example 2).
 
 ## Heterogeneous reactions and pyrolysis
 
