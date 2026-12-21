@@ -190,6 +190,7 @@ Settings:
   PGF_YADE         1: use the DEM (--yade) variant by default
   PGF_MPI          Open MPI networking: auto, loopback (lo only) or default
   PGF_BUILD        the build to use (pgf use); default auto: the build of the checkout pgf runs from
+  PGF_PARAVIEW     ParaView install whose bin/ pgf view runs, e.g. a Kitware binary; default: the one on PATH
 
 Examples:
   $ pgf config
@@ -220,8 +221,9 @@ Description:
   among its features, its Python and modules, its version against the yade-pgf pin, that
   it was built against PGF's PgfDemBridge), the coupling sources, the MPI
   decision, that pgf dem run's core numbers match hwloc-calc (when installed;
-  a mismatch is a FAIL), whether the ParaView on your PATH has Python for pgf view, whether
-  pgf is on PATH and whether the installed bash completion is current.
+  a mismatch is a FAIL), whether the ParaView pgf view runs (PGF_PARAVIEW,
+  else PATH) has Python, whether pgf is on PATH and whether the installed bash
+  completion is current.
   With --yade it always checks the DEM build, and a missing yade, a PgfDemBridge
   mismatch or missing yade-pgf sources is a FAIL, not a WARN. --use, --prefix,
   --for-tree, --bare and the setup options are accepted and ignored.
@@ -506,9 +508,9 @@ Description:
   GUI keeps your ParaView palette; --png uses WhiteBackground; --palette sets
   it for both. Both show the last written time common to the cases, or the
   written time at or before --time T (with a warning if T was not written).
-  ParaView comes
-  from your PATH, not pgf's clean environment. A user@host:/path case is first
-  copied with rsync (no logs) into a local folder, which a second run updates.
+  ParaView comes from PGF_PARAVIEW (pgf config), else from your PATH, not
+  pgf's clean environment. A user@host:/path case is first copied with rsync
+  (no logs) into a local folder, which a second run updates.
   This is applications/utilities/paraview/pgfView; more in doc/paraview.md.
 
 Options:

@@ -192,12 +192,33 @@ printf '#!/bin/sh\necho 5.13\n' >"$TEST_TMP/pv-ok/pvpython"
 printf '#!/bin/sh\necho "ModuleNotFoundError: paraview" >&2; exit 1\n' >"$TEST_TMP/pv-broken/pvpython"
 chmod +x "$TEST_TMP"/pv-{gui,ok,broken}/*
 check "doctor: no ParaView is a SKIP" bash -c '[[ "$1" == "SKIP no ParaView on PATH"* ]]' _ "$(pvcheck "$TEST_TMP/pv-none")"
-check "doctor: paraview without pvpython warns and names python3-paraview" \
-    bash -c '[[ "$1" == "WARN ParaView "*"has no Python"*"apt install python3-paraview"* ]]' _ "$(pvcheck "$TEST_TMP/pv-gui")"
+check "doctor: paraview without pvpython warns and names PGF_PARAVIEW" \
+    bash -c '[[ "$1" == "WARN ParaView "*"has no Python"*"PGF_PARAVIEW=DIR"* ]]' _ "$(pvcheck "$TEST_TMP/pv-gui")"
 check "doctor: pvpython that imports paraview.simple is OK, with its version" \
     bash -c '[[ "$1" == "OK ParaView 5.13 with Python, "* ]]' _ "$(pvcheck "$TEST_TMP/pv-ok")"
 check "doctor: pvpython without paraview.simple warns" \
     bash -c '[[ "$1" == "WARN "*"cannot import paraview.simple"* ]]' _ "$(pvcheck "$TEST_TMP/pv-broken")"
+
+
+# PGF_PARAVIEW (#512): a ParaView install, e.g. a Kitware binary, that pgf view and
+# doctor use in place of PATH's; only its bin/ is put first on PATH.
+kw="$TEST_TMP/kitware"
+mkdir -p "$kw/bin"
+printf '#!/bin/sh\necho "kitware paraview"\n' >"$kw/bin/paraview"
+printf '#!/bin/sh\necho 6.2\n' >"$kw/bin/pvpython"
+chmod +x "$kw/bin/"*
+printf '#!/bin/sh\necho "PATH paraview"\n' >"$bin/paraview"
+check "pgf view runs PGF_PARAVIEW's paraview, not PATH's" \
+    bash -c '[ "$(PATH="$1:$PATH" PGF_PARAVIEW="$2" "$3" view "$4")" = "kitware paraview" ]' _ "$bin" "$kw" "$PGF" "$TEST_TMP/case"
+check "pgf view reads PGF_PARAVIEW from the user config file" \
+    bash -c 'mkdir -p "$5/pgf" && echo "PGF_PARAVIEW=$2" >"$5/pgf/env.conf" &&
+      [ "$(PATH="$1:$PATH" XDG_CONFIG_HOME="$5" "$3" view "$4")" = "kitware paraview" ]' _ "$bin" "$kw" "$PGF" "$TEST_TMP/case" "$TEST_TMP/xdg"
+check "pgf view fails when PGF_PARAVIEW has no bin/paraview" \
+    bash -c '! out="$(PGF_PARAVIEW="$1" "$2" view "$3" 2>&1)" && grep -q "has no bin/paraview" <<<"$out"' _ "$TEST_TMP/pv-none" "$PGF" "$TEST_TMP/case"
+check "doctor: PGF_PARAVIEW wins over PATH" \
+    bash -c '[[ "$1" == "OK ParaView 6.2 with Python, "*kitware/bin/pvpython ]]' _ "$(PGF_PARAVIEW="$kw" pvcheck "$TEST_TMP/pv-ok")"
+check "doctor: PGF_PARAVIEW without bin/pvpython warns" \
+    bash -c '[[ "$1" == "WARN PGF_PARAVIEW="*"has no bin/pvpython"* ]]' _ "$(PGF_PARAVIEW="$TEST_TMP/pv-none" pvcheck "$TEST_TMP/pv-ok")"
 
 [ "$TEST_FAILURES" -eq 0 ] || echo "$out"
 finish

@@ -4,7 +4,7 @@
 # Files are parsed, never sourced, and only PGF_CONF_KEYS are accepted.
 
 PGF_CONF_KEYS=(PGF_FOAM_BASHRC YADE_TRUNK YADE_BIN YADE_PYTHONPATH
-  PGF_BUILD_ROOT PGF_RUN_ROOT PGF_CASE_ROOT PGF_YADE PGF_MPI PGF_BUILD)
+  PGF_BUILD_ROOT PGF_RUN_ROOT PGF_CASE_ROOT PGF_YADE PGF_MPI PGF_BUILD PGF_PARAVIEW)
 # What each key means, for pgf setup and pgf help config.
 declare -gA PGF_CONF_DESC=(
   [PGF_FOAM_BASHRC]="OpenFOAM etc/bashrc sourced before every build and run"
@@ -17,6 +17,7 @@ declare -gA PGF_CONF_DESC=(
   [PGF_YADE]="1: use the DEM (--yade) variant by default"
   [PGF_MPI]="Open MPI networking: auto, loopback (lo only) or default"
   [PGF_BUILD]="the build to use (pgf use); default auto: the build of the checkout pgf runs from"
+  [PGF_PARAVIEW]="ParaView install whose bin/ pgf view runs, e.g. a Kitware binary; default: the one on PATH"
 )
 
 # Resolved value and its layer per key: PGF_CONF_VAL[k], PGF_CONF_SRC[k].

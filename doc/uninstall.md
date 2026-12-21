@@ -52,7 +52,7 @@ The YADE built for [DEM coupling](install-dem.md) lives in its install prefix an
 rm -rf ~/.local/opt/yade-pgf ~/.cache/yade-pgf-build
 ```
 
-The system packages it needed stay; remove them with `apt` if nothing else uses them. If you swapped VTK packages for the build ([ParaView and YADE's VTK](paraview-vtk.md)), `sudo apt-mark auto libvtk9.3` lets `apt autoremove` take the runtime library again.
+The system packages it needed stay; remove them with `apt` if nothing else uses them. A Kitware ParaView set as `PGF_PARAVIEW` ([ParaView and YADE's VTK](paraview-vtk.md)) is one folder; delete it to remove it.
 
 ## Removing OpenFOAM
 

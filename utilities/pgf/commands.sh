@@ -432,16 +432,21 @@ pgf_run_root_check() {
   fi
 }
 
-# pgf_paraview_check — one OK, WARN or SKIP line on the ParaView on PATH, for pgf view:
-#   paraview.simple must import in pvpython. Names Debian's python3-vtk9 clash.
+# pgf_paraview_check — one OK, WARN or SKIP line on the ParaView pgf view runs
+#   (PGF_PARAVIEW, else PATH): paraview.simple must import in pvpython.
 pgf_paraview_check() {
-  local pv ver
-  pv="$(command -v pvpython)"
+  local pv ver fix="fix: unpack Kitware's ParaView, then pgf config set PGF_PARAVIEW=DIR (doc/paraview.md, Requirements)"
+  if [ -n "${PGF_PARAVIEW:-}" ]; then
+    pv="$PGF_PARAVIEW/bin/pvpython"
+    [ -x "$pv" ] || { echo "WARN PGF_PARAVIEW=$(pgf_tilde "$PGF_PARAVIEW") has no bin/pvpython; $fix"; return 0; }
+  else
+    pv="$(command -v pvpython)"
+  fi
   if [ -z "$pv" ]; then
     if command -v paraview >/dev/null; then
-      echo "WARN ParaView $(pgf_tilde "$(command -v paraview)") has no Python (no pvpython); fix: sudo apt install python3-paraview (doc/paraview-vtk.md)"
+      echo "WARN ParaView $(pgf_tilde "$(command -v paraview)") has no Python (no pvpython); $fix"
     else
-      echo "SKIP no ParaView on PATH; only pgf view needs it (doc/paraview.md)"
+      echo "SKIP no ParaView on PATH and no PGF_PARAVIEW; only pgf view needs it (doc/paraview.md)"
     fi
     return 0
   fi
@@ -449,7 +454,7 @@ pgf_paraview_check() {
   if [ -n "$ver" ]; then
     echo "OK ParaView $ver with Python, $(pgf_tilde "$pv")"
   else
-    echo "WARN $(pgf_tilde "$pv") cannot import paraview.simple; fix: install a ParaView with Python (doc/paraview.md, Requirements)"
+    echo "WARN $(pgf_tilde "$pv") cannot import paraview.simple; $fix"
   fi
 }
 
