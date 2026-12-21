@@ -223,12 +223,17 @@ void SolidFluxLimiter::solidDonorLimit
         {
             // Only a specie that leaves can limit. Chemistry has acted,
             // so one it used up carries no outflow and holds nothing.
-            if (sumOut[cellI] > 0.0)
-            {
-                const scalar canLeave =
-                    YmAfterChemistry[i][cellI]*rDeltaT*V[cellI]
-                  + (credit ? sumIn[cellI] : 0.0);
+            const scalar canLeave =
+                YmAfterChemistry[i][cellI]*rDeltaT*V[cellI]
+              + (credit ? sumIn[cellI] : 0.0);
 
+            // A shortfall within round-off of the budget is no shortfall.
+            if
+            (
+                sumOut[cellI] > 0.0
+             && sumOut[cellI] - canLeave > SMALL*mag(canLeave)
+            )
+            {
                 donorScale[cellI] = min
                 (
                     donorScale[cellI],
@@ -268,8 +273,10 @@ void SolidFluxLimiter::solidReceiverLimit
             ((alphaSMax - alphaS[cellI])*rDeltaT + RRpor[cellI])*V[cellI]
           + (credit ? sumOut[cellI] : 0.0);
 
+        // A shortfall within round-off of a full cell is no shortfall:
+        // a packed cell's room is 0 only to round-off (T2, #506).
         receiverScale[cellI] =
-            sumIn[cellI] > 0.0
+            sumIn[cellI] - room > SMALL*V[cellI]*rDeltaT
           ? budgetFactor(room, sumIn[cellI])
           : 1.0;
     }
@@ -426,8 +433,8 @@ label SolidFluxLimiter::uncreditedFallback
 
         forAll(donorScale, cellI)
         {
-            const bool donorFails = donorNet[cellI] < 1.0 - SMALL;
-            const bool receiverFails = receiverNet[cellI] < 1.0 - SMALL;
+            const bool donorFails = donorNet[cellI] < 1.0;
+            const bool receiverFails = receiverNet[cellI] < 1.0;
 
             if (!donorFails)
             {
