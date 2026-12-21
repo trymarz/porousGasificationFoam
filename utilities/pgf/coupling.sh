@@ -82,6 +82,26 @@ pgf_bridge_pin() {
   printf '%s\n' "$pin"
 }
 
+# pgf_bridge_checkout_check — one line: is submodules/PgfDemBridge the pinned commit, clean? (#518)
+#   pgf build --yade compiles that checkout; outside a git tree (an image build) it cannot tell.
+pgf_bridge_checkout_check() {
+  local d="$PGF_ROOT/submodules/PgfDemBridge" pin head fix="fix: git submodule update --init submodules/PgfDemBridge"
+  git -C "$PGF_ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1 ||
+    { echo "OK   not a git checkout; the PgfDemBridge sources are taken as they are"; return; }
+  pin="$(pgf_bridge_pin)"
+  [ -n "$pin" ] || { echo "FAIL this tree pins no PgfDemBridge commit (no gitlink at submodules/PgfDemBridge)"; return; }
+  head="$(git -C "$d" rev-parse -q --verify HEAD 2>/dev/null)"
+  if [ ! -e "$d/.git" ] || [ -z "$head" ]; then
+    echo "FAIL submodules/PgfDemBridge is not checked out, PGF pins ${pin:0:10}; $fix"
+  elif [ "$head" != "$pin" ]; then
+    echo "FAIL submodules/PgfDemBridge is at ${head:0:10}, PGF pins ${pin:0:10}; $fix"
+  elif [ -n "$(git -C "$d" status --porcelain 2>/dev/null)" ]; then
+    echo "FAIL submodules/PgfDemBridge has local changes on the pin ${pin:0:10}; commit or discard them, then $fix"
+  else
+    echo "OK   submodules/PgfDemBridge is at the pin ${pin:0:10}"
+  fi
+}
+
 # pgf_yade_bridge BIN — the PgfDemBridge commit yade was configured with
 #   (yade -v: bridge-XXXX, set by yade-pgf's PGFDEMBRIDGE_DIR); empty if none.
 pgf_yade_bridge() {
