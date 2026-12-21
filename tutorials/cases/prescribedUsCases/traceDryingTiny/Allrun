@@ -10,4 +10,4 @@ sed -e 's|^runApplication blockMesh$|runApplication blockMesh\nrunApplication tr
     -e 's|^restore0Dir$|sed -i "s/(0 -0.01 0)/(0 -1e-08 0)/" 0.orig/Us system/setFieldsDict\nrestore0Dir|' \
     -e "s|^root=.*|root=\"\${PGF_ROOT:-../../../..}\"|" \
     "$case/Allrun" > Allrun.traceDrying || exit 1
-bash Allrun.traceDrying
+bash ./Allrun.traceDrying
