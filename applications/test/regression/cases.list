@@ -239,3 +239,9 @@ tutorials/cases/canonical/conservation/meshFeed      fast  expectLog  \[MESHFEED
 tutorials/cases/prescribedUsCases/packingStartup/missingKey          fast  expectFail  solidRegimes/packingFraction is not set
 tutorials/cases/prescribedUsCases/packingStartup/missingRhoApparent  fast  expectFail  solid specie char has no rhoApparent
 tutorials/cases/prescribedUsCases/packingStartup/aboveCap            fast  expectFail  produced by the initial fields
+
+# Packing cap in apparent volume (#520), checked by checkPacking.py on every write:
+# porous char fills a closed column up to packingFraction and never past it; a
+# packed column whose moisture dries makes room and takes in the feed.
+tutorials/cases/prescribedUsCases/packingFillPorousChar   fast  expectLog  \[PACKING\] OK
+tutorials/cases/prescribedUsCases/packingShrinkMakesRoom  fast  expectLog  \[PACKING\] OK
