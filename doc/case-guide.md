@@ -161,6 +161,8 @@ Each written time then holds `uniform/profiling` (under `processor*/` in a paral
 
 Two function objects of OpenFOAM's `utilityFunctionObjects` complete the picture: `timeInfo` with `perTimeStep true` writes the CPU and clock time of every step to `postProcessing/`, which separates the cost of a step from the number of steps, and `parProfiling` reports the time spent in MPI calls at the end of a parallel run ([#511](https://github.com/trymarz/porousGasificationFoam/issues/511)).
 
+`utilities/perf/bench.sh` does all of this for a tutorial: it copies it, turns on profiling and `timeInfo`, runs it a few times and writes a summary per run; `utilities/perf/timeMap.py` turns the summaries into a table of the time split. Each script's header lists its options.
+
 ### When the numbers go wrong
 
 | Symptom | Likely cause | What to try |
