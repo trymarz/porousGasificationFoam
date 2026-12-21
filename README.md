@@ -112,11 +112,7 @@ To change the code, start with [Contributing](CONTRIBUTING.md).
 
 ### Older versions
 
-These earlier lines of PGF are no longer developed:
-
-- OpenFOAM 8: [btuznik/porousGasificationFoam](https://github.com/btuznik/porousGasificationFoam), no longer maintained.
-- foam-extend 4.1: [pjzuk/porousGasificationFoam](https://github.com/pjzuk/porousGasificationFoam), no longer maintained.
-- OpenFOAM v2406: frozen at tag `v2406-final` and branch `maint/of2406`, with the legacy `foamYade` coupler and trymarz/Foam-Yade branch `legacy-2406`.
+Earlier lines of PGF, no longer developed: [OpenFOAM 8](https://github.com/btuznik/porousGasificationFoam), [foam-extend 4.1](https://github.com/pjzuk/porousGasificationFoam), and OpenFOAM v2406 (tag `v2406-final`, branch `maint/of2406`, with the legacy `foamYade` coupler and trymarz/Foam-Yade branch `legacy-2406`).
 
 ### Citation
 

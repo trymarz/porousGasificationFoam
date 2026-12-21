@@ -37,6 +37,7 @@ tutorials/cases/charOnlyMoveCases/solidBoundaryPolicy/unnormalisedYi       fast 
 tutorials/cases/charOnlyMoveCases/solidBoundaryPolicy/badPolicy            fast  expectFail  solidBoundaryPolicy maybe is not one of error, warn, ignore
 tutorials/cases/charOnlyMoveCases/solidBoundaryPolicy/wallOutflow          fast  expectFail  Solid leaves through wall outlet
 tutorials/cases/charOnlyMoveCases/solidBoundaryPolicy/wallInflow           fast  expectFail  Solid enters through wall inlet
+tutorials/cases/charOnlyMoveCases/solidBoundaryPolicy/mappedOutflow        fast  expectFail  Solid crosses mapped patch outlet
 
 # Start-up case checks (#311): solidInlet_ash with one piece of setup broken
 tutorials/cases/charOnlyMoveCases/startupChecks/missingSolidY  fast  expectFail  missing solid component field.*Yash
@@ -199,7 +200,7 @@ tutorials/cases/canonical/flameEquilibrium/H2O2NarrowThermo  fast  expectFail  N
 # the transport alone. convergingJam, convergingJamTight,
 # rightWallSolidAccumulationFromLeftInlet and the tetrisCompaction* cases are dense
 # variants that drive the bed onto its packing limit, so min(porosityF) sits
-# pinned at each case's 1 - maxSolidFraction — that flat value is the assertion that
+# pinned at each case's 1 - packingFraction (rhoApparent = rho there) — that flat value is the assertion that
 # solidReceiverLimit() refused a flux rather than the solver aborting.
 tutorials/cases/prescribedUsCases/converging         fast
 tutorials/cases/prescribedUsCases/convergingJam      fast
@@ -220,6 +221,13 @@ tutorials/cases/prescribedUsCases/vortexIrrotational fast
 tutorials/cases/prescribedUsCases/vortexOneOverR2    fast
 tutorials/cases/prescribedUsCases/vortexRankine      fast
 tutorials/cases/prescribedUsCases/vortexSolidBody    fast
+# #506 test matrix, judged on the log
+tutorials/cases/prescribedUsCases/packedPlug         fast  expectLog  !solid flux limiter: faces limited
+tutorials/cases/prescribedUsCases/convergingJamParallel fast
+tutorials/cases/prescribedUsCases/convergingJamSweeps   fast
+tutorials/cases/prescribedUsCases/cyclicPlug           fast  expectLog  !solid flux limiter: faces limited
+tutorials/cases/prescribedUsCases/traceDrying          fast  expectLog  !solid flux limiter: faces limited
+tutorials/cases/prescribedUsCases/traceDryingTiny      fast  expectLog  !solid flux limiter: faces limited
 
 # meshFeed: a mesh feed layer (#465) holds a column at porosity 0.6 while a
 # fixed Us carries the solid out. checkMeshFeed.py closes the solid mass and
@@ -230,3 +238,15 @@ tutorials/cases/canonical/conservation/meshFeed      fast  expectLog  \[MESHFEED
 # fraction with no chemistry. checkColumn.py closes the solid mass and enthalpy
 # every step and checks the packed bed is withdrawn and fed at w A bulk.
 tutorials/cases/canonical/conservation/columnSolidVelocity  fast  expectLog  \[COLUMNUS\] OK
+
+# Packing cap start-up checks (#520): a moving solid needs packingFraction, every
+# solid specie needs rhoApparent, and no cell may start above the cap.
+tutorials/cases/prescribedUsCases/packingStartup/missingKey          fast  expectFail  solidRegimes/packingFraction is not set
+tutorials/cases/prescribedUsCases/packingStartup/missingRhoApparent  fast  expectFail  solid specie char has no rhoApparent
+tutorials/cases/prescribedUsCases/packingStartup/aboveCap            fast  expectFail  produced by the initial fields
+
+# Packing cap in apparent volume (#520), checked by checkPacking.py on every write:
+# porous char fills a closed column up to packingFraction and never past it; a
+# packed column whose moisture dries makes room and takes in the feed.
+tutorials/cases/prescribedUsCases/packingFillPorousChar   fast  expectLog  \[PACKING\] OK
+tutorials/cases/prescribedUsCases/packingShrinkMakesRoom  fast  expectLog  \[PACKING\] OK

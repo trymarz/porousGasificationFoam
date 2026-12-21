@@ -35,8 +35,8 @@ regions
             ( 0.000953  0.000953  0.008572);
         fieldValues
         (
-            volScalarFieldValue porosityF 0.5
-            volScalarFieldValue porosityF0 0.5
+            volScalarFieldValue porosityF 0.64  // apparent packing 0.6 (#520)
+            volScalarFieldValue porosityF0 0.64
             volScalarFieldValue Ts 500
         );
     }

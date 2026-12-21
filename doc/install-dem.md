@@ -4,14 +4,29 @@ This page adds the optional DEM coupling to a working PGF: it builds YADE from P
 
 DEM cases need YADE built from [trymarz/yade-pgf](https://github.com/trymarz/yade-pgf), at the commit PGF pins. Upstream YADE does not work: the per-particle `lambda` state and the `PgfCoupling` engine exist only in this fork (branch `pgf-main`, YADE 2026.1.0). How the pin works: [the build system → YADE DEM coupling](build.md#yade-dem-coupling).
 
-The setup has five parts, and a last note for when PGF moves the pin. A first YADE build takes 30–60 minutes with `make -j4`; the rest takes a few minutes. Ubuntu 22.04 (gcc 11, Python 3.10, Open MPI 4.1) also builds and runs the DEM coupling.
+The setup has five parts, and a last note for when PGF moves the pin:
+
+```mermaid
+flowchart LR
+  A[System packages] --> B[Pinned sources<br>yade-pgf, PgfDemBridge] --> C[Build YADE] --> D["Build PGF<br>pgf build --yade"] --> E[First DEM run]
+```
+
+A first YADE build takes 30–60 minutes with `make -j4`; the rest takes a few minutes. Ubuntu 22.04 (gcc 11, Python 3.10, Open MPI 4.1) also builds and runs the DEM coupling.
 
 ## System packages
 
 These are YADE's build dependencies and the Python modules the DEM tutorial scripts import:
 
 ```bash
-sudo apt-get install cmake git g++ python3-dev python3-numpy python3-scipy python3-mpi4py python3-mpmath python3-matplotlib python3-ipython python3-pygraphviz python3-xlib python3-sphinx python3-tk libboost-all-dev libeigen3-dev libgts-dev libcgal-dev libvtk9-dev libsqlite3-dev libbz2-dev zlib1g-dev libopenblas-dev libsuitesparse-dev libmetis-dev coinor-libclp-dev libmpfr-dev libmpfrc++-dev libmpc-dev
+sudo apt-get install \
+  cmake git g++ \
+  python3-dev python3-numpy python3-scipy python3-mpi4py \
+  python3-mpmath python3-matplotlib python3-ipython python3-pygraphviz \
+  python3-xlib python3-sphinx python3-tk \
+  libboost-all-dev libeigen3-dev libgts-dev libcgal-dev \
+  libvtk9-dev libsqlite3-dev libbz2-dev zlib1g-dev \
+  libopenblas-dev libsuitesparse-dev libmetis-dev coinor-libclp-dev \
+  libmpfr-dev libmpfrc++-dev libmpc-dev
 ```
 
 On Debian 13, `libvtk9-dev` cannot be installed beside ParaView's Python package; see [ParaView and YADE's VTK](paraview-vtk.md).
@@ -60,7 +75,7 @@ These are the steps of [YADE's installation guide](https://yade-dem.org/doc/inst
 - `-DENABLE_GUI=OFF`: PGF drives YADE from scripts; the GUI needs the Qt packages left out above.
 - `-DNOSUFFIX=ON`: the binary is `yade`, not `yade-2026.1.0`, so its path stays the same when the pin moves.
 - `-DPYTHON_EXECUTABLE=/usr/bin/python3`: YADE uses the `apt` packages of the system Python (Boost.Python, numpy, mpi4py), so it is built with `/usr/bin/python3` even when conda, a venv or pyenv comes first on `PATH`. Without the flag, CMake can stop with `NOT FOUND:libboost-python`. pgf runs on the same Python ([`pgf help environment`](pgf-reference.md#pgf-help-environment)), and `pgf doctor --yade` checks that yade does.
-- `-DPGFDEMBRIDGE_DIR`: the coupling core that YADE's `PgfCoupling` builds; required. `yade -v` then names its commit (`…-bridge-a0c549b`), which `pgf doctor --yade` checks against PGF's pin.
+- `-DPGFDEMBRIDGE_DIR`: the coupling core that YADE's `PgfCoupling` builds; required. `yade -v` then names its commit (`…-bridge-a403511`), which `pgf doctor --yade` checks against PGF's pin.
 
 The `<commit>` in `yade -v` is there because yade-pgf, built in a git checkout, puts its commit into its version; `pgf doctor` reads it from there.
 
@@ -97,7 +112,7 @@ pgf run ~/OpenFOAM/$USER-v2606/run/main/MicroTGA-DEM_lambdaDotOff   # the path p
 
 `pgf run` sees the copy's active `constant/yadeProperties` and picks the DEM build by itself. The case's `Allrun` starts 2 YADE and 2 solver ranks in one `mpirun` (`pgf dem run`), and the run takes a few minutes.
 
-The coupling works when the case's `log.yade` holds the solver's `DEM coupling: active` and the handshake on both sides: `pgfDemCoupler: handshake ok, protocol v2` and `PgfCoupling: handshake ok, protocol v2`. What else the two sides print: [DEM exchange → Start and stop](dem-exchange.md#start-and-stop).
+The coupling works when the case's `log.yade` holds the solver's `DEM coupling: active` and the handshake on both sides: `pgfDemCoupler: handshake ok, protocol v3` and `PgfCoupling: handshake ok, protocol v3`. What else the two sides print: [DEM exchange → Start and stop](dem-exchange.md#start-and-stop).
 
 <details>
 <summary>Checking the build without running a case</summary>

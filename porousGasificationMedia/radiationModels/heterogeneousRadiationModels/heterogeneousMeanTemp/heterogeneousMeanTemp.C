@@ -266,7 +266,7 @@ void Foam::radiationModels::heterogeneousMeanTemp::calculate()
             // a cell whose solid is not connected, and G_ here is prescribed
             // from a wall temperature, so there is no reservoir to unbalance.
             solidSh_[cellI] = 4.0 * (G_[cellI] * borderAs_[cellI] - solidRadiation[cellI]) * bedBorderSurfaceAreaDensity_[cellI]
-                            * solidState_.connectedAtStepStart()[cellI];
+                            * solidState_.exchangeWeight()[cellI];
         }
     }
 }

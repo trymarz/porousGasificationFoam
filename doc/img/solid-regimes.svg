@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="760" height="250" fill="#fff"/>
+  <!-- axis -->
+  <line x1="40" y1="190" x2="720" y2="190" stroke="#6b7280" stroke-width="2"/>
+  <polygon points="720,184 732,190 720,196" fill="#6b7280"/>
+  <text x="736" y="195" font-size="15" fill="#374151">α</text>
+  <text x="390" y="238" font-size="13" fill="#6b7280" text-anchor="middle">solid volume fraction α = 1 − ε  (not to scale)</text>
+  <!-- ticks -->
+  <g font-size="12" fill="#374151" text-anchor="middle">
+    <line x1="70" y1="184" x2="70" y2="196" stroke="#374151"/><text x="70" y="212">0</text>
+    <line x1="215" y1="184" x2="215" y2="196" stroke="#374151"/><text x="215" y="212">dispersedAbove…</text>
+    <line x1="395" y1="184" x2="395" y2="196" stroke="#374151"/><text x="395" y="212">connectedAbove…</text>
+    <line x1="660" y1="184" x2="660" y2="196" stroke="#b91c1c"/><text x="660" y="212" fill="#b91c1c">maxSolidFraction</text>
+  </g>
+  <!-- cells -->
+  <g stroke="#374151" stroke-width="1.5">
+    <rect x="40" y="60" width="60" height="60" fill="#fff"/>
+    <rect x="110" y="60" width="60" height="60" fill="#fff"/>
+    <circle cx="140" cy="90" r="2" fill="#8b2252" stroke="none"/>
+    <rect x="275" y="60" width="60" height="60" fill="#fff"/>
+    <g fill="#c0507a" stroke="none"><circle cx="290" cy="75" r="5"/><circle cx="318" cy="98" r="6"/><circle cx="300" cy="108" r="4"/><circle cx="325" cy="70" r="4"/></g>
+    <rect x="495" y="60" width="60" height="60" fill="#fff"/>
+    <g fill="#8b2252" stroke="none"><rect x="497" y="62" width="56" height="56" rx="6"/></g>
+    <g fill="#fff" stroke="none"><circle cx="512" cy="80" r="5"/><circle cx="537" cy="100" r="6"/><circle cx="540" cy="72" r="4"/></g>
+  </g>
+  <g font-size="14" font-weight="bold" text-anchor="middle" fill="#111827">
+    <text x="70" y="48">empty</text>
+    <text x="140" y="48">trace</text>
+    <text x="305" y="48">dispersed</text>
+    <text x="525" y="48">connected</text>
+  </g>
+  <g font-size="12" text-anchor="middle" fill="#374151">
+    <text x="70" y="140">gas only</text>
+    <text x="140" y="140">T_s = T_g</text>
+    <text x="305" y="140">no solid sources;</text>
+    <text x="305" y="155">may be emptied</text>
+    <text x="525" y="140">the full model</text>
+  </g>
+  <!-- bands on axis -->
+  <rect x="72" y="176" width="141" height="10" fill="#f3d6e2"/>
+  <rect x="217" y="176" width="176" height="10" fill="#e39ab8"/>
+  <rect x="397" y="176" width="261" height="10" fill="#8b2252"/>
+  <rect x="662" y="176" width="56" height="10" fill="#fecaca"/>
+  <text x="690" y="168" font-size="11" fill="#b91c1c" text-anchor="middle">limiter refuses</text>
+</svg>

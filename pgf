@@ -78,8 +78,13 @@ esac
 [ "${1:-}" = contract ] && { shift; exec "$SELF" shell --bare -- uv run --project "$PGF_ROOT/utilities/py_utils" \
   python "$PGF_ROOT/utilities/contractCheck.py" "$@"; }
 
-# pgf view runs the caller's ParaView, in the caller's environment.
-[ "${1:-}" = view ] && { shift; exec "$PGF_ROOT/applications/utilities/paraview/pgfView" "$@"; }
+# pgf view runs in the caller's environment, with ParaView from PGF_PARAVIEW or PATH.
+if [ "${1:-}" = view ]; then
+  shift
+  . "$PGF_LIB/config.sh"
+  pgf_conf_resolve || die "$PGF_CONF_ERR"
+  exec "$PGF_ROOT/applications/utilities/paraview/pgfView" "$@"
+fi
 
 # Every other stage runs pgf's python3 (utilities/pgf/python/python3: PGF_PYTHON,
 # default /usr/bin/python3), whatever else the caller's PATH holds (#362).

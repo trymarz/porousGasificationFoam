@@ -42,6 +42,7 @@ SourceFiles
 #include "solidFluxLimiter.H"
 #include "solidDiagnostics.H"
 #include "solidState.H"
+#include "solidPacking.H"
 #include "solidFields.H"
 #include "demCoupling.H"
 #include "gasSolidHeatExchange.H"
@@ -81,10 +82,10 @@ private:
         //  (or its deprecated alias equilibrium)
         void readControls();
 
-        //- Scale the shared solid flux to what the cells can supply and take.
-        //  When limiting, refreshes the Ym patches the limiter reads; stores
-        //  the result in phiSolid_, the flux every solid field rides.
-        void limitSolidFlux();
+        //- Scale the shared solid flux to what the cells can supply and take
+        //  once chemistry has acted (YmAfterChemistry); stores the result in
+        //  phiSolid_, the flux every solid field rides.
+        void limitSolidFlux(const PtrList<volScalarField>& YmAfterChemistry);
 
         //- Ym_i = Yi*rho*(1 - porosity), and the initial solid mass. Patches
         //  where Yi is fixedValue become fixedYm, which keeps Ym current as
@@ -241,6 +242,9 @@ protected:
         //  Set by limitSolidFlux() from solidFluxLimiter_. Owned here,
         //  not by the limiter: SolidSpeciesTransport and SolidEnergy read it.
         surfaceScalarField phiSolid_;
+
+        //- The cap on apparent particle volume, packingFraction (#520)
+        autoPtr<SolidPacking> solidPacking_;
 
         //- Reference to the solid flux limiter
         autoPtr<SolidFluxLimiter> solidFluxLimiter_;

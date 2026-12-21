@@ -16,7 +16,7 @@ This page shows how to test the install instructions as a newcomer meets them. `
 
 ## Use it
 
-You need Podman on the host: `sudo apt-get install podman` on Debian or Ubuntu. Podman runs rootless, so your user needs `/etc/subuid` and `/etc/subgid` entries, which a normal account has. Then, from the checkout:
+You need Podman on the host: `sudo apt-get install podman` on Debian or Ubuntu ([Podman installation](https://podman.io/docs/installation)). Podman runs rootless, so your user needs `/etc/subuid` and `/etc/subgid` entries, which a normal account has. Then, from the checkout:
 
 ```bash
 container/pgf-fresh.sh create    # pull ubuntu:26.04, make the container and ~/pgf-fresh-home

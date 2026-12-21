@@ -14,10 +14,20 @@ The mesh and its scaffold; #484). Per output time it prints:
               too fast, below 1 too slowly. Per zone, the drift of the zone's own
               ratio chi_k(t)/chi_k(t0): solid carried by Us moves both sides
               together and cancels, so below 1 is too fast, above 1 too slow;
-  solid       the highest solid fraction 1 - porosityF in each zone.
+  solid       the highest solid fraction 1 - porosityF in each zone;
+  removal     where demAction is written (lambdaDict removeDisconnected, #493):
+              cells asking the DEM to remove their bodies, and bodies still
+              in them (they should leave at the next exchange).
 
 The drift assumes bodies and mesh solid move together, which rule 2 makes
 true up to the interpolation; solid leaving through a patch counts as loss.
+
+Bodies whose centre lies more than a cell size from every cell centre are out
+of the mesh (a parked pool, #490) and are left out of every check. Bodies a
+feeder puts into the bed are a feed, not negative loss: bedFeed.log (written by
+tutorials/cases/DEM_common/bedFeed.py) gives them, and the total ratio then
+compares body loss plus feed. Without the log, a change in the parked count is
+reported and the ratio is not corrected.
 
 Bodies come from spheres/spheres_<t>.vtp, spheres/spheres.pvd, or YADE
 vtk-spheres_<iter>.pvtu frames timed iter*deltaT; each needs a radii (or
@@ -177,6 +187,24 @@ class Mesh:
         return out
 
 
+def feed_log(case):
+    """[(time, [refilled radii])] from bedFeed.log lines "t <time> refill <n> <r0> ..."; [] without it."""
+    path = os.path.join(case, "bedFeed.log")
+    if not os.path.isfile(path):
+        return []
+    out = []
+    for line in open(path):
+        w = line.split()
+        if len(w) >= 5 and w[0] == "t" and w[2] == "refill":
+            out.append((float(w[1]), [float(w[4])] * int(w[3])))
+    return out
+
+
+def fed(log, t0, t, measure):
+    """Body measure fed into the bed in (t0, t]."""
+    return sum(measure(r) for tt, rs in log if t0 < tt <= t + 1e-12 for r in rs)
+
+
 def nearest_gap(centres, pos, radii):
     """Distance from each cell centre to the nearest body surface (0 inside)."""
     pts = vtkPoints()
@@ -255,6 +283,7 @@ def main():
 
     chi0 = None
     ref = None
+    log = feed_log(case)
     for t in times:
         f = mesh.read(t, fields)
         if f is None:
@@ -262,6 +291,10 @@ def main():
             continue
         centres, vol = mesh.geometry
         pos, radii = read_bodies(frames[min(frames, key=lambda x: abs(x - t))])
+        bc = body_cells(centres, pos)
+        inMesh = np.linalg.norm(pos - centres[bc], axis=1) <= np.cbrt(vol)[bc]
+        nOut = int((~inMesh).sum())
+        pos, radii, bc = pos[inMesh], radii[inMesh], bc[inMesh]
         solid = f["porosityF"] < a.solid_below
         vapp = vol * sum(f[f"Y{s}m"] / rho[s] for s in species)
         z = centres[:, 2]
@@ -277,7 +310,6 @@ def main():
         share = vol[solid][bare].sum() / max(vol[solid].sum(), 1e-300)
 
         # rule 4: bodies whose cell is solid
-        bc = body_cells(centres, pos)
         inside = solid[bc]
         bmeas = np.array([body_measure(r) for r in radii])
         bz = np.zeros(a.zones)
@@ -287,6 +319,7 @@ def main():
         if chi0 is None:
             chi0 = bz.sum() / max(mz.sum(), 1e-300)
             ref = (bz.copy(), mz.copy())
+            t0, nOut0 = t, nOut
             print(f"chi0 {chi0:.4g} at t {t:g} ({bz.sum():.4g} body {a.measure} / "
                   f"{mz.sum():.4g} m3 apparent volume)")
 
@@ -299,12 +332,21 @@ def main():
             lost_m = chi0 * (m0 - m)
             return (b0 - b) / lost_m if abs(lost_m) > 1e-12 * max(abs(chi0 * m0), 1e-300) else float("nan")
 
+        act = mesh.read(t, ["demAction"])
+        removal = ""
+        if act is not None:
+            flagged = act["demAction"] > 0.5
+            removal = (f"; removal {flagged.sum()} cells flagged, "
+                       f"{int(flagged[bc].sum())} bodies in them")
         print(f"t {t:g}: coverage {bare.sum()}/{solid.sum()} solid cells beyond reach "
               f"({100 * share:.3g} % of solid volume), largest gap {gap.max() if gap.size else 0:.3g} cells; "
-              f"bodies {len(radii)}, {inside.sum()} in the solid")
-        print(f"  kinematics total: body lost {ref[0].sum() - bz.sum():.4g}, "
+              f"bodies {len(radii)}, {inside.sum()} in the solid, {nOut} out of the mesh{removal}")
+        feed = fed(log, t0, t, body_measure)
+        note = "" if log or nOut == nOut0 else \
+            f" (parked count changed {nOut0} -> {nOut} with no bedFeed.log: feed not counted)"
+        print(f"  kinematics total: body lost {ref[0].sum() - bz.sum():.4g}, fed {feed:.4g}, "
               f"chi0 x mesh lost {chi0 * (ref[1].sum() - mz.sum()):.4g}, "
-              f"ratio {ratio(bz.sum(), mz.sum(), ref[0].sum(), ref[1].sum()):.3g}")
+              f"ratio {ratio(bz.sum() - feed, mz.sum(), ref[0].sum(), ref[1].sum()):.3g}{note}")
         for k in range(a.zones):
             drift = (bz[k] / mz[k]) / (ref[0][k] / ref[1][k]) \
                 if mz[k] > 0 and ref[0][k] > 0 and ref[1][k] > 0 else float("nan")
