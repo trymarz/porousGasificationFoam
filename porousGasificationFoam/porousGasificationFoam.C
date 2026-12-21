@@ -46,6 +46,7 @@ Description
 #include "HGSSolidThermo.H"
 #include "processorPolyPatch.H"
 #include "IFstream.H"
+#include "profiling.H"
 
 #ifdef WITH_YADE 
     #include "lambdaDotModel.H"
@@ -91,8 +92,13 @@ int main(int argc, char *argv[])
 
     Info<< "\nStarting time loop\n" << endl;
 
+    // Stage timers (addProfiling) record only with profiling active in
+    // controlDict; see doc/case-guide.md, "Time a run".
     while (runTime.run())
     {
+        addProfiling(timeStep, "pgf::timeStep");
+        addProfiling(deltaT, "pgf::deltaT");
+
         #include "readTimeControls.H"
 
         if (LTS)
@@ -109,6 +115,8 @@ int main(int argc, char *argv[])
             Info<< "deltaT = " <<  runTime.deltaT().value() << endl;
         }
 
+        endProfiling(deltaT);
+
         runTime++;
 
         Info<< "Time = " << runTime.timeName() << nl << endl;
@@ -121,9 +129,18 @@ int main(int argc, char *argv[])
                 runTime.value()
              >= runTime.endTime().value() - 0.5*runTime.deltaTValue();
 
+            addProfiling(demLambdaDot, "pgf::DEM::updateLambdaDot");
             lambdaDotUpdater->updateLambdaDot();
-            if (pgfCoupling->exchange(runTime.deltaTValue(), lastStep))
+            endProfiling(demLambdaDot);
+
+            addProfiling(demExchange, "pgf::DEM::exchange");
+            const bool demRunning =
+                pgfCoupling->exchange(runTime.deltaTValue(), lastStep);
+            endProfiling(demExchange);
+
+            if (demRunning)
             {
+                addProfiling(demFields, "pgf::DEM::updateParticleFields");
                 lambdaDotUpdater->updateParticleFields();
             }
             else
@@ -135,10 +152,17 @@ int main(int argc, char *argv[])
         }
         #endif
 
+        addProfiling(radiation, "pgf::radiation");
         #include "radiation.H"
-        pyrolysisZone.evolve();
+        endProfiling(radiation);
 
+        addProfiling(solidStep, "pgf::solidStep");
+        pyrolysisZone.evolve();
+        endProfiling(solidStep);
+
+        addProfiling(rhoEqn, "pgf::rhoEqn");
         #include "rhoEqn.H"
+        endProfiling(rhoEqn);
 
         // porosityF and rho both hold this step's values now; refresh the
         // stand-in weight before EEqn.H/YEqn.H need it (see EEqn.H banner).
@@ -160,13 +184,22 @@ int main(int argc, char *argv[])
                 U.storePrevIter();
             }
 
+            addProfiling(UEqn, "pgf::UEqn");
             #include "UEqn.H"
+            endProfiling(UEqn);
+
+            addProfiling(YEqn, "pgf::YEqn");
             #include "YEqn.H"
+            endProfiling(YEqn);
+
+            addProfiling(EEqn, "pgf::EEqn");
             #include "EEqn.H"
+            endProfiling(EEqn);
 
             // --- Pressure corrector loop
             while (pimple.correct())
             {
+                addProfiling(pEqn, "pgf::pEqn");
                 if (pimple.consistent())
                 {
                     #include "pcEqn.H"
@@ -180,6 +213,7 @@ int main(int argc, char *argv[])
 
         if (pimple.turbCorr())
         {
+            addProfiling(turbulence, "pgf::turbulence");
             turbulence->correct();
         }
 
@@ -191,7 +225,9 @@ int main(int argc, char *argv[])
         Info<< "rho max/min : " << max(rho).value()
             << " " << min(rho).value() << endl;
 
+        addProfiling(write, "pgf::write");
         runTime.write();
+        endProfiling(write);
 
         Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
             << "  ClockTime = " << runTime.elapsedClockTime() << " s"

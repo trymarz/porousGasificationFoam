@@ -36,6 +36,7 @@ License
 #include "fvMatrices.H"
 #include "fvCFD.H"
 #include "DynamicList.H"
+#include "profiling.H"
 
 #include "BCs/fixedSolidH/fixedSolidHFvPatchScalarField.H"
 #include "BCs/fixedYm/fixedYmFvPatchScalarField.H"
@@ -729,15 +730,22 @@ tmp<volScalarField> volPyrolysis::zeroSrho(const word& name) const
 void volPyrolysis::evolveRegion()
 {
     // Each stage reads what the ones above it left; the order sets results.
+    // The pgf::solid:: timers only record with profiling on (case-guide.md).
 
     // Rates and exchange, from the step-start state
+    addProfiling(rates, "pgf::solid::chemistry");
     markReactingCells();
     updateTransferCoefficients();
     solveChemistry();
+    endProfiling(rates);
+
+    addProfiling(heat, "pgf::solid::heatExchange");
     exchangeHeatWithGas();
+    endProfiling(heat);
 
     // Chemistry acts first: the faces carry Ym_i + dt*RRs_i, so a specie
     // it uses up moves nothing and holds nothing back (#505).
+    addProfiling(limiter, "pgf::solid::fluxLimiter");
     PtrList<volScalarField> YmAfterChemistry;
     speciesTransport_->massAfterChemistry(YmAfterChemistry);
 
@@ -746,28 +754,39 @@ void volPyrolysis::evolveRegion()
     // solidH, before either moves.
     limitSolidFlux(YmAfterChemistry);
     solidDiagnostics_->checkSolidCrossing(phiSolid_, Ys_, Ym_);
+    endProfiling(limiter);
 
     // Species before energy: the enthalpy balance is closed on the mass
     // that remains, with the fluxes that moved it.
+    addProfiling(species, "pgf::solid::speciesTransport");
     speciesTransport_->solve(YmAfterChemistry);
+    endProfiling(species);
+
+    addProfiling(energy, "pgf::solid::energy");
     solidEnergy_->solve(speciesTransport_->specieMassFlux());
+    endProfiling(energy);
 
     // One classification of the post-step state: both Ts rules and the
     // next step's gate read it (#173).
+    addProfiling(postStep, "pgf::solid::postStep");
     classifyPostStep();
     solidEnergy_->finishStep();
 
     // The DEM temperature term differences this step's Ts.
     demCoupling_->addTemperatureTerm();
     demCoupling_->finishStep();
+    endProfiling(postStep);
 
     // Porosity and bed
+    addProfiling(bed, "pgf::solid::porosityBedFeed");
     porosityRecovery_->updatePorosity();  // 1 - porosity = sum_i Ym_i/rho_i
     const bool bedMoved = moveBed();      // empty flip cells, if enabled
     const bool fed = solidFeed_->feed();  // top up the feed layer, if set
     checkPorosity();
     updateSolidState(bedMoved || fed);           // masks, bed border, gate patches
+    endProfiling(bed);
 
+    addProfiling(report, "pgf::solid::report");
     reportStep();
 }
 
