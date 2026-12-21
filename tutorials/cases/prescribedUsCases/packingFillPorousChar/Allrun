@@ -14,6 +14,8 @@ sed -i 's|^\( *\)packingFraction .*|\1packingFraction              0.6;|' consta
 # Empty column; the top feeds particles at 0.385 of the volume (solid 0.15).
 sed -i 's|porosityF  0.3|porosityF  1|; s|porosityF0 0.3|porosityF0 1|; s|volVectorFieldValue Us .*|volVectorFieldValue Us         (0 -0.01 0)|' system/setFieldsDict
 sed -i 's|uniform 0.3;|uniform 0.85;|' 0.orig/porosityF
+# The front needs 2 s to fall the 20 mm column; run long enough to stack.
+sed -i 's|^endTime .*|endTime         4;|; s|^writeInterval .*|writeInterval   0.5;|' system/controlDict
 # Closed floor.
 sed -i '/^    bottom$/,/^    }$/c\    bottom\n    {\n        type            fixedValue;\n        value           uniform (0 0 0);\n    }' 0.orig/Us
 
