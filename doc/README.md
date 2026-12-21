@@ -88,6 +88,7 @@ Changing PGF safely.
 - [Contributing](../CONTRIBUTING.md): branches, PRs and the documentation rules
 - [The build system](build.md): variants, targets and where things land
 - [Regression testing](regression-testing.md): run the tests, add a case
+- [Regression testing reference](regression-reference.md): run records, drivers by hand, the DEM suite, scripts
 - [Testing a fresh install](fresh-install-testing.md): the install page in a clean container
 - [Development workflow](dev-workflow.md): one worktree per task, from branch to server run to merge
 - [Developer tools](dev-tools.md): clangd, Serena, git hooks, Doxygen

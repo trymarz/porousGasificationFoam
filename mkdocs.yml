@@ -119,6 +119,7 @@ nav:
       - CONTRIBUTING.md
       - build.md
       - regression-testing.md
+      - regression-reference.md
       - fresh-install-testing.md
       - dev-workflow.md
       - dev-tools.md
