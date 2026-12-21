@@ -15,7 +15,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// T2 (#506): the column starts and is fed at the cap, 1 - packingFraction.
+// T2 (#506): the column starts and is fed at the cap, 1 - maxApparentVolumeFraction.
 dimensions      [0 0 0 0 0 0 0];
 
 internalField   uniform 0.3;

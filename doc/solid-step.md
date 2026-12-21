@@ -132,7 +132,7 @@ Kind: state update.
 
 - Reads: `Ym`, `rho` (from stage 7), and the chemistry's `RRpor` at this step's `Ts`.
 - Writes: `porosity` on the internal field, from `1 − porosity = Σᵢ Ymᵢ/ρᵢ` (a fixedValue patch keeps its value); and its own porosity source from `RRpor`, which is reported and never applied.
-- Checks: **`guardPorosity()`** aborts if any cell's solid fraction leaves `[0, maxSolidFraction]`; **`SolidPacking::guardPacking()`** aborts if `alphaApparent = Σᵢ Ymᵢ/rhoApparentᵢ` is above `packingFraction` (again after the bed motion and the feed).
+- Checks: **`guardPorosity()`** aborts if any cell's solid fraction leaves `[0, maxSkeletalVolumeFraction]`; **`SolidPacking::guardPacking()`** aborts if `alphaApparent = Σᵢ Ymᵢ/rhoApparentᵢ` is above `maxApparentVolumeFraction`, when `limitApparentVolume` is on (again after the bed motion and the feed).
 
 #### 10. `moveBed()`
 

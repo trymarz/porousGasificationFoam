@@ -242,7 +242,7 @@ protected:
         //  not by the limiter: SolidSpeciesTransport and SolidEnergy read it.
         surfaceScalarField phiSolid_;
 
-        //- The cap on apparent particle volume, packingFraction (#520)
+        //- The cap on apparent particle volume, maxApparentVolumeFraction (#520)
         autoPtr<SolidPacking> solidPacking_;
 
         //- Reference to the solid flux limiter

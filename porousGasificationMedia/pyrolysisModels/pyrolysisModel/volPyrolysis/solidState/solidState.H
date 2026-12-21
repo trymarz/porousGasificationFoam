@@ -38,10 +38,10 @@ Description
         dispersed  alpha <= connectedAboveSolidFraction
                    the solid no longer forms a connected matrix: no solid
                    sources, and the cell may be emptied
-        connected  alpha <= maxSolidFraction
+        connected  alpha <= maxSkeletalVolumeFraction
                    the full model
 
-    alpha never exceeds maxSolidFraction: SolidFluxLimiter stops inflow
+    alpha never exceeds maxSkeletalVolumeFraction: SolidFluxLimiter stops inflow
     there and SolidDiagnostics aborts past it. The regimes hold at any
     scale - a cell may be a piece of one pellet or hold many pellets.
 
@@ -82,15 +82,16 @@ Description
             dispersedAboveSolidFraction  1e-8;
             connectedAboveSolidFraction  1e-4;
             exchangeBlendSolidFraction   0;       // 0: step at connected
-            maxSolidFraction             0.9999;
+            maxSkeletalVolumeFraction    0.9999;
             dispersedSolidTemperature    solid;   // solid | gas
         }
         solidStateCheckTolerance         1e-8;
 
     The values shown are the defaults. The keys these replace
     (criticalPorosity, minPorosity, solidStateTolerance,
-    gasTemperatureBelowCriticalPorosity) are refused with the exact
-    replacement, since two of them were porosities.
+    gasTemperatureBelowCriticalPorosity, and in solidRegimes
+    maxSolidFraction and packingFraction) are refused with the exact
+    replacement.
 
     Owned directly by volPyrolysis (like SolidDiagnostics and
     SolidFluxLimiter) - no runtime selection. The radiation models read
@@ -161,7 +162,7 @@ private:
         scalar exchangeBlendSolidFraction_;
 
         //- Solid fraction no cell may exceed [-]
-        scalar maxSolidFraction_;
+        scalar maxSkeletalVolumeFraction_;
 
         //- 1 - dispersedAboveSolidFraction_, for tests on the porosity [-]
         scalar traceAbovePorosity_;
@@ -169,7 +170,7 @@ private:
         //- 1 - connectedAboveSolidFraction_, for tests on the porosity [-]
         scalar connectedBelowPorosity_;
 
-        //- 1 - maxSolidFraction_, for tests on the porosity [-]
+        //- 1 - maxSkeletalVolumeFraction_, for tests on the porosity [-]
         scalar minPorosity_;
 
         //- Whether dispersed solid takes the gas temperature
@@ -253,9 +254,9 @@ public:
             }
 
             //- Solid fraction no cell may exceed [-]
-            scalar maxSolidFraction() const
+            scalar maxSkeletalVolumeFraction() const
             {
-                return maxSolidFraction_;
+                return maxSkeletalVolumeFraction_;
             }
 
 

@@ -26,10 +26,11 @@ pyrolysisCoeffs
     {
         connectedAboveSolidFraction  0.01;   // was criticalPorosity 0.99
         // Cap on the apparent particle volume sum_i Ym_i/rhoApparent_i (#520);
-        // provisional. maxSolidFraction stays the skeletal backstop.
-        packingFraction              0.6;
+        // provisional. maxSkeletalVolumeFraction stays the skeletal backstop.
+        limitApparentVolume          on;
+        maxApparentVolumeFraction    0.6;
         // Skeletal backstop: the gas equations divide by the gas volume.
-        maxSolidFraction             0.9;    // was minPorosity 0.1
+        maxSkeletalVolumeFraction    0.9;    // was minPorosity 0.1
     }
 }
 

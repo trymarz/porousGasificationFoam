@@ -38,7 +38,7 @@ Description
     solid cells on the bed border.
 
     Each write of porosity is guarded: a solid fraction outside
-    [0, maxSolidFraction] aborts the run.
+    [0, maxSkeletalVolumeFraction] aborts the run.
 
     Reads emptyFlippedCells and poroProtectSolidInflowFluxTolerance from
     the owning model's coefficients, and owns porosityS, the diagnostic
@@ -217,7 +217,7 @@ public:
         //- Remove the solid of the cells to empty; mass destroyed
         void emptyCells(const FlipCells& flips);
 
-        //- Abort if any cell's solid fraction left [0, maxSolidFraction]
+        //- Abort if any cell's solid fraction left [0, maxSkeletalVolumeFraction]
         //  Below the floor a cell has no gas volume, and every gas equation
         //  divides by it. Called after each write of porosity_.
         void guardPorosity(const word& stage) const;

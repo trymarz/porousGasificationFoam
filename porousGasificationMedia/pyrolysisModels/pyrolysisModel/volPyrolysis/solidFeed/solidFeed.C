@@ -76,12 +76,12 @@ void SolidFeed::readFeed(const dictionary& dict)
     }
 
     alphaFeed_ = 1.0 - readScalar(dict.lookup("porosity"));
-    if (alphaFeed_ <= 0 || alphaFeed_ > solidState_.maxSolidFraction())
+    if (alphaFeed_ <= 0 || alphaFeed_ > solidState_.maxSkeletalVolumeFraction())
     {
         FatalIOErrorInFunction(dict)
             << "solidFeed: porosity " << 1.0 - alphaFeed_ << " gives a"
-            << " solid fraction outside (0, maxSolidFraction = "
-            << solidState_.maxSolidFraction() << "]" << exit(FatalIOError);
+            << " solid fraction outside (0, maxSkeletalVolumeFraction = "
+            << solidState_.maxSkeletalVolumeFraction() << "]" << exit(FatalIOError);
     }
 
     Tfeed_ = readScalar(dict.lookup("T"));

@@ -2,7 +2,7 @@
 cd "${0%/*}" || exit 1
 . "${WM_PROJECT_DIR:?}/bin/tools/RunFunctions"
 # #520: porous char (rho 1050, rhoApparent 409.5) falls onto a closed floor and
-# stacks. Each cell stops taking solid when its particles fill packingFraction
+# stacks. Each cell stops taking solid when its particles fill maxApparentVolumeFraction
 # 0.6, at porosity 1 - 0.6*409.5/1050 = 0.766, never above it.
 
 root="${PGF_ROOT:-../../../..}"
@@ -10,7 +10,7 @@ base="$root/tutorials/cases/prescribedUsCases/packedPlug"
 cp -r "$base/0.orig" "$base/constant" "$base/system" . || exit 1
 
 sed -i 's|^charCoeffs .*|charCoeffs { $park2010Char; }|' constant/solidThermophysicalProperties
-sed -i 's|^\( *\)packingFraction .*|\1packingFraction              0.6;|' constant/pyrolysisProperties
+sed -i 's|^\( *\)maxApparentVolumeFraction .*|\1maxApparentVolumeFraction              0.6;|' constant/pyrolysisProperties
 # Empty column; the top feeds particles at 0.385 of the volume (solid 0.15).
 sed -i 's|porosityF  0.3|porosityF  1|; s|porosityF0 0.3|porosityF0 1|; s|volVectorFieldValue Us .*|volVectorFieldValue Us         (0 -0.01 0)|' system/setFieldsDict
 sed -i 's|uniform 0.3;|uniform 0.85;|' 0.orig/porosityF

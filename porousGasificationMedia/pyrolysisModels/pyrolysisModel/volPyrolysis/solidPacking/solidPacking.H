@@ -27,24 +27,26 @@ Class
 Description
     How full a cell is with particles: the apparent (envelope) volume
     fraction alphaApparent = sum_i Ym_i/rhoApparent_i, and the cap on it,
-    solidRegimes/packingFraction (#520). The same measure as
+    solidRegimes/maxApparentVolumeFraction (#520). The same measure as
     lambdaMode apparentVolume, so the FVM packing and the DEM shrink rate
     agree. The cap is an FVM transport rule; YADE does not set it.
 
-    The skeletal fraction sum_i Ym_i/rho_i stays capped by maxSolidFraction,
-    the backstop for the gas equations; SolidFluxLimiter judges room in
-    both, the tighter binding. packingFraction < maxSolidFraction.
+    The skeletal fraction sum_i Ym_i/rho_i stays capped by
+    maxSkeletalVolumeFraction, always, the backstop for the gas equations.
+    With limitApparentVolume on, SolidFluxLimiter judges room in both, the
+    tighter binding. maxApparentVolumeFraction < maxSkeletalVolumeFraction.
 
         solidRegimes
         {
-            packingFraction  0.6;   // required once the solid moves
+            limitApparentVolume          on;    // on | off; required once the solid moves
+            maxApparentVolumeFraction    0.6;   // required when on
         }
 
-    Required for every case whose solid moves: start-up stops if Us is
-    nonzero without it, and so does the first step whose solid flux is
-    nonzero (a DEM Us, a feed). With it, every solid specie needs
-    rhoApparent, and no cell may start above the cap. Moisture is counted
-    like any other specie.
+    limitApparentVolume has no default. Start-up stops if Us is nonzero
+    without it, and so does the first step whose solid flux is nonzero (a
+    DEM Us, a feed). When on, every solid specie needs rhoApparent, and no
+    cell may start above the cap; moisture counts like any other specie.
+    When off, only the skeletal cap acts and rhoApparent is not read here.
 
     Field access:
       reads   Ym, Us, the solid composition's rhoApparent;
@@ -62,6 +64,7 @@ SourceFiles
 #include "volFields.H"
 #include "surfaceFields.H"
 #include "PtrList.H"
+#include "Switch.H"
 #include "solidFields.H"
 #include "solidDiagnostics.H"
 
@@ -86,14 +89,20 @@ class SolidPacking
         //- Solid specie mass concentrations [kg/m3]
         const PtrList<volScalarField>& Ym_;
 
-        //- Solid regimes, for maxSolidFraction and the check slack
+        //- Solid regimes, for maxSkeletalVolumeFraction and the check slack
         const SolidState& solidState_;
 
         //- Fail-fast guards, for the abort report
         const SolidDiagnostics& solidDiagnostics_;
 
+        //- Whether solidRegimes sets limitApparentVolume at all
+        bool limitApparentVolumeSet_;
+
+        //- limitApparentVolume: whether the apparent-volume cap acts
+        bool limitApparentVolume_;
+
         //- Cap on alphaApparent [-]; negative when the key is absent
-        scalar packingFraction_;
+        scalar maxApparentVolumeFraction_;
 
         //- Apparent volume per mass, 1/rhoApparent_i [m3/kg]
         scalarList apparentVolumePerMass_;
@@ -114,8 +123,11 @@ class SolidPacking
         //- Reads 1/rhoApparent_i, stopping if any is missing
         void readApparentDensities(const SolidFields& solid);
 
-        //- Stops the run naming the key when the solid moves without a cap
-        void refuseMovingWithoutCap(const word& what) const;
+        //- Stops the run when the solid moves without limitApparentVolume
+        void refuseMovingWithoutSwitch(const word& what) const;
+
+        //- Checks maxApparentVolumeFraction against the other thresholds
+        void checkCap(const dictionary& regimes) const;
 
 
 public:
@@ -138,16 +150,16 @@ public:
 
     // Member Functions
 
-        //- Whether a packing cap is set
+        //- Whether the apparent-volume cap acts (limitApparentVolume on)
         bool capped() const
         {
-            return packingFraction_ > 0;
+            return limitApparentVolume_;
         }
 
         //- The cap on alphaApparent [-]
-        scalar packingFraction() const
+        scalar maxApparentVolumeFraction() const
         {
-            return packingFraction_;
+            return maxApparentVolumeFraction_;
         }
 
         //- Apparent volume per mass of each specie, 1/rhoApparent_i [m3/kg]
@@ -162,11 +174,11 @@ public:
             const PtrList<volScalarField>& Y
         ) const;
 
-        //- Stops the run if solid crosses a face without a cap
-        void requireCapForFlux(const surfaceScalarField& phiSolid) const;
+        //- Stops the run if solid crosses a face without limitApparentVolume
+        void requireSwitchForFlux(const surfaceScalarField& phiSolid) const;
 
         //- Recomputes alphaApparent from Ym and aborts if any cell is above
-        //  packingFraction beyond the check slack
+        //  maxApparentVolumeFraction beyond the check slack
         void guardPacking(const word& stage) const;
 };
 
