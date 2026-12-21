@@ -47,7 +47,9 @@ jobs:
       - name: Check out the container recipe
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: container
+          sparse-checkout: |
+            container
+            utilities/pgf/pack.sh
       - name: Read the pins from pgf-toolchain.def
         id: def
         run: |
@@ -58,19 +60,27 @@ jobs:
             { echo "::error::pgf-toolchain.def From: is not a digest-pinned opencfd/openfoam-run image: '$base'"; exit 1; }
           dev="$(sed -n 's/^[[:space:]]*FOAM_DEV_VERSION=//p' "$def" | head -1)"
           [ -n "$dev" ] || { echo "::error::pgf-toolchain.def sets no FOAM_DEV_VERSION"; exit 1; }
-          tag="$(printf '%s\n%s\n' "$base" "$dev" | cat - container/ci.Dockerfile | sha256sum | cut -c1-16)"
+          # uv is pinned once, in pack.sh (the image of pgf pack bakes the same one).
+          uvv="$(sed -n 's/^PGF_PACK_UV_VERSION=//p' utilities/pgf/pack.sh)"
+          uvs="$(sed -n 's/^PGF_PACK_UV_SHA256=//p' utilities/pgf/pack.sh)"
+          [ -n "$uvv" ] && [ -n "$uvs" ] || { echo "::error::pack.sh sets no PGF_PACK_UV_VERSION or PGF_PACK_UV_SHA256"; exit 1; }
+          tag="$(printf '%s\n%s\n%s\n%s\n' "$base" "$dev" "$uvv" "$uvs" | cat - container/ci.Dockerfile | sha256sum | cut -c1-16)"
           {
             echo "base=$base"
             echo "dev=$dev"
+            echo "uvv=$uvv"
+            echo "uvs=$uvs"
             echo "ref=ghcr.io/${GITHUB_REPOSITORY,,}/ci-toolchain:$tag"
           } >>"$GITHUB_OUTPUT"
-          echo "base: $base"; echo "openfoam2606-dev: $dev"; echo "tag: $tag"
+          echo "base: $base"; echo "openfoam2606-dev: $dev"; echo "uv: $uvv"; echo "tag: $tag"
       - name: Build and push the image unless ghcr.io has it
         id: build
         env:
           REF: ${{ steps.def.outputs.ref }}
           BASE: ${{ steps.def.outputs.base }}
           DEV: ${{ steps.def.outputs.dev }}
+          UVV: ${{ steps.def.outputs.uvv }}
+          UVS: ${{ steps.def.outputs.uvs }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -eu
@@ -85,6 +95,7 @@ jobs:
           for wait in 60 120 240 480 600 0; do
             if docker buildx build --pull --push -f container/ci.Dockerfile \
                  --build-arg "BASE=$BASE" --build-arg "FOAM_DEV_VERSION=$DEV" \
+                 --build-arg "UV_VERSION=$UVV" --build-arg "UV_SHA256=$UVS" \
                  --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
                  -t "$REF" container; then
               exit 0
