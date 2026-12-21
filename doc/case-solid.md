@@ -55,7 +55,7 @@ In the table, `const`, `expo` and `linear` stand for the three models.
 | `Tref` | Reference temperature [K] | `expo` |
 | `A` | Conductivity slope [W/m/K²] | `linear` |
 | `rho` | Skeletal density [kg/m³] | required |
-| `rhoApparent` | Density of one particle with its pores [kg/m³] | 0; `apparentVolume` |
+| `rhoApparent` | Density of one particle with its pores [kg/m³] | 0; required if the solid moves or under `apparentVolume` |
 | `kappa` | Radiation absorption | 0 |
 | `sigmaS` | Radiation scattering | 0 |
 | `emissivity` | Emissivity | 0 |
@@ -175,6 +175,7 @@ pyrolysisCoeffs
     {
         dispersedAboveSolidFraction 1e-8;
         connectedAboveSolidFraction 1e-4;
+        packingFraction             0.6;     // required once the solid moves
         maxSolidFraction            0.9999;
         exchangeBlendSolidFraction  0;       // band above connected
         dispersedSolidTemperature   solid;   // or gas
@@ -200,7 +201,8 @@ pyrolysisCoeffs
 | `poroProtectSolidInflowFluxTolerance` | Solid inflow [kg/m³/s] above which a cell is not emptied | 1e-12 |
 | `dispersedAboveSolidFraction` | Trace below, dispersed above | 1e-8 |
 | `connectedAboveSolidFraction` | Dispersed below, connected above | 1e-4; required for DEM |
-| `maxSolidFraction` | Packing cap | 0.9999 |
+| `packingFraction` | Cap on particle volume `Σ Ym/rhoApparent` ([theory](theory-solid.md#solid-motion)) | required if the solid moves |
+| `maxSolidFraction` | Cap on skeletal solid fraction, above `packingFraction` | 0.9999 |
 | `exchangeBlendSolidFraction` | Band above `connectedAboveSolidFraction` over which the gas-solid heat exchange and solid radiation ramp in; 0 is a step | 0 |
 | `dispersedSolidTemperature` | Temperature of dispersed solid | `solid` |
 | `solidStateCheckTolerance` | Slack of the checks [solid fraction] | 1e-8 |
