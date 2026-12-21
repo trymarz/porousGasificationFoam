@@ -80,10 +80,10 @@ private:
         //  (or its deprecated alias equilibrium)
         void readControls();
 
-        //- Scale the shared solid flux to what the cells can supply and take.
-        //  When limiting, refreshes the Ym patches the limiter reads; stores
-        //  the result in phiSolid_, the flux every solid field rides.
-        void limitSolidFlux();
+        //- Scale the shared solid flux to what the cells can supply and take
+        //  once chemistry has acted (YmAfterChemistry); stores the result in
+        //  phiSolid_, the flux every solid field rides.
+        void limitSolidFlux(const PtrList<volScalarField>& YmAfterChemistry);
 
         //- Ym_i = Yi*rho*(1 - porosity), and the initial solid mass. Patches
         //  where Yi is fixedValue become fixedYm, which keeps Ym current as

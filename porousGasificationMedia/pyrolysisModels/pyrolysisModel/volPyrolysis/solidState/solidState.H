@@ -355,6 +355,15 @@ public:
                 const PtrList<volScalarField>& Ym
             );
 
+            //- Ym_i + deltaT*RRs_i, the mass transport carries (#505)
+            //  Ym_i's patch types: a fixedYm patch keeps its declared
+            //  composition, an inheriting or coupled one the cell's.
+            static tmp<volScalarField> massAfterChemistry
+            (
+                const volScalarField& Ym_i,
+                const volScalarField& RRs_i
+            );
+
             //- Ys_i = Ym_i/sum_j Ym_j; a cell with no mass gets the
             //  placeholder Ys_0 = 1
             static void deriveYiFromYm

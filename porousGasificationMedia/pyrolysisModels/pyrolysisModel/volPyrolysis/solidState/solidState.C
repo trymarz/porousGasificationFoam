@@ -372,6 +372,24 @@ tmp<volScalarField> SolidState::totalMass
 }
 
 
+tmp<volScalarField> SolidState::massAfterChemistry
+(
+    const volScalarField& Ym_i,
+    const volScalarField& RRs_i
+)
+{
+    // An unregistered copy keeps Ym_i's name, which fixedYm reads.
+    tmp<volScalarField> tYm(new volScalarField(Ym_i));
+    volScalarField& Ym = tYm.ref();
+
+    Ym.primitiveFieldRef() +=
+        Ym_i.mesh().time().deltaTValue()*RRs_i.primitiveField();
+    Ym.correctBoundaryConditions();
+
+    return tYm;
+}
+
+
 void SolidState::deriveYiFromYm
 (
     const PtrList<volScalarField>& Ym,
