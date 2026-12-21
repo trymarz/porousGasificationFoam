@@ -405,8 +405,9 @@ label SolidFluxLimiter::uncreditedFallback
     boolList fellBack(nCells, false);
 
     // A cell whose net budget still fails takes the uncredited bound
-    // (out <= have, in <= room), which no later shrink can break.
-    const label maxRounds = 100;
+    // (out <= have, in <= room), which no later shrink can break, so each
+    // round adds a cell for good: the loop ends within nCells rounds.
+    const label maxRounds = returnReduce(nCells, sumOp<label>()) + 1;
 
     for (label round = 0; round < maxRounds; ++round)
     {
