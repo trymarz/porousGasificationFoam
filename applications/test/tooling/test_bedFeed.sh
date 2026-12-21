@@ -1,7 +1,8 @@
 #!/bin/bash
 # DEM_common/bedFeed.py (#490) without Yade: flagged spheres join the pool;
 # spares refill the lowest column below the fill level; an empty pool with a
-# low column stops the run.
+# low column stops the run; parked bodies lie apart and a refilled one keeps the
+# bed's blocked DOFs.
 
 . "$(dirname "${BASH_SOURCE[0]}")/toolingLib.sh"
 
@@ -26,6 +27,26 @@ try:
     g.step(bed, []); print("pool no error")
 except RuntimeError as e:
     print("pool", str(e).split(":")[0])
+at = (0.0, 0.0, -1.0)
+spots = [bf.park_spot(k, at, r) for k in range(120)]
+gap = min(max(abs(a[0] - b[0]), abs(a[2] - b[2])) for i, a in enumerate(spots) for b in spots[:i])
+print("spots", gap > 3.9 * r, max(s[2] for s in spots) <= at[2])
+
+class Vec(tuple):
+    def __new__(cls, *a): return tuple.__new__(cls, a)
+class State:
+    pos = vel = angVel = Vec(0.0, 0.0, 0.3); blockedDOFs = "yXZ"; action = 1
+class Shape: radius = 0.001
+class Body:   # dynamic is stored in blockedDOFs, as in Yade's Body::setDynamic
+    def __init__(self): self.state, self.shape, self.mask = State(), Shape(), 1
+    dynamic = property(lambda b: b.state.blockedDOFs != "xyzXYZ",
+                       lambda b, d: setattr(b.state, "blockedDOFs", "" if d else "xyzXYZ"))
+h = bf.BedFeed(range(6), [10, 11], r, X, 0.016, 0.1, parkAt=at, blockedDOFs="yXZ")
+a, b = Body(), Body()
+h._park(a, 3); h._park(b, 4)
+print("parked", a.dynamic, a.mask, a.state.pos != b.state.pos, a.state.pos[2] <= at[2])
+h._place(a, 0.004, 0.02)
+print("placed", a.dynamic, a.mask, a.state.blockedDOFs, tuple(a.state.pos), a.shape.radius, a.state.action)
 PY
 )"
 echo "$out" | sed 's/^/    /'
@@ -37,4 +58,8 @@ check "flagged spheres are parked, two spares refill the row, unknown ids are ig
     grep -qx "step \[3, 4, 5\] \[10, 11\] \[3, 4, 5\] \[0, 1, 2, 10, 11\]" <<<"$out"
 check "an empty pool with a low column stops, by name" \
     grep -qx "pool pool of spare spheres empty with a column below the level 0.03 m" <<<"$out"
+check "parked bodies lie apart, none above the parking point" grep -qx "spots True True" <<<"$out"
+check "removed spheres are parked at rest, each in its own spot" grep -qx "parked False 0 True True" <<<"$out"
+check "a refilled sphere keeps the bed's blocked DOFs, in the bed plane" \
+    grep -qx "placed True 1 yXZ (0.004, 0.0, 0.02) 0.004 0" <<<"$out"
 finish
