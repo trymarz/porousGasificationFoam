@@ -2,11 +2,21 @@
 
 PGF can run coupled to YADE, a discrete-element (DEM) code that moves individual bodies. The DEM bodies tell PGF how the solid moves; PGF tells the bodies how their solid changes. The two sides take turns, exchanging data once per PGF time step.
 
+## Why couple to a DEM
+
+On the mesh alone, the solid reacts where it is. A gasifier bed burns away from below, and unless a solid velocity is prescribed (`0/Us`), nothing moves the solid above it down: the bed hangs in place and leaves a gap that does not exist in a real reactor:
+
+![Without a solid velocity, the solid burns away in place and the bed above it hangs](img/fvm-bed-hangs.svg)
+
+A DEM gives the solid a velocity `U_s`. The bed settles as it burns out, and fresh fuel fed at the top follows it down:
+
+![With a solid velocity from the DEM, the bed moves down and the feed keeps it full](img/dem-bed-moves.svg)
+
 ## The idea
 
 Mass, porosity and chemistry stay on the mesh; the DEM bodies only move the solid. This is not the usual CFD–DEM picture, where particles set the porosity and the gas drags them.
 
-![FVM–DEM coupling scheme](img/FVM-DEM-coupling.svg)
+![The two sides of the coupling: the DEM sends the mesh the solid velocity U_s; the mesh sends each body its shape change λ̇ or ratio r](img/FVM-DEM-coupling.svg)
 
 ### What the DEM bodies are
 

@@ -6,7 +6,9 @@ The model was first described in [Żuk et al. 2022](https://doi.org/10.1016/j.cp
 
 ## Model overview
 
-Each cell holds gas and solid in proportions set by the *porosity* `ε` (`porosityF`): `ε = 1` is pure gas, `ε = 0` pure solid, and anything in between is a porous medium.
+Each cell holds gas and solid in proportions set by the *porosity* `ε` (`porosityF`): `ε = 1` is pure gas, `ε = 0` pure solid, and anything in between is a porous medium. The gas flows through every cell with a cell-averaged, *superficial* velocity `U_g`.
+
+![Each cell holds gas and solid in shares set by its porosity ε; the gas crosses it with the superficial velocity U_g](img/porous-cells.svg)
 
 Gas and solid exchange mass and energy. The solid reactions can consume and produce both solid and gas species, and release or absorb heat; the two phases also exchange heat by convection, and radiation reaches both.
 
@@ -17,6 +19,8 @@ The model rests on these assumptions:
 - **The solid velocity is given, not solved.** `U_s` comes from `0/Us` or from DEM ([Solid motion](theory-solid.md#solid-motion)).
 - **Porosity follows from the solid mass.** It is not transported, but recomputed each step from the mass of solid in the cell ([Porosity](theory-solid.md#porosity)).
 - **Solid regimes.** Where a cell holds very little solid, parts of the solid model are switched off ([Solid regimes](theory-solid.md#solid-regimes)).
+
+![As the solid reacts, each cell loses solid in place and its porosity rises; without a solid velocity nothing moves between cells](img/fvm-bed-in-place.svg)
 
 *Where PGF differs from the paper.* In the paper the solid stays in place, and its porosity changes through a chemistry source term. Here the solid can move, and porosity follows from its mass, so the solid equations below differ from the paper's (3a–3c).
 
