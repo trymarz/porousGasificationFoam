@@ -6,6 +6,18 @@ Once per PGF time step, YADE sends PGF where its DEM bodies are and how fast the
 
 ## One exchange, step by step
 
+```mermaid
+sequenceDiagram
+  participant Y as YADE
+  participant P as PGF (each rank)
+  Y->>P: 1. bodies: position, velocity, λ
+  Note over P: 2. bodies per cell → Us, lambda
+  P->>Y: 3. per body: λ̇ or r, and an action code
+  Note over Y: 4. apply λ̇ or r, keep or remove
+  P->>Y: 5. deltaT, last step?
+  Note over Y: run to the next exchange
+```
+
 1. **Bodies go up.** YADE sends each body's position, velocity and λ to every OpenFOAM rank whose mesh bounding box holds the body's centre.
 2. **Bodies land on the mesh.** Each rank finds the cell holding each body and averages the bodies per cell into `UsDEM` and `lambdaDEM`. These are smoothed over the solid region into `Us` and `lambda` ([`constant/lambdaDict`](case-dem.md#constantlambdadict)). `Us` then moves the solid in this step's solid transport; `lambda` is output only, since YADE owns each body's λ.
 3. **λ values and actions go down.** Each rank returns two numbers per body. The first is the rate `λ̇` or the factor `r`, depending on the [body size model](theory-DEM.md#body-size-models). It is the value the solid step assembled in the previous time step, because this step's solid step has not run yet. Cells that are almost all gas (`porosityF ≥ 1 − connectedAboveSolidFraction`, from `solidRegimes` in `pyrolysisProperties`) send the neutral value, 0 for a rate and 1 for `r`. The second is an action code: 0 keep, 1 remove ([Removing bodies whose solid has failed](theory-DEM.md#removing-bodies-whose-solid-has-failed)); YADE stops the run on a code it does not know.
@@ -94,7 +106,11 @@ The coupling engine is new after a restore: it handshakes with the new solver, a
 <details>
 <summary>How close a resumed run comes to an uninterrupted one</summary>
 
-YADE's state is restored exactly. PGF reads its fields back from the time directory, with two that only a restart needs: `lambdaDot`, which the next exchange sends, and `TsForLambdaOld`, the `Ts` that `exactDifferential` takes its next `dTs/dt` from. With `writeFormat ascii` the fields come back rounded to `writePrecision`, which a resume does not forgive: at 8 digits, cells with porosity 0.99999999 came back in another solid regime, and λ − 1 drifted from the uninterrupted run by up to 0.5 %. Use `writePrecision 17` (a double's full precision) or `writeFormat binary` in a run you may resume. `demState.py` warns at the start of a run written with less, and a resume from such a save stops. `MicroTGA-DEM_resume` (in the DEM tier) stops `MicroTGA-DEM_lambdaDotTemperature` at its middle write, resumes it, and must match that case's uninterrupted baseline within the regression tolerance.
+YADE's state is restored exactly. PGF reads its fields back from the time directory, with two that only a restart needs: `lambdaDot`, which the next exchange sends, and `TsForLambdaOld`, the `Ts` that `exactDifferential` takes its next `dTs/dt` from.
+
+With `writeFormat ascii` the fields come back rounded to `writePrecision`, which a resume does not forgive: at 8 digits, cells with porosity 0.99999999 came back in another solid regime, and λ − 1 drifted from the uninterrupted run by up to 0.5 %. Use `writePrecision 17` (a double's full precision) or `writeFormat binary` in a run you may resume. `demState.py` warns at the start of a run written with less, and a resume from such a save stops.
+
+`MicroTGA-DEM_resume` (in the DEM tier) stops `MicroTGA-DEM_lambdaDotTemperature` at its middle write, resumes it, and must match that case's uninterrupted baseline within the regression tolerance.
 
 The saves assume a fixed `deltaT`: a case with `adjustTimeStep yes` stops at startup.
 

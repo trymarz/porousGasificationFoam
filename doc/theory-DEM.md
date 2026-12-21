@@ -81,7 +81,9 @@ Rules 1 and 2 are the exchange itself ([DEM exchange](dem-exchange.md)). Rule 5 
 <details>
 <summary>Where rule 3 stands in the code</summary>
 
-Many solid cells hold no body, by design: in `MicroTGA-DEM_lambdaDotApparentVolume` the beads are smaller than the cells, and the interpolation fills the cells between them. What breaks rule 3 is a solid region far from any body, where the smoothed `U_s` is set only by the background value and no body stands for it. Scenery half works: a cell above the connected-porosity threshold sends the neutral λ̇ or `r` (`porousGasificationMedia/DEM/lambdaDotModel.C:174-178`, `updateLambdaDot()`). Under `laplaceAnchored`, though, a cell holding a body keeps that body's velocity even when it has no solid; only cells with no body get the background value (`porousGasificationMedia/DEM/interpolationModels/laplaceAnchored/laplaceAnchored.C:254-264`). That moves no mass by itself, but scenery bodies can set `U_s` on the faces at the bed surface.
+Many solid cells hold no body, by design: in `MicroTGA-DEM_lambdaDotApparentVolume` the beads are smaller than the cells, and the interpolation fills the cells between them. What breaks rule 3 is a solid region far from any body, where the smoothed `U_s` is set only by the background value and no body stands for it.
+
+Scenery half works: a cell above the connected-porosity threshold sends the neutral λ̇ or `r` (`porousGasificationMedia/DEM/lambdaDotModel.C:174-178`, `updateLambdaDot()`). Under `laplaceAnchored`, though, a cell holding a body keeps that body's velocity even when it has no solid; only cells with no body get the background value (`porousGasificationMedia/DEM/interpolationModels/laplaceAnchored/laplaceAnchored.C:254-264`). That moves no mass by itself, but scenery bodies can set `U_s` on the faces at the bed surface.
 
 </details>
 
@@ -103,7 +105,9 @@ A cheaper symptom is the mesh's solid fraction in the burning zone: if it climbs
 
 ### Two examples
 
-**A moving-bed gasifier.** The scaffold is loose spheres, kept full at least up to the mesh bed top; spheres above it are scenery. The feed is a mesh boundary condition that adds solid of a declared composition and temperature to hold the mesh bed at a level. The discharge is a grate in the DEM, which sets the rate; the mesh outlet takes `U_s` from the spheres above it. A sphere whose material is gone may stay as scenery, as long as rule 4 holds in its zone. `shrinkingBedDEM` is the closest tutorial: no feed yet, and spheres erased below 0.1 mm radius (`tutorials/cases/shrinkingBedDEM/MPI_lambda.py:94-97`).
+**A moving-bed gasifier.** The scaffold is loose spheres, kept full at least up to the mesh bed top; spheres above it are scenery. The feed is a mesh boundary condition that adds solid of a declared composition and temperature to hold the mesh bed at a level. The discharge is a grate in the DEM, which sets the rate; the mesh outlet takes `U_s` from the spheres above it.
+
+A sphere whose material is gone may stay as scenery, as long as rule 4 holds in its zone. `shrinkingBedDEM` is the closest tutorial: no feed yet, and spheres erased below 0.1 mm radius (`tutorials/cases/shrinkingBedDEM/MPI_lambda.py:94-97`).
 
 **A single pellet.** The scaffold is beads joined by springs whose rest length follows λ ([the fixtures' spring model](dem-exchange.md#the-fixtures-spring-model)). As the pellet pyrolyses, λ falls, the springs shorten, `U_s` points inward, and the mesh solid contracts with the pellet instead of only growing more porous. The `MicroTGA-DEM_lambdaDot*` fixtures do this for a block of wood.
 
@@ -114,7 +118,9 @@ A cheaper symptom is the mesh's solid fraction in the burning zone: if it climbs
 
 ### Removing bodies whose solid has failed
 
-A body leaves when its cell drops from connected to dispersed ([Solid regimes](theory-solid.md#solid-regimes)): the matrix has turned to ash or cracked, its void lets the bed above fall, and the dispersed solid stays on the mesh and moves with `U_s` ([#493](https://github.com/trymarz/porousGasificationFoam/issues/493)). Where the bottom quenches and char stays connected, the bodies stay put, so the DEM follows the chemistry without knowing it. A cell that crosses the threshold back and forth would drop bodies at random, so a cell asks for removal only after it has been not connected for `removeAfterExchanges` exchanges in a row ([`constant/lambdaDict`](case-dem.md#constantlambdadict)). The mesh only asks; the script removes the body ([DEM exchange](dem-exchange.md#adding-and-removing-bodies-during-a-run)).
+A body leaves when its cell drops from connected to dispersed ([Solid regimes](theory-solid.md#solid-regimes)): the matrix has turned to ash or cracked, its void lets the bed above fall, and the dispersed solid stays on the mesh and moves with `U_s` ([#493](https://github.com/trymarz/porousGasificationFoam/issues/493)). Where the bottom quenches and char stays connected, the bodies stay put, so the DEM follows the chemistry without knowing it.
+
+A cell that crosses the threshold back and forth would drop bodies at random, so a cell asks for removal only after it has been not connected for `removeAfterExchanges` exchanges in a row ([`constant/lambdaDict`](case-dem.md#constantlambdadict)). The mesh only asks; the script removes the body ([DEM exchange](dem-exchange.md#adding-and-removing-bodies-during-a-run)).
 
 ## Body size models
 
