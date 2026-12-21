@@ -29,13 +29,15 @@ The physics, and how the code carries it out.
 ### The model
 
 - [Theory](theory.md): the model, its notation and the gas equations
-- [Gas–solid exchange](theory-exchange.md): mass, convection, reaction heat and radiation between the phases
+- [Gas–solid mass exchange](theory-exchange.md): solid reaction rates and the mass that crosses between the phases
+- [Gas–solid energy exchange](theory-exchange-energy.md): convection, reaction heat and radiation between the phases
 - [The solid](theory-solid.md): solid motion, species, porosity, energy and regimes
 - [DEM coupling](theory-DEM.md): how PGF and YADE share the solid
 
 ### Reaction energy and chemistry
 
-- [Reaction energy](theory-reaction-energy.md): where a reaction's chemical energy goes, in absolute and in sensible books, with two worked reactions
+- [Reaction energy](theory-reaction-energy.md): where a reaction's chemical energy goes, in absolute and in sensible books, with a worked reaction
+- [Reaction energy: second example and the rule](theory-reaction-energy-rule.md): a gasification reaction, the rule that each chemical energy is booked once, and the code
 - [Heat of reaction](heat-of-reaction.md): what a constant `heatOfReaction` means physically, and its limits
 - [Gas reactions against detailed chemistry](gas-reaction-check.md): how close the tutorials' fitted gas set comes to real gas
 
@@ -73,6 +75,7 @@ Every input file, key and command, to look things up.
 - [Case reference](case-reference.md): a map of every field and input file
 - [Case fields and boundaries](case-fields.md): the fields in `0/`
 - [Solid and chemistry files](case-solid.md): solid components and reactions
+- [The solid model file](case-pyrolysis.md): `pyrolysisProperties`: heat, movement, regimes and checks
 - [Heat, flow and radiation files](case-transport.md): transfer, resistance, radiation, `system/`
 - [DEM case files](case-dem.md): `yadeProperties` and `lambdaDict`
 
@@ -88,6 +91,7 @@ Changing PGF safely.
 - [Contributing](../CONTRIBUTING.md): branches, PRs and the documentation rules
 - [The build system](build.md): variants, targets and where things land
 - [Regression testing](regression-testing.md): run the tests, add a case
+- [Regression testing in CI](regression-ci.md): GitHub Actions and other toolchains
 - [Regression testing reference](regression-reference.md): run records, drivers by hand, the DEM suite, scripts
 - [Testing a fresh install](fresh-install-testing.md): the install page in a clean container
 - [Development workflow](dev-workflow.md): one worktree per task, from branch to server run to merge

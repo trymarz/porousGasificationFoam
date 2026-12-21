@@ -2,7 +2,11 @@
 
 This page covers the two files a DEM case adds: one turns the coupling to YADE on, the other sets what PGF sends back about each body. It is part of the [case reference](case-reference.md); how to set up a DEM case is in the [case guide](case-guide.md#setting-up-a-dem-case).
 
-Each section says what the file is for, shows an example, and lists the keys with their defaults. "Required" in the Default column means the run stops without the key; a model name there means only that model needs it. The last line of each section names a tutorial that uses the file and the source that reads it. Source paths are under `porousGasificationMedia/` unless they start with `porousGasificationFoam/`.
+Each section has the same parts:
+
+- What the file is for, an example, and its keys with their defaults.
+- In the Default column, "Required" means the run stops without the key; a model name means only that model needs it.
+- A last line naming a tutorial that uses the file and the source that reads it. Source paths are under `porousGasificationMedia/` unless they start with `porousGasificationFoam/`.
 
 ## `constant/yadeProperties`
 

@@ -1,6 +1,6 @@
 # Heat of reaction
 
-The last of three pages on the energy of solid reactions. [Theory → reaction heat](theory-exchange.md#reaction-heat) says where the heat is booked; [reaction energy](theory-reaction-energy.md) shows how its chemical energy is booked, in both modes. This page takes mode `solidReactionEnergyFromEnthalpy false`, where each solid reaction's heat is one constant, `heatOfReaction`, times its rate, and explains what that number means.
+The last of four pages on the energy of solid reactions. [Theory → reaction heat](theory-exchange-energy.md#reaction-heat) says where the heat is booked; [reaction energy](theory-reaction-energy.md) shows how its chemical energy is booked, in both modes. This page takes mode `solidReactionEnergyFromEnthalpy false`, where each solid reaction's heat is one constant, `heatOfReaction`, times its rate, and explains what that number means.
 
 In short:
 
@@ -15,7 +15,7 @@ In short:
 
 | Property | Meaning | Where in the code |
 |---|---|---|
-| States | every reactant and product at `T_s` | [theory → reaction heat](theory-exchange.md#reaction-heat) |
+| States | every reactant and product at `T_s` | [theory → reaction heat](theory-exchange-energy.md#reaction-heat) |
 | Sign | positive = endothermic: the reaction takes `rate × heat` out of the solid | `ODESolidHeterogeneousChemistryModel.C:478-481` |
 | Basis | J per kg of rate: per kg of solid reactant consumed; with no solid reactant, per kg of gas reactants | `solidReactionStoichiometry.H:34-42` |
 | Water | the gas H₂O is vapour, so the heat is on a lower-heating-value (LHV) basis | `H2O` in `$FOAM_ETC/thermoData/thermoData` |
@@ -25,7 +25,7 @@ With fixed start and end states the heat is a state function (Hess's law): two r
 The gas reactants, too, start at `T_s`, though they arrive at `T_g`. Why their warming stays out of the constant:
 
 ??? note "Gas reactants: their warming is not part of the heat"
-    Gas reactants arrive at `T_g`, not at `T_s`. PGF brings them to `T_s` with a separate term, `Q_reac,s` (`gasSolidHeatExchange.C:333-345`), before the reaction books its heat ([theory → reaction heat](theory-exchange.md#reaction-heat), step 1 of the figure). A heat that already included that warming would count it twice. The total from gas at `T_g` to products at `T_s` is the same either way (Hess's law); the code only splits it so that each part has one sender and one receiver.
+    Gas reactants arrive at `T_g`, not at `T_s`. PGF brings them to `T_s` with a separate term, `Q_reac,s` (`gasSolidHeatExchange.C:333-345`), before the reaction books its heat ([theory → reaction heat](theory-exchange-energy.md#reaction-heat), step 1 of the figure). A heat that already included that warming would count it twice. The total from gas at `T_g` to products at `T_s` is the same either way (Hess's law); the code only splits it so that each part has one sender and one receiver.
 
 ## Reaction heat and formation enthalpies
 
@@ -39,7 +39,7 @@ $$
 - **`true`**: the code computes the right-hand side from each species' formation enthalpy (`Hf` for solids) and `c_p`, at whatever `T_s` the reaction runs.
 - **`false`** (the default): the user gives the left-hand side as one number. The solids' `Hf` then do not enter the energy at all, so they can be left out; for a real feedstock it is usually not known (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1217-1236`; the same split at `:533-550`).
 
-Unused is not free: `heatOfReaction` and `Hf` describe the same chemical energy, and a mismatch shows once the case is switched to `true`. Give a solid `Hf` only when it is known and consistent with `heatOfReaction`; mode `true` stops with an error naming any solid that has none ([reaction energy → fixed twice](theory-reaction-energy.md#one-rule-each-chemical-energy-is-booked-once)).
+Unused is not free: `heatOfReaction` and `Hf` describe the same chemical energy, and a mismatch shows once the case is switched to `true`. Give a solid `Hf` only when it is known and consistent with `heatOfReaction`; mode `true` stops with an error naming any solid that has none ([reaction energy → fixed twice](theory-reaction-energy-rule.md#one-rule-each-chemical-energy-is-booked-once)).
 
 ## Temperature dependence
 
@@ -63,7 +63,7 @@ The values come from the same tables as PGF's gas thermo:
 ??? note "How the table was computed"
     From the NASA-polynomial fits in OpenFOAM's `etc/thermoData/thermoData` (v2406): `C<GR>`, `O2`, `CO`, `CO2`, `H2`, `H2O`, the same data PGF's gas thermo uses. Each ΔH is Σν h(T) of the products minus that of the reactants, all at the same T.
 
-Here the heat is large and `Δc_p` small, so the shift is a few percent. Pyrolysis is the other way round. The `macroTGA` wood → gas step, with the cases' own `c_p`, has `Δc_p ≈ −0.7 kJ/kg/K`: between 298 K and 700 K the heat shifts by about −0.3 MJ/kg, more than the heat itself. Hence PGF asks for the constant at reaction temperature ([theory → reaction heat](theory-exchange.md#reaction-heat)).
+Here the heat is large and `Δc_p` small, so the shift is a few percent. Pyrolysis is the other way round. The `macroTGA` wood → gas step, with the cases' own `c_p`, has `Δc_p ≈ −0.7 kJ/kg/K`: between 298 K and 700 K the heat shifts by about −0.3 MJ/kg, more than the heat itself. Hence PGF asks for the constant at reaction temperature ([theory → reaction heat](theory-exchange-energy.md#reaction-heat)).
 
 ### Which temperature a constant belongs to
 

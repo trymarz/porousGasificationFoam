@@ -85,10 +85,12 @@ nav:
       - The model:
           - theory.md
           - theory-exchange.md
+          - theory-exchange-energy.md
           - theory-solid.md
           - theory-DEM.md
       - Reaction energy and chemistry:
           - theory-reaction-energy.md
+          - theory-reaction-energy-rule.md
           - heat-of-reaction.md
           - gas-reaction-check.md
       - Inside the code:
@@ -110,6 +112,7 @@ nav:
           - case-reference.md
           - case-fields.md
           - case-solid.md
+          - case-pyrolysis.md
           - case-transport.md
           - case-dem.md
       - The pgf tool:
@@ -119,6 +122,7 @@ nav:
       - CONTRIBUTING.md
       - build.md
       - regression-testing.md
+      - regression-ci.md
       - regression-reference.md
       - fresh-install-testing.md
       - dev-workflow.md

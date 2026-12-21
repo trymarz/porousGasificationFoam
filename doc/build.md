@@ -51,7 +51,11 @@ A prefix is complete once its `.pgf-build.json`, written last, exists; a DEM bui
 
 After editing the sources, run `pgf build` again. The new sources have a new key, so the build goes into a new prefix and recompiles only what wmake finds changed. An unchanged tree is a cache hit and returns at once. The previous prefix stays as it was for whatever still uses it; `pgf gc` removes old ones.
 
-Do not run `wmake` yourself inside `pgf shell`: there the user output directories point at the active build's prefix, so a `wmake` would overwrite a build that its key says came from other sources. `pgf shell` refuses it with `pgf: refusing wmake: it would install into the cached build <key>.` and a pointer to `pgf build`. (OpenFOAM's own `wmake` for coded functions, under a case's `dynamicCode/`, is not affected.)
+Do not run `wmake` yourself inside `pgf shell`: there the user output directories point at the active build's prefix, so a `wmake` would overwrite a build that its key says came from other sources.
+
+`pgf shell` refuses it with `pgf: refusing wmake: it would install into the cached build <key>.` and a pointer to `pgf build`.
+
+(OpenFOAM's own `wmake` for coded functions, under a case's `dynamicCode/`, is not affected.)
 
 ## Switching variants
 
@@ -73,7 +77,13 @@ Building needs no YADE: `pgf build --yade` compiles nothing from it. The OpenFOA
 
 ### The protocol
 
-PGF links nothing from YADE and includes none of its headers. `pgfDemCoupler` and YADE's `PgfCoupling` engine (`pkg/openfoam/PgfCoupling.cpp` in yade-pgf, built into `libpkg_openfoam.so`) both build the same `PgfDemBridge` (protocol v3, [#328](https://github.com/trymarz/porousGasificationFoam/issues/328)). A startup handshake checks that both sides agree, the buffer layout included, and stops both by name on a mismatch; what it compares: [DEM exchange → start and stop](dem-exchange.md#start-and-stop). This run-time check replaces any build-time check of the buffer layout.
+PGF links nothing from YADE and includes none of its headers.
+
+`pgfDemCoupler` and YADE's `PgfCoupling` engine (`pkg/openfoam/PgfCoupling.cpp` in yade-pgf, built into `libpkg_openfoam.so`) both build the same `PgfDemBridge` (protocol v3, [#328](https://github.com/trymarz/porousGasificationFoam/issues/328)).
+
+A startup handshake checks that both sides agree, the buffer layout included, and stops both by name on a mismatch; what it compares: [DEM exchange → start and stop](dem-exchange.md#start-and-stop).
+
+This run-time check replaces any build-time check of the buffer layout.
 
 ### The submodule and its pin
 
