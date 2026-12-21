@@ -49,6 +49,7 @@ SourceFiles
 #include "solidEnergy.H"
 #include "porosityRecovery.H"
 #include "solidFeed.H"
+#include "columnSolidVelocity.H"
 #include "solidSpeciesTransport.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -256,6 +257,9 @@ protected:
 
         //- The mesh feed that holds the bed at a level (#465)
         autoPtr<SolidFeed> solidFeed_;
+
+        //- Us from the solid left in each column, if set (#494)
+        autoPtr<ColumnSolidVelocity> columnSolidVelocity_;
 
     // DEM (YADE) coupling — lambdaDot
 

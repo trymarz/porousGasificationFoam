@@ -234,6 +234,13 @@ tutorials/cases/prescribedUsCases/traceDryingTiny      fast  expectLog  !solid f
 # enthalpy balances every step (fed = held + left) and checks the steady bed.
 tutorials/cases/canonical/conservation/meshFeed      fast  expectLog  \[MESHFEED\] OK
 
+# columnSolidVelocity: a loose column (#494) packs to its inlet feed's particle
+# fraction with no chemistry. checkColumn.py closes the solid mass and enthalpy
+# every step and checks the packed bed is withdrawn and fed at w A bulk. The
+# Skeletal one packs the same column with limitApparentVolume off.
+tutorials/cases/canonical/conservation/columnSolidVelocity  fast  expectLog  \[COLUMNUS\] OK
+tutorials/cases/canonical/conservation/columnSolidVelocitySkeletal  fast  expectLog  \[COLUMNUS\] OK
+
 # Packing cap start-up checks (#520, #531): a moving solid needs limitApparentVolume;
 # when on, maxApparentVolumeFraction and rhoApparent for every solid specie, and
 # no cell may start above the cap; when off, only the skeletal cap acts.

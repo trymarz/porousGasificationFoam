@@ -32,6 +32,16 @@ pyrolysisCoeffs
         // Skeletal backstop: the gas equations divide by the gas volume.
         maxSkeletalVolumeFraction    0.9;    // was minPorosity 0.1
     }
+
+    // Us follows the solid left (#494): the bed slumps into burnt cells.
+    // Provisional values. It packs to packingTargetFractionOfCap
+    // (default 0.99) of maxApparentVolumeFraction above.
+    columnSolidVelocity
+    {
+        relaxationTime        20;       // s
+        withdrawalVelocity    2e-5;     // m/s, ash and char at the outlet
+        direction             (0 0 -1); // g is zero in this case
+    }
 }
 
 infoOutput      true;

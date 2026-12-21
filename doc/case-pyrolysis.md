@@ -105,6 +105,24 @@ Each step that feeds prints a `solid feed:` line with the mass and enthalpy it a
 
 The fed enthalpy is `Cp(T)·T` per kilogram, as through a declaring patch. Example and balance check: [`canonical/conservation/meshFeed`](../tutorials/cases/canonical/conservation/meshFeed/). Read by [`volPyrolysis/solidFeed/solidFeed.C`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/solidFeed/solidFeed.C).
 
+### `columnSolidVelocity`: a bed that follows the solid left
+
+Without DEM, `Us` is the field read from `0/Us`, fixed in time. A fixed `Us` cannot let the bed slump into cells whose char has burnt, so a gasifier bed empties below its air ports. The optional `columnSolidVelocity` subdictionary of `pyrolysisCoeffs` sets `Us` each step instead ([#494](https://github.com/trymarz/porousGasificationFoam/issues/494)): the bed descends only as fast as solid below is used up or withdrawn, so emptied cells refill from above.
+
+```
+columnSolidVelocity
+{
+    relaxationTime        20;        // s
+    withdrawalVelocity    2e-5;      // m/s, at the bottom of each column
+    direction             (0 0 -1);  // optional; default g
+    packingTargetFractionOfCap  0.99;  // optional; default 0.99
+}
+```
+
+The bed is packed to `packingTargetFractionOfCap` × the cap in `solidRegimes` ([packing cap](theory-solid.md#solid-motion)). With `limitApparentVolume on` that is `maxApparentVolumeFraction`, and the bed is counted in particle volume, `alphaApparent`: char that keeps much of its particle size is not taken for empty space. With `off` it is `maxSkeletalVolumeFraction`, and the bed is counted in skeletal volume, 1 − `porosityF`. Each column of cells is swept from its bottom face up: the volume entering a cell from above is what leaves it below, plus what its chemistry removed, plus what brings it back to the packing within `relaxationTime`. `packingTargetFractionOfCap` must lie above 0 and below 1: a bed packed exactly to the cap leaves the solid flux limiter no room, and the limiter then disturbs a settled column. A target equal to the fresh feed's fraction leaves the fresh layer as it comes in. The top face takes whatever feed the bed needs, with the composition of the top patch's `Yi`. The equation and keys are in the banner of [`volPyrolysis/columnSolidVelocity/columnSolidVelocity.H`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/columnSolidVelocity/columnSolidVelocity.H). The solid flux limiter still applies its donor and receiver limits to the flux it sets.
+
+Assumptions: the solid moves only along the columns (no lateral motion, no wall friction), and a cell slumps within `relaxationTime`. The cells must line up in columns along `direction` (a blockMesh grid) and the case runs on one rank; the run stops at start-up otherwise. Example: [`rectangleGasifier`](../tutorials/cases/rectangleGasifier/constant/pyrolysisProperties); balance check: [`canonical/conservation/columnSolidVelocity`](../tutorials/cases/canonical/conservation/columnSolidVelocity/).
+
 <details>
 <summary>Old keys</summary>
 

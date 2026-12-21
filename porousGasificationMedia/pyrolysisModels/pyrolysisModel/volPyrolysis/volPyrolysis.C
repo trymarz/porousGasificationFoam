@@ -339,6 +339,12 @@ void volPyrolysis::createBedModels(const SolidFields& solid)
     );
 
     solidFeed_.reset(new SolidFeed(coeffs(), solid, solidDiagnostics_()));
+
+    columnSolidVelocity_.reset(new ColumnSolidVelocity(coeffs(), solid, solidPacking_()));
+    if (columnSolidVelocity_->active())
+    {
+        solidFluxLimiter_->prescribeFlux(columnSolidVelocity_->phi());
+    }
 }
 
 void volPyrolysis::createEquations(const SolidFields& solid)
@@ -758,6 +764,9 @@ void volPyrolysis::evolveRegion()
     addProfiling(limiter, "pgf::solid::fluxLimiter");
     PtrList<volScalarField> YmAfterChemistry;
     speciesTransport_->massAfterChemistry(YmAfterChemistry);
+
+    // Us from what this step's chemistry removes, if columnSolidVelocity
+    columnSolidVelocity_->update();
 
     // Settle how much solid each face may carry before any solid field is
     // transported. Judge the limited flux, the one that carries Ym and

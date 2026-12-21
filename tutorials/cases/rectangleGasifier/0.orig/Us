@@ -8,7 +8,8 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// Fixed in time: the bed descends as a block (setupCase.py, v_solid).
+// Starting value only: columnSolidVelocity (constant/pyrolysisProperties)
+// sets Us from step 1; the patch values do not enter the solid flux.
 dimensions      [0 1 -1 0 0 0 0];
 
 internalField   uniform (0 0 -2e-4);

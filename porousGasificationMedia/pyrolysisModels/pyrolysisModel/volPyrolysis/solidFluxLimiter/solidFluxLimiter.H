@@ -145,6 +145,9 @@ class SolidFluxLimiter
         //  inflow at a looser packing.
         const SolidState& solidState_;
 
+        //- Face flux that replaces Us's when set (columnSolidVelocity)
+        const surfaceScalarField* prescribedFlux_;
+
         //- The apparent-volume cap, maxApparentVolumeFraction (#520)
         const SolidPacking& packing_;
 
@@ -290,6 +293,12 @@ public:
 
 
     // Member Functions
+
+        //- Start limit() from this face flux instead of Us's
+        void prescribeFlux(const surfaceScalarField& phi)
+        {
+            prescribedFlux_ = &phi;
+        }
 
         //- Whether limit() scales the flux, and so reads the Ym patches
         bool limiting() const;

@@ -179,6 +179,10 @@ def write_fields(centres, y_char):
     for x, z in centres:
         M, X = rows[round(z / 1e-4)]
         m = dict(wood=wood0 * (1 - X), char=y_char * wood0 * X, moisture=water0 * M)
+        # Slumped as columnSolidVelocity packs it: the fresh particle fraction.
+        pack = sum(m0 / rho_app[s] for s, m0 in (("wood", wood0), ("moisture", water0)))
+        scale = pack / sum(m[s] / rho_app[s] for s in m)
+        m = {s: v * scale for s, v in m.items()}
         total = sum(m.values())
         near = min((x - s * width / 2) ** 2 + (z - sum(port) / 2) ** 2
                    for s in (-1, 1)) <= r_ignite ** 2

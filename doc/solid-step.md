@@ -61,6 +61,14 @@ Kind: model (`GasSolidHeatExchange`).
 
 ### Solid flux
 
+#### 4a. `ColumnSolidVelocity::update()`
+
+Kind: model. Does nothing unless `pyrolysisCoeffs` has a [`columnSolidVelocity`](case-pyrolysis.md#columnsolidvelocity-a-bed-that-follows-the-solid-left) subdictionary.
+
+- Reads: `Ym`, and the `solidRegimes` cap it packs to `packingTargetFractionOfCap` of: with `limitApparentVolume on`, `maxApparentVolumeFraction`, this step's `RRs` and each specie's `1/rhoApparent`; with `off`, `maxSkeletalVolumeFraction`, `rho`, `Ts` and the chemistry's `RRpor`.
+- Writes: `Us`, and the face flux stage 5 starts from instead of `Us`'s.
+- Checks: none per step; the column layout at start-up.
+
 #### 5. `limitSolidFlux()`
 
 Kind: model (`SolidFluxLimiter`).
