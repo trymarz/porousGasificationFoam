@@ -454,6 +454,16 @@ check_build_variant() {
     "cleaned the $(variant_name $((1 - WITH_YADE))) objects of ${cleaned[*]}; they recompile now"
 }
 
+# liblambdaDotModel compiles submodules/PgfDemBridge as checked out; refuse one off the pin (#518).
+check_bridge_checkout() {
+  local line
+  [ "$MODE" = build ] && [ "${BUILD_TARGETS[DEM]}" -eq 1 ] || return 0
+  line="$(pgf_bridge_checkout_check)"
+  [ "${line%% *}" = OK ] && return 0
+  clog ERROR "${line#FAIL }"
+  return 1
+}
+
 variant_name() {
   [ "$1" -eq 1 ] && echo DEM || echo normal
 }
@@ -680,6 +690,7 @@ main() {
   }
 
   if [ "$MODE" = "build" ]; then
+    check_bridge_checkout || exit 1 # before a cache hit can reuse a prefix
     require_prefix || exit 1
     resolve_prefix || exit 1
     activate_prefix || exit 1
