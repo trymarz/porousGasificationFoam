@@ -753,8 +753,11 @@ void volPyrolysis::evolveRegion()
     // transported. Judge the limited flux, the one that carries Ym and
     // solidH, before either moves.
     limitSolidFlux(YmAfterChemistry);
-    solidDiagnostics_->checkSolidCrossing(phiSolid_, Ys_, Ym_);
     endProfiling(limiter);
+
+    addProfiling(crossing, "pgf::solid::checkSolidCrossing");
+    solidDiagnostics_->checkSolidCrossing(phiSolid_, Ys_, Ym_);
+    endProfiling(crossing);
 
     // Species before energy: the enthalpy balance is closed on the mass
     // that remains, with the fluxes that moved it.
