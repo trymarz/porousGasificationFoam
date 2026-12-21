@@ -332,7 +332,7 @@ void SolidFluxLimiter::applySolidFaceLimit
 }
 
 
-void SolidFluxLimiter::sweepFluxScale
+label SolidFluxLimiter::sweepFluxScale
 (
     const surfaceScalarField& phiSolid,
     const PtrList<volScalarField>& YmAfterChemistry,
@@ -347,43 +347,128 @@ void SolidFluxLimiter::sweepFluxScale
     scalarField donorScale(mesh_.nCells(), 1.0);
     scalarField receiverScale(mesh_.nCells(), 1.0);
 
+    // Net budgets (#509): out - in <= have, in - out <= room. Each sweep
+    // shrinks only the faces of cells whose net budget fails.
     for (label sweep = 0; sweep < nSolidFluxLimiterCorrectors_; ++sweep)
     {
-        // Every sweep but the last credits flux crossing back the
-        // other way, letting a jam travel up the bed in one step. The
-        // final, uncredited sweep sets the bound that's applied.
-        const bool credit = (sweep < nSolidFluxLimiterCorrectors_ - 1);
-
         solidDonorLimit
         (
-            phiSolid,
-            YmAfterChemistry,
-            phiYm,
-            fluxScale,
-            credit,
-            donorScale
+            phiSolid, YmAfterChemistry, phiYm, fluxScale, true, donorScale
         );
-
         solidReceiverLimit
         (
-            phiSolid,
-            phiSolidVol,
-            alphaS,
-            RRpor,
-            fluxScale,
-            credit,
+            phiSolid, phiSolidVol, alphaS, RRpor, fluxScale, true,
+            receiverScale
+        );
+        applySolidFaceLimit
+        (
+            phiSolid, donorScale, receiverScale, allFluxScale, fluxScale
+        );
+    }
+
+    return uncreditedFallback
+    (
+        phiSolid,
+        YmAfterChemistry,
+        phiYm,
+        phiSolidVol,
+        alphaS,
+        RRpor,
+        allFluxScale,
+        fluxScale
+    );
+}
+
+
+label SolidFluxLimiter::uncreditedFallback
+(
+    const surfaceScalarField& phiSolid,
+    const PtrList<volScalarField>& YmAfterChemistry,
+    const PtrList<surfaceScalarField>& phiYm,
+    const surfaceScalarField& phiSolidVol,
+    const volScalarField& alphaS,
+    const volScalarField& RRpor,
+    scalarField& allFluxScale,
+    surfaceScalarField& fluxScale
+) const
+{
+    const label nCells = mesh_.nCells();
+    scalarField donorNet(nCells), receiverNet(nCells);
+    scalarField donorScale(nCells), receiverScale(nCells);
+    boolList fellBack(nCells, false);
+
+    // A cell whose net budget still fails takes the uncredited bound
+    // (out <= have, in <= room), which no later shrink can break.
+    const label maxRounds = 100;
+
+    for (label round = 0; round < maxRounds; ++round)
+    {
+        solidDonorLimit
+        (
+            phiSolid, YmAfterChemistry, phiYm, fluxScale, true, donorNet
+        );
+        solidReceiverLimit
+        (
+            phiSolid, phiSolidVol, alphaS, RRpor, fluxScale, true,
+            receiverNet
+        );
+        solidDonorLimit
+        (
+            phiSolid, YmAfterChemistry, phiYm, fluxScale, false, donorScale
+        );
+        solidReceiverLimit
+        (
+            phiSolid, phiSolidVol, alphaS, RRpor, fluxScale, false,
             receiverScale
         );
 
+        bool failing = false;
+
+        forAll(donorScale, cellI)
+        {
+            const bool donorFails = donorNet[cellI] < 1.0 - SMALL;
+            const bool receiverFails = receiverNet[cellI] < 1.0 - SMALL;
+
+            if (!donorFails)
+            {
+                donorScale[cellI] = 1.0;
+            }
+            if (!receiverFails)
+            {
+                receiverScale[cellI] = 1.0;
+            }
+            if (donorFails || receiverFails)
+            {
+                failing = true;
+                fellBack[cellI] = true;
+            }
+        }
+
+        if (!returnReduce(failing, orOp<bool>()))
+        {
+            label nFallback = 0;
+            forAll(fellBack, cellI)
+            {
+                if (fellBack[cellI])
+                {
+                    ++nFallback;
+                }
+            }
+            return returnReduce(nFallback, sumOp<label>());
+        }
+
         applySolidFaceLimit
         (
-            phiSolid,
-            donorScale,
-            receiverScale,
-            allFluxScale,
-            fluxScale
+            phiSolid, donorScale, receiverScale, allFluxScale, fluxScale
         );
     }
+
+    FatalErrorInFunction
+        << "The solid flux limiter's uncredited fallback did not settle in "
+        << maxRounds << " rounds at t = " << time_.timeName() << "."
+        << exit(FatalError);
+
+    return -1;
 }
 
 
@@ -416,7 +501,7 @@ void SolidFluxLimiter::scaleToBudgets
         false               // slice the couples, so syncFaceList sees them
     );
 
-    sweepFluxScale
+    const label nFallback = sweepFluxScale
     (
         phiSolid,
         YmAfterChemistry,
@@ -430,6 +515,7 @@ void SolidFluxLimiter::scaleToBudgets
 
     reportSolidFluxLimiter
     (
+        nFallback,
         phiSolid,
         YmAfterChemistry,
         phiYm,
@@ -445,6 +531,7 @@ void SolidFluxLimiter::scaleToBudgets
 
 void SolidFluxLimiter::reportSolidFluxLimiter
 (
+    const label nFallback,
     const surfaceScalarField& phiSolid,
     const PtrList<volScalarField>& YmAfterChemistry,
     const PtrList<surfaceScalarField>& phiYm,
@@ -555,6 +642,11 @@ void SolidFluxLimiter::reportSolidFluxLimiter
             << label(nLimited + 0.5)
             << ", min scale factor = " << minFluxScale
             << ", solid volume withheld = " << withheld << " m3";
+
+        if (nFallback > 0)
+        {
+            Info<< ", cells on the uncredited fallback = " << nFallback;
+        }
 
         if
         (
