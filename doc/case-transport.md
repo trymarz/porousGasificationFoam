@@ -6,7 +6,7 @@ Each section says what the file is for, shows an example, and lists the keys wit
 
 ## `constant/heatTransferProperties`
 
-This file sets how fast heat passes between the gas and the solid: the volumetric coefficient `h_v` [W/m³/K] in the solid and gas energy equations ([theory → energy](theory-exchange.md#energy)). Every case needs it.
+This file sets how fast heat passes between the gas and the solid: the volumetric coefficient `h_v` [W/m³/K] in the solid and gas energy equations ([theory → energy](theory-exchange-energy.md)). Every case needs it.
 
 The file picks one of three models:
 
@@ -96,9 +96,9 @@ Example: [`biomassPressureDrop/p04`](../tutorials/cases/biomassPressureDrop/p04/
 
 ## `constant/radiationProperties`
 
-This file sets up radiation in the gas and the solid ([theory → radiation](theory-exchange.md#radiation)). Every case needs it, and most tutorials set `none`, which turns radiation off and reads no other key. Of the two radiating models, `heterogeneousP1` solves the P1 equation for the incident radiation `G`, and `heterogeneousMeanTemp` solves no equation: it sets `G` everywhere from the mean temperature of the boundary.
+This file sets up radiation in the gas and the solid ([theory → radiation](theory-exchange-energy.md#radiation)). Every case needs it, and most tutorials set `none`, which turns radiation off and reads no other key. Of the two radiating models, `heterogeneousP1` solves the P1 equation for the incident radiation `G`, and `heterogeneousMeanTemp` solves no equation: it sets `G` everywhere from the mean temperature of the boundary.
 
-Both radiating models need a `0/G` field, an absorption-emission model and a scatter model. The [case guide](case-tips.md#radiation-parameters-are-the-hardest-to-source) says how to source the coefficients, and [theory → radiation](theory-exchange.md#radiation) explains what the gas and the solid receive and the role of `E`.
+Both radiating models need a `0/G` field, an absorption-emission model and a scatter model. The [case guide](case-tips.md#radiation-parameters-are-the-hardest-to-source) says how to source the coefficients, and [theory → radiation](theory-exchange-energy.md#radiation) explains what the gas and the solid receive and the role of `E`.
 
 ```cpp
 heterogeneousRadiationModel  heterogeneousP1;   // or heterogeneousMeanTemp, none

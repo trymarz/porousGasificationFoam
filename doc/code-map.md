@@ -68,7 +68,7 @@ What each step calls:
 
 ## Gas–solid energy terms
 
-This table lists the terms of [Gas–solid exchange → Energy](theory-exchange.md#energy) and where the code computes them. `GasSolidHeatExchange` and `SolidEnergy` are in `volPyrolysis/gasSolidHeatExchange/` and `volPyrolysis/solidEnergy/`; their file `Description` blocks give the formulas as implemented.
+This table lists the terms of [Gas–solid energy exchange](theory-exchange-energy.md) and where the code computes them. `GasSolidHeatExchange` and `SolidEnergy` are in `volPyrolysis/gasSolidHeatExchange/` and `volPyrolysis/solidEnergy/`; their file `Description` blocks give the formulas as implemented.
 
 | Term | Code |
 |---|---|

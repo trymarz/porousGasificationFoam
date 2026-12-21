@@ -14,7 +14,7 @@ Gas and solid exchange mass and energy. The solid reactions can consume and prod
 
 The model rests on these assumptions:
 
-- **Two temperatures.** Gas and solid each have their own temperature, `T_g` and `T_s`, and exchange heat at a finite rate ([Energy](theory-exchange.md#energy)).
+- **Two temperatures.** Gas and solid each have their own temperature, `T_g` and `T_s`, and exchange heat at a finite rate ([Energy](theory-exchange-energy.md)).
 - **Momentum goes one way only.** The solid slows the gas through the Darcy–Forchheimer resistance, but the gas does not push the solid, and gas released by the solid brings no momentum with it.
 - **The solid velocity is given, not solved.** `U_s` comes from `0/Us` or from DEM ([Solid motion](theory-solid.md#solid-motion)).
 - **Porosity follows from the solid mass.** It is not transported, but recomputed each step from the mass of solid in the cell ([Porosity](theory-solid.md#porosity)).
@@ -111,7 +111,7 @@ $$
 
 - `α_eff` is the effective thermal diffusivity, laminar plus turbulent.
 - `Q̇_chem` is the heat of the gas reactions per unit gas volume, hence the `ε`, as for `R_hom,i`.
-- The red terms are the heat the gas exchanges with the solid: convection `Q_conv`, the gas products `Q_prod` and reactants `Q_reac` that cross the interface, and radiation `S_rad`. [Gas–solid exchange → Energy](theory-exchange.md#energy) explains each.
+- The red terms are the heat the gas exchanges with the solid: convection `Q_conv`, the gas products `Q_prod` and reactants `Q_reac` that cross the interface, and radiation `S_rad`. [Gas–solid exchange → Energy](theory-exchange-energy.md) explains each.
 
 <details>
 <summary>When the gas solves for internal energy</summary>
@@ -138,7 +138,7 @@ A wrong `ε` in any of these shows up as a mass or energy budget that does not c
 
 ### Gas–solid exchange
 
-What the gas and the solid exchange: mass through the solid reactions, and energy through convection, the mass that crosses between them, reaction heat and radiation. It has a page of its own: [gas–solid exchange](theory-exchange.md).
+What the gas and the solid exchange: mass through the solid reactions, and energy through convection, the mass that crosses between them, reaction heat and radiation. Two pages cover it: [mass exchange](theory-exchange.md) and [energy exchange](theory-exchange-energy.md).
 
 ### Solid
 

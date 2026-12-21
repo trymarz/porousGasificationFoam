@@ -31,7 +31,7 @@ Pyrolysis pseudo-species, such as a lumped `tar` or `targas`, generally have no 
 
 ## Heat of reaction at reaction temperature
 
-Give `heatOfReaction` at reaction temperature (for example from a TGA/DSC fit), not as a 298 K standard value: [theory → reaction heat](theory-exchange.md#reaction-heat) says why. What the constant means, its sign and basis, and its limits: [heat of reaction](heat-of-reaction.md). How to choose the value, with literature values: [choose a `heatOfReaction`](choose-heat-of-reaction.md).
+Give `heatOfReaction` at reaction temperature (for example from a TGA/DSC fit), not as a 298 K standard value: [theory → reaction heat](theory-exchange-energy.md#reaction-heat) says why. What the constant means, its sign and basis, and its limits: [heat of reaction](heat-of-reaction.md). How to choose the value, with literature values: [choose a `heatOfReaction`](choose-heat-of-reaction.md).
 
 ## Consistent `Hf` and `heatOfReaction`
 
@@ -46,7 +46,7 @@ Each solid's formation enthalpy may be fixed only once; fixed twice with differe
 
     with $H_{f,\mathrm{CO_2}}$ = −8.94 MJ/kg and $H_{f,\mathrm{H_2O(l)}}$ = −15.87 MJ/kg; ash, if any, adds `Y_ash · Hf_ash`. Graphite (HHV 32.76 MJ/kg) gives 0, as it should. Dry wood with `Y_C` = 0.50, `Y_H` = 0.06 and HHV = 20 MJ/kg gives about −4.9 MJ/kg.
 3. Build a solid that holds ash from the same ash `Hf` it releases: per kg, `Hf_char = (1 − x) Hf_C + x Hf_ash`, with `x` the ash fraction.
-4. With `solidReactionEnergyFromEnthalpy false`, each `heatOfReaction` fixes its solid's `Hf` once more ([reaction energy → fixed twice](theory-reaction-energy.md#one-rule-each-chemical-energy-is-booked-once)). If two reactions of the same solid, or a reaction and the solid's `Hf`, imply different values, choose one and derive the others from it; to check, compare `heatOfReaction` with the products' `Hf` minus the reactants' at 298.15 K (ν in kg per kg of substrate) plus the Kirchhoff shift to `T_s`, which is not small ([theory → reaction heat](theory-exchange.md#reaction-heat)).
+4. With `solidReactionEnergyFromEnthalpy false`, each `heatOfReaction` fixes its solid's `Hf` once more ([reaction energy → fixed twice](theory-reaction-energy.md#one-rule-each-chemical-energy-is-booked-once)). If two reactions of the same solid, or a reaction and the solid's `Hf`, imply different values, choose one and derive the others from it; to check, compare `heatOfReaction` with the products' `Hf` minus the reactants' at 298.15 K (ν in kg per kg of substrate) plus the Kirchhoff shift to `T_s`, which is not small ([theory → reaction heat](theory-exchange-energy.md#reaction-heat)).
 
 ## Reaction inputs from before #201
 
