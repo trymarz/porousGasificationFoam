@@ -1,0 +1,45 @@
+#!/bin/bash
+cd "${0%/*}" || exit 1
+. "${WM_PROJECT_DIR:?}/bin/tools/RunFunctions"
+# T1 (#506, #505): a column of char at 800 K moves down, fed from the top,
+# carrying a moisture trace (1e-9 of the mass) that dries within each step.
+# Chemistry acts before transport, so the dried trace cannot hold the char:
+# no face may be limited. Solid fraction 0.4, well below the cap.
+
+root="${PGF_ROOT:-../../../..}"
+base="$root/tutorials/cases/prescribedUsCases/packedPlug"
+cp -r "$base/0.orig" "$base/constant" "$base/system" . || exit 1
+cp "$root/tutorials/cases/rectangleGasifier/constant/thermo.compressibleGas" constant/ || exit 1
+
+cat > constant/reactions <<'DICT'
+species ( N2 H2O );
+reactions {}
+DICT
+
+sed -i 's|^solidComponents ( char );|solidComponents ( char moisture );\nmoistureCoeffs\n{\n    transport { K 0.6; }\n    thermodynamics { Cp 4180; Hf -15.87e6; }\n    density { rho 1000; rhoApparent 1e5; }\n}|' \
+    constant/solidThermophysicalProperties
+sed -i 's|^chemistry           off;|chemistry           on;|' constant/chemistryProperties
+sed -i 's|^solidReactions\s*$|solidReactions_unused|' constant/chemistryProperties
+cat >> constant/chemistryProperties <<'DICT'
+
+// Drying, Chan et al. (1985): about 9e4 1/s at 800 K, dry within one step.
+solidReactions
+(
+    irreversibleSolidArrheniusHeterogeneousReaction
+    moisture = H2O
+    (5.13e10 10585 300 2.4467e6 1)
+);
+DICT
+
+# Solid fraction 0.4 inside and at the top inlet; 800 K solid and gas.
+sed -i 's|porosityF  0.3|porosityF  0.6|; s|porosityF0 0.3|porosityF0 0.6|' system/setFieldsDict
+sed -i 's|uniform 0.3;|uniform 0.6;|' 0.orig/porosityF
+sed -i 's|uniform 0;|uniform 800;|; s|uniform 300;|uniform 800;|' 0.orig/Ts
+sed -i 's|uniform 300;|uniform 800;|' 0.orig/T
+sed 's|Ychar|Ymoisture|g; s|uniform 1;|uniform 1e-9;|g' 0.orig/Ychar > 0.orig/Ymoisture
+
+restore0Dir
+runApplication blockMesh
+runApplication setFields
+runApplication $(getApplication) || { tail -40 log.porousGasificationFoam; exit 1; }
+grep -m2 "solid Ymoisture equation solved" log.porousGasificationFoam
