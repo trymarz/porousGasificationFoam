@@ -349,7 +349,7 @@ $$
 \varphi_s = L_f\,(\mathbf{U}_s\cdot\mathbf{S}_f), \qquad 0 \le L_f \le 1
 $$
 
-where `S_f` is the face area vector and `L_f` the factor from `solidFluxLimiter`, chosen so no cell gives more solid than it holds or takes more than it has room for. This keeps `Ym` non-negative. Source: `volPyrolysis/solidFluxLimiter/solidFluxLimiter.H:27`.
+where `S_f` is the face area vector and `L_f` the factor from `solidFluxLimiter`, chosen so no cell gives more solid than it holds or takes more than it has room for, on its net budget of inflow and outflow ([solid step, stage 5](solid-step.md#5-limitsolidflux)). This keeps `Ym` non-negative. Source: `volPyrolysis/solidFluxLimiter/solidFluxLimiter.H:27`.
 
 #### Solid species
 
@@ -404,6 +404,7 @@ The regimes hold at any scale: a cell may be a piece of one pellet, where α cou
 
 - `dispersedAboveSolidFraction` changes results. Below it, `T_s = H/(ρ c_p)` is a ratio of two vanishing numbers whose errors do not shrink with them. `heterogeneousP1` uses the same threshold: only cells above it attenuate radiation as solid.
 - `connectedAboveSolidFraction` is also the threshold of the DEM coupling: where the solid is not connected, `lambdaDot` is off and the interpolation models treat the cell as outside the solid.
+- `exchangeBlendSolidFraction` (default 0) ramps the gas-solid heat exchange and the solid radiation linearly from 0 at `connectedAboveSolidFraction` to full one band above it, so a cell hovering at the threshold does not switch them on and off each step ([#503](https://github.com/trymarz/porousGasificationFoam/issues/503)). The solid reaction heat and the reacting flags keep the step. The band must be ≥ 0 and end below `maxSolidFraction`, or the run stops. Source: `SolidState::exchangeWeightOf`, `volPyrolysis/solidState/solidState.H`.
 - `maxSolidFraction` is the packing cap: the solid flux limiter refuses any flux that would carry a cell past it. It must stay below 1, since the gas equations divide by the gas volume.
 - `dispersedSolidTemperature gas` takes the gas temperature in dispersed cells too.
 - Setting `T_s` to the gas temperature, in trace cells and with this option in dispersed cells, changes the solid's energy by `ρc_p (T_g − T_s)`, which neither phase books. It is small where the solid has nearly gone, but it has not been measured ([#313](https://github.com/trymarz/porousGasificationFoam/issues/313), open).

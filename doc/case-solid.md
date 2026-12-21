@@ -176,6 +176,7 @@ pyrolysisCoeffs
         dispersedAboveSolidFraction 1e-8;
         connectedAboveSolidFraction 1e-4;
         maxSolidFraction            0.9999;
+        exchangeBlendSolidFraction  0;       // band above connected
         dispersedSolidTemperature   solid;   // or gas
     }
 
@@ -194,12 +195,13 @@ pyrolysisCoeffs
 | `subintegrateHeatTransfer` | Exact heat relaxation over Δt | `false` |
 | `frozenTemperature` | Solve no energy equation | `false` |
 | `advectSolidFields` | Move the solid; `false`: chemistry only | `true` |
-| `nSolidFluxLimiterCorrectors` | Limiter sweeps; 0 turns it off | 3 |
+| `nSolidFluxLimiterCorrectors` | Limiter sweeps; 0 turns it off ([solid step](solid-step.md#5-limitsolidflux)) | 3 |
 | `emptyFlippedCells` | Empty a flipped cell, destroying its solid | `false` |
 | `poroProtectSolidInflowFluxTolerance` | Solid inflow [kg/m³/s] above which a cell is not emptied | 1e-12 |
 | `dispersedAboveSolidFraction` | Trace below, dispersed above | 1e-8 |
 | `connectedAboveSolidFraction` | Dispersed below, connected above | 1e-4; required for DEM |
 | `maxSolidFraction` | Packing cap | 0.9999 |
+| `exchangeBlendSolidFraction` | Band above `connectedAboveSolidFraction` over which the gas-solid heat exchange and solid radiation ramp in; 0 is a step | 0 |
 | `dispersedSolidTemperature` | Temperature of dispersed solid | `solid` |
 | `solidStateCheckTolerance` | Slack of the checks [solid fraction] | 1e-8 |
 | `solidBoundaryPolicy` | What a wrong crossing does | `error` |
