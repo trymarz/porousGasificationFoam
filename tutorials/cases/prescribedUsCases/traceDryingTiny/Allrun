@@ -1,0 +1,13 @@
+#!/bin/bash
+cd "${0%/*}" || exit 1
+. "${WM_PROJECT_DIR:?}/bin/tools/RunFunctions"
+# T13 (#506): traceDrying shrunk 1e-6 in length, with Us shrunk alike so the
+# Courant number and deltaT stay. The limiter has no absolute thresholds, so
+# it must behave as at full size: no face limited.
+
+case="${PGF_ROOT:-../../../..}/tutorials/cases/prescribedUsCases/traceDrying"
+sed -e 's|^runApplication blockMesh$|runApplication blockMesh\nrunApplication transformPoints -scale "(1e-6 1e-6 1e-6)"|' \
+    -e 's|^restore0Dir$|sed -i "s/(0 -0.01 0)/(0 -1e-08 0)/" 0.orig/Us system/setFieldsDict\nrestore0Dir|' \
+    -e "s|^root=.*|root=\"\${PGF_ROOT:-../../../..}\"|" \
+    "$case/Allrun" > Allrun.traceDrying || exit 1
+bash ./Allrun.traceDrying
