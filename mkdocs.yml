@@ -80,6 +80,15 @@ nav:
       - Tutorials: tutorials.md
       - Your own case: case-guide.md
       - Tips for new cases: case-tips.md
+  - Explanation:
+      - theory.md
+      - theory-reaction-energy.md
+      - heat-of-reaction.md
+      - gas-reaction-check.md
+      - theory-DEM.md
+      - code-map.md
+      - solid-step.md
+      - dem-exchange.md
   - How-to guides:
       - Choose a heatOfReaction: choose-heat-of-reaction.md
       - Write reversible gas reactions: reversible-gas-reactions.md
@@ -96,15 +105,6 @@ nav:
       - case-dem.md
       - pgf.md
       - pgf-reference.md
-  - Explanation:
-      - theory.md
-      - theory-reaction-energy.md
-      - heat-of-reaction.md
-      - gas-reaction-check.md
-      - theory-DEM.md
-      - code-map.md
-      - solid-step.md
-      - dem-exchange.md
   - Developing PGF:
       - CONTRIBUTING.md
       - build.md

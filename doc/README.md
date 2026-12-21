@@ -5,9 +5,9 @@ New to PGF? Start with the [quick start](../README.md#quick-start) in the README
 | Kind | Read it when you want to |
 |---|---|
 | [Getting started](#getting-started) | learn PGF step by step |
+| [Explanation](#explanation) | understand the model |
 | [How-to guides](#how-to-guides) | do one task |
 | [Reference](#reference) | look up a key, field or command |
-| [Explanation](#explanation) | understand the model |
 | [Developing PGF](#developing-pgf) | change the code |
 
 Where a doc page and the source code file disagree, the source code wins.
@@ -20,6 +20,19 @@ Learning PGF step by step, from an empty machine to your own case.
 - [Tutorials](tutorials.md): the example cases and what each one models
 - [Your own case](case-guide.md): set up and run a case of your own
 - [Tips for new cases](case-tips.md): what most often goes wrong, and how to fix it
+
+## Explanation
+
+The physics, and how the code carries it out.
+
+- [Theory](theory.md): the model and its equations
+- [Reaction energy](theory-reaction-energy.md): where a reaction's chemical energy goes, in absolute and in sensible books, with two worked reactions
+- [Heat of reaction](heat-of-reaction.md): what a constant `heatOfReaction` means physically, and its limits
+- [Gas reactions against detailed chemistry](gas-reaction-check.md): how close the tutorials' fitted gas set comes to real gas
+- [DEM coupling](theory-DEM.md): how PGF and YADE share the solid
+- [Code map](code-map.md): where each model lives, one time step in order
+- [Solid step](solid-step.md): the solid update, stage by stage
+- [DEM exchange](dem-exchange.md): what PGF and YADE swap each step
 
 ## How-to guides
 
@@ -44,19 +57,6 @@ Every input file, key and command, to look things up.
 - [DEM case files](case-dem.md): `yadeProperties` and `lambdaDict`
 - [The pgf tool](pgf.md): the settings, builds and runs pgf manages
 - [pgf reference](pgf-reference.md): every page of `pgf help`
-
-## Explanation
-
-The physics, and how the code carries it out.
-
-- [Theory](theory.md): the model and its equations
-- [Reaction energy](theory-reaction-energy.md): where a reaction's chemical energy goes, in absolute and in sensible books, with two worked reactions
-- [Heat of reaction](heat-of-reaction.md): what a constant `heatOfReaction` means physically, and its limits
-- [Gas reactions against detailed chemistry](gas-reaction-check.md): how close the tutorials' fitted gas set comes to real gas
-- [DEM coupling](theory-DEM.md): how PGF and YADE share the solid
-- [Code map](code-map.md): where each model lives, one time step in order
-- [Solid step](solid-step.md): the solid update, stage by stage
-- [DEM exchange](dem-exchange.md): what PGF and YADE swap each step
 
 ## Developing PGF
 
