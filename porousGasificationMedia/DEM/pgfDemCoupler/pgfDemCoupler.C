@@ -48,11 +48,13 @@ pgfDemCoupler::pgfDemCoupler
 (
     const fvMesh& mesh,
     const volScalarField& lambdaDot,
+    const volScalarField& action,
     PgfDemBridge::LambdaMode lambdaMode
 )
 :
     mesh_(mesh),
-    lambdaDot_(lambdaDot)
+    lambdaDot_(lambdaDot),
+    action_(action)
 {
     // The bridge needs MPI, which OpenFOAM starts only with -parallel.
     if (!Pstream::parRun())
@@ -90,8 +92,9 @@ bool pgfDemCoupler::exchange(scalar deltaT, bool lastStep)
     }
 
     constexpr int su = PgfDemBridge::strideUp;
+    constexpr int sd = PgfDemBridge::strideDown;
     const std::size_t n = side_->nBodies();
-    values_.assign(n, std::numeric_limits<double>::quiet_NaN());
+    values_.assign(sd*n, std::numeric_limits<double>::quiet_NaN());
 
     addProfiling(locate, "pgf::DEM::findCell");
     for (std::size_t i = 0; i < n; ++i)
@@ -101,7 +104,8 @@ bool pgfDemCoupler::exchange(scalar deltaT, bool lastStep)
         if (cellI < 0) continue;
 
         particles_.append(demParticle{cellI, vector(r[3], r[4], r[5]), r[6]});
-        values_[i] = lambdaDot_[cellI];
+        values_[sd*i] = lambdaDot_[cellI];
+        values_[sd*i + 1] = action_[cellI];
     }
     endProfiling(locate);
 

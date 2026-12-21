@@ -58,6 +58,16 @@ if [[ "$case_dir" == *:* && ! -e "$case_dir" ]]; then
 fi
 [ -d "$case_dir/system" ] || { echo "pgfView: not a case: $case_dir" >&2; exit 2; }
 
+# PGF_PARAVIEW (pgf config) names a ParaView install, e.g. a Kitware binary;
+# only its bin/ goes first on PATH, for this command and its children.
+if [ -n "${PGF_PARAVIEW:-}" ]; then
+    [ -x "$PGF_PARAVIEW/bin/paraview" ] || {
+        echo "pgfView: PGF_PARAVIEW=$PGF_PARAVIEW has no bin/paraview (doc/paraview.md)" >&2
+        exit 2
+    }
+    PATH="$PGF_PARAVIEW/bin:$PATH"
+fi
+
 export PGFVIEW_CASE="$(cd "$case_dir" && pwd)"
 if [ -n "$compare" ]; then
     [ -d "$compare" ] || { echo "pgfView: not a directory: $compare" >&2; exit 2; }

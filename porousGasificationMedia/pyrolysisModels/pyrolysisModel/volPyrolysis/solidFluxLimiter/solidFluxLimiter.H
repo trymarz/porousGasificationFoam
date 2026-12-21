@@ -107,7 +107,7 @@ class SolidFluxLimiter
         Switch advectSolidFields_;
 
         //- Number of limiter sweeps (nSolidFluxLimiterCorrectors, default 3)
-        //  Each sweep re-reads the last one's budgets (see sweepFluxScale()).
+        //  Net-budget sweeps before the fallback (see sweepFluxScale()).
         //  Zero disables limiting.
         label nSolidFluxLimiterCorrectors_;
 
@@ -194,9 +194,24 @@ class SolidFluxLimiter
             surfaceScalarField& fluxScale
         ) const;
 
-        //- Runs the donor/receiver sweeps; the last, uncredited one sets
-        //  the face scale factors in fluxScale (a slice of allFluxScale)
-        void sweepFluxScale
+        //- Runs the net-budget sweeps, then the fallback; sets the face
+        //  scale factors in fluxScale (a slice of allFluxScale). Returns
+        //  the number of cells that needed the fallback.
+        label sweepFluxScale
+        (
+            const surfaceScalarField& phiSolid,
+            const PtrList<volScalarField>& YmAfterChemistry,
+            const PtrList<surfaceScalarField>& phiYm,
+            const surfaceScalarField& phiSolidVol,
+            const volScalarField& alphaS,
+            const volScalarField& RRpor,
+            scalarField& allFluxScale,
+            surfaceScalarField& fluxScale
+        ) const;
+
+        //- Cells whose net budget still fails take the uncredited bound,
+        //  round after round until none fails; returns how many did
+        label uncreditedFallback
         (
             const surfaceScalarField& phiSolid,
             const PtrList<volScalarField>& YmAfterChemistry,
@@ -225,6 +240,7 @@ class SolidFluxLimiter
         //  to converge, so the residual is measured, not assumed zero.
         void reportSolidFluxLimiter
         (
+            const label nFallback,
             const surfaceScalarField& phiSolid,
             const PtrList<volScalarField>& YmAfterChemistry,
             const PtrList<surfaceScalarField>& phiYm,

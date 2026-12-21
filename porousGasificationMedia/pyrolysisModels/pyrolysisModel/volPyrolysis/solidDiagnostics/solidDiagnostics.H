@@ -240,6 +240,14 @@ public:
         //  amount present.
         label firstInvalidExtensive(const volScalarField& fld) const;
 
+        //- As above, the undershoot scaled by the amount in scaleFld: a
+        //  field emptied by chemistry is judged on what it held before
+        label firstInvalidExtensive
+        (
+            const volScalarField& fld,
+            const volScalarField& scaleFld
+        ) const;
+
         //- First cell with an impossible solid temperature, else -1
         //  Checked only where the mask is positive.
         label firstInvalidTemperature
