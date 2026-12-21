@@ -97,7 +97,7 @@ git submodule status submodules/yade-pgf # a leading '+' means the checkout diff
 
 When the pin moves, rebuild YADE. PGF's `--yade` build does not depend on the pin, so its key ignores it.
 
-`submodules/PgfDemBridge` holds the core of coupling v2 ([#328](https://github.com/trymarz/porousGasificationFoam/issues/328), [PgfDemBridge](https://github.com/trymarz/PgfDemBridge), GPL-3.0-or-later). `pgf build --yade` compiles it into `liblambdaDotModel` (`porousGasificationMedia/DEM/pgfDemCoupler/PgfDemBridge.C`), so the submodule must be checked out (`git submodule update --init submodules/PgfDemBridge`). YADE builds the same checkout (`-DPGFDEMBRIDGE_DIR`, [Install the DEM coupling](install-dem.md)), so this is the only bridge pin; `pgf doctor --yade` checks the bridge commit `yade -v` names against it.
+`submodules/PgfDemBridge` holds the core of coupling v2 ([#328](https://github.com/trymarz/porousGasificationFoam/issues/328), [PgfDemBridge](https://github.com/trymarz/PgfDemBridge), GPL-3.0-or-later). `pgf build --yade` compiles it into `liblambdaDotModel` (`porousGasificationMedia/DEM/pgfDemCoupler/PgfDemBridge.C`), so the submodule must be checked out at the pin (`git submodule update --init submodules/PgfDemBridge`); `pgf build --yade` refuses a bridge that is off the pin, has local changes or is not checked out. YADE builds the same checkout (`-DPGFDEMBRIDGE_DIR`, [Install the DEM coupling](install-dem.md)), so this is the only bridge pin; `pgf doctor --yade` checks the bridge commit `yade -v` names against it.
 
 ### The pin checks
 

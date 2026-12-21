@@ -1,0 +1,14 @@
+#!/bin/bash
+cd "${0%/*}" || exit 1
+. "${WM_PROJECT_DIR:?}/bin/tools/RunFunctions"
+# #531: limitApparentVolume off runs a moving solid with only the skeletal cap,
+# needs no rhoApparent, and reports the unused maxApparentVolumeFraction.
+root="${PGF_ROOT:-../../../../..}"
+cp -r "$root/tutorials/cases/prescribedUsCases/packedPlug/"{0.orig,constant,system} . || exit 1
+sed -i 's/^\( *limitApparentVolume  *\)on;/\1off;/' constant/pyrolysisProperties
+sed -i 's|^charCoeffs .*|charCoeffs { transport { K 0.156; } thermodynamics { Cp 1054; Hf 0; } density { rho 1050; } }|' constant/solidThermophysicalProperties
+sed -i 's/^endTime .*/endTime         0.005;/' system/controlDict
+restore0Dir
+runApplication blockMesh
+runApplication setFields
+runApplication $(getApplication)

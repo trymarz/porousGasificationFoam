@@ -1,10 +1,10 @@
 #!/bin/bash
 cd "${0%/*}" || exit 1
 . "${WM_PROJECT_DIR:?}/bin/tools/RunFunctions"
-# #520: a moving solid without solidRegimes/packingFraction stops at start-up.
+# #531: the old key solidRegimes/packingFraction stops the run and names its replacement.
 root="${PGF_ROOT:-../../../../..}"
 cp -r "$root/tutorials/cases/prescribedUsCases/packedPlug/"{0.orig,constant,system} . || exit 1
-sed -i '/^ *packingFraction /d' constant/pyrolysisProperties
+sed -i 's/^\( *\)maxApparentVolumeFraction /\1packingFraction /; /^ *limitApparentVolume /d' constant/pyrolysisProperties
 restore0Dir
 runApplication blockMesh
 runApplication setFields

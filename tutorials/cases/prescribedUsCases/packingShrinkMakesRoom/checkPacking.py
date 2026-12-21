@@ -32,7 +32,7 @@ for d in times:
     peak = max(peak, a)
     print("t = %s  max alphaApparent = %.10g" % (d.name, a))
     if a > cap + 1e-8:
-        print("[PACKING] FAIL: above packingFraction %g at t = %s" % (cap, d.name))
+        print("[PACKING] FAIL: above maxApparentVolumeFraction %g at t = %s" % (cap, d.name))
         ok = False
 if "--reach" in sys.argv and peak < cap - 1e-6:
     print("[PACKING] FAIL: cap %g never reached (peak %.10g)" % (cap, peak))

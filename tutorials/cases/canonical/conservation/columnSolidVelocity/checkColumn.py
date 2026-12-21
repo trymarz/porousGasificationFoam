@@ -2,8 +2,9 @@
 """Check columnSolidVelocity (#494) on one column with no chemistry.
 
 The bed starts loose (porosity 0.95) and is fed at the inlet at porosity 0.8,
-whose particle fraction is the packing target, 0.99 of packingFraction. Per
-step, the change of what the domain holds must equal what crossed the inlet
+whose fraction is the packing target, 0.99 of the cap: particle volume and
+maxApparentVolumeFraction with limitApparentVolume on, skeletal volume and
+maxSkeletalVolumeFraction with off (../columnSolidVelocitySkeletal). Per step, the change of what the domain holds must equal what crossed the inlet
 and the outlet. At the end the column must be packed, withdrawn at
 withdrawalVelocity A bulk, and fed as fast as it is withdrawn. The solid flux
 limiter must never have acted.
@@ -75,13 +76,16 @@ def main():
 
     rho_mix = 1.0 / sum(Y_FEED[s] / RHO[s] for s in Y_FEED)
     bulk = (1.0 - POR_FEED) * rho_mix
-    pack = sum(bulk * Y_FEED[s] / RHO_APP[s] for s in Y_FEED)
     props = open(os.path.join(CASE, "constant", "pyrolysisProperties")).read()
-    cap = float(re.search(r"^\s*packingFraction\s+([\d.eE+-]+);", props, re.M).group(1))
+    get = lambda key: re.search(r"^\s*%s\s+([^;\s]+);" % key, props, re.M).group(1)
+    apparent = get("limitApparentVolume") == "on"
+    key = "maxApparentVolumeFraction" if apparent else "maxSkeletalVolumeFraction"
+    cap = float(get(key))
+    pack = sum(bulk * Y_FEED[s] / (RHO_APP if apparent else RHO)[s] for s in Y_FEED)
     good = abs(TARGET_OF_CAP * cap - pack) <= 1e-5 * pack
     ok &= good
-    print("[%s] feed: bulk %.9g kg/m3, particle fraction %.6g; target %.6g = %g * packingFraction"
-          % ("OK" if good else "FAIL", bulk, pack, TARGET_OF_CAP * cap, TARGET_OF_CAP))
+    print("[%s] feed: bulk %.9g kg/m3, volume fraction %.6g; target %.6g = %g * %s"
+          % ("OK" if good else "FAIL", bulk, pack, TARGET_OF_CAP * cap, TARGET_OF_CAP, key))
 
     last = "%g" % times[-1]
     por = internal_values(last, "porosityF")

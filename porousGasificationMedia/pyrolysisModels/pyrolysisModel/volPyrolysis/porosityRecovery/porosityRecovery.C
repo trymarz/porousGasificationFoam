@@ -264,7 +264,7 @@ void PorosityRecovery::guardPorosity(const word& stage) const
 
     OStringStream context;
     context
-        << "    maxSolidFraction = " << solidState_.maxSolidFraction() << nl
+        << "    maxSkeletalVolumeFraction = " << solidState_.maxSkeletalVolumeFraction() << nl
         << "    Us           = " << Us_[badCell] << nl
         << "    div(phiUs)   = " << fvc::div(phiSolid_)()[badCell] << nl
         << "    sum(Ym)      = " << sumYm << nl

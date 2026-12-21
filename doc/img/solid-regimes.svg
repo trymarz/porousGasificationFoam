@@ -10,7 +10,7 @@
     <line x1="70" y1="184" x2="70" y2="196" stroke="#374151"/><text x="70" y="212">0</text>
     <line x1="215" y1="184" x2="215" y2="196" stroke="#374151"/><text x="215" y="212">dispersedAbove…</text>
     <line x1="395" y1="184" x2="395" y2="196" stroke="#374151"/><text x="395" y="212">connectedAbove…</text>
-    <line x1="660" y1="184" x2="660" y2="196" stroke="#b91c1c"/><text x="660" y="212" fill="#b91c1c">maxSolidFraction</text>
+    <line x1="660" y1="184" x2="660" y2="196" stroke="#b91c1c"/><text x="660" y="212" fill="#b91c1c">maxSkeletalVolumeFraction</text>
   </g>
   <!-- cells -->
   <g stroke="#374151" stroke-width="1.5">

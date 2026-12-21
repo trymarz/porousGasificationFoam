@@ -65,7 +65,7 @@ Kind: model (`GasSolidHeatExchange`).
 
 Kind: model. Does nothing unless `pyrolysisCoeffs` has a [`columnSolidVelocity`](case-pyrolysis.md#columnsolidvelocity-a-bed-that-follows-the-solid-left) subdictionary.
 
-- Reads: `Ym`, this step's `RRs`, and from `SolidPacking` `packingFraction` (it packs to `packingTargetFractionOfCap` of it) and each specie's `1/rhoApparent`.
+- Reads: `Ym`, and the `solidRegimes` cap it packs to `packingTargetFractionOfCap` of: with `limitApparentVolume on`, `maxApparentVolumeFraction`, this step's `RRs` and each specie's `1/rhoApparent`; with `off`, `maxSkeletalVolumeFraction`, `rho`, `Ts` and the chemistry's `RRpor`.
 - Writes: `Us`, and the face flux stage 5 starts from instead of `Us`'s.
 - Checks: none per step; the column layout at start-up.
 
@@ -140,7 +140,7 @@ Kind: state update.
 
 - Reads: `Ym`, `rho` (from stage 7), and the chemistry's `RRpor` at this step's `Ts`.
 - Writes: `porosity` on the internal field, from `1 − porosity = Σᵢ Ymᵢ/ρᵢ` (a fixedValue patch keeps its value); and its own porosity source from `RRpor`, which is reported and never applied.
-- Checks: **`guardPorosity()`** aborts if any cell's solid fraction leaves `[0, maxSolidFraction]`; **`SolidPacking::guardPacking()`** aborts if `alphaApparent = Σᵢ Ymᵢ/rhoApparentᵢ` is above `packingFraction` (again after the bed motion and the feed).
+- Checks: **`guardPorosity()`** aborts if any cell's solid fraction leaves `[0, maxSkeletalVolumeFraction]`; **`SolidPacking::guardPacking()`** aborts if `alphaApparent = Σᵢ Ymᵢ/rhoApparentᵢ` is above `maxApparentVolumeFraction`, when `limitApparentVolume` is on (again after the bed motion and the feed).
 
 #### 10. `moveBed()`
 

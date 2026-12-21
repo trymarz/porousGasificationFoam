@@ -57,7 +57,46 @@ void ColumnSolidVelocity::readCoeffs(const dictionary& dict)
             << " got " << targetOfCap << exit(FatalIOError);
     }
 
-    EPack_ = targetOfCap*packing_.packingFraction();
+    EPack_ = targetOfCap*cap();
+}
+
+
+scalar ColumnSolidVelocity::cap() const
+{
+    return
+        packing_.capped()
+      ? packing_.maxApparentVolumeFraction()
+      : solidState_.maxSkeletalVolumeFraction();
+}
+
+
+void ColumnSolidVelocity::volumeAndRate
+(
+    scalarField& E,
+    scalarField& dEdt
+) const
+{
+    if (packing_.capped())
+    {
+        E = packing_.apparentFraction(Ym_)().primitiveField();
+
+        const scalarList& vPerM = packing_.apparentVolumePerMass();
+        dEdt = Zero;
+        forAll(Ym_, i)
+        {
+            dEdt += chemistry_.RRs(i)().primitiveField()*vPerM[i];
+        }
+        return;
+    }
+
+    // alphaS and its rate, as the solid flux limiter counts them
+    E = Zero;
+    forAll(Ym_, i)
+    {
+        E += Ym_[i].primitiveField();
+    }
+    E /= max(rho_.primitiveField(), SMALL);
+    dEdt = -chemistry_.RRpor(T_)().primitiveField();
 }
 
 
@@ -197,6 +236,9 @@ ColumnSolidVelocity::ColumnSolidVelocity
     mesh_(solid.mesh),
     Ym_(solid.Ym),
     chemistry_(solid.chemistry),
+    rho_(solid.rho),
+    T_(solid.T),
+    solidState_(solid.state),
     packing_(packing),
     Us_(solid.mesh.lookupObjectRef<volVectorField>("Us")),
     active_(coeffs.found("columnSolidVelocity")),
@@ -228,14 +270,6 @@ ColumnSolidVelocity::ColumnSolidVelocity
 
     readCoeffs(coeffs.subDict("columnSolidVelocity"));
 
-    if (!packing_.capped())
-    {
-        FatalErrorInFunction
-            << "columnSolidVelocity packs the bed to a fraction of"
-            << " solidRegimes/packingFraction, which is not set"
-            << exit(FatalError);
-    }
-
     const dictionary& dict = coeffs.subDict("columnSolidVelocity");
     const vector down = dict.getOrDefault<vector>
     (
@@ -253,9 +287,12 @@ ColumnSolidVelocity::ColumnSolidVelocity
     buildColumns();
 
     Info<< "columnSolidVelocity: packs to " << EPack_ << " = "
-        << EPack_/packing_.packingFraction()
-        << " (packingTargetFractionOfCap) * " << packing_.packingFraction()
-        << " (packingFraction)"
+        << EPack_/cap() << " (packingTargetFractionOfCap) * " << cap()
+        << (
+               packing_.capped()
+             ? " (maxApparentVolumeFraction)"
+             : " (maxSkeletalVolumeFraction)"
+           )
         << ", relaxationTime " << tau_ << " s, withdrawalVelocity "
         << withdrawalVelocity_ << " m/s" << endl;
 }
@@ -270,15 +307,9 @@ void ColumnSolidVelocity::update()
         return;
     }
 
-    // Apparent fraction E, as the packing cap counts it, and its chemistry
-    // rate dE/dt
-    const scalarField E(packing_.apparentFraction(Ym_)().primitiveField());
-    const scalarList& vPerM = packing_.apparentVolumePerMass();
-    scalarField dEdt(mesh_.nCells(), Zero);
-    forAll(Ym_, i)
-    {
-        dEdt += chemistry_.RRs(i)().primitiveField()*vPerM[i];
-    }
+    scalarField E(mesh_.nCells());
+    scalarField dEdt(mesh_.nCells());
+    volumeAndRate(E, dEdt);
 
     const scalarField& V = mesh_.V();
     const scalarField magSf(mag(mesh_.faceAreas()));

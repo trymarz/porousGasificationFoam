@@ -24,7 +24,7 @@ v_solid = 2.0e-4             # m/s, descent of the bed
 ER = 0.25                    # O2 blown over the O2 for complete combustion
 o2_stoich = 1.386            # kg O2/kg dry wood, C/H/O 50/6.2/43.8 wt %
 moisture = 0.10              # of the wet wood
-packing = 0.6                # particle volume of the fresh bed = packingFraction
+packing = 0.6                # particle volume of the fresh bed = maxApparentVolumeFraction
 
 # Starting bed: hot char up to z_hot, then a linear ramp down to T_cold.
 T_hot, T_cold, T_ignite = 900.0, 300.0, 1200.0   # K

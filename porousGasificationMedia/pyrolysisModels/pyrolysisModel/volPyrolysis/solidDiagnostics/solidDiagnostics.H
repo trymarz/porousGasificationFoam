@@ -231,7 +231,7 @@ public:
     // Member Functions
 
         //- First cell with an impossible recovered porosity, else -1
-        //  Bounds [1-maxSolidFraction-tol, 1+tol]: >1 is negative solid mass,
+        //  Bounds [1-maxSkeletalVolumeFraction-tol, 1+tol]: >1 is negative solid mass,
         //  below the floor means no gas volume left for the gas solve.
         label firstInvalidPorosity(const volScalarField& por) const;
 

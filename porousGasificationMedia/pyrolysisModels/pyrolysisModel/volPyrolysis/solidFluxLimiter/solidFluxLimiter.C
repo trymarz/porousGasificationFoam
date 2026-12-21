@@ -195,7 +195,7 @@ void SolidFluxLimiter::solidFluxBudgets
         new VolumeBudget
         (
             "skeletal",
-            solidState_.maxSolidFraction(),
+            solidState_.maxSkeletalVolumeFraction(),
             alphaS.primitiveField(),
             -RRpor.primitiveField(),
             phiSolidVol
@@ -220,7 +220,7 @@ void SolidFluxLimiter::solidFluxBudgets
             new VolumeBudget
             (
                 "apparent",
-                packing_.packingFraction(),
+                packing_.maxApparentVolumeFraction(),
                 packing_.apparentFraction(YmAfterChemistry)().primitiveField(),
                 scalarField(mesh_.nCells(), Zero),
                 phiAppVol
@@ -781,7 +781,7 @@ tmp<surfaceScalarField> SolidFluxLimiter::limit
 {
     tmp<surfaceScalarField> tPhiSolid = solidVolFlux();
 
-    packing_.requireCapForFlux(tPhiSolid());
+    packing_.requireSwitchForFlux(tPhiSolid());
 
     if (!limiting())
     {

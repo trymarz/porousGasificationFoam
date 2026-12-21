@@ -28,14 +28,14 @@ pyrolysisCoeffs
 
     // Solid regimes, by solid volume fraction alpha = 1 - porosityF.
     // Each threshold ends the regime below it:
-    // empty (alpha = 0) | trace | dispersed | connected | maxSolidFraction
+    // empty (alpha = 0) | trace | dispersed | connected | maxSkeletalVolumeFraction
     solidRegimes
     {
         dispersedAboveSolidFraction  1e-8;    // below: trace, Ts follows the gas
         connectedAboveSolidFraction  0.0001;  // below: dispersed, no solid sources, may be emptied
         // Packing limit -- the largest solid volume fraction a cell may hold.
         // volPyrolysis::solidReceiverLimit() refuses any solid flux that would
-        // carry a cell past maxSolidFraction, and this case exists to make that
+        // carry a cell past maxSkeletalVolumeFraction, and this case exists to make that
         // cap bind: at 0.6 a cell is stopped at 60 % solid, the limiter
         // reports on 240 of the run's 250 steps, and it withholds up to
         // 1.77e-10 m3 -- 17.7 % of the 1e-09 m3 cell volume.
@@ -43,13 +43,14 @@ pyrolysisCoeffs
         // The cap has to stay below 1. A cell with no void left at all gives the
         // gas continuity equation's fvm::ddt(porosityF, rho) a zero diagonal, and
         // the run would die with a SIGFPE inside Foam::diagonalSolver; SolidState
-        // refuses maxSolidFraction >= 1 for that reason.
-        // convergingJamTight is this case at maxSolidFraction 0.9, nearer that
+        // refuses maxSkeletalVolumeFraction >= 1 for that reason.
+        // convergingJamTight is this case at maxSkeletalVolumeFraction 0.9, nearer that
         // cliff and correspondingly limiting less.
         // Apparent-volume cap (#520). This fixture tests the limiter, not a
         // real bed: its particles are non-porous (rhoApparent = rho), so the
         // apparent and skeletal measures agree and the cap is the old one.
-        packingFraction              0.6;  // cap on apparent particle volume; never exceeded
+        limitApparentVolume          on;
+        maxApparentVolumeFraction    0.6;  // cap on apparent particle volume; never exceeded
         dispersedSolidTemperature    solid;   // solid | gas
     }
 }

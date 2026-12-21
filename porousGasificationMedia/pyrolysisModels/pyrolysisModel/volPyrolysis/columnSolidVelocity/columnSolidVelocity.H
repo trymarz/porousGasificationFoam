@@ -28,20 +28,23 @@ Description
     A solid velocity Us that follows the solid left, without DEM (#494).
 
     The cells must line up in columns along the descent direction, g by
-    default (a blockMesh grid), on one rank. The bed is counted in particle
-    (envelope) volume, E = alphaApparent = sum_i Ym_i/rhoApparent_i, the
-    sum the packing cap uses (SolidPacking), so char that keeps its
-    particle size is not taken for empty space. It is packed a little below
-    that cap, so the solid flux limiter does not act on a settled bed:
+    default (a blockMesh grid), on one rank. The bed is counted in the volume
+    solidRegimes caps, and packed a little below that cap, so the solid flux
+    limiter does not act on a settled bed:
 
-        EPack = packingTargetFractionOfCap * solidRegimes/packingFraction
+        EPack = packingTargetFractionOfCap * cap
 
-    Each step the downward envelope volume flux Q is swept up every column
+        limitApparentVolume   E                                  cap
+        on    alphaApparent = sum_i Ym_i/rhoApparent_i   maxApparentVolumeFraction
+        off   alphaS = sum_i Ym_i/rho_i                  maxSkeletalVolumeFraction
+
+    With on, char that keeps its particle size is not taken for empty space.
+    Each step the downward flux Q of that volume is swept up every column
     from its bottom face:
 
-        Q_top = Q_bottom - (sum_i RRs_i/rhoApparent_i) V + (EPack - E) V/tau
+        Q_top = Q_bottom - (dE/dt by chemistry) V + (EPack - E) V/tau
 
-    The middle term is the envelope volume chemistry removed in the cell;
+    The middle term is the volume chemistry removed in the cell;
     the last relaxes the cell's E to the packing EPack. The bottom face
     withdraws Q = withdrawalVelocity A EPack; the top face then admits
     whatever the column needs. A face's bulk velocity is Q/(A EPack).
@@ -59,8 +62,9 @@ Description
         }
 
     Field access:
-      reads   Ym, the chemistry's RRs, g, and from SolidPacking
-              packingFraction and 1/rhoApparent_i;
+      reads   Ym, g, the solidRegimes caps, and with limitApparentVolume
+              on the chemistry's RRs and 1/rhoApparent_i, off its RRpor, rho
+              and Ts;
       writes  Us (cells: the mean of its two faces) and the face flux
               the solid flux limiter starts from.
 
@@ -99,7 +103,14 @@ class ColumnSolidVelocity
 
         const porousThermoSolidChemistryModel<HGSSolidThermo>& chemistry_;
 
-        //- The packing cap, whose sum and packingFraction this model uses
+        //- Solid density [kg/m3] and temperature [K], for the skeletal volume
+        const volScalarField& rho_;
+        const volScalarField& T_;
+
+        //- Solid regimes, for maxSkeletalVolumeFraction
+        const SolidState& solidState_;
+
+        //- The apparent-volume cap, whose switch and sum this model follows
         const SolidPacking& packing_;
 
         //- The solver's Us, which this model sets
@@ -108,7 +119,7 @@ class ColumnSolidVelocity
         //- Whether a columnSolidVelocity subdictionary was given
         bool active_;
 
-        //- Packing EPack = packingTargetFractionOfCap*packingFraction [-]
+        //- Packing EPack = packingTargetFractionOfCap*cap() [-]
         scalar EPack_;
 
         //- Relaxation time tau [s]
@@ -134,6 +145,12 @@ class ColumnSolidVelocity
     // Private Member Functions
 
         void readCoeffs(const dictionary& dict);
+
+        //- The cap of the volume the bed is counted in [-]
+        scalar cap() const;
+
+        //- That volume's fraction E [-] and chemistry's rate of it [1/s]
+        void volumeAndRate(scalarField& E, scalarField& dEdt) const;
 
         //- Finds each cell's faces along the descent and chains them into columns
         //  FatalError on any cell whose faces do not line up with it.
