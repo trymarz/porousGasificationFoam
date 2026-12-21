@@ -10,7 +10,7 @@ This file lists the solid components and the properties of each pure material. E
 
 `thermoType` picks how Cp and the conductivity K depend on temperature. `constHeterogeneous` keeps both constant; it is the simplest, and enough for most cases. `expoHeterogeneous` makes both a power of temperature, `Cp = C0·(T/Tref)^n0` and `K = K0·(T/Tref)^n0`, each with its own `n0` and `Tref`. `linearHeterogeneous` keeps Cp constant and makes `K = K0 + A·T`.
 
-`rho` and `rhoApparent` are different densities ([theory → notation](theory.md#notation)), and mixing them up is a common error ([why it matters](case-guide.md#solid-thermophysical-properties-skeletal-density-not-bulk)). `rhoApparent` is used only by DEM cases with `lambdaMode apparentVolume`, which need it for every component.
+`rho` and `rhoApparent` are different densities ([theory → notation](theory.md#notation)), and mixing them up is a common error ([why it matters](case-tips.md#solid-thermophysical-properties-skeletal-density-not-bulk)). `rhoApparent` is used only by DEM cases with `lambdaMode apparentVolume`, which need it for every component.
 
 ```cpp
 thermoType solidMixtureThermo<constHeterogeneous>;   // or expoHeterogeneous, linearHeterogeneous
@@ -55,7 +55,7 @@ In the table, `const`, `expo` and `linear` stand for the three models.
 | `Tref` | Reference temperature [K] | `expo` |
 | `A` | Conductivity slope [W/m/K²] | `linear` |
 | `rho` | Skeletal density [kg/m³] | required |
-| `rhoApparent` | Density of one particle with its pores [kg/m³] | 0; `apparentVolume` |
+| `rhoApparent` | Density of one particle with its pores [kg/m³] | 0; required if the solid moves or under `apparentVolume` |
 | `kappa` | Radiation absorption | 0 |
 | `sigmaS` | Radiation scattering | 0 |
 | `emissivity` | Emissivity | 0 |
@@ -66,9 +66,9 @@ Example: [`canonical/pyrolysis`](../tutorials/cases/canonical/pyrolysis/constant
 
 This file sets the solid chemistry: the gas species the solid exchanges, the solid reactions, and how they are solved. Every case needs it. With `chemistry off` the solid does not react.
 
-Rates are per kg of solid substrate, and every coefficient is a mass per kg of solid substrate. [Theory → solid reaction rates](theory.md#solid-reaction-rates) explains what that means for a coefficient on a lone solid, for gas substrates and under `diffusionLimitedReactions`, which also needs [`specieTransferProperties`](case-transport.md#constantspecietransferproperties).
+Rates are per kg of solid substrate, and every coefficient is a mass per kg of solid substrate. [Theory → solid reaction rates](theory-exchange.md#solid-reaction-rates) explains what that means for a coefficient on a lone solid, for gas substrates and under `diffusionLimitedReactions`, which also needs [`specieTransferProperties`](case-transport.md#constantspecietransferproperties).
 
-The reaction heat comes either from the components' `Hf` or from each reaction's `heatOfReaction`, as `solidReactionEnergyFromEnthalpy` picks ([theory → reaction heat](theory.md#reaction-heat)). The tutorials mostly set `false`, and [choose a `heatOfReaction`](choose-heat-of-reaction.md) says which value to give. `solidChemistryTimeStepControl` lets the solid chemistry shorten the time step when `adjustTimeStep` is on; step 1 of the [code map](code-map.md#per-time-step-flow) says what the cap does.
+The reaction heat comes either from the components' `Hf` or from each reaction's `heatOfReaction`, as `solidReactionEnergyFromEnthalpy` picks ([theory → reaction heat](theory-exchange.md#reaction-heat)). The tutorials mostly set `false`, and [choose a `heatOfReaction`](choose-heat-of-reaction.md) says which value to give. `solidChemistryTimeStepControl` lets the solid chemistry shorten the time step when `adjustTimeStep` is on; step 1 of the [code map](code-map.md#per-time-step-flow) says what the cap does.
 
 Gas reactions are separate from all of this. They go through OpenFOAM's `CombustionModel`, set up by `chemistryType`, `odeCoeffs`, the gas `reactions` and, where a case has one, `constant/combustionProperties`. Their keys are OpenFOAM's, as in its `reactingFoam` tutorials, plus one PGF choice: `method fullJacobian;` in `chemistryType`, for fast reversible reactions. To let equilibrium cap the flame temperature, make the oxidation and shift steps reversible: [write reversible gas reactions](reversible-gas-reactions.md).
 
@@ -147,9 +147,9 @@ Example: [`canonical/pyrolysis`](../tutorials/cases/canonical/pyrolysis/constant
 
 This file turns the solid model on and sets how the solid exchanges heat, moves, and is checked during the run. Only `active` and `heterogeneousPyrolysisModel` are required; every key in `pyrolysisCoeffs` has a default.
 
-The gas and the solid exchange heat at the rate the [heat transfer model](case-transport.md#constantheattransferproperties) gives. With `subintegrateHeatTransfer` the exchange is the exact relaxation of the two temperatures over the time step, which stays stable when the exchange is fast. `frozenTemperature true` solves no energy equation at all ([theory](theory.md#energy)).
+The gas and the solid exchange heat at the rate the [heat transfer model](case-transport.md#constantheattransferproperties) gives. With `subintegrateHeatTransfer` the exchange is the exact relaxation of the two temperatures over the time step, which stays stable when the exchange is fast. `frozenTemperature true` solves no energy equation at all ([theory](theory-exchange.md#energy)).
 
-Each cell's solid fraction puts it in one of four *solid regimes*, and each regime switches parts of the model on or off ([theory → solid regimes](theory.md#solid-regimes)). The thresholds in `solidRegimes` must nest, `dispersedAboveSolidFraction` < `connectedAboveSolidFraction` < `maxSolidFraction` < 1, or the run stops at start-up. DEM cases must set `connectedAboveSolidFraction`; without it they stop at start-up. The log prints the regimes with their values at start-up. Every write time holds `solidRegime` (0 empty, 1 trace, 2 dispersed, 3 connected) and `solidPresent` (1 where α > 0), both as at the start of the step; colour by `solidRegime` in ParaView to see the regimes.
+Each cell's solid fraction puts it in one of four *solid regimes*, and each regime switches parts of the model on or off ([theory → solid regimes](theory-solid.md#solid-regimes)). The thresholds in `solidRegimes` must nest, `dispersedAboveSolidFraction` < `connectedAboveSolidFraction` < `maxSolidFraction` < 1, or the run stops at start-up. DEM cases must set `connectedAboveSolidFraction`; without it they stop at start-up. The log prints the regimes with their values at start-up. Every write time holds `solidRegime` (0 empty, 1 trace, 2 dispersed, 3 connected) and `solidPresent` (1 where α > 0), both as at the start of the step; colour by `solidRegime` in ParaView to see the regimes.
 
 The solver checks the solid state as it goes. `solidStateCheckTolerance` is the slack, in solid fraction, that these checks and the limiter report allow. It changes no result, only whether a run warns or aborts. `solidBoundaryPolicy` covers solid crossing a patch it should not ([solid boundary conditions](case-fields.md#solid-boundary-conditions)): `error` stops the run, `warn` reports it once per patch, and `ignore` says nothing.
 
@@ -175,7 +175,9 @@ pyrolysisCoeffs
     {
         dispersedAboveSolidFraction 1e-8;
         connectedAboveSolidFraction 1e-4;
+        packingFraction             0.6;     // required once the solid moves
         maxSolidFraction            0.9999;
+        exchangeBlendSolidFraction  0;       // band above connected
         dispersedSolidTemperature   solid;   // or gas
     }
 
@@ -194,12 +196,14 @@ pyrolysisCoeffs
 | `subintegrateHeatTransfer` | Exact heat relaxation over Δt | `false` |
 | `frozenTemperature` | Solve no energy equation | `false` |
 | `advectSolidFields` | Move the solid; `false`: chemistry only | `true` |
-| `nSolidFluxLimiterCorrectors` | Limiter sweeps; 0 turns it off | 3 |
+| `nSolidFluxLimiterCorrectors` | Limiter sweeps; 0 turns it off ([solid step](solid-step.md#5-limitsolidflux)) | 3 |
 | `emptyFlippedCells` | Empty a flipped cell, destroying its solid | `false` |
 | `poroProtectSolidInflowFluxTolerance` | Solid inflow [kg/m³/s] above which a cell is not emptied | 1e-12 |
 | `dispersedAboveSolidFraction` | Trace below, dispersed above | 1e-8 |
 | `connectedAboveSolidFraction` | Dispersed below, connected above | 1e-4; required for DEM |
-| `maxSolidFraction` | Packing cap | 0.9999 |
+| `packingFraction` | Cap on particle volume `Σ Ym/rhoApparent` ([theory](theory-solid.md#solid-motion)) | required if the solid moves |
+| `maxSolidFraction` | Cap on skeletal solid fraction, above `packingFraction` | 0.9999 |
+| `exchangeBlendSolidFraction` | Band above `connectedAboveSolidFraction` over which the gas-solid heat exchange and solid radiation ramp in; 0 is a step | 0 |
 | `dispersedSolidTemperature` | Temperature of dispersed solid | `solid` |
 | `solidStateCheckTolerance` | Slack of the checks [solid fraction] | 1e-8 |
 | `solidBoundaryPolicy` | What a wrong crossing does | `error` |

@@ -24,7 +24,7 @@ v_solid = 2.0e-4             # m/s, descent of the bed
 ER = 0.25                    # O2 blown over the O2 for complete combustion
 o2_stoich = 1.386            # kg O2/kg dry wood, C/H/O 50/6.2/43.8 wt %
 moisture = 0.10              # of the wet wood
-solid_fraction = 0.6         # of the fresh bed, moisture included
+packing = 0.6                # particle volume of the fresh bed = packingFraction
 
 # Starting bed: hot char up to z_hot, then a linear ramp down to T_cold.
 T_hot, T_cold, T_ignite = 900.0, 300.0, 1200.0   # K
@@ -35,6 +35,8 @@ r_ignite = 0.03              # m, char this close to a port starts at T_ignite
 A_dry, Ta_dry = 5.13e10, 10585.0
 A_pyr, Ta_pyr = 1.38e10, 1.9e4
 rho = dict(wood=1050.0, char=1050.0, moisture=1000.0)
+# Particle (envelope) densities, as rhoApparent in solidThermophysicalProperties.
+rho_app = dict(wood=630.0, char=229.0, moisture=1e5)
 
 # Pyrolysis yields, kg per kg dry wood, at the reference CH4 yield.
 reference = dict(char=0.2, CO=0.105, CO2=0.2146, H2=0.01, H2O=0.25,
@@ -161,9 +163,10 @@ def bed_profile(dz=1e-4):
 
 
 def fresh_bulk():
-    """kg of dry wood and of moisture per m3 of fresh bed."""
+    """kg of dry wood and of moisture per m3 of fresh bed, its particles
+    filling `packing` of it (#520)."""
     wet = moisture / (1.0 - moisture)
-    wood = solid_fraction / (1.0 / rho["wood"] + wet / rho["moisture"])
+    wood = packing / (1.0 / rho_app["wood"] + wet / rho_app["moisture"])
     return wood, wet * wood
 
 
@@ -189,6 +192,10 @@ def write_fields(centres, y_char):
         set_line(CASE / "0" / name, r"^internalField[^;]*;",
                  "internalField   nonuniform List<scalar>\n%d\n(\n%s\n);"
                  % (len(vals), "\n".join("%.10g" % v for v in vals)))
+    fresh = 1.0 - (wood0 / rho["wood"] + water0 / rho["moisture"])
+    set_line(CASE / "0/porosityF",  # the top patch, the only fixedValue
+             r"(?<=fixedValue;\n        value           )uniform [^;]*;",
+             "uniform %.10g;" % fresh)
     area = width * depth
     feed = wood0 * v_solid * area
     o2 = ER * o2_stoich * feed

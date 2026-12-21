@@ -302,7 +302,15 @@ void volPyrolysis::createBedModels(const SolidFields& solid)
     solidDiagnostics_.reset(new SolidDiagnostics(coeffs(), solid));
     solidDiagnostics_->checkBoundaryDeclarations(Ys_, T_);
 
-    solidFluxLimiter_.reset(new SolidFluxLimiter(coeffs(), solid));
+    solidPacking_.reset
+    (
+        new SolidPacking(coeffs(), solid, solidDiagnostics_())
+    );
+
+    solidFluxLimiter_.reset
+    (
+        new SolidFluxLimiter(coeffs(), solid, solidPacking_())
+    );
 
     refuseBedCollapseKeys(coeffs());
 
@@ -502,6 +510,7 @@ volPyrolysis::volPyrolysis
         mesh_,
         dimensionedScalar("zero", dimVolume/dimTime, 0.0)
     ),
+    solidPacking_(nullptr),
     solidFluxLimiter_(nullptr),
     solidDiagnostics_(nullptr),
     chemistryTimeStep_(1.0)
@@ -671,6 +680,7 @@ bool volPyrolysis::moveBed()
 void volPyrolysis::checkPorosity() const
 {
     porosityRecovery_->guardPorosity("the bed motion in volPyrolysis::moveBed()");
+    solidPacking_->guardPacking("the bed motion or the mesh feed");
     solidDiagnostics_->checkConsistency(porosity_, Ym_, rho_);
 }
 
@@ -783,6 +793,7 @@ void volPyrolysis::evolveRegion()
     // Porosity and bed
     addProfiling(bed, "pgf::solid::porosityBedFeed");
     porosityRecovery_->updatePorosity();  // 1 - porosity = sum_i Ym_i/rho_i
+    solidPacking_->guardPacking("the solid species transport");
     const bool bedMoved = moveBed();      // empty flip cells, if enabled
     const bool fed = solidFeed_->feed();  // top up the feed layer, if set
     checkPorosity();

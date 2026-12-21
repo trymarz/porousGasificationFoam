@@ -33,6 +33,7 @@ charCoeffs
     density
     {
         rho         1050;
+        rhoApparent  1050;  // non-porous particles (#520)
     }
 };
 

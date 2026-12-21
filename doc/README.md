@@ -1,6 +1,14 @@
 # Table of contents
 
-The documentation comes in four kinds, plus a part for developers. If you are new, start with the [quick start](../README.md#quick-start) in the README.
+New to PGF? Start with the [quick start](../README.md#quick-start) in the README. The pages fall into four kinds, plus one part for developers:
+
+| Kind | Read it when you want to |
+|---|---|
+| [Getting started](#getting-started) | learn PGF step by step |
+| [Explanation](#explanation) | understand the model |
+| [How-to guides](#how-to-guides) | do one task |
+| [Reference](#reference) | look up a key, field or command |
+| [Developing PGF](#developing-pgf) | change the code |
 
 Where a doc page and the source code file disagree, the source code wins.
 
@@ -9,45 +17,69 @@ Where a doc page and the source code file disagree, the source code wins.
 Learning PGF step by step, from an empty machine to your own case.
 
 - [Installing](install.md): OpenFOAM and PGF on a clean machine
+- [Install the DEM coupling](install-dem.md): YADE and the `--yade` solver
 - [Tutorials](tutorials.md): the example cases and what each one models
-- [Your own case](case-guide.md): set up, run and tune a case of your own
+- [Your own case](case-guide.md): set up and run a case of your own
+- [Tips for new cases](case-tips.md): what most often goes wrong, and how to fix it
+
+## Explanation
+
+The physics, and how the code carries it out.
+
+### The model
+
+- [Theory](theory.md): the model, its notation and the gas equations
+- [Gas–solid exchange](theory-exchange.md): mass, convection, reaction heat and radiation between the phases
+- [The solid](theory-solid.md): solid motion, species, porosity, energy and regimes
+- [DEM coupling](theory-DEM.md): how PGF and YADE share the solid
+
+### Reaction energy and chemistry
+
+- [Reaction energy](theory-reaction-energy.md): where a reaction's chemical energy goes, in absolute and in sensible books, with two worked reactions
+- [Heat of reaction](heat-of-reaction.md): what a constant `heatOfReaction` means physically, and its limits
+- [Gas reactions against detailed chemistry](gas-reaction-check.md): how close the tutorials' fitted gas set comes to real gas
+
+### Inside the code
+
+- [Code map](code-map.md): where each model lives, one time step in order
+- [Solid step](solid-step.md): the solid update, stage by stage
+- [DEM exchange](dem-exchange.md): what PGF and YADE swap each step
 
 ## How-to guides
 
 Short recipes for one task each.
 
+### Install and maintain
+
+- [ParaView and YADE's VTK](paraview-vtk.md): have both on Debian 13
+- [Rebuild or uninstall](uninstall.md): start a build over, or remove what was installed
+
+### Set up the chemistry
+
 - [Choose a `heatOfReaction`](choose-heat-of-reaction.md): sign, basis and value for each solid reaction, with literature values
 - [Write reversible gas reactions](reversible-gas-reactions.md): let equilibrium cap the flame temperature with pure O₂
-- [Install the DEM coupling](install-dem.md): YADE and the `--yade` solver
-- [ParaView and YADE's VTK](paraview-vtk.md): have both on Debian 13
-- [View results in ParaView](paraview.md): look at a case and compare two
+
+### Run and look at results
+
 - [Run on a server](containers.md): one Apptainer image file
-- [Rebuild or uninstall](uninstall.md): start a build over, or remove what was installed
+- [View results in ParaView](paraview.md): look at a case and compare two
 
 ## Reference
 
 Every input file, key and command, to look things up.
+
+### Case files
 
 - [Case reference](case-reference.md): a map of every field and input file
 - [Case fields and boundaries](case-fields.md): the fields in `0/`
 - [Solid and chemistry files](case-solid.md): solid components and reactions
 - [Heat, flow and radiation files](case-transport.md): transfer, resistance, radiation, `system/`
 - [DEM case files](case-dem.md): `yadeProperties` and `lambdaDict`
+
+### The pgf tool
+
 - [The pgf tool](pgf.md): the settings, builds and runs pgf manages
 - [pgf reference](pgf-reference.md): every page of `pgf help`
-
-## Explanation
-
-The physics, and how the code carries it out.
-
-- [Theory](theory.md): the model and its equations
-- [Reaction energy](theory-reaction-energy.md): where a reaction's chemical energy goes, in absolute and in sensible books, with two worked reactions
-- [Heat of reaction](heat-of-reaction.md): what a constant `heatOfReaction` means physically, and its limits
-- [Gas reactions against detailed chemistry](gas-reaction-check.md): how close the tutorials' fitted gas set comes to real gas
-- [DEM coupling](theory-DEM.md): how PGF and YADE share the solid
-- [Code map](code-map.md): where each model lives, one time step in order
-- [Solid step](solid-step.md): the solid update, stage by stage
-- [DEM exchange](dem-exchange.md): what PGF and YADE swap each step
 
 ## Developing PGF
 
@@ -56,6 +88,7 @@ Changing PGF safely.
 - [Contributing](../CONTRIBUTING.md): branches, PRs and the documentation rules
 - [The build system](build.md): variants, targets and where things land
 - [Regression testing](regression-testing.md): run the tests, add a case
+- [Regression testing reference](regression-reference.md): run records, drivers by hand, the DEM suite, scripts
 - [Testing a fresh install](fresh-install-testing.md): the install page in a clean container
 - [Development workflow](dev-workflow.md): one worktree per task, from branch to server run to merge
 - [Developer tools](dev-tools.md): clangd, Serena, git hooks, Doxygen

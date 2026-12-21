@@ -31,7 +31,7 @@ The oxidation steps are irreversible in effect below about 2000 K, and reversibl
 
 ## Requirements on a reversible step
 
-1. **Real thermodynamic data.** `Kc` is only as good as the JANAF data of every species in the step, up to the temperatures reached. A proxy (`tar` as benzene, [case guide → gas species without JANAF data](case-guide.md#gas-species-without-janaf-data)) gives a meaningless `Kc`: keep such steps irreversible.
+1. **Real thermodynamic data.** `Kc` is only as good as the JANAF data of every species in the step, up to the temperatures reached. A proxy (`tar` as benzene, [tips → gas species without JANAF data](case-tips.md#gas-species-without-janaf-data)) gives a meaningless `Kc`: keep such steps irreversible.
 2. **Orders equal to the coefficients.** Write the reaction without `^` exponents, so each species' order is its stoichiometric coefficient. With global orders (`CO^1 + O2^0.25`), the rates no longer vanish where the concentrations satisfy `Kc`, and the cell settles at a wrong composition.
 3. **Element balance.** The step must balance in elements, or the equilibrium it drives to is not that of any real mixture.
 
@@ -84,7 +84,7 @@ One sealed cell in PGF, 8 mixtures from 4 start temperatures (32 runs per set), 
 
 - The ODE solver takes more sub-steps in hot cells, which costs run time but does not shorten the flow time step.
 - `Kc` here is in concentrations, so the equilibrium shifts with pressure: dissociation is stronger at low pressure.
-- The flameEquilibrium cells reach equilibrium within 5 ms at a fixed 1 ms step, with `initialChemicalTimeStep 1e-5`. Where a case still blows up, check which limit sets the step before tuning ([case guide → time-step coupling](case-guide.md#time-step-coupling-between-gas-and-solid-chemistry)).
+- The flameEquilibrium cells reach equilibrium within 5 ms at a fixed 1 ms step, with `initialChemicalTimeStep 1e-5`. Where a case still blows up, check which limit sets the step before tuning ([tips → time-step coupling](case-tips.md#time-step-coupling-between-gas-and-solid-chemistry)).
 
 ## The canonical check
 

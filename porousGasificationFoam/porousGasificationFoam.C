@@ -93,7 +93,7 @@ int main(int argc, char *argv[])
     Info<< "\nStarting time loop\n" << endl;
 
     // Stage timers (addProfiling) record only with profiling active in
-    // controlDict; see doc/case-guide.md, "Time a run".
+    // controlDict; see doc/case-tips.md, "Time a run".
     while (runTime.run())
     {
         addProfiling(timeStep, "pgf::timeStep");

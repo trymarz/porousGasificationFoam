@@ -35,6 +35,7 @@ License
 #include "fvmDdt.H"
 #include "fvmLaplacian.H"
 #include "processorPolyPatch.H"
+#include "DynamicList.H"
 
 namespace Foam
 {
@@ -196,8 +197,9 @@ void LaplaceSetValuesInterpolation<Type>::interpolate()
             fieldLap
         );
 
-        List<label> cellList = {};
-        Field<Type> valueList = {};
+        // DynamicList: List::append copies the whole list each call (#519).
+        DynamicList<label> cellList(this->fieldDEM_.size());
+        DynamicList<Type> valueList(this->fieldDEM_.size());
 
         forAll(this->fieldDEM_, cellI)
         {
@@ -223,7 +225,7 @@ void LaplaceSetValuesInterpolation<Type>::interpolate()
         }
 
         const labelUList& cellUList = cellList;
-        const Field<Type>& valueUList = valueList;
+        const UList<Type>& valueUList = valueList;
 
         // Apply the hard constraints collected above.
         fieldEqn.setValues(cellUList, valueUList);
