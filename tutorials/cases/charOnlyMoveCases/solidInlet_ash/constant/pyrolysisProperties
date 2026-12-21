@@ -31,7 +31,11 @@ pyrolysisCoeffs
     {
         dispersedAboveSolidFraction  1e-8;    // below: trace, Ts follows the gas
         connectedAboveSolidFraction  0.0001;  // below: dispersed, no solid sources, may be emptied
-        maxSolidFraction             0.9999;  // connected up to here; never exceeded
+        // Apparent-volume cap (#520). This fixture tests the limiter, not a
+        // real bed: its particles are non-porous (rhoApparent = rho), so the
+        // apparent and skeletal measures agree and the cap is the old one.
+        packingFraction              0.9999;
+        maxSolidFraction             0.99999; // backstop for the gas equations
         dispersedSolidTemperature    solid;   // solid | gas
     }
 }

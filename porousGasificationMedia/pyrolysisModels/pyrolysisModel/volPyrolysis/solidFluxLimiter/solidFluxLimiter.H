@@ -30,6 +30,10 @@ Description
     (receiver limit). See solidDonorLimit(), solidReceiverLimit() and
     sweepFluxScale() for the two bounds and how the sweeps combine them.
 
+    Room is judged in two volumes, the tighter one binding: the apparent
+    particle volume below packingFraction (SolidPacking, #520), and the
+    skeletal volume below maxSolidFraction, the gas equations' backstop.
+
     Chemistry acts first: the faces carry Ym*_i = Ym_i + dt*RRs_i, as
     transport does (#505), so a specie chemistry uses up has no outflow
     and cannot hold the rest of its cell. One factor per face moves every
@@ -40,7 +44,8 @@ Description
 
     Field access (model):
       reads   Us, Ym, Ym* (SolidSpeciesTransport::massAfterChemistry()),
-              rho, Ts, the chemistry's RRpor, the SolidState thresholds;
+              rho, Ts, the chemistry's RRpor, the SolidState thresholds,
+              SolidPacking's packingFraction and 1/rhoApparent_i;
       writes  nothing: limit() returns the flux volPyrolysis stores.
 
 SourceFiles
@@ -60,6 +65,7 @@ SourceFiles
 #include "porousThermoSolidChemistryModel.H"
 #include "solidState.H"
 #include "solidFields.H"
+#include "solidPacking.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -74,6 +80,29 @@ namespace heterogeneousPyrolysisModels
 
 class SolidFluxLimiter
 {
+    //- One measure of solid volume a receiving cell is judged in
+    //  alpha after the step = alpha + dt*(rate + (in - out)/V) <= cap.
+    struct VolumeBudget
+    {
+        word name;
+        scalar cap;
+        scalarField alpha;
+        scalarField rate;
+        surfaceScalarField phiVol;
+
+        VolumeBudget
+        (
+            const word& n,
+            const scalar c,
+            const scalarField& a,
+            const scalarField& r,
+            const surfaceScalarField& phi
+        )
+        :
+            name(n), cap(c), alpha(a), rate(r), phiVol(phi)
+        {}
+    };
+
     // Private data
 
         //- Mesh the solid fields live on
@@ -116,6 +145,9 @@ class SolidFluxLimiter
         //  inflow at a looser packing.
         const SolidState& solidState_;
 
+        //- The apparent-volume cap, packingFraction (#520)
+        const SolidPacking& packing_;
+
 
     // Private member functions
 
@@ -141,15 +173,14 @@ class SolidFluxLimiter
         ) const;
 
         //- Builds the per-specie mass fluxes of Ym* and the volume
-        //  budgets used below (alphaS, RRpor included)
+        //  budgets the receivers are judged in: skeletal, and apparent
+        //  when packingFraction is set
         void solidFluxBudgets
         (
             const surfaceScalarField& phiSolid,
             const PtrList<volScalarField>& YmAfterChemistry,
             PtrList<surfaceScalarField>& phiYm,
-            tmp<surfaceScalarField>& tPhiSolidVol,
-            tmp<volScalarField>& tAlphaS,
-            tmp<volScalarField>& tRRpor
+            PtrList<VolumeBudget>& volumes
         ) const;
 
         //- Fraction of demand a budget allows, in [0, 1]
@@ -168,15 +199,13 @@ class SolidFluxLimiter
             scalarField& donorScale
         ) const;
 
-        //- Per-cell cap on incoming flux: can't receive more solid
-        //  volume than its room below maxSolidFraction, inlet patches
-        //  included. Credit adds the cell's own outflow back as room.
+        //- Per-cell cap on incoming flux: can't receive more volume than
+        //  its room below each budget's cap, inlet patches included.
+        //  Credit adds the cell's own outflow back as room.
         void solidReceiverLimit
         (
             const surfaceScalarField& phiSolid,
-            const surfaceScalarField& phiSolidVol,
-            const volScalarField& alphaS,
-            const volScalarField& RRpor,
+            const PtrList<VolumeBudget>& volumes,
             const surfaceScalarField& fluxScale,
             const bool credit,
             scalarField& receiverScale
@@ -202,9 +231,7 @@ class SolidFluxLimiter
             const surfaceScalarField& phiSolid,
             const PtrList<volScalarField>& YmAfterChemistry,
             const PtrList<surfaceScalarField>& phiYm,
-            const surfaceScalarField& phiSolidVol,
-            const volScalarField& alphaS,
-            const volScalarField& RRpor,
+            const PtrList<VolumeBudget>& volumes,
             scalarField& allFluxScale,
             surfaceScalarField& fluxScale
         ) const;
@@ -216,9 +243,7 @@ class SolidFluxLimiter
             const surfaceScalarField& phiSolid,
             const PtrList<volScalarField>& YmAfterChemistry,
             const PtrList<surfaceScalarField>& phiYm,
-            const surfaceScalarField& phiSolidVol,
-            const volScalarField& alphaS,
-            const volScalarField& RRpor,
+            const PtrList<VolumeBudget>& volumes,
             scalarField& allFluxScale,
             surfaceScalarField& fluxScale
         ) const;
@@ -230,9 +255,7 @@ class SolidFluxLimiter
             surfaceScalarField& phiSolid,
             const PtrList<volScalarField>& YmAfterChemistry,
             const PtrList<surfaceScalarField>& phiYm,
-            const surfaceScalarField& phiSolidVol,
-            const volScalarField& alphaS,
-            const volScalarField& RRpor
+            const PtrList<VolumeBudget>& volumes
         ) const;
 
         //- Logs what the sweeps limited and what residual they left
@@ -244,9 +267,7 @@ class SolidFluxLimiter
             const surfaceScalarField& phiSolid,
             const PtrList<volScalarField>& YmAfterChemistry,
             const PtrList<surfaceScalarField>& phiYm,
-            const surfaceScalarField& phiSolidVol,
-            const volScalarField& alphaS,
-            const volScalarField& RRpor,
+            const PtrList<VolumeBudget>& volumes,
             const surfaceScalarField& fluxScale
         ) const;
 
@@ -256,7 +277,12 @@ public:
     // Constructors
 
         //- Construct from the owning model's coefficients and solid fields
-        SolidFluxLimiter(const dictionary& coeffs, const SolidFields& solid);
+        SolidFluxLimiter
+        (
+            const dictionary& coeffs,
+            const SolidFields& solid,
+            const SolidPacking& packing
+        );
 
 
     //- Destructor

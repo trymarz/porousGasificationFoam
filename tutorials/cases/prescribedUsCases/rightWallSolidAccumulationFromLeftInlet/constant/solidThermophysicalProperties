@@ -24,7 +24,7 @@ thermoType solidMixtureThermo<constHeterogeneous>;
 
 solidComponents ( char ash wood mineral );
 
-charCoeffs { $park2010Char; }
+charCoeffs { $park2010Char; density { rho 1050; rhoApparent 1050; } }  // non-porous particles (#520)
 
 ashCoeffs
 {
@@ -39,6 +39,7 @@ ashCoeffs
     density
     {
         rho         2500;
+        rhoApparent  2500;  // non-porous particles (#520)
     }
 }
 
@@ -55,6 +56,7 @@ woodCoeffs
     density
     {
         rho         650;
+        rhoApparent  650;  // non-porous particles (#520)
     }
 }
 
@@ -71,6 +73,7 @@ mineralCoeffs
     density
     {
         rho         3000;
+        rhoApparent  3000;  // non-porous particles (#520)
     }
 }
 
