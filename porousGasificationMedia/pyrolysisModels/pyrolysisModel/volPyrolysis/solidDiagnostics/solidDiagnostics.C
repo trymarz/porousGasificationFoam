@@ -179,6 +179,23 @@ label SolidDiagnostics::firstInvalidExtensive
 }
 
 
+label SolidDiagnostics::firstInvalidExtensive
+(
+    const volScalarField& fld,
+    const volScalarField& scaleFld
+) const
+{
+    if (!failOnInvalidSolidState_)
+    {
+        return -1;
+    }
+
+    const scalar fldScale = max(gMax(scaleFld), SMALL);
+
+    return firstInvalidCell(fld, -solidState_.checkTolerance()*fldScale, GREAT);
+}
+
+
 label SolidDiagnostics::firstInvalidTemperature
 (
     const volScalarField& T,
