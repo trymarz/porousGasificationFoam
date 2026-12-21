@@ -363,8 +363,8 @@ void Foam::radiationModels::heterogeneousP1::calculate()
     // The solid's share of the radiation reservoir, gated by what TEqn will
     // accept: emission, absorption and the booked source all carry the same
     // factor, so a cell the solid equation refuses neither emits nor absorbs.
-    const volScalarField solidAs(as_ * radiatingCellHasSolid_ * solidState_.connectedAtStepStart());
-    const volScalarField borderAsEff(borderAs_ * bedBorderSurfaceAreaDensity_ * solidState_.connectedAtStepStart());
+    const volScalarField solidAs(as_ * radiatingCellHasSolid_ * solidState_.exchangeWeight());
+    const volScalarField borderAsEff(borderAs_ * bedBorderSurfaceAreaDensity_ * solidState_.exchangeWeight());
 
     volScalarField solidRadiation = (solidAs + borderAsEff) * physicoChemical::sigma * pow4(Ts_);
 

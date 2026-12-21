@@ -84,6 +84,10 @@ nLaplaceSetValuesLambdaCorrectors 0;
 demLambdaAnchorCoeff        1e6;
 backgroundLambdaAnchorCoeff 1e-12;
 nLambdaInterpolationCorrectors 1;
+
+// ask the DEM to remove bodies in cells no longer connected (#493)
+removeDisconnected          false;
+removeAfterExchanges        3;      // required when removeDisconnected is on
 ```
 
 | Key | What it does | Default |
@@ -102,6 +106,8 @@ nLambdaInterpolationCorrectors 1;
 | `demLambdaAnchorCoeff` | As above, for `lambda` | 1e6 |
 | `backgroundLambdaAnchorCoeff` | As above, for `lambda` | 1e-12 |
 | `nLambdaInterpolationCorrectors` | As above, for `lambda` | 1 |
+| `removeDisconnected` | Send *remove* for bodies whose cell has been not connected for `removeAfterExchanges` exchanges; writes `disconnectedExchanges` and `demAction` | `false` |
+| `removeAfterExchanges` | Hold, in exchanges (≥ 1); required with `removeDisconnected` | — |
 
 </details>
 

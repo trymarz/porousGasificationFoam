@@ -30,12 +30,17 @@ Description
     (receiver limit). See solidDonorLimit(), solidReceiverLimit() and
     sweepFluxScale() for the two bounds and how the sweeps combine them.
 
+    Chemistry acts first: the faces carry Ym*_i = Ym_i + dt*RRs_i, as
+    transport does (#505), so a specie chemistry uses up has no outflow
+    and cannot hold the rest of its cell. One factor per face moves every
+    specie. Face sides come from the sign of phiSolid.
+
     Owned directly by volPyrolysis (like SolidEnergy) - no runtime
     selection, since only one limiter algorithm exists.
 
     Field access (model):
-      reads   Us, Ym (patches refreshed by volPyrolysis), rho, Ts, the
-              chemistry's RRs and RRpor, the SolidState thresholds;
+      reads   Us, Ym, Ym* (SolidSpeciesTransport::massAfterChemistry()),
+              rho, Ts, the chemistry's RRpor, the SolidState thresholds;
       writes  nothing: limit() returns the flux volPyrolysis stores.
 
 SourceFiles
@@ -81,7 +86,7 @@ class SolidFluxLimiter
         const volVectorField& Us_;
 
         //- Solid specie mass concentrations [kg/m3]
-        //  volPyrolysis refreshes their patches before limit() reads them.
+        //  Cell values only, for the room; the faces carry Ym*.
         const PtrList<volScalarField>& Ym_;
 
         //- Solid skeletal density [kg/m3]
@@ -90,7 +95,7 @@ class SolidFluxLimiter
         //- Solid temperature [K], for the chemistry porosity source
         const volScalarField& T_;
 
-        //- Solid chemistry, for RRs(i) and RRpor(T)
+        //- Solid chemistry, for RRpor(T)
         const porousThermoSolidChemistryModel<HGSSolidThermo>& chemistry_;
 
         //- Owning model's active flag, re-read each call
@@ -124,49 +129,51 @@ class SolidFluxLimiter
         //  limit() scales this down into the flux transport actually uses.
         tmp<surfaceScalarField> solidVolFlux() const;
 
-        //- Sums the (scaled) flux leaving/entering each cell
-        //  Both sums positive. Rank-local; includes coupled faces.
+        //- Sums the (scaled) flux phi leaving/entering each cell
+        //  The side is phiSolid's. Rank-local; includes coupled faces.
         void accumulateFaceFlux
         (
+            const surfaceScalarField& phiSolid,
             const surfaceScalarField& phi,
             const surfaceScalarField& fluxScale,
             scalarField& sumOut,
             scalarField& sumIn
         ) const;
 
-        //- Builds the per-specie and total flux/chemistry budgets used
-        //  below (alphaS, RRpor included)
+        //- Builds the per-specie mass fluxes of Ym* and the volume
+        //  budgets used below (alphaS, RRpor included)
         void solidFluxBudgets
         (
             const surfaceScalarField& phiSolid,
+            const PtrList<volScalarField>& YmAfterChemistry,
             PtrList<surfaceScalarField>& phiYm,
-            PtrList<volScalarField>& RRsolid,
-            tmp<surfaceScalarField>& tPhiYmTotal,
             tmp<surfaceScalarField>& tPhiSolidVol,
             tmp<volScalarField>& tAlphaS,
             tmp<volScalarField>& tRRpor
         ) const;
 
+        //- Fraction of demand a budget allows, in [0, 1]
+        static scalar budgetFactor(const scalar budget, const scalar demand);
+
         //- Per-cell cap on outgoing flux: can't give away more of a
-        //  specie than it holds, keeping Ym_i >= 0. With credit, flux
-        //  arriving this sweep may leave again the same sweep.
+        //  specie than chemistry left it (Ym*), keeping Ym_i >= 0. With
+        //  credit, flux arriving this sweep may leave again the same sweep.
         void solidDonorLimit
         (
+            const surfaceScalarField& phiSolid,
+            const PtrList<volScalarField>& YmAfterChemistry,
             const PtrList<surfaceScalarField>& phiYm,
-            const PtrList<volScalarField>& RRsolid,
             const surfaceScalarField& fluxScale,
             const bool credit,
             scalarField& donorScale
         ) const;
 
         //- Per-cell cap on incoming flux: can't receive more solid
-        //  volume than its room below maxSolidFraction.
-        //  Credit adds the cell's own outflow back as extra room.
-        //  Gap: only internal and coupled faces are scaled, so solid
-        //  arriving across an inlet patch can still push a cell past
-        //  maxSolidFraction - the owning model's guard catches it there.
+        //  volume than its room below maxSolidFraction, inlet patches
+        //  included. Credit adds the cell's own outflow back as room.
         void solidReceiverLimit
         (
+            const surfaceScalarField& phiSolid,
             const surfaceScalarField& phiSolidVol,
             const volScalarField& alphaS,
             const volScalarField& RRpor,
@@ -176,11 +183,11 @@ class SolidFluxLimiter
         ) const;
 
         //- Sets each face's scale factor to the tighter of its two ends
-        //  Keeps mass conserved: what can't move stays with the donor.
-        //  fluxScale slices allFluxScale, which the coupled-patch sync uses.
+        //  On a non-coupled patch only the cell's end is known; solid
+        //  crossing a mapped patch is refused (SolidDiagnostics).
         void applySolidFaceLimit
         (
-            const surfaceScalarField& phiYmTotal,
+            const surfaceScalarField& phiSolid,
             const scalarField& donorScale,
             const scalarField& receiverScale,
             scalarField& allFluxScale,
@@ -191,9 +198,9 @@ class SolidFluxLimiter
         //  the face scale factors in fluxScale (a slice of allFluxScale)
         void sweepFluxScale
         (
+            const surfaceScalarField& phiSolid,
+            const PtrList<volScalarField>& YmAfterChemistry,
             const PtrList<surfaceScalarField>& phiYm,
-            const PtrList<volScalarField>& RRsolid,
-            const surfaceScalarField& phiYmTotal,
             const surfaceScalarField& phiSolidVol,
             const volScalarField& alphaS,
             const volScalarField& RRpor,
@@ -206,9 +213,8 @@ class SolidFluxLimiter
         void scaleToBudgets
         (
             surfaceScalarField& phiSolid,
+            const PtrList<volScalarField>& YmAfterChemistry,
             const PtrList<surfaceScalarField>& phiYm,
-            const PtrList<volScalarField>& RRsolid,
-            const surfaceScalarField& phiYmTotal,
             const surfaceScalarField& phiSolidVol,
             const volScalarField& alphaS,
             const volScalarField& RRpor
@@ -219,8 +225,9 @@ class SolidFluxLimiter
         //  to converge, so the residual is measured, not assumed zero.
         void reportSolidFluxLimiter
         (
+            const surfaceScalarField& phiSolid,
+            const PtrList<volScalarField>& YmAfterChemistry,
             const PtrList<surfaceScalarField>& phiYm,
-            const PtrList<volScalarField>& RRsolid,
             const surfaceScalarField& phiSolidVol,
             const volScalarField& alphaS,
             const volScalarField& RRpor,
@@ -246,9 +253,13 @@ public:
         bool limiting() const;
 
         //- Solid volumetric face flux used by transport [m3/s]
-        //  Us's flux, scaled to what each cell can supply/receive. The
-        //  owning model's fail-fast guards catch whatever the sweeps miss.
-        tmp<surfaceScalarField> limit() const;
+        //  Us's flux, scaled to what each cell can supply/receive once
+        //  chemistry has acted (YmAfterChemistry). The owning model's
+        //  fail-fast guards catch whatever the sweeps miss.
+        tmp<surfaceScalarField> limit
+        (
+            const PtrList<volScalarField>& YmAfterChemistry
+        ) const;
 };
 
 

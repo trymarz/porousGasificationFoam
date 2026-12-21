@@ -14,7 +14,10 @@ The mesh and its scaffold; #484). Per output time it prints:
               too fast, below 1 too slowly. Per zone, the drift of the zone's own
               ratio chi_k(t)/chi_k(t0): solid carried by Us moves both sides
               together and cancels, so below 1 is too fast, above 1 too slow;
-  solid       the highest solid fraction 1 - porosityF in each zone.
+  solid       the highest solid fraction 1 - porosityF in each zone;
+  removal     where demAction is written (lambdaDict removeDisconnected, #493):
+              cells asking the DEM to remove their bodies, and bodies still
+              in them (they should leave at the next exchange).
 
 The drift assumes bodies and mesh solid move together, which rule 2 makes
 true up to the interpolation; solid leaving through a patch counts as loss.
@@ -329,9 +332,15 @@ def main():
             lost_m = chi0 * (m0 - m)
             return (b0 - b) / lost_m if abs(lost_m) > 1e-12 * max(abs(chi0 * m0), 1e-300) else float("nan")
 
+        act = mesh.read(t, ["demAction"])
+        removal = ""
+        if act is not None:
+            flagged = act["demAction"] > 0.5
+            removal = (f"; removal {flagged.sum()} cells flagged, "
+                       f"{int(flagged[bc].sum())} bodies in them")
         print(f"t {t:g}: coverage {bare.sum()}/{solid.sum()} solid cells beyond reach "
               f"({100 * share:.3g} % of solid volume), largest gap {gap.max() if gap.size else 0:.3g} cells; "
-              f"bodies {len(radii)}, {inside.sum()} in the solid, {nOut} out of the mesh")
+              f"bodies {len(radii)}, {inside.sum()} in the solid, {nOut} out of the mesh{removal}")
         feed = fed(log, t0, t, body_measure)
         note = "" if log or nOut == nOut0 else \
             f" (parked count changed {nOut0} -> {nOut} with no bedFeed.log: feed not counted)"

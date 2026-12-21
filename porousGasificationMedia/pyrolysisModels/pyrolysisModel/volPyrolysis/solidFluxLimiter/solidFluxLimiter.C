@@ -70,6 +70,7 @@ tmp<surfaceScalarField> SolidFluxLimiter::solidVolFlux() const
 
 void SolidFluxLimiter::accumulateFaceFlux
 (
+    const surfaceScalarField& phiSolid,
     const surfaceScalarField& phi,
     const surfaceScalarField& fluxScale,
     scalarField& sumOut,
@@ -82,11 +83,13 @@ void SolidFluxLimiter::accumulateFaceFlux
     const labelUList& owner = mesh_.owner();
     const labelUList& neighbour = mesh_.neighbour();
 
+    // The side comes from phiSolid, not phi: a round-off negative Ym* in
+    // the donor must not turn into outflow from its receiver.
     forAll(phi, faceI)
     {
         const scalar faceFlux = fluxScale[faceI]*phi[faceI];
 
-        if (faceFlux > 0.0)
+        if (phiSolid[faceI] > 0.0)
         {
             sumOut[owner[faceI]] += faceFlux;
             sumIn[neighbour[faceI]] += faceFlux;
@@ -100,6 +103,8 @@ void SolidFluxLimiter::accumulateFaceFlux
 
     forAll(phi.boundaryField(), patchI)
     {
+        const fvsPatchScalarField& phiSolidP =
+            phiSolid.boundaryField()[patchI];
         const fvsPatchScalarField& phiP = phi.boundaryField()[patchI];
         const fvsPatchScalarField& fluxScaleP = fluxScale.boundaryField()[patchI];
         const labelUList& faceCells = mesh_.boundary()[patchI].faceCells();
@@ -108,7 +113,7 @@ void SolidFluxLimiter::accumulateFaceFlux
         {
             const scalar faceFlux = fluxScaleP[i]*phiP[i];
 
-            if (faceFlux > 0.0)
+            if (phiSolidP[i] > 0.0)
             {
                 sumOut[faceCells[i]] += faceFlux;
             }
@@ -124,9 +129,8 @@ void SolidFluxLimiter::accumulateFaceFlux
 void SolidFluxLimiter::solidFluxBudgets
 (
     const surfaceScalarField& phiSolid,
+    const PtrList<volScalarField>& YmAfterChemistry,
     PtrList<surfaceScalarField>& phiYm,
-    PtrList<volScalarField>& RRsolid,
-    tmp<surfaceScalarField>& tPhiYmTotal,
     tmp<surfaceScalarField>& tPhiSolidVol,
     tmp<volScalarField>& tAlphaS,
     tmp<volScalarField>& tRRpor
@@ -140,18 +144,20 @@ void SolidFluxLimiter::solidFluxBudgets
     );
 
     phiYm.setSize(Ym_.size());
-    RRsolid.setSize(Ym_.size());
 
+    // The faces carry the mass chemistry leaves, as transport will.
     forAll(Ym_, i)
     {
-        phiYm.set(i, fvc::flux(phiSolid, Ym_[i], "div(phiSolid)").ptr());
-        RRsolid.set(i, chemistry_.RRs(i).ptr());
+        phiYm.set
+        (
+            i,
+            fvc::flux(phiSolid, YmAfterChemistry[i], "div(phiSolid)").ptr()
+        );
     }
 
     volScalarField totalYm(Ym_[0]);
 
-    tPhiYmTotal = tmp<surfaceScalarField>(new surfaceScalarField(phiYm[0]));
-    surfaceScalarField& phiYmTotal = tPhiYmTotal.ref();
+    surfaceScalarField phiYmTotal(phiYm[0]);
 
     for (label i = 1; i < Ym_.size(); ++i)
     {
@@ -178,10 +184,24 @@ void SolidFluxLimiter::solidFluxBudgets
 }
 
 
+scalar SolidFluxLimiter::budgetFactor
+(
+    const scalar budget,
+    const scalar demand
+)
+{
+    // Nothing to give or no room passes nothing (a negative budget is caught
+    // where it arises); dividing only when budget < demand cannot overflow.
+    if (budget >= demand) return 1.0;
+    return budget > 0.0 ? budget/demand : 0.0;
+}
+
+
 void SolidFluxLimiter::solidDonorLimit
 (
+    const surfaceScalarField& phiSolid,
+    const PtrList<volScalarField>& YmAfterChemistry,
     const PtrList<surfaceScalarField>& phiYm,
-    const PtrList<volScalarField>& RRsolid,
     const surfaceScalarField& fluxScale,
     const bool credit,
     scalarField& donorScale
@@ -195,29 +215,24 @@ void SolidFluxLimiter::solidDonorLimit
 
     donorScale = 1.0;
 
-    forAll(Ym_, i)
+    forAll(YmAfterChemistry, i)
     {
-        accumulateFaceFlux(phiYm[i], fluxScale, sumOut, sumIn);
+        accumulateFaceFlux(phiSolid, phiYm[i], fluxScale, sumOut, sumIn);
 
         forAll(donorScale, cellI)
         {
-            // Mass of specie i this cell can give up: what it holds,
-            // minus what chemistry removes.
-            const scalar canLeave = max
-            (
-                0.0,
-                (Ym_[i][cellI]*rDeltaT + RRsolid[i][cellI])*V[cellI]
-              + (credit ? sumIn[cellI] : 0.0)
-            );
-
-            // Skip cells with no outflow: a zero factor here would
-            // wrongly "limit" faces carrying no solid at all.
-            if (sumOut[cellI] > SMALL)
+            // Only a specie that leaves can limit. Chemistry has acted,
+            // so one it used up carries no outflow and holds nothing.
+            if (sumOut[cellI] > 0.0)
             {
+                const scalar canLeave =
+                    YmAfterChemistry[i][cellI]*rDeltaT*V[cellI]
+                  + (credit ? sumIn[cellI] : 0.0);
+
                 donorScale[cellI] = min
                 (
                     donorScale[cellI],
-                    min(1.0, canLeave/sumOut[cellI])
+                    budgetFactor(canLeave, sumOut[cellI])
                 );
             }
         }
@@ -227,6 +242,7 @@ void SolidFluxLimiter::solidDonorLimit
 
 void SolidFluxLimiter::solidReceiverLimit
 (
+    const surfaceScalarField& phiSolid,
     const surfaceScalarField& phiSolidVol,
     const volScalarField& alphaS,
     const volScalarField& RRpor,
@@ -242,22 +258,19 @@ void SolidFluxLimiter::solidReceiverLimit
     scalarField sumOut(mesh_.nCells(), Zero);
     scalarField sumIn(mesh_.nCells(), Zero);
 
-    accumulateFaceFlux(phiSolidVol, fluxScale, sumOut, sumIn);
+    accumulateFaceFlux(phiSolid, phiSolidVol, fluxScale, sumOut, sumIn);
 
     forAll(receiverScale, cellI)
     {
         // Solid volume this cell still has room for, after chemistry
         // has taken its own share of it.
-        const scalar room = max
-        (
-            0.0,
+        const scalar room =
             ((alphaSMax - alphaS[cellI])*rDeltaT + RRpor[cellI])*V[cellI]
-          + (credit ? sumOut[cellI] : 0.0)
-        );
+          + (credit ? sumOut[cellI] : 0.0);
 
         receiverScale[cellI] =
-            sumIn[cellI] > SMALL
-          ? min(1.0, room/sumIn[cellI])
+            sumIn[cellI] > 0.0
+          ? budgetFactor(room, sumIn[cellI])
           : 1.0;
     }
 }
@@ -265,7 +278,7 @@ void SolidFluxLimiter::solidReceiverLimit
 
 void SolidFluxLimiter::applySolidFaceLimit
 (
-    const surfaceScalarField& phiYmTotal,
+    const surfaceScalarField& phiSolid,
     const scalarField& donorScale,
     const scalarField& receiverScale,
     scalarField& allFluxScale,
@@ -283,7 +296,7 @@ void SolidFluxLimiter::applySolidFaceLimit
         const label own = owner[faceI];
         const label nei = neighbour[faceI];
 
-        if (phiYmTotal[faceI] > 0.0)
+        if (phiSolid[faceI] > 0.0)
         {
             fluxScaleIn[faceI] *= min(donorScale[own], receiverScale[nei]);
         }
@@ -297,7 +310,7 @@ void SolidFluxLimiter::applySolidFaceLimit
     {
         fvsPatchScalarField& fluxScaleP = fluxScaleBf[patchI];
         const fvsPatchScalarField& phiP =
-            phiYmTotal.boundaryField()[patchI];
+            phiSolid.boundaryField()[patchI];
         const labelUList& faceCells =
             mesh_.boundary()[patchI].faceCells();
 
@@ -305,7 +318,7 @@ void SolidFluxLimiter::applySolidFaceLimit
         {
             // Only this side is visible here; a coupled patch gets the
             // other side's factor from the sync below. On a real
-            // boundary: inflow held by room, outflow by mass.
+            // boundary: inflow held by room, outflow by mass alone.
             fluxScaleP[i] *=
                 phiP[i] > 0.0
                 ? donorScale[faceCells[i]]
@@ -321,9 +334,9 @@ void SolidFluxLimiter::applySolidFaceLimit
 
 void SolidFluxLimiter::sweepFluxScale
 (
+    const surfaceScalarField& phiSolid,
+    const PtrList<volScalarField>& YmAfterChemistry,
     const PtrList<surfaceScalarField>& phiYm,
-    const PtrList<volScalarField>& RRsolid,
-    const surfaceScalarField& phiYmTotal,
     const surfaceScalarField& phiSolidVol,
     const volScalarField& alphaS,
     const volScalarField& RRpor,
@@ -341,10 +354,19 @@ void SolidFluxLimiter::sweepFluxScale
         // final, uncredited sweep sets the bound that's applied.
         const bool credit = (sweep < nSolidFluxLimiterCorrectors_ - 1);
 
-        solidDonorLimit(phiYm, RRsolid, fluxScale, credit, donorScale);
+        solidDonorLimit
+        (
+            phiSolid,
+            YmAfterChemistry,
+            phiYm,
+            fluxScale,
+            credit,
+            donorScale
+        );
 
         solidReceiverLimit
         (
+            phiSolid,
             phiSolidVol,
             alphaS,
             RRpor,
@@ -355,7 +377,7 @@ void SolidFluxLimiter::sweepFluxScale
 
         applySolidFaceLimit
         (
-            phiYmTotal,
+            phiSolid,
             donorScale,
             receiverScale,
             allFluxScale,
@@ -368,9 +390,8 @@ void SolidFluxLimiter::sweepFluxScale
 void SolidFluxLimiter::scaleToBudgets
 (
     surfaceScalarField& phiSolid,
+    const PtrList<volScalarField>& YmAfterChemistry,
     const PtrList<surfaceScalarField>& phiYm,
-    const PtrList<volScalarField>& RRsolid,
-    const surfaceScalarField& phiYmTotal,
     const surfaceScalarField& phiSolidVol,
     const volScalarField& alphaS,
     const volScalarField& RRpor
@@ -397,9 +418,9 @@ void SolidFluxLimiter::scaleToBudgets
 
     sweepFluxScale
     (
+        phiSolid,
+        YmAfterChemistry,
         phiYm,
-        RRsolid,
-        phiYmTotal,
         phiSolidVol,
         alphaS,
         RRpor,
@@ -409,8 +430,9 @@ void SolidFluxLimiter::scaleToBudgets
 
     reportSolidFluxLimiter
     (
+        phiSolid,
+        YmAfterChemistry,
         phiYm,
-        RRsolid,
         phiSolidVol,
         alphaS,
         RRpor,
@@ -423,8 +445,9 @@ void SolidFluxLimiter::scaleToBudgets
 
 void SolidFluxLimiter::reportSolidFluxLimiter
 (
+    const surfaceScalarField& phiSolid,
+    const PtrList<volScalarField>& YmAfterChemistry,
     const PtrList<surfaceScalarField>& phiYm,
-    const PtrList<volScalarField>& RRsolid,
     const surfaceScalarField& phiSolidVol,
     const volScalarField& alphaS,
     const volScalarField& RRpor,
@@ -487,27 +510,23 @@ void SolidFluxLimiter::reportSolidFluxLimiter
     scalarField sumOut(mesh_.nCells(), Zero);
     scalarField sumIn(mesh_.nCells(), Zero);
 
-    forAll(Ym_, i)
+    forAll(YmAfterChemistry, i)
     {
         YmScale = max(YmScale, gMax(Ym_[i]));
 
-        accumulateFaceFlux(phiYm[i], fluxScale, sumOut, sumIn);
+        accumulateFaceFlux(phiSolid, phiYm[i], fluxScale, sumOut, sumIn);
 
-        forAll(Ym_[i], cellI)
+        forAll(YmAfterChemistry[i], cellI)
         {
             const scalar YmNew =
-                Ym_[i][cellI]
-              + deltaT
-               *(
-                    RRsolid[i][cellI]
-                  + (sumIn[cellI] - sumOut[cellI])/V[cellI]
-                );
+                YmAfterChemistry[i][cellI]
+              + deltaT*(sumIn[cellI] - sumOut[cellI])/V[cellI];
 
             maxUndershoot = max(maxUndershoot, -YmNew);
         }
     }
 
-    accumulateFaceFlux(phiSolidVol, fluxScale, sumOut, sumIn);
+    accumulateFaceFlux(phiSolid, phiSolidVol, fluxScale, sumOut, sumIn);
 
     scalar maxOvershoot = 0.0;
 
@@ -596,7 +615,10 @@ bool SolidFluxLimiter::limiting() const
 }
 
 
-tmp<surfaceScalarField> SolidFluxLimiter::limit() const
+tmp<surfaceScalarField> SolidFluxLimiter::limit
+(
+    const PtrList<volScalarField>& YmAfterChemistry
+) const
 {
     tmp<surfaceScalarField> tPhiSolid = solidVolFlux();
 
@@ -607,12 +629,10 @@ tmp<surfaceScalarField> SolidFluxLimiter::limit() const
 
     surfaceScalarField& phiSolid = tPhiSolid.ref();
 
-    // Budgets follow the update Ym_i^new = Ym_i + dt*(RRs_i -
-    // div(phiYm_i)), so scaling phiSolid scales every phiYm by the
-    // same factor (the scheme only reads the upwind direction).
+    // Budgets follow the update Ym_i^new = Ym*_i - dt*div(phiYm_i), with
+    // Ym*_i = Ym_i + dt*RRs_i on the faces, so scaling phiSolid scales
+    // every phiYm by the same factor (the scheme reads the upwind side).
     PtrList<surfaceScalarField> phiYm;
-    PtrList<volScalarField> RRsolid;
-    tmp<surfaceScalarField> tPhiYmTotal;
     tmp<surfaceScalarField> tPhiSolidVol;
     tmp<volScalarField> tAlphaS;
     tmp<volScalarField> tRRpor;
@@ -620,9 +640,8 @@ tmp<surfaceScalarField> SolidFluxLimiter::limit() const
     solidFluxBudgets
     (
         phiSolid,
+        YmAfterChemistry,
         phiYm,
-        RRsolid,
-        tPhiYmTotal,
         tPhiSolidVol,
         tAlphaS,
         tRRpor
@@ -631,9 +650,8 @@ tmp<surfaceScalarField> SolidFluxLimiter::limit() const
     scaleToBudgets
     (
         phiSolid,
+        YmAfterChemistry,
         phiYm,
-        RRsolid,
-        tPhiYmTotal(),
         tPhiSolidVol(),
         tAlphaS(),
         tRRpor()

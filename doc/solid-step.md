@@ -60,9 +60,10 @@ Kind: model (`GasSolidHeatExchange`).
 
 Kind: model (`SolidFluxLimiter`).
 
-- Reads: `Us`, `Ym`, `rho`, `Ts`, the chemistry's `RRs` and `RRpor`, the SolidState thresholds.
+- Before it: **`SolidSpeciesTransport::massAfterChemistry()`** builds `Ym*_i = Ym_i + Δt·RRs_i`, the mass the faces carry in this stage and the next: chemistry acts first, so a specie it uses up has no outflow and cannot hold the rest of its cell ([#505](https://github.com/trymarz/porousGasificationFoam/issues/505)). It aborts where chemistry alone takes more of a specie than the cell holds.
+- Reads: `Us`, `Ym` (cell values, for the room), `Ym*`, `rho`, `Ts`, the chemistry's `RRpor`, the SolidState thresholds.
 - Writes: nothing itself; `limit()` returns the flux, which volPyrolysis stores in `phiSolid`. Before that, when limiting is on, volPyrolysis refreshes the `Ym` patches, since the bed motion and `updateSolidState()` of the last step changed what they depend on.
-- Checks, right after: **`SolidDiagnostics::checkSolidCrossing()`** (diagnostics) on the limited flux, before any solid field moves. It applies `solidBoundaryPolicy` (by default `error`: the run stops) to solid entering an inheriting patch, solid entering declaring faces whose `Yi` sum to zero, and solid crossing a wall-type patch ([case fields → solid boundary conditions](case-fields.md#solid-boundary-conditions)).
+- Checks, right after: **`SolidDiagnostics::checkSolidCrossing()`** (diagnostics) on the limited flux, before any solid field moves. It applies `solidBoundaryPolicy` (by default `error`: the run stops) to solid entering an inheriting patch, solid entering declaring faces whose `Yi` sum to zero, and solid crossing a wall-type patch ([case fields → solid boundary conditions](case-fields.md#solid-boundary-conditions)). Solid crossing a `mapped` patch stops the run whatever the policy: the limiter sees no cell behind it.
 
 ### Species, then energy
 
@@ -70,8 +71,8 @@ Kind: model (`SolidFluxLimiter`).
 
 Kind: equation.
 
-- Reads: `phiSolid`, the chemistry's `RRs`; `Us` and `porosity` only for the abort report.
-- Writes: `Ym` (solved, clipped, then its patches corrected), `Ys` from `Ym`, and the per-specie mass fluxes `phiYm` for the energy step. Through `DemCoupling` it resets `lambdaDot` and adds the chemistry term, with `Ym_i` taken before it is solved.
+- Reads: `phiSolid`, the chemistry's `RRs`, `Ym*` from stage 5 on the faces; `Us` and `porosity` only for the abort report.
+- Writes: `Ym` (solved, clipped, then its patches corrected), `Ys` from `Ym`, and the per-specie mass fluxes `phiYm` of `Ym*` for the energy step. Through `DemCoupling` it resets `lambdaDot` and adds the chemistry term, with `Ym_i` taken before it is solved.
 - Checks, per specie after its solve: **`checkSpecieMass()`** aborts on an impossible `Ym_i`; then negative mass is clipped to 0 and booked in `clippedMass`.
 
 #### 7. `SolidEnergy::solve(phiYm)`

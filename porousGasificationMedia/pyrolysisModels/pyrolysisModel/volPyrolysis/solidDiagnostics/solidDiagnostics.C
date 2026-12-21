@@ -28,6 +28,7 @@ License
 #include "PstreamReduceOps.H"
 #include "fvcVolumeIntegrate.H"
 #include "fixedValueFvPatchFields.H"
+#include "mappedPatchBase.H"
 #include "DynamicList.H"
 #include "wallPolyPatch.H"
 
@@ -383,6 +384,7 @@ void SolidDiagnostics::checkBoundaryDeclarations
     DynamicList<label> inheriting;
     DynamicList<label> declaring;
     DynamicList<label> walls;
+    DynamicList<label> mapped;
 
     forAll(mesh_.boundary(), patchi)
     {
@@ -396,6 +398,11 @@ void SolidDiagnostics::checkBoundaryDeclarations
         if (isWall(patchi))
         {
             walls.append(patchi);
+        }
+
+        if (isA<mappedPatchBase>(pp))
+        {
+            mapped.append(patchi);
         }
 
         label nFixed = 0;
@@ -478,6 +485,7 @@ void SolidDiagnostics::checkBoundaryDeclarations
     inheritingPatches_.transfer(inheriting);
     declaringPatches_.transfer(declaring);
     wallPatches_.transfer(walls);
+    mappedPatches_.transfer(mapped);
     inflowReported_.setSize(mesh_.boundary().size(), false);
     outflowReported_.setSize(mesh_.boundary().size(), false);
 
@@ -545,6 +553,54 @@ void SolidDiagnostics::applyBoundaryPolicy
 }
 
 
+void SolidDiagnostics::checkMappedCrossing
+(
+    const surfaceScalarField& phiSolid,
+    const PtrList<volScalarField>& Ym
+) const
+{
+    // Solid copied in from a trace or empty cell carries no mass, as below.
+    forAll(mappedPatches_, k)
+    {
+        const label patchi = mappedPatches_[k];
+        const scalarField& phiP = phiSolid.boundaryField()[patchi];
+        const labelUList& faceCells = mesh_.boundary()[patchi].faceCells();
+        const scalarField YmP(patchTotalYm(Ym, patchi));
+
+        scalar crossing = 0.0;
+        forAll(phiP, facei)
+        {
+            const label celli = faceCells[facei];
+            const bool leaves =
+                beyondSlack(phiP[facei], celli)
+             && !solidState_.isTraceOrEmpty(celli);
+            const bool enters =
+                beyondSlack(-phiP[facei], celli) && YmP[facei] > 0.0;
+
+            if (leaves || enters)
+            {
+                crossing += mag(phiP[facei]);
+            }
+        }
+        reduce(crossing, sumOp<scalar>());
+
+        if (crossing > 0.0)
+        {
+            FatalErrorInFunction
+                << "Solid crosses mapped patch "
+                << mesh_.boundaryMesh()[patchi].name() << " ("
+                << crossing << " m3/s at t = " << time_.timeName() << ")."
+                << nl << "    The solid flux limiter sees no cell behind a"
+                << " mapped patch: solid leaving it is never received, and"
+                << " solid entering it is never taken from the cell it is"
+                << " mapped from." << nl << "    Make its Us slip or"
+                << " fixedValue (0 0 0) so that no solid crosses it."
+                << exit(FatalError);
+        }
+    }
+}
+
+
 void SolidDiagnostics::checkSolidCrossing
 (
     const surfaceScalarField& phiSolid,
@@ -552,6 +608,8 @@ void SolidDiagnostics::checkSolidCrossing
     const PtrList<volScalarField>& Ym
 )
 {
+    checkMappedCrossing(phiSolid, Ym);
+
     if (solidBoundaryPolicy_ == "ignore")
     {
         return;
