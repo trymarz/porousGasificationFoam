@@ -4,7 +4,7 @@ cd "${0%/*}" || exit 1
 # T14 (#506): convergingJam with 10 limiter sweeps instead of the default 3
 # must match the serial baseline (reference/ copies ../convergingJam's).
 
-base=../convergingJam
+base="${PGF_ROOT:-../../../..}/tutorials/cases/prescribedUsCases/convergingJam"
 cp -r "$base/0.orig" "$base/constant" "$base/system" . || exit 1
 foamDictionary constant/pyrolysisProperties \
     -entry pyrolysisCoeffs.nSolidFluxLimiterCorrectors -add 10 > /dev/null || exit 1
