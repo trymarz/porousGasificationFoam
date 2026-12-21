@@ -74,6 +74,23 @@ Lean gas cannot be hotter than the adiabatic equilibrium of its own enthalpy and
 
 Rich cells are skipped and counted: reforming CH4 and tar takes heat, so their equilibrium can be colder than a correct state. Irreversible global steps can also run past equilibrium at high temperature, so with them a small excess is the gas set, not the solver.
 
+## Time a run
+
+The solver log gives only the total `ExecutionTime` and `ClockTime` after each step. To see where the time goes, turn on OpenFOAM's *profiling* in `system/controlDict`:
+
+```
+profiling
+{
+    active      true;
+}
+```
+
+Each written time then holds `uniform/profiling` (under `processor*/` in a parallel run): a tree of the timed stages with their call counts and total and own times. PGF's stages are named `pgf::…`, for the gas equations, the solid step and the DEM exchange; the timers in `porousGasificationFoam.C`, `volPyrolysis::evolveRegion` and `pgfDemCoupler::exchange` list them. OpenFOAM adds its own, such as `fvMatrix::solve.<field>` for each linear solve. With profiling off, the timers cost nothing.
+
+Two function objects of OpenFOAM's `utilityFunctionObjects` complete the picture: `timeInfo` with `perTimeStep true` writes the CPU and clock time of every step to `postProcessing/`, which separates the cost of a step from the number of steps, and `parProfiling` reports the time spent in MPI calls at the end of a parallel run ([#511](https://github.com/trymarz/porousGasificationFoam/issues/511)).
+
+`utilities/perf/bench.sh` does all of this for a tutorial: it copies it, turns on profiling and `timeInfo`, runs it a few times and writes a summary per run; `utilities/perf/timeMap.py` turns the summaries into a table of the time split. Each script's header lists its options.
+
 ## When the numbers go wrong
 
 | Symptom | Likely cause | What to try |

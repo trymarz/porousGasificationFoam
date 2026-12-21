@@ -30,6 +30,7 @@ License
 #include "upwind.H"
 #include "slicedSurfaceFields.H"
 #include "syncTools.H"
+#include "profiling.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -406,6 +407,7 @@ label SolidFluxLimiter::sweepFluxScale
     // shrinks only the faces of cells whose net budget fails.
     for (label sweep = 0; sweep < nSolidFluxLimiterCorrectors_; ++sweep)
     {
+        addProfiling(sweepTimer, "pgf::solid::fluxLimiter::sweep");
         solidDonorLimit
         (
             phiSolid, YmAfterChemistry, phiYm, fluxScale, true, donorScale
@@ -421,6 +423,7 @@ label SolidFluxLimiter::sweepFluxScale
         );
     }
 
+    addProfiling(fallbackTimer, "pgf::solid::fluxLimiter::fallback");
     return uncreditedFallback
     (
         phiSolid,
@@ -455,6 +458,8 @@ label SolidFluxLimiter::uncreditedFallback
 
     for (label round = 0; round < maxRounds; ++round)
     {
+        // Its call count is the number of fallback rounds (#511).
+        addProfiling(roundTimer, "pgf::solid::fluxLimiter::fallbackRound");
         solidDonorLimit
         (
             phiSolid, YmAfterChemistry, phiYm, fluxScale, true, donorNet

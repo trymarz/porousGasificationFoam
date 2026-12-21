@@ -24,6 +24,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "pgfDemCoupler.H"
+#include "profiling.H"
 #include <limits>
 
 namespace Foam
@@ -81,7 +82,10 @@ bool pgfDemCoupler::exchange(scalar deltaT, bool lastStep)
 {
     particles_.clear();
 
+    // receive() waits for YADE's step: engine time plus the transfer.
+    addProfiling(receive, "pgf::DEM::receive");
     const std::vector<double>& up = side_->receive();
+    endProfiling(receive);
     if (side_->stopped())
     {
         return false;
@@ -92,6 +96,7 @@ bool pgfDemCoupler::exchange(scalar deltaT, bool lastStep)
     const std::size_t n = side_->nBodies();
     values_.assign(sd*n, std::numeric_limits<double>::quiet_NaN());
 
+    addProfiling(locate, "pgf::DEM::findCell");
     for (std::size_t i = 0; i < n; ++i)
     {
         const double* r = &up[su*i];
@@ -102,7 +107,9 @@ bool pgfDemCoupler::exchange(scalar deltaT, bool lastStep)
         values_[sd*i] = lambdaDot_[cellI];
         values_[sd*i + 1] = action_[cellI];
     }
+    endProfiling(locate);
 
+    addProfiling(reply, "pgf::DEM::reply");
     side_->reply(values_.data(), deltaT, lastStep);
     return true;
 }
