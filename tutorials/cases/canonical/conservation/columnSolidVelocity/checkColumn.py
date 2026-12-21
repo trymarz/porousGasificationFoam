@@ -2,10 +2,11 @@
 """Check columnSolidVelocity (#494) on one column with no chemistry.
 
 The bed starts loose (porosity 0.95) and is fed at the inlet at porosity 0.8,
-whose particle fraction is the packing. Per step, the change of what the
-domain holds must equal what crossed the inlet and the outlet. At the end the
-column must be packed, withdrawn at withdrawalVelocity A bulk, and fed as
-fast as it is withdrawn.
+whose particle fraction is the packing target, 0.99 of packingFraction. Per
+step, the change of what the domain holds must equal what crossed the inlet
+and the outlet. At the end the column must be packed, withdrawn at
+withdrawalVelocity A bulk, and fed as fast as it is withdrawn. The solid flux
+limiter must never have acted.
 """
 import glob
 import os
@@ -19,6 +20,7 @@ RHO = dict(char=1050.0, ash=3000.0)
 RHO_APP = dict(char=409.5, ash=3000.0)
 Y_FEED = dict(char=0.9, ash=0.1)
 POR_FEED = 0.8
+TARGET_OF_CAP = 0.99             # packingTargetFractionOfCap, left at its default
 W, AREA = 0.01, 0.01 * 0.001     # withdrawalVelocity [m/s], face area [m2]
 
 
@@ -74,8 +76,12 @@ def main():
     rho_mix = 1.0 / sum(Y_FEED[s] / RHO[s] for s in Y_FEED)
     bulk = (1.0 - POR_FEED) * rho_mix
     pack = sum(bulk * Y_FEED[s] / RHO_APP[s] for s in Y_FEED)
-    print("feed: bulk %.9g kg/m3, particle fraction %.6g (packingFraction)"
-          % (bulk, pack))
+    props = open(os.path.join(CASE, "constant", "pyrolysisProperties")).read()
+    cap = float(re.search(r"^\s*packingFraction\s+([\d.eE+-]+);", props, re.M).group(1))
+    good = abs(TARGET_OF_CAP * cap - pack) <= 1e-5 * pack
+    ok &= good
+    print("[%s] feed: bulk %.9g kg/m3, particle fraction %.6g; target %.6g = %g * packingFraction"
+          % ("OK" if good else "FAIL", bulk, pack, TARGET_OF_CAP * cap, TARGET_OF_CAP))
 
     last = "%g" % times[-1]
     por = internal_values(last, "porosityF")
@@ -90,6 +96,12 @@ def main():
     ok &= good
     print("[%s] withdrawn %.9g kg/s, fed %.9g kg/s, expected w A bulk = %.9g kg/s"
           % ("OK" if good else "FAIL", rate_out, rate_in, expect))
+
+    log = open(os.path.join(CASE, "log.porousGasificationFoam")).read()
+    limited = log.count("solid flux limiter: faces limited")
+    ok &= limited == 0
+    print("[%s] solid flux limiter acted in %d steps (expected 0)"
+          % ("OK" if limited == 0 else "FAIL", limited))
 
     print("[COLUMNUS] %s" % ("OK" if ok else "FAIL"))
     return 0 if ok else 1

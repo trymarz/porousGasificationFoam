@@ -33,7 +33,8 @@ pyrolysisCoeffs
     }
 
     // Us follows the solid left (#494): the bed slumps into burnt cells.
-    // Provisional values. It packs to packingFraction above, the fresh bed's.
+    // Provisional values. It packs to packingTargetFractionOfCap
+    // (default 0.99) of packingFraction above.
     columnSolidVelocity
     {
         relaxationTime        20;       // s

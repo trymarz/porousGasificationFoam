@@ -65,7 +65,7 @@ Kind: model (`GasSolidHeatExchange`).
 
 Kind: model. Does nothing unless `pyrolysisCoeffs` has a [`columnSolidVelocity`](case-pyrolysis.md#columnsolidvelocity-a-bed-that-follows-the-solid-left) subdictionary.
 
-- Reads: `Ym`, this step's `RRs`, and from `SolidPacking` `packingFraction` and each specie's `1/rhoApparent`.
+- Reads: `Ym`, this step's `RRs`, and from `SolidPacking` `packingFraction` (it packs to `packingTargetFractionOfCap` of it) and each specie's `1/rhoApparent`.
 - Writes: `Us`, and the face flux stage 5 starts from instead of `Us`'s.
 - Checks: none per step; the column layout at start-up.
 

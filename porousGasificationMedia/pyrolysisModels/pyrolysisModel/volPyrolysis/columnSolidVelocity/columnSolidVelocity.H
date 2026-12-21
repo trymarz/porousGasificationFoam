@@ -30,10 +30,14 @@ Description
     The cells must line up in columns along the descent direction, g by
     default (a blockMesh grid), on one rank. The bed is counted in particle
     (envelope) volume, E = alphaApparent = sum_i Ym_i/rhoApparent_i, the
-    sum the packing cap uses (SolidPacking), and packed to EPack =
-    solidRegimes/packingFraction, so char that keeps its particle size is
-    not taken for empty space. Each step the downward
-    envelope volume flux Q is swept up every column from its bottom face:
+    sum the packing cap uses (SolidPacking), so char that keeps its
+    particle size is not taken for empty space. It is packed a little below
+    that cap, so the solid flux limiter does not act on a settled bed:
+
+        EPack = packingTargetFractionOfCap * solidRegimes/packingFraction
+
+    Each step the downward envelope volume flux Q is swept up every column
+    from its bottom face:
 
         Q_top = Q_bottom - (sum_i RRs_i/rhoApparent_i) V + (EPack - E) V/tau
 
@@ -50,6 +54,8 @@ Description
             relaxationTime        10;     // tau [s]
             withdrawalVelocity    2e-5;   // at the bottom faces [m/s]
             direction             (0 0 -1);  // optional; default g
+            packingTargetFractionOfCap  0.99; // optional; default 0.99,
+                                              // above 0 and below 1
         }
 
     Field access:
@@ -102,7 +108,7 @@ class ColumnSolidVelocity
         //- Whether a columnSolidVelocity subdictionary was given
         bool active_;
 
-        //- Packing EPack = packingFraction [-]
+        //- Packing EPack = packingTargetFractionOfCap*packingFraction [-]
         scalar EPack_;
 
         //- Relaxation time tau [s]

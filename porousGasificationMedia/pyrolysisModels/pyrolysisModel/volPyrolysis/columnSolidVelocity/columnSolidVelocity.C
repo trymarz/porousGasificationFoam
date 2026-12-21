@@ -46,6 +46,18 @@ void ColumnSolidVelocity::readCoeffs(const dictionary& dict)
             << "relaxationTime must be positive; got " << tau_
             << exit(FatalIOError);
     }
+
+    const scalar targetOfCap =
+        dict.getOrDefault<scalar>("packingTargetFractionOfCap", 0.99);
+
+    if (targetOfCap <= 0 || targetOfCap >= 1)
+    {
+        FatalIOErrorInFunction(dict)
+            << "packingTargetFractionOfCap must lie above 0 and below 1;"
+            << " got " << targetOfCap << exit(FatalIOError);
+    }
+
+    EPack_ = targetOfCap*packing_.packingFraction();
 }
 
 
@@ -188,7 +200,7 @@ ColumnSolidVelocity::ColumnSolidVelocity
     packing_(packing),
     Us_(solid.mesh.lookupObjectRef<volVectorField>("Us")),
     active_(coeffs.found("columnSolidVelocity")),
-    EPack_(packing.packingFraction()),
+    EPack_(0),
     tau_(0),
     withdrawalVelocity_(0),
     gHat_(Zero),
@@ -219,7 +231,7 @@ ColumnSolidVelocity::ColumnSolidVelocity
     if (!packing_.capped())
     {
         FatalErrorInFunction
-            << "columnSolidVelocity packs the bed to"
+            << "columnSolidVelocity packs the bed to a fraction of"
             << " solidRegimes/packingFraction, which is not set"
             << exit(FatalError);
     }
@@ -240,7 +252,10 @@ ColumnSolidVelocity::ColumnSolidVelocity
 
     buildColumns();
 
-    Info<< "columnSolidVelocity: packs to packingFraction " << EPack_
+    Info<< "columnSolidVelocity: packs to " << EPack_ << " = "
+        << EPack_/packing_.packingFraction()
+        << " (packingTargetFractionOfCap) * " << packing_.packingFraction()
+        << " (packingFraction)"
         << ", relaxationTime " << tau_ << " s, withdrawalVelocity "
         << withdrawalVelocity_ << " m/s" << endl;
 }
