@@ -120,6 +120,6 @@ Most wrong values come from one of these.
 ??? note "The solids' `Hf` in this mode"
     With `solidReactionEnergyFromEnthalpy false` the solids' `Hf` do not enter the energy (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1217-1236`; the same split at `:533-550`), and since [#419](https://github.com/trymarz/porousGasificationFoam/pull/419) they may be left out. A `Hf` you do give should agree with `heatOfReaction` ([tips → consistent `Hf` and `heatOfReaction`](case-tips.md#consistent-hf-and-heatofreaction)); it matters once the case is switched to `true`. The `park2010*` entries of `thermoData/solidThermoData` do not agree: their `Hf` imply that wood → gas absorbs about 1 MJ/kg, ten times the 110 kJ/kg of Park's model 3. They cost nothing in the `macroTGA` cases, which run in mode `false`; do not switch those cases to `true`.
 
-Where the heat goes once it is booked: [theory → reaction heat](theory.md#reaction-heat).
+Where the heat goes once it is booked: [theory → reaction heat](theory-exchange.md#reaction-heat).
 
 [← Back to the table of contents](README.md)

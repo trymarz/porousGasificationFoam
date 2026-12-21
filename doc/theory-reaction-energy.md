@@ -1,6 +1,6 @@
 # Reaction energy: absolute and sensible books
 
-The second of three pages on the energy of solid reactions. [Theory → reaction heat](theory.md#reaction-heat) closes a solid reaction's balance with a hatched source, chemical enthalpy turned sensible where the reaction happens. This page explains that source, in both settings of `solidReactionEnergyFromEnthalpy`; the [next page](heat-of-reaction.md) explains the constant that mode `false` uses instead.
+The second of three pages on the energy of solid reactions. [Theory → reaction heat](theory-exchange.md#reaction-heat) closes a solid reaction's balance with a hatched source, chemical enthalpy turned sensible where the reaction happens. This page explains that source, in both settings of `solidReactionEnergyFromEnthalpy`; the [next page](heat-of-reaction.md) explains the constant that mode `false` uses instead.
 
 In short:
 
@@ -39,7 +39,7 @@ Letting each species carry `h_a`, or only `h_s`, gives the two sets of books. Th
 
 ## Example 1: char burns to CO
 
-C(s) + ½O₂ → CO releases heat and leaves no solid. Follow one mole of carbon through the interface of the [theory figure](theory.md#reaction-heat), gas at `T_g` = 1000 K, solid at `T_s` = 1200 K. The numbers behind the figures:
+C(s) + ½O₂ → CO releases heat and leaves no solid. Follow one mole of carbon through the interface of the [theory figure](theory-exchange.md#reaction-heat), gas at `T_g` = 1000 K, solid at `T_s` = 1200 K. The numbers behind the figures:
 
 ??? note "The data: NIST-JANAF values for C + ½O₂ → CO"
     Per mol of C, in kJ, from the NIST-JANAF tables (graphite, O₂, CO, CO₂), rounded to 0.1 kJ so the printed sums close. Graphite stands in for char: PGF's char is a solid with a constant `c_p` and a user-given `Hf`, so the code's values differ.

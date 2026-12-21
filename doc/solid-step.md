@@ -87,7 +87,7 @@ Kind: equation.
 <details>
 <summary>How stage 7 discretises storage, advection and conduction</summary>
 
-Discretisation ([theory](theory.md#solid-energy)):
+Discretisation ([theory](theory-solid.md#solid-energy)):
 
 - Storage: with Euler the two storage terms are `(ρc_p* T_s − H⁰)/Δt`, i.e. `∂H/∂t − Σₖ R_k c_p,k T_s`. The first follows the case's `ddtSchemes`; the second is zero unless transport changed the mass.
 - Advection: explicit, upwind on each specie's own mass flux `phiYm` (`advectiveEnthalpyFlux`).

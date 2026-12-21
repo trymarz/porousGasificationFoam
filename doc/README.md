@@ -28,7 +28,9 @@ The physics, and how the code carries it out.
 
 ### The model
 
-- [Theory](theory.md): the model and its equations
+- [Theory](theory.md): the model, its notation and the gas equations
+- [Gas–solid exchange](theory-exchange.md): mass, convection, reaction heat and radiation between the phases
+- [The solid](theory-solid.md): solid motion, species, porosity, energy and regimes
 - [DEM coupling](theory-DEM.md): how PGF and YADE share the solid
 
 ### Reaction energy and chemistry

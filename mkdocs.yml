@@ -84,6 +84,8 @@ nav:
   - Explanation:
       - The model:
           - theory.md
+          - theory-exchange.md
+          - theory-solid.md
           - theory-DEM.md
       - Reaction energy and chemistry:
           - theory-reaction-energy.md

@@ -68,7 +68,7 @@ Start from `MicroTGA-DEM_lambdaDotApparentVolume`. Its [README](../tutorials/cas
 |---|---|---|
 | `active true` | `constant/yadeProperties` ([reference](case-dem.md#constantyadeproperties)) | turns the coupling on |
 | `lambdaMode` | `constant/lambdaDict` ([keys](case-dem.md#constantlambdadict)) | how each body's λ changes ([models](theory-DEM.md)) |
-| `solidRegimes/connectedAboveSolidFraction` | `constant/pyrolysisProperties` | where the solid counts as connected, and so where `lambdaDot` is on ([solid regimes](theory.md#solid-regimes)) |
+| `solidRegimes/connectedAboveSolidFraction` | `constant/pyrolysisProperties` | where the solid counts as connected, and so where `lambdaDot` is on ([solid regimes](theory-solid.md#solid-regimes)) |
 | `deltaT` | `system/controlDict` | the run's time step; the DEM script keeps pace ([keeping time](dem-exchange.md#keeping-time)) |
 
 `apparentVolume` needs `rhoApparent` for every solid specie. For `exactDifferential`, see [starting values](case-tips.md#starting-values-for-exactdifferential). Each `lambdaMode` needs its own ratio between YADE's `O.dt` and `deltaT`.
