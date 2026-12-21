@@ -340,7 +340,7 @@ void volPyrolysis::createBedModels(const SolidFields& solid)
 
     solidFeed_.reset(new SolidFeed(coeffs(), solid, solidDiagnostics_()));
 
-    columnSolidVelocity_.reset(new ColumnSolidVelocity(coeffs(), solid));
+    columnSolidVelocity_.reset(new ColumnSolidVelocity(coeffs(), solid, solidPacking_()));
     if (columnSolidVelocity_->active())
     {
         solidFluxLimiter_->prescribeFlux(columnSolidVelocity_->phi());

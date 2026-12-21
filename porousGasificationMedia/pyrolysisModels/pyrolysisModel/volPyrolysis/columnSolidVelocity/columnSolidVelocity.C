@@ -37,15 +37,13 @@ namespace heterogeneousPyrolysisModels
 
 void ColumnSolidVelocity::readCoeffs(const dictionary& dict)
 {
-    EPack_ = dict.get<scalar>("packedEnvelopeFraction");
     tau_ = dict.get<scalar>("relaxationTime");
     withdrawalVelocity_ = dict.get<scalar>("withdrawalVelocity");
 
-    if (EPack_ <= 0 || EPack_ > 1 || tau_ <= 0)
+    if (tau_ <= 0)
     {
         FatalIOErrorInFunction(dict)
-            << "packedEnvelopeFraction must lie in (0, 1] and relaxationTime"
-            << " be positive; got " << EPack_ << " and " << tau_
+            << "relaxationTime must be positive; got " << tau_
             << exit(FatalIOError);
     }
 }
@@ -180,16 +178,17 @@ void ColumnSolidVelocity::setFaceFlux(const label faceI, const scalar Q)
 ColumnSolidVelocity::ColumnSolidVelocity
 (
     const dictionary& coeffs,
-    const SolidFields& solid
+    const SolidFields& solid,
+    const SolidPacking& packing
 )
 :
     mesh_(solid.mesh),
     Ym_(solid.Ym),
     chemistry_(solid.chemistry),
+    packing_(packing),
     Us_(solid.mesh.lookupObjectRef<volVectorField>("Us")),
     active_(coeffs.found("columnSolidVelocity")),
-    EPack_(0),
-    rhoApparent_(solid.Ym.size(), Zero),
+    EPack_(packing.packingFraction()),
     tau_(0),
     withdrawalVelocity_(0),
     gHat_(Zero),
@@ -217,17 +216,12 @@ ColumnSolidVelocity::ColumnSolidVelocity
 
     readCoeffs(coeffs.subDict("columnSolidVelocity"));
 
-    const basicSolidMixture& mixture = solid.thermo.composition();
-    forAll(rhoApparent_, i)
+    if (!packing_.capped())
     {
-        rhoApparent_[i] = mixture.rhoApparent(i);
-        if (rhoApparent_[i] <= 0)
-        {
-            FatalErrorInFunction
-                << "columnSolidVelocity needs rhoApparent for every solid"
-                << " specie in solidThermophysicalProperties; "
-                << mixture.components()[i] << " has none" << exit(FatalError);
-        }
+        FatalErrorInFunction
+            << "columnSolidVelocity packs the bed to"
+            << " solidRegimes/packingFraction, which is not set"
+            << exit(FatalError);
     }
 
     const dictionary& dict = coeffs.subDict("columnSolidVelocity");
@@ -246,7 +240,7 @@ ColumnSolidVelocity::ColumnSolidVelocity
 
     buildColumns();
 
-    Info<< "columnSolidVelocity: packedEnvelopeFraction " << EPack_
+    Info<< "columnSolidVelocity: packs to packingFraction " << EPack_
         << ", relaxationTime " << tau_ << " s, withdrawalVelocity "
         << withdrawalVelocity_ << " m/s" << endl;
 }
@@ -261,13 +255,14 @@ void ColumnSolidVelocity::update()
         return;
     }
 
-    // Envelope fraction E and its chemistry rate dE/dt
-    scalarField E(mesh_.nCells(), Zero);
+    // Apparent fraction E, as the packing cap counts it, and its chemistry
+    // rate dE/dt
+    const scalarField E(packing_.apparentFraction(Ym_)().primitiveField());
+    const scalarList& vPerM = packing_.apparentVolumePerMass();
     scalarField dEdt(mesh_.nCells(), Zero);
     forAll(Ym_, i)
     {
-        E += Ym_[i].primitiveField()/rhoApparent_[i];
-        dEdt += chemistry_.RRs(i)().primitiveField()/rhoApparent_[i];
+        dEdt += chemistry_.RRs(i)().primitiveField()*vPerM[i];
     }
 
     const scalarField& V = mesh_.V();

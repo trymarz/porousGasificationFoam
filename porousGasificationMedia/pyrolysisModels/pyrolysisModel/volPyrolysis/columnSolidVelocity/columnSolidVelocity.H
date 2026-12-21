@@ -29,8 +29,10 @@ Description
 
     The cells must line up in columns along the descent direction, g by
     default (a blockMesh grid), on one rank. The bed is counted in particle
-    (envelope) volume, E = sum_i Ym_i/rhoApparent_i, so char that keeps its
-    particle size is not taken for empty space. Each step the downward
+    (envelope) volume, E = alphaApparent = sum_i Ym_i/rhoApparent_i, the
+    sum the packing cap uses (SolidPacking), and packed to EPack =
+    solidRegimes/packingFraction, so char that keeps its particle size is
+    not taken for empty space. Each step the downward
     envelope volume flux Q is swept up every column from its bottom face:
 
         Q_top = Q_bottom - (sum_i RRs_i/rhoApparent_i) V + (EPack - E) V/tau
@@ -45,14 +47,14 @@ Description
 
         columnSolidVelocity
         {
-            packedEnvelopeFraction 0.9;   // EPack [-]
             relaxationTime        10;     // tau [s]
             withdrawalVelocity    2e-5;   // at the bottom faces [m/s]
             direction             (0 0 -1);  // optional; default g
         }
 
     Field access:
-      reads   Ym, the chemistry's RRs, each specie's rhoApparent, g;
+      reads   Ym, the chemistry's RRs, g, and from SolidPacking
+              packingFraction and 1/rhoApparent_i;
       writes  Us (cells: the mean of its two faces) and the face flux
               the solid flux limiter starts from.
 
@@ -68,6 +70,7 @@ SourceFiles
 #include "volFields.H"
 #include "surfaceFields.H"
 #include "solidFields.H"
+#include "solidPacking.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -90,17 +93,17 @@ class ColumnSolidVelocity
 
         const porousThermoSolidChemistryModel<HGSSolidThermo>& chemistry_;
 
+        //- The packing cap, whose sum and packingFraction this model uses
+        const SolidPacking& packing_;
+
         //- The solver's Us, which this model sets
         volVectorField& Us_;
 
         //- Whether a columnSolidVelocity subdictionary was given
         bool active_;
 
-        //- Packing envelope fraction EPack [-]
+        //- Packing EPack = packingFraction [-]
         scalar EPack_;
-
-        //- Each specie's rhoApparent [kg/m3]
-        scalarList rhoApparent_;
 
         //- Relaxation time tau [s]
         scalar tau_;
@@ -141,7 +144,12 @@ public:
 
     // Constructors
 
-        ColumnSolidVelocity(const dictionary& coeffs, const SolidFields& solid);
+        ColumnSolidVelocity
+        (
+            const dictionary& coeffs,
+            const SolidFields& solid,
+            const SolidPacking& packing
+        );
 
 
     // Member Functions

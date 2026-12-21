@@ -74,7 +74,7 @@ def main():
     rho_mix = 1.0 / sum(Y_FEED[s] / RHO[s] for s in Y_FEED)
     bulk = (1.0 - POR_FEED) * rho_mix
     pack = sum(bulk * Y_FEED[s] / RHO_APP[s] for s in Y_FEED)
-    print("feed: bulk %.9g kg/m3, particle fraction %.6g (packedEnvelopeFraction)"
+    print("feed: bulk %.9g kg/m3, particle fraction %.6g (packingFraction)"
           % (bulk, pack))
 
     last = "%g" % times[-1]

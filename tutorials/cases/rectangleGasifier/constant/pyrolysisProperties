@@ -33,11 +33,9 @@ pyrolysisCoeffs
     }
 
     // Us follows the solid left (#494): the bed slumps into burnt cells.
-    // Provisional values. The packing is the fresh feed's envelope fraction:
-    // 0.6 solid, 90 % wood at rhoApparent 630 (solidThermophysicalProperties).
+    // Provisional values. It packs to packingFraction above, the fresh bed's.
     columnSolidVelocity
     {
-        packedEnvelopeFraction 0.896;
         relaxationTime        20;       // s
         withdrawalVelocity    2e-5;     // m/s, ash and char at the outlet
         direction             (0 0 -1); // g is zero in this case

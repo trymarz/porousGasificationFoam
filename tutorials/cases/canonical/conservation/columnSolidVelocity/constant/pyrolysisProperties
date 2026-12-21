@@ -31,14 +31,14 @@ pyrolysisCoeffs
         dispersedAboveSolidFraction  1e-8;    // below: trace, Ts follows the gas
         connectedAboveSolidFraction  0.0001;  // below: dispersed, no solid sources, may be emptied
         maxSolidFraction             0.9999;  // connected up to here; never exceeded
+        packingFraction              0.501111; // the inlet feed's, checkColumn.py
         dispersedSolidTemperature    solid;   // solid | gas
     }
 
     // Feed at the inlet (top, x = 0) at porosity 0.8; the bed starts
-    // looser (0.95) and must pack to the feed's particle fraction.
+    // looser (0.95) and must pack to packingFraction, the feed's.
     columnSolidVelocity
     {
-        packedEnvelopeFraction 0.501111; // the inlet feed's, checkColumn.py
         relaxationTime        0.1;
         withdrawalVelocity    0.01;
         direction             (1 0 0);
