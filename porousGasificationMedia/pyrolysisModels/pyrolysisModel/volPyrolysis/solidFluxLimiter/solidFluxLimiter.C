@@ -406,7 +406,7 @@ label SolidFluxLimiter::uncreditedFallback
 
     // A cell whose net budget still fails takes the uncredited bound
     // (out <= have, in <= room), which no later shrink can break, so each
-    // round adds a cell for good: the loop ends within nCells rounds.
+    // round adds a new cell: the loop ends within nCells rounds.
     const label maxRounds = returnReduce(nCells, sumOp<label>()) + 1;
 
     for (label round = 0; round < maxRounds; ++round)
@@ -434,8 +434,13 @@ label SolidFluxLimiter::uncreditedFallback
 
         forAll(donorScale, cellI)
         {
-            const bool donorFails = donorNet[cellI] < 1.0;
-            const bool receiverFails = receiverNet[cellI] < 1.0;
+            // A cell already on its uncredited bound has nothing left to
+            // shrink: what still fails is beyond the limiter (a cell over
+            // the cap), and the porosity guard judges it.
+            const bool donorFails =
+                !fellBack[cellI] && donorNet[cellI] < 1.0;
+            const bool receiverFails =
+                !fellBack[cellI] && receiverNet[cellI] < 1.0;
 
             if (!donorFails)
             {
