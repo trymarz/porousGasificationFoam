@@ -96,7 +96,7 @@ pgf_bridge_checkout_check() {
   elif [ "$head" != "$pin" ]; then
     echo "FAIL submodules/PgfDemBridge is at ${head:0:10}, PGF pins ${pin:0:10}; $fix"
   elif [ -n "$(git -C "$d" status --porcelain 2>/dev/null)" ]; then
-    echo "FAIL submodules/PgfDemBridge has local changes on the pin ${pin:0:10}; commit or discard them, then $fix"
+    echo "FAIL submodules/PgfDemBridge has local changes on the pin ${pin:0:10}; commit or discard them, then run git submodule update --init submodules/PgfDemBridge"
   else
     echo "OK   submodules/PgfDemBridge is at the pin ${pin:0:10}"
   fi
