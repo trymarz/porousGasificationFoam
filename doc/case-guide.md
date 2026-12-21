@@ -16,7 +16,26 @@ The copy lands in `$PGF_CASE_ROOT/<branch>/myCase`, by default `~/OpenFOAM/<user
 
 *Run copies, not the cases in `tutorials/`.* A copy records the checkout it came from, and `pgf run` uses the build of that checkout's current sources, whichever checkout `pgf` on your `PATH` points to. If you edited those sources since the last build, `pgf run` stops and says so; `pgf run --build <the copy>` builds first. To rerun a case, clean it first with `pgf run <the copy> Allclean`. `pgf status` lists your copies and settings.
 
-Then make the case your own. These are the files you will edit, in the order you will usually need them:
+Then make the case your own. A PGF case has the usual OpenFOAM folders; the files marked *PGF* are the ones a plain OpenFOAM case does not have:
+
+```text
+myCase/
+├── 0.orig/                          initial fields
+│   ├── T, U, p                      gas temperature, velocity, pressure
+│   ├── Ts, porosityF, Df            PGF: solid temperature, porosity, Darcy resistance
+│   ├── Ywood                        PGF: one Y<name> per solid component
+│   └── targas, N2, Ydefault         gas species
+├── constant/
+│   ├── solidThermophysicalProperties   PGF: the solid components
+│   ├── chemistryProperties             gas species and solid reactions
+│   ├── pyrolysisProperties             PGF: solid model and its regimes
+│   ├── heatTransferProperties          PGF: gas-solid heat exchange
+│   ├── radiationProperties
+│   └── thermo.compressibleGas          gas thermodynamics
+└── system/                          mesh, time, schemes, solvers
+```
+
+These are the files you will edit, in the order you will usually need them:
 
 | What | File | Details |
 |---|---|---|

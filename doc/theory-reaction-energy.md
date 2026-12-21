@@ -174,7 +174,7 @@ The rule breaks in two ways. *Counted twice*: booking carbon's full 393.5 as the
 
     Energy comes from nothing only when the same solid's `Δh_f` is fixed a second time to another value: by another reaction of that solid with a different heat, or by its `Hf` once `solidReactionEnergyFromEnthalpy` is switched. The heat released from fuel to CO₂ then differs from the fuel's heating value by the mismatch.
 
-How to avoid both: [case guide → consistent `Hf` and `heatOfReaction`](case-tips.md#consistent-hf-and-heatofreaction).
+How to avoid both: [tips → consistent `Hf` and `heatOfReaction`](case-tips.md#consistent-hf-and-heatofreaction).
 
 ---
 

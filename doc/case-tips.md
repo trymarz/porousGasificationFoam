@@ -68,7 +68,11 @@ Gas-phase reactions are typically orders of magnitude faster than heterogeneous 
 
 ## Hot spots and the adiabatic limit
 
-Lean gas cannot be hotter than the adiabatic equilibrium of its own enthalpy and elements: burning everything in it gives no more heat. A lean cell above that temperature has energy and species out of step, which is a numerical error, not a flame (#488). `uv run utilities/adiabaticCheck.py <caseDir> --times all` checks every lean cell of the written times against it and exits with 1 if any is hotter; its header lists the options. Rich cells are skipped and counted: reforming CH4 and tar takes heat, so their equilibrium can be colder than a correct state. Irreversible global steps can also run past equilibrium at high temperature, so with them a small excess is the gas set, not the solver.
+Lean gas cannot be hotter than the adiabatic equilibrium of its own enthalpy and elements: burning everything in it gives no more heat. A lean cell above that temperature has energy and species out of step, which is a numerical error, not a flame (#488).
+
+`uv run utilities/adiabaticCheck.py <caseDir> --times all` checks every lean cell of the written times against it and exits with 1 if any is hotter; its header lists the options.
+
+Rich cells are skipped and counted: reforming CH4 and tar takes heat, so their equilibrium can be colder than a correct state. Irreversible global steps can also run past equilibrium at high temperature, so with them a small excess is the gas set, not the solver.
 
 ## When the numbers go wrong
 

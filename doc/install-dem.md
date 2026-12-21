@@ -4,7 +4,14 @@ This page adds the optional DEM coupling to a working PGF: it builds YADE from P
 
 DEM cases need YADE built from [trymarz/yade-pgf](https://github.com/trymarz/yade-pgf), at the commit PGF pins. Upstream YADE does not work: the per-particle `lambda` state and the `PgfCoupling` engine exist only in this fork (branch `pgf-main`, YADE 2026.1.0). How the pin works: [the build system → YADE DEM coupling](build.md#yade-dem-coupling).
 
-The setup has five parts, and a last note for when PGF moves the pin. A first YADE build takes 30–60 minutes with `make -j4`; the rest takes a few minutes. Ubuntu 22.04 (gcc 11, Python 3.10, Open MPI 4.1) also builds and runs the DEM coupling.
+The setup has five parts, and a last note for when PGF moves the pin:
+
+```mermaid
+flowchart LR
+  A[System packages] --> B[Pinned sources<br>yade-pgf, PgfDemBridge] --> C[Build YADE] --> D["Build PGF<br>pgf build --yade"] --> E[First DEM run]
+```
+
+A first YADE build takes 30–60 minutes with `make -j4`; the rest takes a few minutes. Ubuntu 22.04 (gcc 11, Python 3.10, Open MPI 4.1) also builds and runs the DEM coupling.
 
 ## System packages
 

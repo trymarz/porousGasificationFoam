@@ -22,7 +22,7 @@ Besides the usual gas fields, the solid needs its own temperature `Ts`, its comp
 
 All of them are `volScalarField`, except `U` (`volVectorField`) and `Df` (`volTensorField`). Solid species have no default field: every solid component needs its own `Y<solidName>` (`basicSolidMixture.C`).
 
-The *Darcy resistance* `Df` sets how hard it is for the gas to flow through the solid: it is the inverse of the solid's permeability [1/m²]. For an isotropic bed, use a diagonal tensor such as `(1e9 0 0 0 1e9 0 0 0 1e9)`; the tutorials use `1e9` to `1.6e11`. `Df` acts only in cells that hold solid (`porosityF` below 1), so its value in gas-only cells does not matter. It does not scale with porosity, so a nearly empty cell gets the full resistance, and it does not change in time (`fieldPorosityModel/fieldPorosityModel.C`). Set it uniform, or with `setFields` for zones of different permeability ([case guide → initial porosity](case-tips.md#biomass-distribution-initial-porosityf)).
+The *Darcy resistance* `Df` sets how hard it is for the gas to flow through the solid: it is the inverse of the solid's permeability [1/m²]. For an isotropic bed, use a diagonal tensor such as `(1e9 0 0 0 1e9 0 0 0 1e9)`; the tutorials use `1e9` to `1.6e11`. `Df` acts only in cells that hold solid (`porosityF` below 1), so its value in gas-only cells does not matter. It does not scale with porosity, so a nearly empty cell gets the full resistance, and it does not change in time (`fieldPorosityModel/fieldPorosityModel.C`). Set it uniform, or with `setFields` for zones of different permeability ([tips → initial porosity](case-tips.md#biomass-distribution-initial-porosityf)).
 
 A few fields are optional, and each has a fallback:
 

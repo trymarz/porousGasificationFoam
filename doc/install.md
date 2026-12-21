@@ -2,6 +2,14 @@
 
 This page takes a clean Debian 13, Ubuntu 22.04, 24.04 or 26.04 machine to a running PGF on OpenFOAM v2606, with the optional DEM coupling to YADE. Steps 1 and 2 are all you need without DEM; step 3 points to its own page. To run on a server without building there, use an [Apptainer image](containers.md) instead.
 
+```mermaid
+flowchart LR
+  A["1. OpenFOAM v2606<br>apt or source"] --> B["2. PGF<br>pgf setup · build · doctor"]
+  B --> C["First tutorial<br>pgf copy · pgf run"]
+  B -. optional .-> D["3. DEM coupling<br>YADE + pgf build --yade"]
+  D --> C
+```
+
 ## 1. OpenFOAM v2606
 
 PGF builds on ESI's OpenFOAM v2606 (openfoam.com) and nothing else.
