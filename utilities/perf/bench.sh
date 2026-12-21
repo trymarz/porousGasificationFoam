@@ -8,6 +8,8 @@
 # Results: $PGF_BENCH_ROOT (default ~/OpenFOAM/<user>-v2606/run/bench511)/<label>/
 set -euo pipefail
 here=$(cd "${0%/*}" && pwd); wt=$(cd "$here/../.." && pwd)
+# PGF_BENCH_CHECKOUT: time another checkout (an older commit) with these scripts.
+wt=${PGF_BENCH_CHECKOUT:-$wt}
 reps=3 endT= np=1 cpus=
 while getopts "n:e:p:c:" o; do
     case $o in n) reps=$OPTARG;; e) endT=$OPTARG;; p) np=$OPTARG;; c) cpus=$OPTARG;; *) exit 2;; esac
@@ -27,7 +29,7 @@ if [ -n "${PGF_BENCH_DROP_KEYS:-}" ] && [ -f "$user_conf" ]; then
 fi
 
 for r in $(seq 1 "$reps"); do
-    out=$(./pgf copy "$tut" "bench-$label-r$r" --force 2>&1)
+    out=$(./pgf copy "$tut" "bench-$label-r$r" --force 2>&1) || { echo "$out"; exit 1; }
     case_dir=$(grep -oE '(/|~)[^ ]*/bench-'"$label-r$r" <<<"$out" | head -1)
     case_dir=${case_dir/#\~/$HOME}
     [ -d "$case_dir" ] || { echo "$out"; exit 1; }
