@@ -77,6 +77,7 @@ nav:
       - Table of contents: contents.md
   - Getting started:
       - Installing: install.md
+      - Install the DEM coupling: install-dem.md
       - Tutorials: tutorials.md
       - Your own case: case-guide.md
       - Tips for new cases: case-tips.md
@@ -94,7 +95,6 @@ nav:
           - dem-exchange.md
   - How-to guides:
       - Install and maintain:
-          - Install the DEM coupling: install-dem.md
           - ParaView and YADE's VTK: paraview-vtk.md
           - Rebuild or uninstall: uninstall.md
       - Set up the chemistry:

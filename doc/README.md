@@ -17,6 +17,7 @@ Where a doc page and the source code file disagree, the source code wins.
 Learning PGF step by step, from an empty machine to your own case.
 
 - [Installing](install.md): OpenFOAM and PGF on a clean machine
+- [Install the DEM coupling](install-dem.md): YADE and the `--yade` solver
 - [Tutorials](tutorials.md): the example cases and what each one models
 - [Your own case](case-guide.md): set up and run a case of your own
 - [Tips for new cases](case-tips.md): what most often goes wrong, and how to fix it
@@ -48,7 +49,6 @@ Short recipes for one task each.
 
 ### Install and maintain
 
-- [Install the DEM coupling](install-dem.md): YADE and the `--yade` solver
 - [ParaView and YADE's VTK](paraview-vtk.md): have both on Debian 13
 - [Rebuild or uninstall](uninstall.md): start a build over, or remove what was installed
 
