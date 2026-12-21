@@ -8,9 +8,15 @@ Only `active` and `heterogeneousPyrolysisModel` are required; every key in `pyro
 
 The gas and the solid exchange heat at the rate the [heat transfer model](case-transport.md#constantheattransferproperties) gives. With `subintegrateHeatTransfer` the exchange is the exact relaxation of the two temperatures over the time step, which stays stable when the exchange is fast. `frozenTemperature true` solves no energy equation at all ([theory](theory-exchange-energy.md)).
 
-Each cell's solid fraction puts it in one of four *solid regimes*, and each regime switches parts of the model on or off ([theory → solid regimes](theory-solid.md#solid-regimes)). The thresholds in `solidRegimes` must nest, `dispersedAboveSolidFraction` < `connectedAboveSolidFraction` < `maxSolidFraction` < 1, or the run stops at start-up. DEM cases must set `connectedAboveSolidFraction`; without it they stop at start-up. The log prints the regimes with their values at start-up. Every write time holds `solidRegime` (0 empty, 1 trace, 2 dispersed, 3 connected) and `solidPresent` (1 where α > 0), both as at the start of the step; colour by `solidRegime` in ParaView to see the regimes.
+Each cell's solid fraction puts it in one of four *solid regimes*, and each regime switches parts of the model on or off ([theory → solid regimes](theory-solid.md#solid-regimes)).
 
-The solver checks the solid state as it goes. `solidStateCheckTolerance` is the slack, in solid fraction, that these checks and the limiter report allow. It changes no result, only whether a run warns or aborts. `solidBoundaryPolicy` covers solid crossing a patch it should not ([solid boundary conditions](case-fields.md#solid-boundary-conditions)): `error` stops the run, `warn` reports it once per patch, and `ignore` says nothing.
+The thresholds in `solidRegimes` must nest, `dispersedAboveSolidFraction` < `connectedAboveSolidFraction` < `maxSolidFraction` < 1, or the run stops at start-up. DEM cases must set `connectedAboveSolidFraction`; without it they stop at start-up.
+
+The log prints the regimes with their values at start-up. Every write time holds `solidRegime` (0 empty, 1 trace, 2 dispersed, 3 connected) and `solidPresent` (1 where α > 0), both as at the start of the step; colour by `solidRegime` in ParaView to see the regimes.
+
+The solver checks the solid state as it goes. `solidStateCheckTolerance` is the slack, in solid fraction, that these checks and the limiter report allow. It changes no result, only whether a run warns or aborts.
+
+`solidBoundaryPolicy` covers solid crossing a patch it should not ([solid boundary conditions](case-fields.md#solid-boundary-conditions)): `error` stops the run, `warn` reports it once per patch, and `ignore` says nothing.
 
 ```cpp
 active                      true;
@@ -71,7 +77,15 @@ pyrolysisCoeffs
 
 ### `solidFeed`: hold the bed at a level
 
-A fed bed, such as a gasifier, needs fresh solid at the top of the bed as fast as the bed moves down. The optional `solidFeed` subdictionary of `pyrolysisCoeffs` gives it on the mesh, whatever moves the solid (a set `Us` or the DEM). A `cellZone` marks the feed layer, and its top is the bed level. At the end of each solid step, every cell of the layer whose solid fraction is below the feed's gets fresh solid of the feed's composition and temperature until it reaches it ([#465](https://github.com/trymarz/porousGasificationFoam/issues/465)). Solid is never removed there, so the feed rate is what the bed carries out of the layer. Solid leaves the domain as before, through an outlet patch the solid crosses ([solid boundary conditions](case-fields.md#solid-boundary-conditions)).
+A fed bed, such as a gasifier, needs fresh solid at the top of the bed as fast as the bed moves down.
+
+![A feed layer at the top of the bed is topped up with fresh solid at the end of each solid step; the bed carries solid down and out of the layer](img/solid-feed.svg)
+
+The optional `solidFeed` subdictionary of `pyrolysisCoeffs` gives it on the mesh, whatever moves the solid (a set `Us` or the DEM). A `cellZone` marks the feed layer, and its top is the bed level.
+
+At the end of each solid step, every cell of the layer whose solid fraction is below the feed's gets fresh solid of the feed's composition and temperature until it reaches it ([#465](https://github.com/trymarz/porousGasificationFoam/issues/465)).
+
+Solid is never removed there, so the feed rate is what the bed carries out of the layer. Solid leaves the domain as before, through an outlet patch the solid crosses ([solid boundary conditions](case-fields.md#solid-boundary-conditions)).
 
 ```cpp
 solidFeed
@@ -83,12 +97,20 @@ solidFeed
 }
 ```
 
-The run stops at start-up if the zone is missing, a specie is not named, `Y` does not sum to 1 or the feed's solid fraction is above `maxSolidFraction`. Each step that feeds prints a `solid feed:` line with the mass and enthalpy it added, and the `solid mass budget` line counts the mass fed. The fed enthalpy is `Cp(T)·T` per kilogram, as through a declaring patch. Example and balance check: [`canonical/conservation/meshFeed`](../tutorials/cases/canonical/conservation/meshFeed/). Read by [`volPyrolysis/solidFeed/solidFeed.C`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/solidFeed/solidFeed.C).
+The run stops at start-up if the zone is missing, a specie is not named, `Y` does not sum to 1 or the feed's solid fraction is above `maxSolidFraction`.
+
+Each step that feeds prints a `solid feed:` line with the mass and enthalpy it added, and the `solid mass budget` line counts the mass fed.
+
+The fed enthalpy is `Cp(T)·T` per kilogram, as through a declaring patch. Example and balance check: [`canonical/conservation/meshFeed`](../tutorials/cases/canonical/conservation/meshFeed/). Read by [`volPyrolysis/solidFeed/solidFeed.C`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/solidFeed/solidFeed.C).
 
 <details>
 <summary>Old keys</summary>
 
-`equilibrium` still works as `frozenTemperature` but prints a warning. `criticalPorosity`, `minPorosity`, `solidStateTolerance` and `gasTemperatureBelowCriticalPorosity` stop the run and name their replacement in `solidRegimes`; `connectedAboveSolidFraction` is 1 − `criticalPorosity`, and `maxSolidFraction` is 1 − `minPorosity`. `reactionDeltaMin` is read, but no code uses it. `bedCollapse`, `replenish` and `collapseMovesSolidMass` set to `true` stop the run: the bed collapse was removed in [#407](https://github.com/trymarz/porousGasificationFoam/issues/407), and its code is at the git tag `archive/bed-collapse`; set to `false` they are ignored.
+`equilibrium` still works as `frozenTemperature` but prints a warning.
+
+`criticalPorosity`, `minPorosity`, `solidStateTolerance` and `gasTemperatureBelowCriticalPorosity` stop the run and name their replacement in `solidRegimes`; `connectedAboveSolidFraction` is 1 − `criticalPorosity`, and `maxSolidFraction` is 1 − `minPorosity`. `reactionDeltaMin` is read, but no code uses it.
+
+`bedCollapse`, `replenish` and `collapseMovesSolidMass` set to `true` stop the run: the bed collapse was removed in [#407](https://github.com/trymarz/porousGasificationFoam/issues/407), and its code is at the git tag `archive/bed-collapse`; set to `false` they are ignored.
 
 </details>
 

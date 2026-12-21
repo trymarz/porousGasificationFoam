@@ -6,7 +6,9 @@ The third of four pages on the energy of solid reactions, the second half of [re
 
 ## Example 2: char gasified by CO₂
 
-Char + CO₂ → 2 CO + ash differs in two ways: it takes heat in, so the source becomes a sink, and it leaves a solid product, ash, that passes through unchanged. Char is 0.9 C + 0.1 ash by mass, temperatures as before. At 298.15 K it takes in $-221.0 - (-393.5) = +172.5$ kJ per mol of C: the endothermic Boudouard reaction.
+Char + CO₂ → 2 CO + ash differs in two ways: it takes heat in, so the source becomes a sink, and it leaves a solid product, ash, that passes through unchanged. Char is 0.9 C + 0.1 ash by mass, temperatures as before.
+
+At 298.15 K it takes in $-221.0 - (-393.5) = +172.5$ kJ per mol of C: the endothermic Boudouard reaction.
 
 ??? note "The data: char with 10 % ash"
     Each mol of C (12.011 g) comes with 1.335 g of ash. The ash is inert, with an assumed `c_p` = 1 kJ/(kg·K); its value cancels from every balance. kJ per mol of C, NIST-JANAF data rounded to 0.1 per molecule; the 2 CO column is twice the rounded CO value, so that the printed sums close:
@@ -69,7 +71,11 @@ Its heat capacity is a separate, smaller matter:
 
 ## One rule: each chemical energy is booked once
 
-The reaction that makes a species takes its chemical energy, the one that destroys it releases it; in between, the energy travels with the species. In example 1 the CO's 283.0 travel unbooked until the gas burns it to CO₂, whose source is $-(-393.5 + 110.5) = 283.0$; with the 110.5 before, that is 393.5, carbon's heating value. In example 2 the CO's 566.0 hold carbon's 393.5 plus the 172.5 the sink took, and the gas gets both back when it burns.
+The reaction that makes a species takes its chemical energy, the one that destroys it releases it; in between, the energy travels with the species.
+
+In example 1 the CO's 283.0 travel unbooked until the gas burns it to CO₂, whose source is $-(-393.5 + 110.5) = 283.0$; with the 110.5 before, that is 393.5, carbon's heating value.
+
+In example 2 the CO's 566.0 hold carbon's 393.5 plus the 172.5 the sink took, and the gas gets both back when it burns.
 
 The rule breaks in two ways. *Counted twice*: booking carbon's full 393.5 as the heat of C + ½O₂ → CO, while the gas also burns the CO for 283.0, releases 676.5 kJ from a fuel holding 393.5. *Fixed twice* is subtler, and concerns `heatOfReaction`:
 
@@ -84,7 +90,11 @@ How to avoid both: [tips → consistent `Hf` and `heatOfReaction`](case-tips.md#
 
 ## In PGF's code
 
-The code keeps sensible books in both phases; each source enters where its reaction happens, a gas reaction's in the gas energy equation, a solid reaction's in `S_chem`. In mode `true`, `S_chem` is computed with absolute enthalpies, as in the absolute figures, and handed to the solid as one heat ([both books agree](theory-reaction-energy.md#what-both-books-agree-on)); gas products enter the gas with `h_s` only, their chemical energy left for a gas reaction, as the rule asks. In mode `false` the user's constant replaces that computation. Where each part lives:
+The code keeps sensible books in both phases; each source enters where its reaction happens, a gas reaction's in the gas energy equation, a solid reaction's in `S_chem`.
+
+In mode `true`, `S_chem` is computed with absolute enthalpies, as in the absolute figures, and handed to the solid as one heat ([both books agree](theory-reaction-energy.md#what-both-books-agree-on)); gas products enter the gas with `h_s` only, their chemical energy left for a gas reaction, as the rule asks.
+
+In mode `false` the user's constant replaces that computation. Where each part lives:
 
 ??? note "Which code keeps which part of the books"
     Paths are below `porousGasificationMedia/`, except `porousGasificationFoam/EEqn.H` at the repository root; `ODESolid…` is `thermophysicalModels/porousSolidChemistryModel/porousSolidChemistryModel/ODESolidHeterogeneousChemistryModel/`, `volPyrolysis/` is `pyrolysisModels/pyrolysisModel/volPyrolysis/`.

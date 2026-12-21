@@ -2,7 +2,11 @@
 
 This page covers the two files that define the solid: what it is made of and how it reacts. The third, the solid model file, is on [its own page](case-pyrolysis.md). It is part of the [case reference](case-reference.md).
 
-Each section says what the file is for, shows an example, and lists the keys with their defaults. "Required" in the Default column means the run stops without the key; a model name there means only that model needs it. The last line of each section names a tutorial that uses the file and the source that reads it. Source paths are under `porousGasificationMedia/` unless they start with `porousGasificationFoam/`.
+Each section has the same parts:
+
+- What the file is for, an example, and its keys with their defaults.
+- In the Default column, "Required" means the run stops without the key; a model name means only that model needs it.
+- A last line naming a tutorial that uses the file and the source that reads it. Source paths are under `porousGasificationMedia/` unless they start with `porousGasificationFoam/`.
 
 ## `constant/solidThermophysicalProperties`
 
@@ -70,7 +74,11 @@ Rates are per kg of solid substrate, and every coefficient is a mass per kg of s
 
 The reaction heat comes either from the components' `Hf` or from each reaction's `heatOfReaction`, as `solidReactionEnergyFromEnthalpy` picks ([theory → reaction heat](theory-exchange-energy.md#reaction-heat)). The tutorials mostly set `false`, and [choose a `heatOfReaction`](choose-heat-of-reaction.md) says which value to give. `solidChemistryTimeStepControl` lets the solid chemistry shorten the time step when `adjustTimeStep` is on; step 1 of the [code map](code-map.md#per-time-step-flow) says what the cap does.
 
-Gas reactions are separate from all of this. They go through OpenFOAM's `CombustionModel`, set up by `chemistryType`, `odeCoeffs`, the gas `reactions` and, where a case has one, `constant/combustionProperties`. Their keys are OpenFOAM's, as in its `reactingFoam` tutorials, plus one PGF choice: `method fullJacobian;` in `chemistryType`, for fast reversible reactions. To let equilibrium cap the flame temperature, make the oxidation and shift steps reversible: [write reversible gas reactions](reversible-gas-reactions.md).
+Gas reactions are separate from all of this. They go through OpenFOAM's `CombustionModel`, set up by `chemistryType`, `odeCoeffs`, the gas `reactions` and, where a case has one, `constant/combustionProperties`.
+
+Their keys are OpenFOAM's, as in its `reactingFoam` tutorials, plus one PGF choice: `method fullJacobian;` in `chemistryType`, for fast reversible reactions.
+
+To let equilibrium cap the flame temperature, make the oxidation and shift steps reversible: [write reversible gas reactions](reversible-gas-reactions.md).
 
 ```cpp
 chemistry           on;

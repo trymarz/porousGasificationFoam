@@ -2,7 +2,11 @@
 
 This page covers how heat and gas species pass between the gas and the solid, the flow resistance of the bed, radiation, and the `system/` settings that matter most for PGF. It is part of the [case reference](case-reference.md).
 
-Each section says what the file is for, shows an example, and lists the keys with their defaults. "Required" in the Default column means the run stops without the key; a model name there means only that model needs it. The last line of each section names a tutorial that uses the file and the source that reads it. Source paths are under `porousGasificationMedia/` unless they start with `porousGasificationFoam/`.
+Each section has the same parts:
+
+- What the file is for, an example, and its keys with their defaults.
+- In the Default column, "Required" means the run stops without the key; a model name means only that model needs it.
+- A last line naming a tutorial that uses the file and the source that reads it. Source paths are under `porousGasificationMedia/` unless they start with `porousGasificationFoam/`.
 
 ## `constant/heatTransferProperties`
 
@@ -53,7 +57,15 @@ The models mirror those for heat:
 - **`cylinderST`** treats the solid as parallel cylinders.
 - **`pipeST`** treats the pores as parallel pipes.
 
-`cylinderST` and `pipeST` both compute the coefficient per cell from the porosity, so they need only the starting radius. They take `h` from a Sherwood number, the mass-transfer twin of the Nusselt number the heat models use. PGF has no species diffusivity, so the gas diffusivity is taken as `thermo:alpha/rho`, the thermal diffusivity: this assumes a Lewis number of 1. That is roughly right for O₂, CO, CO₂ and H₂O in nitrogen; H₂ diffuses about three times faster, so for it the model underestimates the transfer. The correlations are in the source comments.
+`cylinderST` and `pipeST` both compute the coefficient per cell from the porosity, so they need only the starting radius.
+
+They take `h` from a Sherwood number, the mass-transfer twin of the Nusselt number the heat models use.
+
+PGF has no species diffusivity, so the gas diffusivity is taken as `thermo:alpha/rho`, the thermal diffusivity: this assumes a Lewis number of 1.
+
+That is roughly right for O₂, CO, CO₂ and H₂O in nitrogen; H₂ diffuses about three times faster, so for it the model underestimates the transfer.
+
+The correlations are in the source comments.
 
 ```cpp
 specieTransferModel constST;   // or cylinderST, pipeST
@@ -96,7 +108,9 @@ Example: [`biomassPressureDrop/p04`](../tutorials/cases/biomassPressureDrop/p04/
 
 ## `constant/radiationProperties`
 
-This file sets up radiation in the gas and the solid ([theory → radiation](theory-exchange-energy.md#radiation)). Every case needs it, and most tutorials set `none`, which turns radiation off and reads no other key. Of the two radiating models, `heterogeneousP1` solves the P1 equation for the incident radiation `G`, and `heterogeneousMeanTemp` solves no equation: it sets `G` everywhere from the mean temperature of the boundary.
+This file sets up radiation in the gas and the solid ([theory → radiation](theory-exchange-energy.md#radiation)). Every case needs it, and most tutorials set `none`, which turns radiation off and reads no other key.
+
+Of the two radiating models, `heterogeneousP1` solves the P1 equation for the incident radiation `G`, and `heterogeneousMeanTemp` solves no equation: it sets `G` everywhere from the mean temperature of the boundary.
 
 Both radiating models need a `0/G` field, an absorption-emission model and a scatter model. The [case guide](case-tips.md#radiation-parameters-are-the-hardest-to-source) says how to source the coefficients, and [theory → radiation](theory-exchange-energy.md#radiation) explains what the gas and the solid receive and the role of `E`.
 

@@ -22,7 +22,11 @@ Besides the usual gas fields, the solid needs its own temperature `Ts`, its comp
 
 All of them are `volScalarField`, except `U` (`volVectorField`) and `Df` (`volTensorField`). Solid species have no default field: every solid component needs its own `Y<solidName>` (`basicSolidMixture.C`).
 
-The *Darcy resistance* `Df` sets how hard it is for the gas to flow through the solid: it is the inverse of the solid's permeability [1/m²]. For an isotropic bed, use a diagonal tensor such as `(1e9 0 0 0 1e9 0 0 0 1e9)`; the tutorials use `1e9` to `1.6e11`. `Df` acts only in cells that hold solid (`porosityF` below 1), so its value in gas-only cells does not matter. It does not scale with porosity, so a nearly empty cell gets the full resistance, and it does not change in time (`fieldPorosityModel/fieldPorosityModel.C`). Set it uniform, or with `setFields` for zones of different permeability ([tips → initial porosity](case-tips.md#biomass-distribution-initial-porosityf)).
+The *Darcy resistance* `Df` sets how hard it is for the gas to flow through the solid: it is the inverse of the solid's permeability [1/m²]. For an isotropic bed, use a diagonal tensor such as `(1e9 0 0 0 1e9 0 0 0 1e9)`; the tutorials use `1e9` to `1.6e11`.
+
+`Df` acts only in cells that hold solid (`porosityF` below 1), so its value in gas-only cells does not matter. It does not scale with porosity, so a nearly empty cell gets the full resistance, and it does not change in time (`fieldPorosityModel/fieldPorosityModel.C`).
+
+Set it uniform, or with `setFields` for zones of different permeability ([tips → initial porosity](case-tips.md#biomass-distribution-initial-porosityf)).
 
 A few fields are optional, and each has a fallback:
 
@@ -47,7 +51,13 @@ The solid's boundary conditions decide where solid may enter or leave the domain
 | none fixed | not fixed | inherits everything; a wall or an outlet |
 | some fixed, or all fixed without `Ts` | | rejected at start-up |
 
-Solid may enter only through a declaring patch whose fixed `Yi` sum to more than zero. Anything else would make up solid that is not there: solid entering an inheriting patch would copy the face cell's mass and enthalpy in, and solid entering faces whose fixed `Yi` sum to zero would bring enthalpy without mass. Fixed `Yi` may still sum to zero while no solid enters, e.g. an inlet fed later. If they sum to neither zero nor 1, the run warns and normalises them. A wall the solid does not cross needs no fixed `Yi`: use `zeroGradient`.
+Solid may enter only through a declaring patch whose fixed `Yi` sum to more than zero.
+
+Anything else would make up solid that is not there: solid entering an inheriting patch would copy the face cell's mass and enthalpy in, and solid entering faces whose fixed `Yi` sum to zero would bring enthalpy without mass.
+
+Fixed `Yi` may still sum to zero while no solid enters, e.g. an inlet fed later.
+
+If they sum to neither zero nor 1, the run warns and normalises them. A wall the solid does not cross needs no fixed `Yi`: use `zeroGradient`.
 
 Inside the domain, solid can also be added by a feed layer that holds the bed at a level ([`solidFeed`](case-pyrolysis.md#solidfeed-hold-the-bed-at-a-level)); a bed fed that way needs no declaring patch.
 
@@ -58,7 +68,9 @@ When solid does cross a patch it should not, `solidBoundaryPolicy` in [`pyrolysi
 <details>
 <summary>When a crossing counts and is reported</summary>
 
-A crossing counts once it exceeds `solidStateCheckTolerance` of the face cell's volume in a step. Solid moving in from a trace or empty face cell carries no mass, so through an inheriting patch it is not reported. Through a declaring patch whose fixed `Yi` sum to zero, or through a wall that declares, it is reported whatever the face cell holds.
+A crossing counts once it exceeds `solidStateCheckTolerance` of the face cell's volume in a step.
+
+Solid moving in from a trace or empty face cell carries no mass, so through an inheriting patch it is not reported. Through a declaring patch whose fixed `Yi` sum to zero, or through a wall that declares, it is reported whatever the face cell holds.
 
 </details>
 
