@@ -121,8 +121,8 @@ Example: [`MicroTGA-DEM_lambdaDotApparentVolume`](../tutorials/cases/MicroTGA-DE
 
 A moving bed loses spheres at the bottom and needs new ones at the top. [`DEM_common/bedFeed.py`](../tutorials/cases/DEM_common/bedFeed.py) does both on the DEM side ([theory-DEM → The mesh and its scaffold](theory-DEM.md#the-mesh-and-its-scaffold), rule 5):
 
-- A sphere leaves when the mesh flags it (its cell stopped being connected) and is parked out of the mesh: not dynamic, colliding with nothing, out of the coupling.
-- Every period, columns whose top lies below the fill level take parked spares at full size (λ = 1), lowest column first. An empty pool while a column is still low stops the run.
+- A sphere leaves when the mesh flags it (its cell stopped being connected) and is parked out of the mesh, in a spot of its own: not dynamic, colliding with nothing, out of the coupling.
+- Every period, columns whose top lies below the fill level take parked spares at full size (λ = 1), lowest column first. Give `BedFeed` the `blockedDOFs` of the bed's spheres, or a one-layer bed buckles out of its plane. An empty pool while a column is still low stops the run.
 - It writes `bedFeed.log`, which [`pgf contract`](pgf-reference.md#pgf-help-contract) reads to count refills as feed.
 
 Its docstring gives the call to put in a Yade script. No tutorial uses it yet.
