@@ -7,6 +7,10 @@
 
 **Advanced multiphase solver for generalized thermochemical conversion in porous media**
 
+[![License: GPL v3](https://img.shields.io/badge/license-GPL%20v3-blue)](https://www.gnu.org/licenses/gpl-3.0)
+[![OpenFOAM](https://img.shields.io/badge/OpenFOAM-v2606-green)](https://www.openfoam.com)
+[![Paper](https://img.shields.io/badge/CPC-10.1016%2Fj.cpc.2022.108407-orange)](https://doi.org/10.1016/j.cpc.2022.108407)
+
 Arbitrary chemistry · Dynamic porosity · Interphase heat and mass exchange<br>
 Local thermal non-equilibrium · Compressible species transport · Generalized source terms
 
@@ -26,7 +30,7 @@ Example application areas:
 
 …and other processes that share a reactive or transforming porous solid exchanging mass and heat with a gas. The name *porousGasificationFoam* reflects the solver's origins in biomass-to-syngas gasification (feedstock + air/O₂/steam/CO₂ → H₂/CO), not a limit on what it can model.
 
-PGF targets [OpenFOAM v2606](https://www.openfoam.com) and is licensed under [GPL v3](https://www.gnu.org/licenses/gpl-3.0).
+PGF targets **OpenFOAM v2606** and is licensed under **GPL v3**.
 
 ## Quick start
 
@@ -108,11 +112,7 @@ To change the code, start with [Contributing](CONTRIBUTING.md).
 
 ### Older versions
 
-These earlier lines of PGF are no longer developed:
-
-- OpenFOAM 8: [btuznik/porousGasificationFoam](https://github.com/btuznik/porousGasificationFoam), no longer maintained.
-- foam-extend 4.1: [pjzuk/porousGasificationFoam](https://github.com/pjzuk/porousGasificationFoam), no longer maintained.
-- OpenFOAM v2406: frozen at tag `v2406-final` and branch `maint/of2406`, with the legacy `foamYade` coupler and trymarz/Foam-Yade branch `legacy-2406`.
+Earlier lines of PGF, no longer developed: [OpenFOAM 8](https://github.com/btuznik/porousGasificationFoam), [foam-extend 4.1](https://github.com/pjzuk/porousGasificationFoam), and OpenFOAM v2406 (tag `v2406-final`, branch `maint/of2406`, with the legacy `foamYade` coupler and trymarz/Foam-Yade branch `legacy-2406`).
 
 ### Citation
 
