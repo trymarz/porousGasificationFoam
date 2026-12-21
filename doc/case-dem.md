@@ -31,7 +31,7 @@ This file sets what PGF sends back to YADE about each body's size, and how the D
 `lambdaMode` picks one of three models, and its keys are read only under that mode:
 
 - `constant` sends a fixed `lambdaDot` everywhere.
-- `exactDifferential` sends `lambdaDot` from how fast `Ts` and each solid specie's mass change. With both coefficients at their `0.0` default it sends `lambdaDot = 0`, so there is no separate "off" mode. The comment above the class in `DEM/lambdaDotModels/exactDifferentialLambdaDot/exactDifferentialLambdaDot.H` gives the equations, and the [case guide](case-guide.md#starting-values-for-exactdifferential) helps you choose a value.
+- `exactDifferential` sends `lambdaDot` from how fast `Ts` and each solid specie's mass change. With both coefficients at their `0.0` default it sends `lambdaDot = 0`, so there is no separate "off" mode. The comment above the class in `DEM/lambdaDotModels/exactDifferentialLambdaDot/exactDifferentialLambdaDot.H` gives the equations, and the [case guide](case-tips.md#starting-values-for-exactdifferential) helps you choose a value.
 - `apparentVolume` sends the factor `r` that YADE multiplies λ by once per exchange (1 = no change). It needs `rhoApparent` for every solid specie, and counts the volume of every solid specie, none left out.
 
 Where the solid counts as connected is set in `pyrolysisProperties` by `solidRegimes/connectedAboveSolidFraction`, which a DEM case needs.
@@ -112,5 +112,15 @@ removeAfterExchanges        3;      // required when removeDisconnected is on
 </details>
 
 Example: [`MicroTGA-DEM_lambdaDotApparentVolume`](../tutorials/cases/MicroTGA-DEM_lambdaDotApparentVolume/constant/lambdaDict); the other `MicroTGA-DEM_*` cases use `exactDifferential`. Read by [`DEM/lambdaDotModel.C`](../porousGasificationMedia/DEM/lambdaDotModel.C) (the mode and the smoothing switches), [`DEM/lambdaDotModels/`](../porousGasificationMedia/DEM/lambdaDotModels/) (the mode keys), [`DEM/interpolationModels/`](../porousGasificationMedia/DEM/interpolationModels/) (the smoothing keys), [`porousGasificationFoam/createYadeCoupling.H`](../porousGasificationFoam/createYadeCoupling.H) and [`volPyrolysis/demCoupling/`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/demCoupling/).
+
+## Feeding the bed from a parked pool
+
+A moving bed loses spheres at the bottom and needs new ones at the top. [`DEM_common/bedFeed.py`](../tutorials/cases/DEM_common/bedFeed.py) does both on the DEM side ([theory-DEM → The mesh and its scaffold](theory-DEM.md#the-mesh-and-its-scaffold), rule 5):
+
+- A sphere leaves when the mesh flags it (its cell stopped being connected) and is parked out of the mesh: not dynamic, colliding with nothing, out of the coupling.
+- Every period, columns whose top lies below the fill level take parked spares at full size (λ = 1), lowest column first. An empty pool while a column is still low stops the run.
+- It writes `bedFeed.log`, which [`pgf contract`](pgf-reference.md#pgf-help-contract) reads to count refills as feed.
+
+Its docstring gives the call to put in a Yade script. No tutorial uses it yet.
 
 [← Back to the case reference](case-reference.md) · [table of contents](README.md)

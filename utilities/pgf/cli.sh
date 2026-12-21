@@ -212,7 +212,9 @@ pgf_cmd contract "report the mesh-scaffold contract checks of a coupled run" \
 pgf_cmd_desc contract "Reads a finished DEM-coupled run (mesh fields and body frames) and prints,
 per written time, the contract checks of doc/theory-DEM.md: solid cells out of
 reach of every body (rule 3), body volume against mesh apparent volume through
-chi0 (rule 4), and the highest solid fraction per zone. Report only: it changes
+chi0 (rule 4), and the highest solid fraction per zone. Bodies parked out of
+the mesh are left out; refills listed in the case's bedFeed.log count as feed.
+Report only: it changes
 nothing and fails no run. This is utilities/contractCheck.py, run with uv in
 utilities/py_utils; its docstring gives the formulas."
 pgf_cmd_opt contract "--measure volume|area" "compare body volume, or area for a scaffold one body thick" volume

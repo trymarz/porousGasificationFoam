@@ -143,7 +143,7 @@ When you need a load-bearing fact, go to `README.md` and `doc/` rather than re-d
 | DEM `lambdaDict` keys | `doc/case-dem.md` → "`constant/lambdaDict`" |
 | Which side owns `λ` and what PGF sends back (`λ̇` or `r`) | `doc/theory-DEM.md` → "The idea"; the exchange itself in `doc/dem-exchange.md` |
 | Required `0/` fields and their meaning | `doc/case-fields.md` → "Required initial fields" |
-| Practical pitfalls (true vs bulk density, JANAF substitution, radiation calibration, time-step coupling, numerics symptoms) | `doc/case-guide.md` → "Tips for preparing new simulations" |
+| Practical pitfalls (true vs bulk density, JANAF substitution, radiation calibration, time-step coupling, numerics symptoms) | `doc/case-tips.md` |
 | Tutorial cases and what each one models | `doc/tutorials.md` (also parsed by `pgf copy --list`) |
 | Which test tier runs each case | `applications/test/regression/cases.list`, `cases_yade.list`; tiers in `doc/regression-testing.md` → "Run the tests" |
 | Every `pgf` command, flag and setting | `pgf help`, or the generated `doc/pgf-reference.md` |

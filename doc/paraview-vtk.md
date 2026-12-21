@@ -12,7 +12,7 @@ So take VTK from apt and ParaView from Kitware:
 sudo apt install libvtk9-dev        # removes python3-paraview, if installed
 ```
 
-then install Kitware's ParaView and set `PGF_PARAVIEW` as [View results in ParaView](paraview.md#requirements) shows. Debian's `paraview` package may stay installed; `pgf view` does not use it once `PGF_PARAVIEW` is set. Never install `python3-paraview` again: it removes `libvtk9-dev`.
+then install Kitware's ParaView ([download page](https://www.paraview.org/download/)) and set `PGF_PARAVIEW` as [View results in ParaView](paraview.md#requirements) shows. Debian's `paraview` package may stay installed; `pgf view` does not use it once `PGF_PARAVIEW` is set. Never install `python3-paraview` again: it removes `libvtk9-dev`.
 
 The same works without sudo, for example on a server: unpack Kitware's ParaView in your home directory.
 

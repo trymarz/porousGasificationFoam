@@ -6,7 +6,7 @@
 
 `pgf view` needs a ParaView with Python, and `xvfb` for PNGs without a screen.
 
-- **ParaView with Python.** Use Kitware's binary: it brings its own Python and VTK, needs no apt packages and no sudo, so it never clashes with the VTK that building YADE needs ([ParaView and YADE's VTK](paraview-vtk.md)). Download `ParaView-<version>-MPI-Linux-Python<x.y>-x86_64.tar.gz` from [paraview.org/download](https://www.paraview.org/download/), then:
+- **ParaView with Python.** Use Kitware's binary from the [ParaView download page](https://www.paraview.org/download/): it brings its own Python and VTK, needs no apt packages and no sudo, so it never clashes with the VTK that building YADE needs ([ParaView and YADE's VTK](paraview-vtk.md)). Download `ParaView-<version>-MPI-Linux-Python<x.y>-x86_64.tar.gz` from [paraview.org/download](https://www.paraview.org/download/), then:
 
   ```bash
   mkdir -p ~/.local/opt && tar -xzf ParaView-*-Linux-*.tar.gz -C ~/.local/opt

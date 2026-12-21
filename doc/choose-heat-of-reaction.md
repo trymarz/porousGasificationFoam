@@ -8,6 +8,14 @@ In short:
 - **Pyrolysis steps**: take the heat from the same source as the kinetics, with that source's char yield. Convert its sign and basis.
 - **Drying**: the latent heat of water at the drying temperature, plus the sorption heat of bound water if the wood starts below fibre saturation.
 
+```mermaid
+flowchart TD
+  Q{"What does the step do?"} -->|"char + O₂, CO₂ or H₂O"| A["Char and gas reactions<br>tabulated enthalpies at T_s, water as vapour"]
+  Q -->|"wood → char + volatiles"| B["Pyrolysis steps<br>same source as the kinetics"]
+  Q -->|"moisture → vapour"| C["Drying<br>latent heat, plus sorption heat"]
+  A & B & C --> D["Check sign, basis, temperature"]
+```
+
 The details and the literature values are in folded boxes.
 
 ## Check the number before you enter it
@@ -21,7 +29,7 @@ Every `heatOfReaction` must pass five checks. [Heat of reaction → what the num
 5. **Temperature.** Take the value near the temperature where the reaction runs in *your* case, not at 298 K and not at an experiment's heating rate far from yours.
 
 ??? note "Inputs written for the rule before #201"
-    Older inputs in mass-based mode carry `heatOfReaction·Σ`, with Σ the sum of the reactant coefficients. Convert them as [case guide → reaction inputs from before #201](case-guide.md#reaction-inputs-from-before-201) says before comparing them with a literature value.
+    Older inputs in mass-based mode carry `heatOfReaction·Σ`, with Σ the sum of the reactant coefficients. Convert them as [tips → reaction inputs from before #201](case-tips.md#reaction-inputs-from-before-201) says before comparing them with a literature value.
 
 ## Char and gas reactions
 
@@ -44,7 +52,7 @@ For example, a char of 85 % carbon and 15 % inert ash, gasified by CO₂, gets 0
     From the NASA-polynomial fits in OpenFOAM's `etc/thermoData/thermoData` (v2606): `C<GR>`, `O2`, `CO`, `CO2`, `H2`, `H2O`, the same data PGF's gas thermo uses. Each heat is Σν h(T) of the products minus that of the reactants at 1000 K, divided by 12.011 g/mol of carbon. The same reactions in kJ/mol at 298 K and 1000 K: [heat of reaction → temperature dependence](heat-of-reaction.md#temperature-dependence).
 
 ??? note "When the char is more than carbon and ash"
-    A char that still holds hydrogen and oxygen releases them too, and a heat per kg of carbon misses that part. Then derive the heat from formation enthalpies instead: the char's `Hf` from its heating value and ultimate analysis ([case guide → consistent `Hf` and `heatOfReaction`](case-guide.md#consistent-hf-and-heatofreaction)), carried to the reaction temperature.
+    A char that still holds hydrogen and oxygen releases them too, and a heat per kg of carbon misses that part. Then derive the heat from formation enthalpies instead: the char's `Hf` from its heating value and ultimate analysis ([tips → consistent `Hf` and `heatOfReaction`](case-tips.md#consistent-hf-and-heatofreaction)), carried to the reaction temperature.
 
 ## Pyrolysis steps
 
@@ -118,8 +126,8 @@ Most wrong values come from one of these.
 - **A 298 K value for pyrolysis.** Its Kirchhoff shift to the reaction temperature can exceed the heat itself ([heat of reaction → temperature dependence](heat-of-reaction.md#temperature-dependence)).
 
 ??? note "The solids' `Hf` in this mode"
-    With `solidReactionEnergyFromEnthalpy false` the solids' `Hf` do not enter the energy (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1217-1236`; the same split at `:533-550`), and since [#419](https://github.com/trymarz/porousGasificationFoam/pull/419) they may be left out. A `Hf` you do give should agree with `heatOfReaction` ([case guide → consistent `Hf` and `heatOfReaction`](case-guide.md#consistent-hf-and-heatofreaction)); it matters once the case is switched to `true`. The `park2010*` entries of `thermoData/solidThermoData` do not agree: their `Hf` imply that wood → gas absorbs about 1 MJ/kg, ten times the 110 kJ/kg of Park's model 3. They cost nothing in the `macroTGA` cases, which run in mode `false`; do not switch those cases to `true`.
+    With `solidReactionEnergyFromEnthalpy false` the solids' `Hf` do not enter the energy (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1217-1236`; the same split at `:533-550`), and since [#419](https://github.com/trymarz/porousGasificationFoam/pull/419) they may be left out. A `Hf` you do give should agree with `heatOfReaction` ([tips → consistent `Hf` and `heatOfReaction`](case-tips.md#consistent-hf-and-heatofreaction)); it matters once the case is switched to `true`. The `park2010*` entries of `thermoData/solidThermoData` do not agree: their `Hf` imply that wood → gas absorbs about 1 MJ/kg, ten times the 110 kJ/kg of Park's model 3. They cost nothing in the `macroTGA` cases, which run in mode `false`; do not switch those cases to `true`.
 
-Where the heat goes once it is booked: [theory → reaction heat](theory.md#reaction-heat).
+Where the heat goes once it is booked: [theory → reaction heat](theory-exchange.md#reaction-heat).
 
 [← Back to the table of contents](README.md)

@@ -4,14 +4,29 @@ This page adds the optional DEM coupling to a working PGF: it builds YADE from P
 
 DEM cases need YADE built from [trymarz/yade-pgf](https://github.com/trymarz/yade-pgf), at the commit PGF pins. Upstream YADE does not work: the per-particle `lambda` state and the `PgfCoupling` engine exist only in this fork (branch `pgf-main`, YADE 2026.1.0). How the pin works: [the build system → YADE DEM coupling](build.md#yade-dem-coupling).
 
-The setup has five parts, and a last note for when PGF moves the pin. A first YADE build takes 30–60 minutes with `make -j4`; the rest takes a few minutes. Ubuntu 22.04 (gcc 11, Python 3.10, Open MPI 4.1) also builds and runs the DEM coupling.
+The setup has five parts, and a last note for when PGF moves the pin:
+
+```mermaid
+flowchart LR
+  A[System packages] --> B[Pinned sources<br>yade-pgf, PgfDemBridge] --> C[Build YADE] --> D["Build PGF<br>pgf build --yade"] --> E[First DEM run]
+```
+
+A first YADE build takes 30–60 minutes with `make -j4`; the rest takes a few minutes. Ubuntu 22.04 (gcc 11, Python 3.10, Open MPI 4.1) also builds and runs the DEM coupling.
 
 ## System packages
 
 These are YADE's build dependencies and the Python modules the DEM tutorial scripts import:
 
 ```bash
-sudo apt-get install cmake git g++ python3-dev python3-numpy python3-scipy python3-mpi4py python3-mpmath python3-matplotlib python3-ipython python3-pygraphviz python3-xlib python3-sphinx python3-tk libboost-all-dev libeigen3-dev libgts-dev libcgal-dev libvtk9-dev libsqlite3-dev libbz2-dev zlib1g-dev libopenblas-dev libsuitesparse-dev libmetis-dev coinor-libclp-dev libmpfr-dev libmpfrc++-dev libmpc-dev
+sudo apt-get install \
+  cmake git g++ \
+  python3-dev python3-numpy python3-scipy python3-mpi4py \
+  python3-mpmath python3-matplotlib python3-ipython python3-pygraphviz \
+  python3-xlib python3-sphinx python3-tk \
+  libboost-all-dev libeigen3-dev libgts-dev libcgal-dev \
+  libvtk9-dev libsqlite3-dev libbz2-dev zlib1g-dev \
+  libopenblas-dev libsuitesparse-dev libmetis-dev coinor-libclp-dev \
+  libmpfr-dev libmpfrc++-dev libmpc-dev
 ```
 
 On Debian 13, `libvtk9-dev` cannot be installed beside ParaView's Python package; see [ParaView and YADE's VTK](paraview-vtk.md).

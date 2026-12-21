@@ -1,18 +1,21 @@
 # Tutorials
 
-PGF comes with example cases that you can copy, run and change. They come in three groups:
+PGF comes with example cases that you can copy, run and change. Each one is a complete OpenFOAM case, and together they walk from a single wood particle to a full gasifier.
 
-- **Showcase cases** apply the solver to complete problems, such as a gasifier and wood samples heated in a furnace. Start here.
-- **DEM cases** couple PGF to YADE, which moves the solid as particles.
-- **Single-feature cases** are small, and each one shows a single part of the solver.
+A good first path through them:
 
-To try a case, copy it out of the checkout with `pgf copy <case>`, then run the copy with `pgf run` ([case guide → your first case](case-guide.md#your-first-case)). `pgf copy --list` lists every case with its line from the tables below.
+1. **See one effect on its own.** Pick a [single-feature case](#single-feature-cases) such as `canonical/pyrolysis`: a tiny mesh, a short run, and one part of the solver to look at.
+2. **Heat a real sample.** `microTGA` heats a small wood sample the way a thermogravimetric analyser does; `macroTGA_*` puts a wood sphere in a hot furnace, and you can compare it with measured temperatures and mass loss.
+3. **Run a reactor.** `gasifier` and `rectangleGasifier` bring flow, reactions, radiation and a moving or burning bed together.
+4. **Let particles move the solid.** The [DEM cases](#dem-cases) hand the solid's motion to YADE.
 
-Two DEM cases have a README with more detail; the text under the DEM table links to them.
+To try a case, copy it out of the checkout with `pgf copy <case>`, then run the copy with `pgf run` ([case guide → your first case](case-guide.md#your-first-case)). `pgf copy --list` lists every case with its line from the tables below, so each table doubles as a short index.
 
 ---
 
 ### Showcase cases
+
+These are the cases to start with if you want to see what PGF is for. Each one solves a complete problem, from a sample in a lab instrument to a working reactor.
 
 | Case | What it models |
 |---|---|
@@ -40,7 +43,7 @@ Two DEM cases have a README with more detail; the text under the DEM table links
 
 ### DEM cases
 
-These cases couple PGF to YADE, which moves the solid as particles. They need a `--yade` build ([installing the DEM coupling](install-dem.md)). To set up your own DEM case, start from `MicroTGA-DEM_lambdaDotApparentVolume/`.
+In these cases the mesh still carries the gas and the chemistry, but YADE moves the solid as particles: as the wood shrinks and burns, the particles settle and the bed above them follows. They need a `--yade` build ([installing the DEM coupling](install-dem.md)). To set up your own DEM case, start from `MicroTGA-DEM_lambdaDotApparentVolume/`.
 
 | Case | What it models |
 |---|---|
@@ -55,7 +58,7 @@ Two of these cases have a README that explains the setup: [MicroTGA-DEM_lambdaDo
 
 ### Single-feature cases
 
-These cases are small and quick. Each one shows a single part of the solver. PGF's automatic tests run most of them to check that the solver still works ([regression testing](regression-testing.md), for developers).
+When you want to understand one piece of the solver, or check that a change to your own case behaves, start from one of these. They are small and quick, and each one shows a single part of the solver. PGF's automatic tests run most of them to check that the solver still works ([regression testing](regression-testing.md), for developers).
 
 | Case | What it shows |
 |---|---|

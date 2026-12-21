@@ -100,7 +100,7 @@ Other pages link to that home instead of repeating the fact. Where the home is d
 
 ### Page groups
 
-The pages fall into four kinds, after [Diátaxis](https://diataxis.fr/), plus a group for developers. *Getting started* teaches step by step, from installing to your own case. *How-to guides* each solve one task. *Reference* pages list every input file, key and command, to look things up. *Explanation* pages give the physics and how the code carries it out. *Developing PGF* comes last. Inside a group, pages run from overview to detail. The table of contents, [doc/README.md](doc/README.md), lists every page by group, one line each; each page's sections are in the page itself.
+The pages fall into four kinds, after [Diátaxis](https://diataxis.fr/), plus a group for developers. *Getting started* teaches step by step, from installing to your own case. *Explanation* pages give the physics and how the code carries it out. *How-to guides* each solve one task. *Reference* pages list every input file, key and command, to look things up. *Developing PGF* comes last. Inside a group, pages run from overview to detail. The table of contents, [doc/README.md](doc/README.md), lists every page by group, one line each; each page's sections are in the page itself.
 
 Getting-started and how-to pages hold workflow and advice; exact flags and keys point to `pgf help` and the code. Reference pages say which source reads each key. Of the explanation pages, the model pages give the physics, its assumptions and what is left out, with short-form equations and physics before code names; the code pages are mostly maps with pointers into the source.
 
@@ -133,6 +133,13 @@ Then open <http://127.0.0.1:8000>. The site is built from the staged copy: after
 ### Layout
 
 Each heading level has one job. On a page, `##` sections are its parts; GitHub draws a line under each, so add no rule (`---`) of your own. `###` groups related topics; a rule before each `###` group helps on a long page whose groups the reader scans, such as the tutorial list. `####` is one topic, such as one equation or one stage. Inside a topic, a bold run-in label (`**Label.**`) opens a sub-topic paragraph, and a bullet with a bold label is for three or more parallel rules. Issue and PR numbers are links, since GitHub does not link a bare `#123` in a file.
+
+Keep each page digestible:
+
+- **Open with what the page is for.** Two or three sentences: what the reader gets and when to read it.
+- **Short paragraphs.** One idea each, under about 60 words; steps and parallel items go in lists.
+- **A picture for each key mechanism.** An SVG figure in `doc/img/` or a mermaid diagram, next to the text it explains.
+- **About 1,500 words at most.** Split a longer page, or fold its detail into `<details>` boxes.
 
 ### Voice
 
