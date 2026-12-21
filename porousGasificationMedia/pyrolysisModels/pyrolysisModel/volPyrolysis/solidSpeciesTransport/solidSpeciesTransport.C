@@ -184,7 +184,11 @@ void SolidSpeciesTransport::massAfterChemistry
         );
 
         const label badCell =
-            solidDiagnostics_.firstInvalidExtensive(YmAfterChemistry[i]);
+            solidDiagnostics_.firstInvalidExtensive
+            (
+                YmAfterChemistry[i],
+                Ym_[i]
+            );
 
         if (badCell != -1)
         {
