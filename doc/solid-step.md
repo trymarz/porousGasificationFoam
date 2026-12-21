@@ -14,6 +14,11 @@ The solid step runs in five groups of stages:
 4. **Porosity and bed** (stages 9–12): the porosity follows from the new solid mass, flipped cells may be emptied (`emptyFlippedCells`), a feed layer may be topped up (`solidFeed`), and the result is checked.
 5. **Reports** (stage 13): the mass budget of the step.
 
+```mermaid
+flowchart LR
+  A["1–4 Rates and exchange<br>chemistry, heat with gas"] --> B["5 Solid flux<br>limiter"] --> C["6–8 Species, then energy<br>Ym, T_s, regimes"] --> D["9–12 Porosity and bed<br>ε, bed motion, feed"] --> E["13 Report<br>mass budget"]
+```
+
 Each stage reads what the stages above it left, so the order sets the results.
 
 For each stage the list below gives what it reads, what it writes and what it checks, as each module's header lists them. The word after the stage's name (model, equation, …) is its kind; [kinds and ownership](#kinds-and-ownership) explains them. Every check that aborts the run can be turned off with `failOnInvalidSolidState` (on by default).
