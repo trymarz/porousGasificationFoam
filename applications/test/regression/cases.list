@@ -227,6 +227,7 @@ tutorials/cases/prescribedUsCases/convergingJamParallel fast
 tutorials/cases/prescribedUsCases/convergingJamSweeps   fast
 tutorials/cases/prescribedUsCases/cyclicPlug           fast  expectLog  !solid flux limiter: faces limited
 tutorials/cases/prescribedUsCases/traceDrying          fast  expectLog  !solid flux limiter: faces limited
+tutorials/cases/prescribedUsCases/traceDryingTiny      fast  expectLog  !solid flux limiter: faces limited
 
 # meshFeed: a mesh feed layer (#465) holds a column at porosity 0.6 while a
 # fixed Us carries the solid out. checkMeshFeed.py closes the solid mass and
