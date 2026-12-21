@@ -25,11 +25,19 @@ Learning PGF step by step, from an empty machine to your own case.
 
 The physics, and how the code carries it out.
 
+### The model
+
 - [Theory](theory.md): the model and its equations
+- [DEM coupling](theory-DEM.md): how PGF and YADE share the solid
+
+### Reaction energy and chemistry
+
 - [Reaction energy](theory-reaction-energy.md): where a reaction's chemical energy goes, in absolute and in sensible books, with two worked reactions
 - [Heat of reaction](heat-of-reaction.md): what a constant `heatOfReaction` means physically, and its limits
 - [Gas reactions against detailed chemistry](gas-reaction-check.md): how close the tutorials' fitted gas set comes to real gas
-- [DEM coupling](theory-DEM.md): how PGF and YADE share the solid
+
+### Inside the code
+
 - [Code map](code-map.md): where each model lives, one time step in order
 - [Solid step](solid-step.md): the solid update, stage by stage
 - [DEM exchange](dem-exchange.md): what PGF and YADE swap each step
@@ -38,23 +46,36 @@ The physics, and how the code carries it out.
 
 Short recipes for one task each.
 
-- [Choose a `heatOfReaction`](choose-heat-of-reaction.md): sign, basis and value for each solid reaction, with literature values
-- [Write reversible gas reactions](reversible-gas-reactions.md): let equilibrium cap the flame temperature with pure O₂
+### Install and maintain
+
 - [Install the DEM coupling](install-dem.md): YADE and the `--yade` solver
 - [ParaView and YADE's VTK](paraview-vtk.md): have both on Debian 13
-- [View results in ParaView](paraview.md): look at a case and compare two
-- [Run on a server](containers.md): one Apptainer image file
 - [Rebuild or uninstall](uninstall.md): start a build over, or remove what was installed
+
+### Set up the chemistry
+
+- [Choose a `heatOfReaction`](choose-heat-of-reaction.md): sign, basis and value for each solid reaction, with literature values
+- [Write reversible gas reactions](reversible-gas-reactions.md): let equilibrium cap the flame temperature with pure O₂
+
+### Run and look at results
+
+- [Run on a server](containers.md): one Apptainer image file
+- [View results in ParaView](paraview.md): look at a case and compare two
 
 ## Reference
 
 Every input file, key and command, to look things up.
+
+### Case files
 
 - [Case reference](case-reference.md): a map of every field and input file
 - [Case fields and boundaries](case-fields.md): the fields in `0/`
 - [Solid and chemistry files](case-solid.md): solid components and reactions
 - [Heat, flow and radiation files](case-transport.md): transfer, resistance, radiation, `system/`
 - [DEM case files](case-dem.md): `yadeProperties` and `lambdaDict`
+
+### The pgf tool
+
 - [The pgf tool](pgf.md): the settings, builds and runs pgf manages
 - [pgf reference](pgf-reference.md): every page of `pgf help`
 

@@ -81,30 +81,38 @@ nav:
       - Your own case: case-guide.md
       - Tips for new cases: case-tips.md
   - Explanation:
-      - theory.md
-      - theory-reaction-energy.md
-      - heat-of-reaction.md
-      - gas-reaction-check.md
-      - theory-DEM.md
-      - code-map.md
-      - solid-step.md
-      - dem-exchange.md
+      - The model:
+          - theory.md
+          - theory-DEM.md
+      - Reaction energy and chemistry:
+          - theory-reaction-energy.md
+          - heat-of-reaction.md
+          - gas-reaction-check.md
+      - Inside the code:
+          - code-map.md
+          - solid-step.md
+          - dem-exchange.md
   - How-to guides:
-      - Choose a heatOfReaction: choose-heat-of-reaction.md
-      - Write reversible gas reactions: reversible-gas-reactions.md
-      - Install the DEM coupling: install-dem.md
-      - ParaView and YADE's VTK: paraview-vtk.md
-      - View results in ParaView: paraview.md
-      - Run on a server: containers.md
-      - Rebuild or uninstall: uninstall.md
+      - Install and maintain:
+          - Install the DEM coupling: install-dem.md
+          - ParaView and YADE's VTK: paraview-vtk.md
+          - Rebuild or uninstall: uninstall.md
+      - Set up the chemistry:
+          - Choose a heatOfReaction: choose-heat-of-reaction.md
+          - Write reversible gas reactions: reversible-gas-reactions.md
+      - Run and look at results:
+          - Run on a server: containers.md
+          - View results in ParaView: paraview.md
   - Reference:
-      - case-reference.md
-      - case-fields.md
-      - case-solid.md
-      - case-transport.md
-      - case-dem.md
-      - pgf.md
-      - pgf-reference.md
+      - Case files:
+          - case-reference.md
+          - case-fields.md
+          - case-solid.md
+          - case-transport.md
+          - case-dem.md
+      - The pgf tool:
+          - pgf.md
+          - pgf-reference.md
   - Developing PGF:
       - CONTRIBUTING.md
       - build.md
