@@ -239,6 +239,7 @@ tutorials/cases/canonical/conservation/meshFeed      fast  expectLog  \[MESHFEED
 # no cell may start above the cap; when off, only the skeletal cap acts.
 tutorials/cases/prescribedUsCases/packingStartup/missingSwitch          fast  expectFail  solidRegimes/limitApparentVolume is not set
 tutorials/cases/prescribedUsCases/packingStartup/switchOnWithoutNumber  fast  expectFail  limitApparentVolume is on, but maxApparentVolumeFraction is not set
+tutorials/cases/prescribedUsCases/packingStartup/maxWithoutSwitch       fast  expectFail  maxApparentVolumeFraction is set, but limitApparentVolume is not
 tutorials/cases/prescribedUsCases/packingStartup/switchOff              fast  expectLog   is unused: limitApparentVolume is off
 tutorials/cases/prescribedUsCases/packingStartup/oldKeyName             fast  expectFail  packingFraction 0\.7; \}  ->  solidRegimes \{ limitApparentVolume on
 tutorials/cases/prescribedUsCases/packingStartup/missingRhoApparent     fast  expectFail  solid specie char has no rhoApparent
@@ -249,3 +250,6 @@ tutorials/cases/prescribedUsCases/packingStartup/aboveCap                fast  e
 # packed column whose moisture dries makes room and takes in the feed.
 tutorials/cases/prescribedUsCases/packingFillPorousChar   fast  expectLog  \[PACKING\] OK
 tutorials/cases/prescribedUsCases/packingShrinkMakesRoom  fast  expectLog  \[PACKING\] OK
+# limitApparentVolume off, no rhoApparent: the same column fills until the solid
+# material alone reaches maxSkeletalVolumeFraction, and never past it.
+tutorials/cases/prescribedUsCases/packingSkeletalOnly     fast  expectLog  \[PACKING\] OK

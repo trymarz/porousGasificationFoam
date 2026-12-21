@@ -174,7 +174,7 @@ class SolidFluxLimiter
 
         //- Builds the per-specie mass fluxes of Ym* and the volume
         //  budgets the receivers are judged in: skeletal, and apparent
-        //  when maxApparentVolumeFraction is set
+        //  when limitApparentVolume is on
         void solidFluxBudgets
         (
             const surfaceScalarField& phiSolid,

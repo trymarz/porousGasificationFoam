@@ -20,6 +20,8 @@ $$
 
 This is the measure `lambdaMode apparentVolume` uses, so as wood turns to char and its particles shrink, the cell makes room and more solid flows in. It is a transport rule for the continuous solid fields and holds the same with DEM, whose spheres only reproduce `U_s`. Every case whose solid moves must set `limitApparentVolume`. With it `on`, the case needs `maxApparentVolumeFraction` and `rhoApparent` for every specie, and a case that starts above the cap stops at start-up; with it `off`, only the skeletal cap acts ([#520](https://github.com/trymarz/porousGasificationFoam/issues/520); source: `volPyrolysis/solidPacking/solidPacking.H`). The skeletal fraction is always capped by `maxSkeletalVolumeFraction`; with both caps on, the tighter one binds.
 
+Char keeps much of its particle size as it loses mass, so with `limitApparentVolume off` its cell looks emptier than it is and takes in more solid than would fit: use `on` for wood and other porous fuels.
+
 ## Solid species
 
 They are solved in `SolidSpeciesTransport::solve`, stated at `volPyrolysis/solidSpeciesTransport/solidSpeciesTransport.H:30` (paper Eq. 3a, plus solid advection, which the paper does not have). `Ym_k` is the mass of solid species `k` per m³ of cell. It changes through the solid reactions (`R_k`) and, when the solid moves, through the solid flux `φ_s`:

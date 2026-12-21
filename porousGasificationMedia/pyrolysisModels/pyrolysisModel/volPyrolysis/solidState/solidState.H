@@ -89,8 +89,9 @@ Description
 
     The values shown are the defaults. The keys these replace
     (criticalPorosity, minPorosity, solidStateTolerance,
-    gasTemperatureBelowCriticalPorosity) are refused with the exact
-    replacement, since two of them were porosities.
+    gasTemperatureBelowCriticalPorosity, and in solidRegimes
+    maxSolidFraction and packingFraction) are refused with the exact
+    replacement.
 
     Owned directly by volPyrolysis (like SolidDiagnostics and
     SolidFluxLimiter) - no runtime selection. The radiation models read
