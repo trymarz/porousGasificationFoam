@@ -12,13 +12,13 @@ $$
 
 where `S_f` is the face area vector and `L_f` the factor from `solidFluxLimiter`, chosen so no cell gives more solid than it holds or takes more than it has room for, on its net budget of inflow and outflow ([solid step, stage 5](solid-step.md#5-limitsolidflux)). This keeps `Ym` non-negative. Source: `volPyrolysis/solidFluxLimiter/solidFluxLimiter.H:27`.
 
-Room is counted in particle volume. A cell is full when its particles, pores included, fill the packing fraction `φ_p` (`packingFraction`):
+Room is counted in particle volume. A cell is full when its particles, pores included, fill the packing fraction `φ_p` (`maxApparentVolumeFraction`):
 
 $$
 \alpha_{app} = \sum_k \frac{\mathrm{Ym}_k}{\rho_{app,k}} \le \varphi_p
 $$
 
-This is the measure `lambdaMode apparentVolume` uses, so as wood turns to char and its particles shrink, the cell makes room and more solid flows in. It is a transport rule for the continuous solid fields and holds the same with DEM, whose spheres only reproduce `U_s`. Every case whose solid moves needs `packingFraction` and `rhoApparent` for every specie; a case that starts above the cap stops at start-up ([#520](https://github.com/trymarz/porousGasificationFoam/issues/520); source: `volPyrolysis/solidPacking/solidPacking.H`). The skeletal fraction stays capped by `maxSolidFraction` too.
+This is the measure `lambdaMode apparentVolume` uses, so as wood turns to char and its particles shrink, the cell makes room and more solid flows in. It is a transport rule for the continuous solid fields and holds the same with DEM, whose spheres only reproduce `U_s`. Every case whose solid moves must set `limitApparentVolume`. With it `on`, the case needs `maxApparentVolumeFraction` and `rhoApparent` for every specie, and a case that starts above the cap stops at start-up; with it `off`, only the skeletal cap acts ([#520](https://github.com/trymarz/porousGasificationFoam/issues/520); source: `volPyrolysis/solidPacking/solidPacking.H`). The skeletal fraction is always capped by `maxSkeletalVolumeFraction`; with both caps on, the tighter one binds.
 
 ## Solid species
 
@@ -59,14 +59,14 @@ $$
 
 Every cell is in one of four *solid regimes*, ordered by its solid volume fraction α = 1 − ε (`volPyrolysis/solidState/solidState.H:31`). The thresholds (`solidRegimes` in `pyrolysisProperties`, [keys](case-pyrolysis.md#constantpyrolysisproperties)) are solid fractions; each is the upper bound of the regime below it, included except for the trace bound:
 
-![The four solid regimes along the solid fraction α: empty, trace, dispersed and connected; the limiter refuses solid past maxSolidFraction](img/solid-regimes.svg)
+![The four solid regimes along the solid fraction α: empty, trace, dispersed and connected; the limiter refuses solid past maxSkeletalVolumeFraction](img/solid-regimes.svg)
 
 | Regime | Solid fraction | What the solver does |
 |---|---|---|
 | empty | α = 0 | gas only |
 | trace | α < `dispersedAboveSolidFraction` | too little solid to trust its own temperature: `T_s` is the gas temperature |
 | dispersed | α ≤ `connectedAboveSolidFraction` | the solid no longer forms a connected matrix: no solid source terms, and the cell may be emptied (`emptyFlippedCells`) |
-| connected | α ≤ `maxSolidFraction` | the full model |
+| connected | α ≤ `maxSkeletalVolumeFraction` | the full model |
 
 The regimes hold at any scale: a cell may be a piece of one pellet, where α counts the pores inside it, or hold many pellets, where α counts the gaps between them too. Only the values are case-specific.
 
@@ -75,8 +75,8 @@ The regimes hold at any scale: a cell may be a piece of one pellet, where α cou
 
 - `dispersedAboveSolidFraction` changes results. Below it, `T_s = H/(ρ c_p)` is a ratio of two vanishing numbers whose errors do not shrink with them. `heterogeneousP1` uses the same threshold: only cells above it attenuate radiation as solid.
 - `connectedAboveSolidFraction` is also the threshold of the DEM coupling: where the solid is not connected, `lambdaDot` is off and the interpolation models treat the cell as outside the solid.
-- `exchangeBlendSolidFraction` (default 0) ramps the gas-solid heat exchange and the solid radiation linearly from 0 at `connectedAboveSolidFraction` to full one band above it, so a cell hovering at the threshold does not switch them on and off each step ([#503](https://github.com/trymarz/porousGasificationFoam/issues/503)). The solid reaction heat and the reacting flags keep the step. The band must be ≥ 0 and end below `maxSolidFraction`, or the run stops. Source: `SolidState::exchangeWeightOf`, `volPyrolysis/solidState/solidState.H`.
-- `maxSolidFraction` caps the skeletal solid fraction: the solid flux limiter refuses any flux that would carry a cell past it. It must stay below 1, since the gas equations divide by the gas volume. The packing of particles is capped by `packingFraction` ([Solid motion](#solid-motion)), which must lie below it.
+- `exchangeBlendSolidFraction` (default 0) ramps the gas-solid heat exchange and the solid radiation linearly from 0 at `connectedAboveSolidFraction` to full one band above it, so a cell hovering at the threshold does not switch them on and off each step ([#503](https://github.com/trymarz/porousGasificationFoam/issues/503)). The solid reaction heat and the reacting flags keep the step. The band must be ≥ 0 and end below `maxSkeletalVolumeFraction`, or the run stops. Source: `SolidState::exchangeWeightOf`, `volPyrolysis/solidState/solidState.H`.
+- `maxSkeletalVolumeFraction` caps the skeletal solid fraction: the solid flux limiter refuses any flux that would carry a cell past it. It must stay below 1, since the gas equations divide by the gas volume. The packing of particles is capped by `maxApparentVolumeFraction` ([Solid motion](#solid-motion)), which must lie below it.
 - `dispersedSolidTemperature gas` takes the gas temperature in dispersed cells too.
 - Setting `T_s` to the gas temperature, in trace cells and with this option in dispersed cells, changes the solid's energy by `ρc_p (T_g − T_s)`, which neither phase books. It is small where the solid has nearly gone, but it has not been measured ([#313](https://github.com/trymarz/porousGasificationFoam/issues/313), open).
 - A cell that has just crossed into the connected regime can jump tens of kelvin towards `T_g` in one step. `constCONV` gives a speck of solid the full exchange area, while species transfer scales with the mass ([#305](https://github.com/trymarz/porousGasificationFoam/issues/305), open).

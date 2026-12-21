@@ -48,7 +48,7 @@ void SolidPacking::readApparentDensities(const SolidFields& solid)
         if (rhoApparent <= 0)
         {
             FatalErrorInFunction
-                << "solidRegimes/packingFraction caps the apparent volume"
+                << "limitApparentVolume on caps the apparent volume"
                 << " sum_i Ym_i/rhoApparent_i, but solid specie " << names[i]
                 << " has no rhoApparent [kg/m3] in"
                 << " constant/solidThermophysicalProperties (density"
@@ -60,14 +60,39 @@ void SolidPacking::readApparentDensities(const SolidFields& solid)
 }
 
 
-void SolidPacking::refuseMovingWithoutCap(const word& what) const
+void SolidPacking::refuseMovingWithoutSwitch(const word& what) const
 {
     FatalErrorInFunction
-        << what << ", but solidRegimes/packingFraction is not set." << nl
-        << "A moving solid needs the cap on its apparent volume"
-        << " sum_i Ym_i/rhoApparent_i (#520), e.g." << nl << nl
-        << "    solidRegimes { packingFraction 0.6; }" << nl << nl
-        << "and rhoApparent for every solid specie." << exit(FatalError);
+        << what << ", but solidRegimes/limitApparentVolume is not set." << nl
+        << "A moving solid must say whether its apparent (particle) volume"
+        << " sum_i Ym_i/rhoApparent_i is capped (#520), either" << nl << nl
+        << "    solidRegimes { limitApparentVolume on;"
+        << " maxApparentVolumeFraction 0.6; }" << nl << nl
+        << "with rhoApparent for every solid specie, or" << nl << nl
+        << "    solidRegimes { limitApparentVolume off; }" << nl << nl
+        << "to cap only the skeletal volume (maxSkeletalVolumeFraction)."
+        << exit(FatalError);
+}
+
+
+void SolidPacking::checkCap(const dictionary& regimes) const
+{
+    if
+    (
+        maxApparentVolumeFraction_ <= solidState_.connectedAboveSolidFraction()
+     || maxApparentVolumeFraction_ >= solidState_.maxSkeletalVolumeFraction()
+    )
+    {
+        FatalIOErrorInFunction(regimes)
+            << "maxApparentVolumeFraction (" << maxApparentVolumeFraction_
+            << ") must lie above connectedAboveSolidFraction ("
+            << solidState_.connectedAboveSolidFraction()
+            << ") and below maxSkeletalVolumeFraction ("
+            << solidState_.maxSkeletalVolumeFraction() << "). It caps the"
+            << " apparent particle volume; maxSkeletalVolumeFraction, on the"
+            << " skeleton, is the gas equations' backstop."
+            << exit(FatalIOError);
+    }
 }
 
 
@@ -84,10 +109,19 @@ SolidPacking::SolidPacking
     Ym_(solid.Ym),
     solidState_(solid.state),
     solidDiagnostics_(solidDiagnostics),
-    packingFraction_
+    limitApparentVolumeSet_
+    (
+        coeffs.subOrEmptyDict("solidRegimes").found("limitApparentVolume")
+    ),
+    limitApparentVolume_
+    (
+        limitApparentVolumeSet_
+     && coeffs.subDict("solidRegimes").get<Switch>("limitApparentVolume")
+    ),
+    maxApparentVolumeFraction_
     (
         coeffs.subOrEmptyDict("solidRegimes")
-            .lookupOrDefault<scalar>("packingFraction", -1)
+            .lookupOrDefault<scalar>("maxApparentVolumeFraction", -1)
     ),
     apparentVolumePerMass_(),
     alphaApparent_
@@ -105,40 +139,57 @@ SolidPacking::SolidPacking
     )
 {
     const dictionary& regimes = coeffs.subOrEmptyDict("solidRegimes");
+    const bool numberSet = regimes.found("maxApparentVolumeFraction");
 
-    if (!regimes.found("packingFraction"))
+    if (!limitApparentVolumeSet_)
     {
+        if (numberSet)
+        {
+            FatalIOErrorInFunction(regimes)
+                << "maxApparentVolumeFraction is set, but limitApparentVolume"
+                << " is not. Add limitApparentVolume on; to cap the apparent"
+                << " volume, or off; to leave it uncapped." << exit(FatalIOError);
+        }
+
         // Us read from 0/Us; a DEM or feed flux is caught at its first step.
         if (gMax(mag(solid.Us)().primitiveField()) > 0)
         {
-            refuseMovingWithoutCap("Us is nonzero at start-up");
+            refuseMovingWithoutSwitch("Us is nonzero at start-up");
         }
 
-        Info<< "packingFraction          none (stationary solid)" << endl;
+        Info<< "limitApparentVolume      not set (stationary solid)" << endl;
         return;
     }
 
-    if
-    (
-        packingFraction_ <= solidState_.connectedAboveSolidFraction()
-     || packingFraction_ >= solidState_.maxSolidFraction()
-    )
+    if (!limitApparentVolume_)
+    {
+        Info<< "limitApparentVolume      off" << endl;
+
+        if (numberSet)
+        {
+            Info<< "maxApparentVolumeFraction " << maxApparentVolumeFraction_
+                << " is unused: limitApparentVolume is off" << endl;
+        }
+        return;
+    }
+
+    if (!numberSet)
     {
         FatalIOErrorInFunction(regimes)
-            << "packingFraction (" << packingFraction_ << ") must lie above"
-            << " connectedAboveSolidFraction ("
-            << solidState_.connectedAboveSolidFraction()
-            << ") and below maxSolidFraction ("
-            << solidState_.maxSolidFraction() << "). It caps the apparent"
-            << " particle volume; maxSolidFraction, on the skeleton, is the"
-            << " gas equations' backstop." << exit(FatalIOError);
+            << "limitApparentVolume is on, but maxApparentVolumeFraction is"
+            << " not set. Give the cap on the apparent particle volume"
+            << " sum_i Ym_i/rhoApparent_i, e.g. maxApparentVolumeFraction 0.6;"
+            << exit(FatalIOError);
     }
+
+    checkCap(regimes);
 
     readApparentDensities(solid);
 
     alphaApparent_.writeOpt() = IOobject::AUTO_WRITE;
 
-    Info<< "packingFraction          " << packingFraction_ << endl;
+    Info<< "limitApparentVolume      on" << nl
+        << "maxApparentVolumeFraction " << maxApparentVolumeFraction_ << endl;
 
     guardPacking("the initial fields (0/Ym)");
 }
@@ -186,9 +237,9 @@ tmp<volScalarField> SolidPacking::apparentFraction
 }
 
 
-void SolidPacking::requireCapForFlux(const surfaceScalarField& phiSolid) const
+void SolidPacking::requireSwitchForFlux(const surfaceScalarField& phiSolid) const
 {
-    if (capped())
+    if (limitApparentVolumeSet_)
     {
         return;
     }
@@ -201,7 +252,7 @@ void SolidPacking::requireCapForFlux(const surfaceScalarField& phiSolid) const
 
     if (returnReduce(maxFlux, maxOp<scalar>()) > 0)
     {
-        refuseMovingWithoutCap
+        refuseMovingWithoutSwitch
         (
             "The solid flux is nonzero at t = " + mesh_.time().timeName()
         );
@@ -219,7 +270,8 @@ void SolidPacking::guardPacking(const word& stage) const
     alphaApparent_.primitiveFieldRef() =
         apparentFraction(Ym_)().primitiveField();
 
-    const scalar limit = packingFraction_ + solidState_.checkTolerance();
+    const scalar limit =
+        maxApparentVolumeFraction_ + solidState_.checkTolerance();
 
     label badCell = -1;
     forAll(alphaApparent_, cellI)
@@ -241,7 +293,7 @@ void SolidPacking::guardPacking(const word& stage) const
     {
         OStringStream context;
         context
-            << "    packingFraction = " << packingFraction_ << nl
+            << "    maxApparentVolumeFraction = " << maxApparentVolumeFraction_ << nl
             << "    alphaApparent is sum_i Ym_i/rhoApparent_i; a case must"
             << " start at or below the cap, and transport and the feed must"
             << " keep it there";
@@ -250,7 +302,7 @@ void SolidPacking::guardPacking(const word& stage) const
 
     // Ranks without the bad cell stop with it.
     FatalErrorInFunction
-        << "alphaApparent above packingFraction on another processor"
+        << "alphaApparent above maxApparentVolumeFraction on another processor"
         << " after " << stage << exit(FatalError);
 }
 

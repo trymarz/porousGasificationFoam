@@ -18,7 +18,7 @@ DICT
 
 sed -i 's|^charCoeffs .*|charCoeffs { $park2010Char; }\nmoistureCoeffs\n{\n    transport { K 0.6; }\n    thermodynamics { Cp 4180; Hf -15.87e6; }\n    density { rho 1000; rhoApparent 100; }\n}|; s|^solidComponents ( char );|solidComponents ( char moisture );|' \
     constant/solidThermophysicalProperties
-sed -i 's|^\( *\)packingFraction .*|\1packingFraction              0.6;|' constant/pyrolysisProperties
+sed -i 's|^\( *\)maxApparentVolumeFraction .*|\1maxApparentVolumeFraction              0.6;|' constant/pyrolysisProperties
 sed -i 's|^chemistry           off;|chemistry           on;|' constant/chemistryProperties
 sed -i 's|^species (N2);|species (N2 H2O);|' constant/chemistryProperties
 sed -i 's|^solidReactions\s*$|solidReactions_unused|' constant/chemistryProperties

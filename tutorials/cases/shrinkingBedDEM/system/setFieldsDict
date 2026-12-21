@@ -30,7 +30,7 @@ defaultFieldValues
 regions
 (
     // Inert bed, z 0-0.36 m, porosity 0.64: carries the spheres, never reacts.
-    // Particles fill 0.6 of the bed (= packingFraction): 1 - 0.6*630/1050.
+    // Particles fill 0.6 of the bed (= maxApparentVolumeFraction): 1 - 0.6*630/1050.
     boxToCell
     {
         box (-0.11 -0.1 0.0) (0.11 0.1 0.36);

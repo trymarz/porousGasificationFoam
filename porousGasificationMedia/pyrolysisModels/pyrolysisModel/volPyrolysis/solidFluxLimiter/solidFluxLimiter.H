@@ -31,8 +31,8 @@ Description
     sweepFluxScale() for the two bounds and how the sweeps combine them.
 
     Room is judged in two volumes, the tighter one binding: the apparent
-    particle volume below packingFraction (SolidPacking, #520), and the
-    skeletal volume below maxSolidFraction, the gas equations' backstop.
+    particle volume below maxApparentVolumeFraction (SolidPacking, #520), and the
+    skeletal volume below maxSkeletalVolumeFraction, the gas equations' backstop.
 
     Chemistry acts first: the faces carry Ym*_i = Ym_i + dt*RRs_i, as
     transport does (#505), so a specie chemistry uses up has no outflow
@@ -45,7 +45,7 @@ Description
     Field access (model):
       reads   Us, Ym, Ym* (SolidSpeciesTransport::massAfterChemistry()),
               rho, Ts, the chemistry's RRpor, the SolidState thresholds,
-              SolidPacking's packingFraction and 1/rhoApparent_i;
+              SolidPacking's maxApparentVolumeFraction and 1/rhoApparent_i;
       writes  nothing: limit() returns the flux volPyrolysis stores.
 
 SourceFiles
@@ -140,12 +140,12 @@ class SolidFluxLimiter
         //  Zero disables limiting.
         label nSolidFluxLimiterCorrectors_;
 
-        //- Solid regimes: the cap maxSolidFraction and the slack the
-        //  sweep residual is judged with. Lower maxSolidFraction to stop
+        //- Solid regimes: the cap maxSkeletalVolumeFraction and the slack the
+        //  sweep residual is judged with. Lower maxSkeletalVolumeFraction to stop
         //  inflow at a looser packing.
         const SolidState& solidState_;
 
-        //- The apparent-volume cap, packingFraction (#520)
+        //- The apparent-volume cap, maxApparentVolumeFraction (#520)
         const SolidPacking& packing_;
 
 
@@ -174,7 +174,7 @@ class SolidFluxLimiter
 
         //- Builds the per-specie mass fluxes of Ym* and the volume
         //  budgets the receivers are judged in: skeletal, and apparent
-        //  when packingFraction is set
+        //  when maxApparentVolumeFraction is set
         void solidFluxBudgets
         (
             const surfaceScalarField& phiSolid,

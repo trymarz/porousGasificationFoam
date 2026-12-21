@@ -10,7 +10,7 @@ The gas and the solid exchange heat at the rate the [heat transfer model](case-t
 
 Each cell's solid fraction puts it in one of four *solid regimes*, and each regime switches parts of the model on or off ([theory → solid regimes](theory-solid.md#solid-regimes)).
 
-The thresholds in `solidRegimes` must nest, `dispersedAboveSolidFraction` < `connectedAboveSolidFraction` < `maxSolidFraction` < 1, or the run stops at start-up. DEM cases must set `connectedAboveSolidFraction`; without it they stop at start-up.
+The thresholds in `solidRegimes` must nest, `dispersedAboveSolidFraction` < `connectedAboveSolidFraction` < `maxSkeletalVolumeFraction` < 1, or the run stops at start-up. DEM cases must set `connectedAboveSolidFraction`; without it they stop at start-up.
 
 The log prints the regimes with their values at start-up. Every write time holds `solidRegime` (0 empty, 1 trace, 2 dispersed, 3 connected) and `solidPresent` (1 where α > 0), both as at the start of the step; colour by `solidRegime` in ParaView to see the regimes.
 
@@ -40,8 +40,9 @@ pyrolysisCoeffs
     {
         dispersedAboveSolidFraction 1e-8;
         connectedAboveSolidFraction 1e-4;
-        packingFraction             0.6;     // required once the solid moves
-        maxSolidFraction            0.9999;
+        maxSkeletalVolumeFraction   0.9999;  // always on
+        limitApparentVolume         on;      // or off; required once the solid moves
+        maxApparentVolumeFraction   0.6;     // required when on
         exchangeBlendSolidFraction  0;       // band above connected
         dispersedSolidTemperature   solid;   // or gas
     }
@@ -66,8 +67,9 @@ pyrolysisCoeffs
 | `poroProtectSolidInflowFluxTolerance` | Solid inflow [kg/m³/s] above which a cell is not emptied | 1e-12 |
 | `dispersedAboveSolidFraction` | Trace below, dispersed above | 1e-8 |
 | `connectedAboveSolidFraction` | Dispersed below, connected above | 1e-4; required for DEM |
-| `packingFraction` | Cap on particle volume `Σ Ym/rhoApparent` ([theory](theory-solid.md#solid-motion)) | required if the solid moves |
-| `maxSolidFraction` | Cap on skeletal solid fraction, above `packingFraction` | 0.9999 |
+| `maxSkeletalVolumeFraction` | Cap on skeletal solid volume `Σ Ym/rho`, always on | 0.9999 |
+| `limitApparentVolume` | `on`: also cap particle volume `Σ Ym/rhoApparent` ([theory](theory-solid.md#solid-motion)); `off`: skeletal cap only | required if the solid moves |
+| `maxApparentVolumeFraction` | Cap on particle volume, below `maxSkeletalVolumeFraction` | required if `limitApparentVolume on`; unused (and logged) if `off` |
 | `exchangeBlendSolidFraction` | Band above `connectedAboveSolidFraction` over which the gas-solid heat exchange and solid radiation ramp in; 0 is a step | 0 |
 | `dispersedSolidTemperature` | Temperature of dispersed solid | `solid` |
 | `solidStateCheckTolerance` | Slack of the checks [solid fraction] | 1e-8 |
@@ -97,7 +99,7 @@ solidFeed
 }
 ```
 
-The run stops at start-up if the zone is missing, a specie is not named, `Y` does not sum to 1 or the feed's solid fraction is above `maxSolidFraction`.
+The run stops at start-up if the zone is missing, a specie is not named, `Y` does not sum to 1 or the feed's solid fraction is above `maxSkeletalVolumeFraction`.
 
 Each step that feeds prints a `solid feed:` line with the mass and enthalpy it added, and the `solid mass budget` line counts the mass fed.
 
@@ -108,7 +110,7 @@ The fed enthalpy is `Cp(T)·T` per kilogram, as through a declaring patch. Examp
 
 `equilibrium` still works as `frozenTemperature` but prints a warning.
 
-`criticalPorosity`, `minPorosity`, `solidStateTolerance` and `gasTemperatureBelowCriticalPorosity` stop the run and name their replacement in `solidRegimes`; `connectedAboveSolidFraction` is 1 − `criticalPorosity`, and `maxSolidFraction` is 1 − `minPorosity`. `reactionDeltaMin` is read, but no code uses it.
+`criticalPorosity`, `minPorosity`, `solidStateTolerance` and `gasTemperatureBelowCriticalPorosity` stop the run and name their replacement in `solidRegimes`; `connectedAboveSolidFraction` is 1 − `criticalPorosity`, and `maxSkeletalVolumeFraction` is 1 − `minPorosity`. The older `solidRegimes` names `maxSolidFraction` and `packingFraction` stop the run too and name `maxSkeletalVolumeFraction` and `limitApparentVolume on; maxApparentVolumeFraction` ([#531](https://github.com/trymarz/porousGasificationFoam/issues/531)). `reactionDeltaMin` is read, but no code uses it.
 
 `bedCollapse`, `replenish` and `collapseMovesSolidMass` set to `true` stop the run: the bed collapse was removed in [#407](https://github.com/trymarz/porousGasificationFoam/issues/407), and its code is at the git tag `archive/bed-collapse`; set to `false` they are ignored.
 
