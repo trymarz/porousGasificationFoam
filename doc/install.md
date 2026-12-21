@@ -14,7 +14,7 @@ flowchart LR
 
 PGF builds on ESI's OpenFOAM v2606 (openfoam.com) and nothing else.
 
-**From ESI's apt repository** (recommended). `openfoam2606-dev` brings OpenFOAM with its headers and `wmake`, the compiler and the system Open MPI:
+**From ESI's apt repository** (recommended; ESI's page: [OpenFOAM installation on Linux](https://www.openfoam.com/download/openfoam-installation-on-linux)). `openfoam2606-dev` brings OpenFOAM with its headers and `wmake`, the compiler and the system Open MPI:
 
 ```bash
 sudo apt-get update
@@ -31,7 +31,7 @@ source /usr/lib/openfoam/openfoam2606/etc/bashrc && foamVersion   # OpenFOAM-v26
 
 Without OpenFOAM's own tutorials, every `Allrun` prints `No OpenFOAM tutorials?`. It is harmless, since PGF's tutorials are in its own checkout; `sudo apt-get install openfoam2606-tutorials` silences it.
 
-**From source**, if ESI has no package for your system: follow ESI's build guide for v2606 (OpenFOAM-v2606 and ThirdParty-v2606 sources, `./Allwmake -j`). Then, in step 2, tell pgf where it is with `./pgf setup --foam-bashrc <OpenFOAM-v2606>/etc/bashrc`.
+**From source**, if ESI has no package for your system: follow ESI's [installation from source](https://www.openfoam.com/download/openfoam-installation-from-source) for v2606 (OpenFOAM-v2606 and ThirdParty-v2606 sources, `./Allwmake -j`). Then, in step 2, tell pgf where it is with `./pgf setup --foam-bashrc <OpenFOAM-v2606>/etc/bashrc`.
 
 ## 2. PGF
 
