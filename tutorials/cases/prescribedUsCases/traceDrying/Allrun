@@ -19,6 +19,7 @@ DICT
 sed -i 's|^solidComponents ( char );|solidComponents ( char moisture );\nmoistureCoeffs\n{\n    transport { K 0.6; }\n    thermodynamics { Cp 4180; Hf -15.87e6; }\n    density { rho 1000; rhoApparent 1e5; }\n}|' \
     constant/solidThermophysicalProperties
 sed -i 's|^chemistry           off;|chemistry           on;|' constant/chemistryProperties
+sed -i 's|^species (N2);|species (N2 H2O);|' constant/chemistryProperties
 sed -i 's|^solidReactions\s*$|solidReactions_unused|' constant/chemistryProperties
 cat >> constant/chemistryProperties <<'DICT'
 
