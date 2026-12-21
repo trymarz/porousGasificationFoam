@@ -42,9 +42,10 @@ if (DEM)
     ? PgfDemBridge::LambdaMode::apparentVolume
     : PgfDemBridge::LambdaMode::rate;
 
-  pgfCoupling.reset(new pgfDemCoupler(mesh, lambdaDot, yadeLambdaMode));
+  pgfCoupling.reset(new pgfDemCoupler(mesh, lambdaDot, demAction, yadeLambdaMode));
 
   lambdaDotUpdater.reset(new lambdaDotModel(mesh, lambdaDot, nParticles, UsDEM,
                                         Us, lambdaDEM, lambda, porosityF,
+                                        disconnectedExchanges, demAction,
                                         pgfCoupling->particles()));
 }
