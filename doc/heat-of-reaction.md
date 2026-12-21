@@ -1,6 +1,6 @@
 # Heat of reaction
 
-The last of three pages on the energy of solid reactions. [Theory → reaction heat](theory-exchange-energy.md#reaction-heat) says where the heat is booked; [reaction energy](theory-reaction-energy.md) shows how its chemical energy is booked, in both modes. This page takes mode `solidReactionEnergyFromEnthalpy false`, where each solid reaction's heat is one constant, `heatOfReaction`, times its rate, and explains what that number means.
+The last of four pages on the energy of solid reactions. [Theory → reaction heat](theory-exchange-energy.md#reaction-heat) says where the heat is booked; [reaction energy](theory-reaction-energy.md) shows how its chemical energy is booked, in both modes. This page takes mode `solidReactionEnergyFromEnthalpy false`, where each solid reaction's heat is one constant, `heatOfReaction`, times its rate, and explains what that number means.
 
 In short:
 
@@ -39,7 +39,7 @@ $$
 - **`true`**: the code computes the right-hand side from each species' formation enthalpy (`Hf` for solids) and `c_p`, at whatever `T_s` the reaction runs.
 - **`false`** (the default): the user gives the left-hand side as one number. The solids' `Hf` then do not enter the energy at all, so they can be left out; for a real feedstock it is usually not known (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1217-1236`; the same split at `:533-550`).
 
-Unused is not free: `heatOfReaction` and `Hf` describe the same chemical energy, and a mismatch shows once the case is switched to `true`. Give a solid `Hf` only when it is known and consistent with `heatOfReaction`; mode `true` stops with an error naming any solid that has none ([reaction energy → fixed twice](theory-reaction-energy.md#one-rule-each-chemical-energy-is-booked-once)).
+Unused is not free: `heatOfReaction` and `Hf` describe the same chemical energy, and a mismatch shows once the case is switched to `true`. Give a solid `Hf` only when it is known and consistent with `heatOfReaction`; mode `true` stops with an error naming any solid that has none ([reaction energy → fixed twice](theory-reaction-energy-rule.md#one-rule-each-chemical-energy-is-booked-once)).
 
 ## Temperature dependence
 

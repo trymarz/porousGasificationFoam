@@ -159,7 +159,7 @@ This is the behaviour the code has today; whether each piece behaves well is sti
 
 #### 10a. `SolidFeed::feed()`
 
-Kind: constraint. Does nothing unless `pyrolysisCoeffs` has a [`solidFeed`](case-solid.md#solidfeed-hold-the-bed-at-a-level) subdictionary.
+Kind: constraint. Does nothing unless `pyrolysisCoeffs` has a [`solidFeed`](case-pyrolysis.md#solidfeed-hold-the-bed-at-a-level) subdictionary.
 
 - Reads: `porosity` from stage 9 or 10, the solid thermo.
 - Writes: in each cell of the feed layer whose solid fraction is below the feed's, `Ym` (topped up to the feed's solid fraction), `solidH` (plus the fed enthalpy) and `Ts` (from the new enthalpy); then `Ys`, the solid thermo (`correct()`) and `porosity`. Books the fed mass and enthalpy.

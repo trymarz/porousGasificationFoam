@@ -49,11 +49,11 @@ The solid's boundary conditions decide where solid may enter or leave the domain
 
 Solid may enter only through a declaring patch whose fixed `Yi` sum to more than zero. Anything else would make up solid that is not there: solid entering an inheriting patch would copy the face cell's mass and enthalpy in, and solid entering faces whose fixed `Yi` sum to zero would bring enthalpy without mass. Fixed `Yi` may still sum to zero while no solid enters, e.g. an inlet fed later. If they sum to neither zero nor 1, the run warns and normalises them. A wall the solid does not cross needs no fixed `Yi`: use `zeroGradient`.
 
-Inside the domain, solid can also be added by a feed layer that holds the bed at a level ([`solidFeed`](case-solid.md#solidfeed-hold-the-bed-at-a-level)); a bed fed that way needs no declaring patch.
+Inside the domain, solid can also be added by a feed layer that holds the bed at a level ([`solidFeed`](case-pyrolysis.md#solidfeed-hold-the-bed-at-a-level)); a bed fed that way needs no declaring patch.
 
 Solid must neither enter nor leave through a patch of mesh type `wall` (in `blockMeshDict`): give it `Us` `slip` or `fixedValue (0 0 0)`. Declare inlets and outlets as `type patch`.
 
-When solid does cross a patch it should not, `solidBoundaryPolicy` in [`pyrolysisProperties`](case-solid.md#constantpyrolysisproperties) decides what happens. The log lists the declaring, inheriting and wall patches at start-up.
+When solid does cross a patch it should not, `solidBoundaryPolicy` in [`pyrolysisProperties`](case-pyrolysis.md#constantpyrolysisproperties) decides what happens. The log lists the declaring, inheriting and wall patches at start-up.
 
 <details>
 <summary>When a crossing counts and is reported</summary>

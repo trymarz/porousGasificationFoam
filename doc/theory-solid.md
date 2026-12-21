@@ -57,7 +57,7 @@ $$
 
 ## Solid regimes
 
-Every cell is in one of four *solid regimes*, ordered by its solid volume fraction α = 1 − ε (`volPyrolysis/solidState/solidState.H:31`). The thresholds (`solidRegimes` in `pyrolysisProperties`, [keys](case-solid.md#constantpyrolysisproperties)) are solid fractions; each is the upper bound of the regime below it, included except for the trace bound:
+Every cell is in one of four *solid regimes*, ordered by its solid volume fraction α = 1 − ε (`volPyrolysis/solidState/solidState.H:31`). The thresholds (`solidRegimes` in `pyrolysisProperties`, [keys](case-pyrolysis.md#constantpyrolysisproperties)) are solid fractions; each is the upper bound of the regime below it, included except for the trace bound:
 
 ![The four solid regimes along the solid fraction α: empty, trace, dispersed and connected; the limiter refuses solid past maxSolidFraction](img/solid-regimes.svg)
 
