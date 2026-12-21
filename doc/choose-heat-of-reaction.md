@@ -8,6 +8,14 @@ In short:
 - **Pyrolysis steps**: take the heat from the same source as the kinetics, with that source's char yield. Convert its sign and basis.
 - **Drying**: the latent heat of water at the drying temperature, plus the sorption heat of bound water if the wood starts below fibre saturation.
 
+```mermaid
+flowchart TD
+  Q{"What does the step do?"} -->|"char + O₂, CO₂ or H₂O"| A["Char and gas reactions<br>tabulated enthalpies at T_s, water as vapour"]
+  Q -->|"wood → char + volatiles"| B["Pyrolysis steps<br>same source as the kinetics"]
+  Q -->|"moisture → vapour"| C["Drying<br>latent heat, plus sorption heat"]
+  A & B & C --> D["Check sign, basis, temperature"]
+```
+
 The details and the literature values are in folded boxes.
 
 ## Check the number before you enter it
