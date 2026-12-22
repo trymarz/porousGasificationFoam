@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 230" width="394" height="230" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Before: it stays in place</title>
+<rect x=".75" y=".75" width="392.5" height="228.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Before: it stays in place</text>
+<g transform="translate(70 36)">
+<rect x="18.0" y="14.0" width="84.0" height="130.0" fill="#fff" stroke="#241815" stroke-width="3"/>
+<rect x="20.0" y="46.0" width="80.0" height="96.0" fill="#9a6a3c" />
+<text x="60" y="164" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">start</text>
+<path d="M108 80L135.5 80.0" fill="none" stroke="#241815" stroke-width="3" />
+<path d="M144 80L135.5 85.1L135.5 74.9Z" fill="#241815"/>
+<rect x="152.0" y="14.0" width="84.0" height="130.0" fill="#fff" stroke="#241815" stroke-width="3"/>
+<rect x="154.0" y="46.0" width="80.0" height="96.0" fill="#9a6a3c" fill-opacity=".35"/>
+<text x="194" y="164" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">later</text>
+<text x="127" y="184" text-anchor="middle" fill="#6b5650" font-weight="400" font-size="14">solid can only get thinner</text>
+</g>
+</svg>

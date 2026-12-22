@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 230" width="394" height="230" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Material from nothing</title>
+<rect x=".75" y=".75" width="392.5" height="228.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Material from nothing</text>
+<g transform="translate(70 36)">
+<text x="4" y="22" text-anchor="start" fill="#241815" font-weight="400" font-size="15">Before: about 115 %</text>
+<rect x="4.0" y="30.0" width="240.0" height="26.0" fill="#c8321c" />
+<text x="4" y="96" text-anchor="start" fill="#241815" font-weight="400" font-size="15">Now: 100 %</text>
+<rect x="4.0" y="104.0" width="208.7" height="26.0" fill="#0d6f79" />
+<text x="4" y="168" text-anchor="start" fill="#6b5650" font-weight="400" font-size="14">material after moving it,</text>
+<text x="4" y="186" text-anchor="start" fill="#6b5650" font-weight="400" font-size="14">compared with the start</text>
+</g>
+</svg>

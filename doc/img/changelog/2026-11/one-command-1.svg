@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 222" width="394" height="222" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Before</title>
+<rect x=".75" y=".75" width="392.5" height="220.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Before</text>
+<g transform="translate(70 36)">
+<rect x="4.0" y="14.0" width="96.0" height="34.0" fill="#fff" rx="4" stroke="#6b5650" stroke-width="1.5"/>
+<text x="52.0" y="36.0" text-anchor="middle" fill="#241815" font-weight="700" font-size="13">build.sh</text>
+<rect x="130.0" y="24.0" width="104.0" height="34.0" fill="#fff" rx="4" stroke="#6b5650" stroke-width="1.5"/>
+<text x="182.0" y="46.0" text-anchor="middle" fill="#241815" font-weight="700" font-size="13">Allwmake</text>
+<rect x="22.0" y="70.0" width="92.0" height="34.0" fill="#fff" rx="4" stroke="#6b5650" stroke-width="1.5"/>
+<text x="68.0" y="92.0" text-anchor="middle" fill="#241815" font-weight="700" font-size="13">pgf-test</text>
+<rect x="140.0" y="82.0" width="100.0" height="34.0" fill="#fff" rx="4" stroke="#6b5650" stroke-width="1.5"/>
+<text x="190.0" y="104.0" text-anchor="middle" fill="#241815" font-weight="700" font-size="13">pgf-env</text>
+<rect x="60.0" y="130.0" width="92.0" height="34.0" fill="#fff" rx="4" stroke="#6b5650" stroke-width="1.5"/>
+<text x="106.0" y="152.0" text-anchor="middle" fill="#241815" font-weight="700" font-size="13">pgfView</text>
+</g>
+</svg>

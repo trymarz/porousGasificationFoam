@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 240" width="394" height="240" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>A test that notices</title>
+<rect x=".75" y=".75" width="392.5" height="238.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">A test that notices</text>
+<g transform="translate(70 36)">
+<text x="4" y="20" text-anchor="start" fill="#6b5650" font-weight="400" font-size="15">Before</text>
+<rect x="20.0" y="32.0" width="34.0" height="46.0" fill="#a99c96" />
+<rect x="62.0" y="31.6" width="34.0" height="46.4" fill="#a99c96" />
+<text x="116" y="58" text-anchor="start" fill="#241815" font-weight="400" font-size="15">looks the same</text>
+<circle cx="236" cy="30" r="9" fill="#0d6f79"/>
+<path d="M232 30L235 34L241 26" fill="none" stroke="#fff" stroke-width="2.5" />
+<path d="M4 92H250" fill="none" stroke="#cdbfb8" stroke-width="1.5" />
+<text x="4" y="112" text-anchor="start" fill="#6b5650" font-weight="400" font-size="15">Now</text>
+<rect x="20.0" y="126.0" width="34.0" height="44.0" fill="#a99c96" />
+<rect x="62.0" y="121.6" width="34.0" height="48.4" fill="#c8321c" />
+<text x="116" y="150" text-anchor="start" fill="#241815" font-weight="400" font-size="15">10 % off</text>
+<circle cx="236" cy="122" r="9" fill="#c8321c"/>
+<path d="M232 118L240 126M240 118L232 126" fill="none" stroke="#fff" stroke-width="2.5" />
+<text x="4" y="190" text-anchor="start" fill="#6b5650" font-weight="400" font-size="13">only the small change is compared</text>
+</g>
+</svg>

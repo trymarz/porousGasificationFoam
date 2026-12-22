@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 222" width="394" height="222" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Now</title>
+<rect x=".75" y=".75" width="392.5" height="220.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Now</text>
+<g transform="translate(70 36)">
+<rect x="4.0" y="8.0" width="246.0" height="166.0" fill="#241815" rx="6"/>
+<text x="18" y="34" fill="#fff" font-size="14" font-family="DejaVu Sans Mono, monospace">
+<tspan fill="#f2b8a8">pgf</tspan> setup</text>
+<text x="116" y="34" text-anchor="start" fill="#d9cbc4" font-weight="400" font-size="13">find OpenFOAM</text>
+<text x="18" y="56" fill="#fff" font-size="14" font-family="DejaVu Sans Mono, monospace">
+<tspan fill="#f2b8a8">pgf</tspan> build</text>
+<text x="116" y="56" text-anchor="start" fill="#d9cbc4" font-weight="400" font-size="13">compile</text>
+<text x="18" y="78" fill="#fff" font-size="14" font-family="DejaVu Sans Mono, monospace">
+<tspan fill="#f2b8a8">pgf</tspan> copy</text>
+<text x="116" y="78" text-anchor="start" fill="#d9cbc4" font-weight="400" font-size="13">take an example</text>
+<text x="18" y="100" fill="#fff" font-size="14" font-family="DejaVu Sans Mono, monospace">
+<tspan fill="#f2b8a8">pgf</tspan> run</text>
+<text x="116" y="100" text-anchor="start" fill="#d9cbc4" font-weight="400" font-size="13">run it</text>
+<text x="18" y="122" fill="#fff" font-size="14" font-family="DejaVu Sans Mono, monospace">
+<tspan fill="#f2b8a8">pgf</tspan> view</text>
+<text x="116" y="122" text-anchor="start" fill="#d9cbc4" font-weight="400" font-size="13">see the result</text>
+<text x="18" y="144" fill="#fff" font-size="14" font-family="DejaVu Sans Mono, monospace">
+<tspan fill="#f2b8a8">pgf</tspan> test</text>
+<text x="116" y="144" text-anchor="start" fill="#d9cbc4" font-weight="400" font-size="13">run the tests</text>
+<text x="18" y="166" fill="#fff" font-size="14" font-family="DejaVu Sans Mono, monospace">
+<tspan fill="#f2b8a8">pgf</tspan> doctor</text>
+<text x="116" y="166" text-anchor="start" fill="#d9cbc4" font-weight="400" font-size="13">find problems</text>
+</g>
+</svg>

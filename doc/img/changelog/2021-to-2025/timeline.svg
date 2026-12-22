@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 802 361" width="802" height="361" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>The work on a time line</title>
+<rect x=".75" y=".75" width="800.5" height="359.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M266.0 14V313" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M317.2 14V313" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M368.4 14V313" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M419.6 14V313" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M470.8 14V313" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M522.0 14V313" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M573.2 14V313" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M624.4 14V313" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M675.6 14V313" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M726.8 14V313" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M778.0 14V313" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<text x="14" y="34" text-anchor="start" fill="#241815" font-weight="700" font-size="15">The first version</text>
+<rect x="266.0" y="19.0" width="51.2" height="22.0" fill="#7a3b8f" rx="3"/>
+<text x="14" y="67" text-anchor="start" fill="#241815" font-weight="700" font-size="15">Reactions corrected</text>
+<rect x="317.2" y="52.0" width="102.4" height="22.0" fill="#c8321c" rx="3"/>
+<text x="14" y="100" text-anchor="start" fill="#241815" font-weight="700" font-size="15">The published version</text>
+<rect x="317.2" y="85.0" width="102.4" height="22.0" fill="#65564f" rx="3"/>
+<text x="14" y="133" text-anchor="start" fill="#241815" font-weight="700" font-size="15">A newer OpenFOAM</text>
+<rect x="675.6" y="118.0" width="51.2" height="22.0" fill="#8a5a00" rx="3"/>
+<text x="14" y="174" text-anchor="start" fill="#241815" font-weight="700" font-size="15">Commits per half year</text>
+<rect x="14.0" y="188.0" width="13.0" height="13.0" fill="#7a3b8f" />
+<text x="34" y="200" text-anchor="start" fill="#241815" font-weight="400" font-size="14">The first version (2)</text>
+<rect x="14.0" y="211.0" width="13.0" height="13.0" fill="#c8321c" />
+<text x="34" y="223" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Reactions (11)</text>
+<rect x="14.0" y="234.0" width="13.0" height="13.0" fill="#0d6f79" />
+<text x="34" y="246" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Flow and heat (5)</text>
+<rect x="14.0" y="257.0" width="13.0" height="13.0" fill="#65564f" />
+<text x="34" y="269" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Paper and manual (9)</text>
+<rect x="14.0" y="280.0" width="13.0" height="13.0" fill="#8a5a00" />
+<text x="34" y="292" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Newer OpenFOAM (2)</text>
+<rect x="270.6" y="302.5" width="42.0" height="9.0" fill="#7a3b8f" />
+<rect x="270.6" y="292.0" width="42.0" height="9.0" fill="#7a3b8f" />
+<rect x="321.8" y="302.5" width="42.0" height="9.0" fill="#c8321c" />
+<rect x="321.8" y="292.0" width="42.0" height="9.0" fill="#c8321c" />
+<rect x="321.8" y="281.5" width="42.0" height="9.0" fill="#c8321c" />
+<rect x="321.8" y="271.0" width="42.0" height="9.0" fill="#c8321c" />
+<rect x="321.8" y="260.5" width="42.0" height="9.0" fill="#c8321c" />
+<rect x="321.8" y="250.0" width="42.0" height="9.0" fill="#c8321c" />
+<rect x="321.8" y="239.5" width="42.0" height="9.0" fill="#c8321c" />
+<rect x="321.8" y="229.0" width="42.0" height="9.0" fill="#0d6f79" />
+<rect x="321.8" y="218.5" width="42.0" height="9.0" fill="#65564f" />
+<rect x="321.8" y="208.0" width="42.0" height="9.0" fill="#65564f" />
+<rect x="321.8" y="197.5" width="42.0" height="9.0" fill="#65564f" />
+<rect x="373.0" y="302.5" width="42.0" height="9.0" fill="#c8321c" />
+<rect x="373.0" y="292.0" width="42.0" height="9.0" fill="#c8321c" />
+<rect x="373.0" y="281.5" width="42.0" height="9.0" fill="#c8321c" />
+<rect x="373.0" y="271.0" width="42.0" height="9.0" fill="#0d6f79" />
+<rect x="373.0" y="260.5" width="42.0" height="9.0" fill="#0d6f79" />
+<rect x="373.0" y="250.0" width="42.0" height="9.0" fill="#0d6f79" />
+<rect x="373.0" y="239.5" width="42.0" height="9.0" fill="#0d6f79" />
+<rect x="373.0" y="229.0" width="42.0" height="9.0" fill="#65564f" />
+<rect x="373.0" y="218.5" width="42.0" height="9.0" fill="#65564f" />
+<rect x="373.0" y="208.0" width="42.0" height="9.0" fill="#65564f" />
+<rect x="373.0" y="197.5" width="42.0" height="9.0" fill="#65564f" />
+<rect x="373.0" y="187.0" width="42.0" height="9.0" fill="#65564f" />
+<rect x="680.2" y="302.5" width="42.0" height="9.0" fill="#c8321c" />
+<rect x="680.2" y="292.0" width="42.0" height="9.0" fill="#65564f" />
+<rect x="680.2" y="281.5" width="42.0" height="9.0" fill="#8a5a00" />
+<rect x="680.2" y="271.0" width="42.0" height="9.0" fill="#8a5a00" />
+<path d="M266 314L783.5 314.0" fill="none" stroke="#241815" stroke-width="3" />
+<path d="M792.0 314L783.5 319.1L783.5 308.9Z" fill="#241815"/>
+<text x="292" y="334" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">2021</text>
+<text x="394" y="334" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">2022</text>
+<text x="496" y="334" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">2023</text>
+<text x="599" y="334" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">2024</text>
+<text x="701" y="334" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">2025</text>
+<text x="788" y="353" text-anchor="end" fill="#6b5650" font-weight="400" font-size="14">two columns per year</text>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 220" width="394" height="220" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Before</title>
+<rect x=".75" y=".75" width="392.5" height="218.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Before</text>
+<g transform="translate(70 36)">
+<text x="4" y="24" text-anchor="start" fill="#241815" font-weight="400" font-size="15">one file for everything</text>
+<rect x="4.0" y="34.0" width="236.0" height="24.0" fill="#9a6a3c" />
+<text x="4" y="80" text-anchor="start" fill="#6b5650" font-weight="400" font-size="14">2,424 lines</text>
+</g>
+</svg>

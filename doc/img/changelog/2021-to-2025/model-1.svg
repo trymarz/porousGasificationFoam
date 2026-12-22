@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 220" width="258" height="220" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>A bed</title>
+<rect x=".75" y=".75" width="256.5" height="218.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">A bed</text>
+<g transform="translate(11 40) scale(.93)">
+<rect x="4.0" y="4.0" width="212.0" height="128.0" fill="#fff" stroke="#241815" stroke-width="3"/>
+<circle cx="60.4" cy="27.7" r="12" fill="#9a6a3c"/>
+<circle cx="89.9" cy="33.1" r="12" fill="#9a6a3c"/>
+<circle cx="29.2" cy="58.8" r="12" fill="#9a6a3c"/>
+<circle cx="185.9" cy="100.2" r="12" fill="#9a6a3c"/>
+<circle cx="157.8" cy="40.1" r="12" fill="#9a6a3c"/>
+<circle cx="115.7" cy="45.8" r="12" fill="#9a6a3c"/>
+<circle cx="56.4" cy="113.5" r="12" fill="#9a6a3c"/>
+<circle cx="74.0" cy="82.2" r="12" fill="#9a6a3c"/>
+<circle cx="151.7" cy="105.9" r="12" fill="#9a6a3c"/>
+<circle cx="178.9" cy="26.0" r="12" fill="#9a6a3c"/>
+<circle cx="128.5" cy="86.9" r="12" fill="#9a6a3c"/>
+<circle cx="157.8" cy="81.0" r="12" fill="#9a6a3c"/>
+<circle cx="24.9" cy="89.5" r="12" fill="#9a6a3c"/>
+<circle cx="92.5" cy="115.1" r="12" fill="#9a6a3c"/>
+<circle cx="197.6" cy="61.1" r="12" fill="#9a6a3c"/>
+<circle cx="61.5" cy="59.7" r="12" fill="#9a6a3c"/>
+<circle cx="140.0" cy="21.6" r="12" fill="#9a6a3c"/>
+<circle cx="103.8" cy="71.7" r="12" fill="#9a6a3c"/>
+<circle cx="21.9" cy="20.6" r="12" fill="#9a6a3c"/>
+<circle cx="122.6" cy="114.5" r="12" fill="#9a6a3c"/>
+<circle cx="29.5" cy="118.3" r="12" fill="#9a6a3c"/>
+<circle cx="110.7" cy="17.1" r="12" fill="#9a6a3c"/>
+<circle cx="139.0" cy="57.8" r="12" fill="#9a6a3c"/>
+<text x="110" y="158" text-anchor="middle" fill="#6b5650" font-weight="400" font-size="14">wood with gas between</text>
+</g>
+</svg>

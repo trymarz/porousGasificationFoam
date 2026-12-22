@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 236" width="258" height="236" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Glowing gas</title>
+<rect x=".75" y=".75" width="256.5" height="234.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Glowing gas</text>
+<g transform="translate(11 40) scale(.93)">
+<path d="M34 20V150H246" fill="none" stroke="#241815" stroke-width="2" />
+<path d="M34.0 150.0L234.0 39.1" fill="none" stroke="#c8321c" stroke-width="4" stroke-dasharray="7 4"/>
+<path d="M34.0 150.0H234.0" fill="none" stroke="#0d6f79" stroke-width="5" />
+<text x="150" y="62" text-anchor="end" fill="#c8321c" font-weight="700" font-size="15">before</text>
+<text x="240" y="140" text-anchor="end" fill="#0d6f79" font-weight="700" font-size="15">now</text>
+<text x="28" y="38" text-anchor="end" fill="#241815" font-weight="400" font-size="13">+85</text>
+<text x="28" y="154" text-anchor="end" fill="#241815" font-weight="400" font-size="13">0</text>
+<text x="240" y="168" text-anchor="end" fill="#241815" font-weight="400" font-size="13">0.05 s</text>
+<text x="4" y="186" text-anchor="start" fill="#6b5650" font-weight="400" font-size="14">warming of a closed box, K</text>
+</g>
+</svg>

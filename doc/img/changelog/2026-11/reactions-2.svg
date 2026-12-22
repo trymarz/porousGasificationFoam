@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 236" width="258" height="236" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Gas inside the pores</title>
+<rect x=".75" y=".75" width="256.5" height="234.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Gas inside the pores</text>
+<g transform="translate(11 40) scale(.93)">
+<text x="4" y="22" text-anchor="start" fill="#241815" font-weight="400" font-size="15">Before: 2.5</text>
+<rect x="4.0" y="30.0" width="240.0" height="26.0" fill="#c8321c" />
+<text x="4" y="96" text-anchor="start" fill="#241815" font-weight="400" font-size="15">Now: 1</text>
+<rect x="4.0" y="104.0" width="96.0" height="26.0" fill="#0d6f79" />
+<path d="M100 14V142" fill="none" stroke="#241815" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="4" y="168" text-anchor="start" fill="#6b5650" font-weight="400" font-size="14">gas used up, compared with</text>
+<text x="4" y="186" text-anchor="start" fill="#6b5650" font-weight="400" font-size="14">the heat it gave off</text>
+</g>
+</svg>

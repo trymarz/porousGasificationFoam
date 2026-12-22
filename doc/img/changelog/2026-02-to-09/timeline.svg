@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 802 350" width="802" height="350" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>The work on a time line</title>
+<rect x=".75" y=".75" width="800.5" height="348.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M266.0 14V302" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M330.0 14V302" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M394.0 14V302" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M458.0 14V302" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M522.0 14V302" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M586.0 14V302" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M650.0 14V302" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M714.0 14V302" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M778.0 14V302" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<text x="14" y="34" text-anchor="start" fill="#241815" font-weight="700" font-size="15">The solid can move</text>
+<rect x="266.0" y="19.0" width="512.0" height="22.0" fill="#9a6a3c" rx="3"/>
+<text x="14" y="67" text-anchor="start" fill="#241815" font-weight="700" font-size="15">Separate pieces of wood</text>
+<rect x="330.0" y="52.0" width="448.0" height="22.0" fill="#7a3b8f" rx="3"/>
+<text x="14" y="100" text-anchor="start" fill="#241815" font-weight="700" font-size="15">The first tests</text>
+<rect x="458.0" y="85.0" width="256.0" height="22.0" fill="#8a5a00" rx="3"/>
+<text x="14" y="133" text-anchor="start" fill="#241815" font-weight="700" font-size="15">Easier to build</text>
+<rect x="394.0" y="118.0" width="384.0" height="22.0" fill="#0d6f79" rx="3"/>
+<text x="14" y="174" text-anchor="start" fill="#241815" font-weight="700" font-size="15">Merged changes per month</text>
+<rect x="14.0" y="188.0" width="13.0" height="13.0" fill="#9a6a3c" />
+<text x="34" y="200" text-anchor="start" fill="#241815" font-weight="400" font-size="14">The moving solid (14)</text>
+<rect x="14.0" y="211.0" width="13.0" height="13.0" fill="#7a3b8f" />
+<text x="34" y="223" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Pieces of wood (7)</text>
+<rect x="14.0" y="234.0" width="13.0" height="13.0" fill="#8a5a00" />
+<text x="34" y="246" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Tests and examples (6)</text>
+<rect x="14.0" y="257.0" width="13.0" height="13.0" fill="#0d6f79" />
+<text x="34" y="269" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Building and guides (4)</text>
+<rect x="271.8" y="291.5" width="52.5" height="9.0" fill="#9a6a3c" />
+<rect x="271.8" y="281.0" width="52.5" height="9.0" fill="#9a6a3c" />
+<rect x="271.8" y="270.5" width="52.5" height="9.0" fill="#9a6a3c" />
+<rect x="527.8" y="291.5" width="52.5" height="9.0" fill="#9a6a3c" />
+<rect x="527.8" y="281.0" width="52.5" height="9.0" fill="#7a3b8f" />
+<rect x="527.8" y="270.5" width="52.5" height="9.0" fill="#8a5a00" />
+<rect x="527.8" y="260.0" width="52.5" height="9.0" fill="#8a5a00" />
+<rect x="591.8" y="291.5" width="52.5" height="9.0" fill="#9a6a3c" />
+<rect x="591.8" y="281.0" width="52.5" height="9.0" fill="#9a6a3c" />
+<rect x="591.8" y="270.5" width="52.5" height="9.0" fill="#9a6a3c" />
+<rect x="591.8" y="260.0" width="52.5" height="9.0" fill="#7a3b8f" />
+<rect x="655.8" y="291.5" width="52.5" height="9.0" fill="#9a6a3c" />
+<rect x="655.8" y="281.0" width="52.5" height="9.0" fill="#9a6a3c" />
+<rect x="655.8" y="270.5" width="52.5" height="9.0" fill="#9a6a3c" />
+<rect x="655.8" y="260.0" width="52.5" height="9.0" fill="#9a6a3c" />
+<rect x="655.8" y="249.5" width="52.5" height="9.0" fill="#9a6a3c" />
+<rect x="655.8" y="239.0" width="52.5" height="9.0" fill="#9a6a3c" />
+<rect x="655.8" y="228.5" width="52.5" height="9.0" fill="#7a3b8f" />
+<rect x="655.8" y="218.0" width="52.5" height="9.0" fill="#8a5a00" />
+<rect x="655.8" y="207.5" width="52.5" height="9.0" fill="#8a5a00" />
+<rect x="719.8" y="291.5" width="52.5" height="9.0" fill="#9a6a3c" />
+<rect x="719.8" y="281.0" width="52.5" height="9.0" fill="#7a3b8f" />
+<rect x="719.8" y="270.5" width="52.5" height="9.0" fill="#0d6f79" />
+<rect x="335.8" y="291.5" width="52.5" height="9.0" fill="#7a3b8f" />
+<rect x="399.8" y="291.5" width="52.5" height="9.0" fill="#7a3b8f" />
+<rect x="399.8" y="281.0" width="52.5" height="9.0" fill="#0d6f79" />
+<rect x="463.8" y="291.5" width="52.5" height="9.0" fill="#7a3b8f" />
+<rect x="463.8" y="281.0" width="52.5" height="9.0" fill="#8a5a00" />
+<rect x="463.8" y="270.5" width="52.5" height="9.0" fill="#8a5a00" />
+<rect x="463.8" y="260.0" width="52.5" height="9.0" fill="#0d6f79" />
+<rect x="463.8" y="249.5" width="52.5" height="9.0" fill="#0d6f79" />
+<path d="M266 303L783.5 303.0" fill="none" stroke="#241815" stroke-width="3" />
+<path d="M792.0 303L783.5 308.1L783.5 297.9Z" fill="#241815"/>
+<text x="298" y="323" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">Feb</text>
+<text x="362" y="323" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">Mar</text>
+<text x="426" y="323" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">Apr</text>
+<text x="490" y="323" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">May</text>
+<text x="554" y="323" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">Jun</text>
+<text x="618" y="323" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">Jul</text>
+<text x="682" y="323" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">Aug</text>
+<text x="746" y="323" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">Sep</text>
+<text x="788" y="342" text-anchor="end" fill="#6b5650" font-weight="400" font-size="14">2026</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 200" width="258" height="200" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Until 1 June</title>
+<rect x=".75" y=".75" width="256.5" height="198.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Until 1 June</text>
+<g transform="translate(11 40) scale(.93)">
+<circle cx="26" cy="58" r="12" fill="#9a6a3c"/>
+<circle cx="52" cy="58" r="12" fill="#9a6a3c"/>
+<circle cx="26" cy="84" r="12" fill="#9a6a3c"/>
+<circle cx="52" cy="84" r="12" fill="#9a6a3c"/>
+<text x="39" y="122" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">pieces</text>
+<rect x="152.0" y="40.0" width="92.0" height="62.0" fill="#efe7e3" stroke="#6b5650" stroke-width="1.5"/>
+<text x="198" y="68" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">speed:</text>
+<text x="198" y="88" text-anchor="middle" fill="#c8321c" font-weight="700" font-size="13">zero</text>
+<text x="198" y="122" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">PGF</text>
+<path d="M74 71H100M122 71H146" fill="none" stroke="#a99c96" stroke-width="4" />
+<circle cx="111" cy="71" r="9" fill="#c8321c"/>
+<path d="M107 67L115 75M115 67L107 75" fill="none" stroke="#fff" stroke-width="2.5" />
+<text x="127" y="150" text-anchor="middle" fill="#6b5650" font-weight="400" font-size="14">moved, but PGF did not see it</text>
+</g>
+</svg>
