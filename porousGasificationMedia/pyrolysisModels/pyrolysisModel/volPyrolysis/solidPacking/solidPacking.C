@@ -237,6 +237,18 @@ tmp<volScalarField> SolidPacking::apparentFraction
 }
 
 
+scalar SolidPacking::apparentFraction(const label cellI) const
+{
+    scalar alpha = 0.0;
+    forAll(Ym_, i)
+    {
+        alpha += apparentVolumePerMass_[i]*Ym_[i][cellI];
+    }
+
+    return alpha;
+}
+
+
 void SolidPacking::requireSwitchForFlux(const surfaceScalarField& phiSolid) const
 {
     if (limitApparentVolumeSet_)

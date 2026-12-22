@@ -174,6 +174,9 @@ public:
             const PtrList<volScalarField>& Y
         ) const;
 
+        //- sum_i Ym_i/rhoApparent_i in one cell, from the current Ym
+        scalar apparentFraction(const label cellI) const;
+
         //- Stops the run if solid crosses a face without limitApparentVolume
         void requireSwitchForFlux(const surfaceScalarField& phiSolid) const;
 

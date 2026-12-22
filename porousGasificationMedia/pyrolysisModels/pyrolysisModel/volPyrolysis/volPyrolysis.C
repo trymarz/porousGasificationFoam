@@ -338,7 +338,10 @@ void volPyrolysis::createBedModels(const SolidFields& solid)
         )
     );
 
-    solidFeed_.reset(new SolidFeed(coeffs(), solid, solidDiagnostics_()));
+    solidFeed_.reset
+    (
+        new SolidFeed(coeffs(), solid, solidDiagnostics_(), solidPacking_())
+    );
 
     columnSolidVelocity_.reset(new ColumnSolidVelocity(coeffs(), solid, solidPacking_()));
     if (columnSolidVelocity_->active())
