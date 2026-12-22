@@ -85,12 +85,15 @@ def elements():
 
 def fed_totals(log):
     """[(time, kg fed so far)] from the solver log's "solid feed:" lines."""
-    out, t = [(0.0, 0.0)], 0.0
+    out, t, before = [(0.0, 0.0)], 0.0, 0.0
     for line in Path(log).read_text(errors="replace").splitlines():
         if line.startswith("Time = "):
             t = float(line.split()[2])
         elif line.startswith("solid feed:"):
-            out.append((t, float(re.search(r"run totals (\S+) kg", line).group(1))))
+            m = before + float(re.search(r"run totals (\S+) kg", line).group(1))
+            if m < out[-1][1]:   # a resumed solver counts from zero again
+                m, before = m - before + out[-1][1], out[-1][1]
+            out.append((t, m))
     return out
 
 

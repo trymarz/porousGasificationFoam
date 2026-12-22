@@ -24,6 +24,7 @@ import demGeometry as geom
 sys.path.insert(0, os.path.join(os.environ['PGF_ROOT'], 'tutorials', 'cases', 'DEM_common')
                 if os.environ.get('PGF_ROOT') else os.path.join(os.getcwd(), '..', 'DEM_common'))
 import bedFeed
+import demState
 import foamTime
 
 N_SPARES     = int(os.environ.get("PGF_DEM_SPARES", "1500"))   # pool size; an empty pool stops the run
@@ -74,6 +75,9 @@ def changeRadius():
 
 
 pvd_spheres    = []
+
+# Saves Yade's state at each solver write; a restarted solver resumes from it (#322).
+dem = demState.DemState(foam, scriptState=lambda: {"feed": feed.saved(), "pvd": pvd_spheres})
 
 def export_spheres():
     local_centers = []
@@ -150,6 +154,7 @@ def printAndSaveDtInfo():
         f.write(f"{O.iter} {O.time:.6e} {yadeDt:.6e} {foamDt:.6e} {ratio:.6f}\n")
 
 O.engines = [
+    dem.saver(),
     ForceResetter(),
     InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()], label="collider"),
     InteractionLoop(
@@ -177,6 +182,12 @@ mp.USE_CPP_INTERS       = False
 mp.ERASE_REMOTE_MASTER  = True
 mp.REALLOC_FREQUENCY    = 12
 mp.fluidBodies          = sphereIDs
+if dem.resuming:
+    saved = dem.restore()
+    feed.restore(saved["feed"])
+    pvd_spheres[:] = saved["pvd"]
+    fluidCoupling = mp.fluidCouplingEngine()
 mp.mpirun(foamTime.UNTIL_SOLVER_ENDS)
+dem.save()
 mp.mprint(f"rectangleGasifierDEM finished: removed {feed.removed}, refilled {feed.refilled}, pool {len(feed.pool)}")
 exit()

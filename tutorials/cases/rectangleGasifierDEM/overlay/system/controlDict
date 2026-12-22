@@ -24,14 +24,22 @@ writeControl    adjustableRunTime;
 writeInterval   0.1;
 purgeWrite      0;
 writeFormat     ascii;
-writePrecision  8;
+writePrecision  17;      // exact, so a run can be resumed (#478)
 writeCompression off;
 timeFormat      general;
-timePrecision   6;
+timePrecision   8;
 runTimeModifiable yes;
 
 functions
 {
+    // `touch stop` in the case ends the run at its next write.
+    stop
+    {
+        type            abort;
+        libs            (utilityFunctionObjects);
+        file            "<case>/stop";
+        action          nextWrite;
+    }
     // Outflow of gas and species; inflow is negative.
     outletGas
     {
