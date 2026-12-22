@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 290" width="690" height="290" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Burnt-out cells over time</title>
+<rect width="690" height="290" rx="6" fill="#fff"/>
+<path d="M50 236.0H674" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<text x="42" y="241" text-anchor="end" fill="#241815" font-weight="400" font-size="14">0</text>
+<path d="M50 190.5H674" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<text x="42" y="196" text-anchor="end" fill="#241815" font-weight="400" font-size="14">25</text>
+<path d="M50 145.1H674" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<text x="42" y="150" text-anchor="end" fill="#241815" font-weight="400" font-size="14">50</text>
+<path d="M50 99.6H674" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<text x="42" y="105" text-anchor="end" fill="#241815" font-weight="400" font-size="14">75</text>
+<path d="M50 54.2H674" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<text x="42" y="59" text-anchor="end" fill="#241815" font-weight="400" font-size="14">100</text>
+<text x="50" y="260" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">0</text>
+<text x="257" y="260" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">500</text>
+<text x="463" y="260" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">1000</text>
+<text x="670" y="260" text-anchor="end" fill="#241815" font-weight="400" font-size="14">1500</text>
+<text x="360" y="280" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">seconds in the simulation</text>
+<text x="4" y="18" text-anchor="start" fill="#241815" font-weight="400" font-size="15">burnt-out cells below the oxygen inlets, of 200</text>
+<path d="M51.2 236.0L92.6 236.0L175.2 221.5L257.9 181.5L381.9 130.5L464.6 83.3L547.2 54.2" fill="none" stroke="#c8321c" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="51.2" cy="236.0" r="5" fill="#c8321c"/>
+<circle cx="92.6" cy="236.0" r="5" fill="#c8321c"/>
+<circle cx="175.2" cy="221.5" r="5" fill="#c8321c"/>
+<circle cx="257.9" cy="181.5" r="5" fill="#c8321c"/>
+<circle cx="381.9" cy="130.5" r="5" fill="#c8321c"/>
+<circle cx="464.6" cy="83.3" r="5" fill="#c8321c"/>
+<circle cx="547.2" cy="54.2" r="5" fill="#c8321c"/>
+<path d="M51.2 236.0L92.6 236.0L175.2 236.0L257.9 236.0L381.9 226.9L464.6 219.6L547.2 210.5L650.6 186.9" fill="none" stroke="#b07a00" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="51.2" cy="236.0" r="5" fill="#b07a00"/>
+<circle cx="92.6" cy="236.0" r="5" fill="#b07a00"/>
+<circle cx="175.2" cy="236.0" r="5" fill="#b07a00"/>
+<circle cx="257.9" cy="236.0" r="5" fill="#b07a00"/>
+<circle cx="381.9" cy="226.9" r="5" fill="#b07a00"/>
+<circle cx="464.6" cy="219.6" r="5" fill="#b07a00"/>
+<circle cx="547.2" cy="210.5" r="5" fill="#b07a00"/>
+<circle cx="650.6" cy="186.9" r="5" fill="#b07a00"/>
+<path d="M51.2 236.0L92.6 236.0L175.2 236.0L257.9 236.0L361.2 236.0" fill="none" stroke="#0d6f79" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="51.2" cy="236.0" r="5" fill="#0d6f79"/>
+<circle cx="92.6" cy="236.0" r="5" fill="#0d6f79"/>
+<circle cx="175.2" cy="236.0" r="5" fill="#0d6f79"/>
+<circle cx="257.9" cy="236.0" r="5" fill="#0d6f79"/>
+<circle cx="361.2" cy="236.0" r="5" fill="#0d6f79"/>
+<text x="420" y="82" text-anchor="end" fill="#c8321c" font-weight="700" font-size="16">before: fixed speed</text>
+<text x="660" y="168" text-anchor="end" fill="#8a5f00" font-weight="700" font-size="16">first try</text>
+<text x="255" y="224" text-anchor="start" fill="#0d6f79" font-weight="700" font-size="16">now</text>
+</svg>

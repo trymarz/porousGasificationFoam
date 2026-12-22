@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 218" width="810" height="218" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Stop and continue, stay on your own cores, go faster</title>
+<rect width="810" height="218" rx="6" fill="#fff"/>
+<g transform="translate(8 34)">
+<text x="4" y="24" text-anchor="start" fill="#241815" font-weight="400" font-size="15">in one go</text>
+<rect x="4.0" y="34.0" width="216.0" height="16.0" fill="#0d6f79" />
+<circle cx="238" cy="42" r="9" fill="#0d6f79"/>
+<path d="M234 42L237 46L243 38" fill="none" stroke="#fff" stroke-width="2.5" />
+<text x="4" y="102" text-anchor="start" fill="#241815" font-weight="400" font-size="15">in two parts</text>
+<rect x="4.0" y="112.0" width="92.0" height="16.0" fill="#0d6f79" />
+<rect x="128.0" y="112.0" width="92.0" height="16.0" fill="#0d6f79" />
+<circle cx="238" cy="120" r="9" fill="#0d6f79"/>
+<path d="M234 120L237 124L243 116" fill="none" stroke="#fff" stroke-width="2.5" />
+<rect x="103.0" y="110.0" width="18.0" height="20.0" fill="#fff" stroke="#241815" stroke-width="2"/>
+<rect x="107.0" y="110.0" width="10.0" height="7.0" fill="#241815" />
+<text x="112" y="152" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">save</text>
+<text x="178" y="152" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">continue</text>
+</g>
+<text x="12" y="22" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Stop and continue</text>
+<g transform="translate(278 34)">
+<text x="4" y="16" text-anchor="start" fill="#6b5650" font-weight="400" font-size="15">Before</text>
+<rect x="4.0" y="24.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="9.0" y="33.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="35.0" y="24.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="40.0" y="33.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="66.0" y="24.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="71.0" y="33.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="97.0" y="24.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="102.0" y="33.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="128.0" y="24.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="159.0" y="24.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="190.0" y="24.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="221.0" y="24.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<text x="4" y="94" text-anchor="start" fill="#6b5650" font-weight="400" font-size="15">Now</text>
+<rect x="4.0" y="102.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="35.0" y="102.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="66.0" y="102.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="97.0" y="102.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="128.0" y="102.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="133.0" y="111.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="159.0" y="102.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="164.0" y="111.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="190.0" y="102.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="195.0" y="111.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="221.0" y="102.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="226.0" y="111.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="4.0" y="160.0" width="13.0" height="13.0" fill="#cdbfb8" />
+<text x="22" y="172" text-anchor="start" fill="#241815" font-weight="400" font-size="13">busy, another user</text>
+<rect x="170.0" y="160.0" width="13.0" height="13.0" fill="#0d6f79" />
+<text x="188" y="172" text-anchor="start" fill="#241815" font-weight="400" font-size="13">PGF</text>
+</g>
+<text x="282" y="22" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Stay on your own cores</text>
+<g transform="translate(548 34)">
+<text x="4" y="24" text-anchor="start" fill="#241815" font-weight="400" font-size="15">Before: 185 s</text>
+<rect x="4.0" y="34.0" width="240.0" height="26.0" fill="#a99c96" />
+<text x="4" y="102" text-anchor="start" fill="#241815" font-weight="400" font-size="15">Now: 101 s</text>
+<rect x="4.0" y="112.0" width="131.0" height="26.0" fill="#0d6f79" />
+</g>
+<text x="552" y="22" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Go faster</text>
+<path d="M270 12V204" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M540 12V204" fill="none" stroke="#cdbfb8" stroke-width="1" />
+</svg>
