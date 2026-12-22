@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 220" width="258" height="220" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>One cell</title>
+<rect x=".75" y=".75" width="256.5" height="218.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">One cell</text>
+<g transform="translate(11 40) scale(.93)">
+<rect x="20.0" y="4.0" width="200.0" height="128.0" fill="#fff" stroke="#c8321c" stroke-width="4"/>
+<rect x="23.0" y="7.0" width="97.0" height="122.0" fill="#9a6a3c" />
+<text x="70" y="28" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">solid</text>
+<text x="170" y="28" text-anchor="middle" fill="#241815" font-weight="700" font-size="15">gas</text>
+<path d="M84 62L148.0 62.0" fill="none" stroke="#7a3b8f" stroke-width="4" />
+<path d="M158 62L148.0 68.0L148.0 56.0Z" fill="#7a3b8f"/>
+<text x="188" y="50" text-anchor="middle" fill="#241815" font-weight="400" font-size="13">material</text>
+<path d="M100 100H144" fill="none" stroke="#c8321c" stroke-width="4" />
+<path d="M110 100L94.0 100.0" fill="none" stroke="#c8321c" stroke-width="4" />
+<path d="M84 100L94.0 94.0L94.0 106.0Z" fill="#c8321c"/>
+<path d="M134 100L148.0 100.0" fill="none" stroke="#c8321c" stroke-width="4" />
+<path d="M158 100L148.0 106.0L148.0 94.0Z" fill="#c8321c"/>
+<text x="182" y="105" text-anchor="middle" fill="#241815" font-weight="400" font-size="13">heat</text>
+<text x="120" y="158" text-anchor="middle" fill="#6b5650" font-weight="400" font-size="14">how much of each, and what</text>
+<text x="120" y="176" text-anchor="middle" fill="#6b5650" font-weight="400" font-size="14">passes between them</text>
+</g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 212" width="394" height="212" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Hot: the supply decides</title>
+<rect x=".75" y=".75" width="392.5" height="210.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Hot: the supply decides</text>
+<g transform="translate(70 36)">
+<circle cx="60" cy="74" r="40" fill="#4a3024"/>
+<text x="60" y="79" text-anchor="middle" fill="#fff" font-weight="400" font-size="15">char</text>
+<circle cx="222" cy="74" r="6" fill="#0d6f79"/>
+<path d="M212 74L115.8 74.0" fill="none" stroke="#0d6f79" stroke-width="2.5" />
+<path d="M108 74.0L115.8 69.3L115.8 78.7Z" fill="#0d6f79"/>
+<text x="222" y="140" text-anchor="middle" fill="#0d6f79" font-weight="400" font-size="14">oxygen</text>
+<text x="127" y="166" text-anchor="middle" fill="#6b5650" font-weight="400" font-size="14">burning waits for oxygen</text>
+</g>
+</svg>
