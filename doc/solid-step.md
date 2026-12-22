@@ -169,8 +169,8 @@ This is the behaviour the code has today; whether each piece behaves well is sti
 
 Kind: constraint. Does nothing unless `pyrolysisCoeffs` has a [`solidFeed`](case-pyrolysis.md#solidfeed-hold-the-bed-at-a-level) subdictionary.
 
-- Reads: `porosity` from stage 9 or 10, the solid thermo.
-- Writes: in each cell of the feed layer whose solid fraction is below the feed's, `Ym` (topped up to the feed's solid fraction), `solidH` (plus the fed enthalpy) and `Ts` (from the new enthalpy); then `Ys`, the solid thermo (`correct()`) and `porosity`. Books the fed mass and enthalpy.
+- Reads: `porosity` from stage 9 or 10, `Ym`, `maxApparentVolumeFraction` (when `limitApparentVolume` is on), the solid thermo.
+- Writes: in each cell of the feed layer whose solid fraction is below the feed's, `Ym` (topped up to the feed's solid fraction or the apparent cap, whichever comes first), `solidH` (plus the fed enthalpy) and `Ts` (from the new enthalpy); then `Ys`, the solid thermo (`correct()`) and `porosity`. Books the fed mass and enthalpy.
 - Checks: **`firstInvalidPorosity()`** on the porosity it wrote; `Ts` that does not converge stops the run.
 
 #### 11. `checkPorosity()`

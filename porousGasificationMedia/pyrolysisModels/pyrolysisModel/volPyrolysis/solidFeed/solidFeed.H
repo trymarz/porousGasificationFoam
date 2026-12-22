@@ -30,8 +30,11 @@ Description
     A cellZone marks the feed layer; its top is the bed level. At the end of
     each solid step, every zone cell whose solid fraction is below the
     feed's gets fresh solid of the declared composition and temperature
-    until it reaches it. Solid is never removed there, so the feed rate is
-    what the bed carries out of the zone. The DEM, if any, has no part in it.
+    until it reaches it or, with limitApparentVolume on, until its apparent
+    volume reaches maxApparentVolumeFraction, whichever comes first (#537).
+    Solid is never removed there, so the feed rate is what the bed carries
+    out of the zone plus what fills the room chemistry makes. The DEM, if
+    any, has no part in it.
 
     Read from the subdictionary solidFeed of the owning model's
     coefficients; absent, the model does nothing:
@@ -48,7 +51,7 @@ Description
     carried is Cp_feed(T) T per kg, the convention of a declaring patch.
 
     Field access:
-      reads   porosity, the solid thermo;
+      reads   porosity, Ym, the packing cap, the solid thermo;
       writes  Ym, Ys, solidH, Ts of the fed cells, the solid thermo
               (correct()) and porosity (constraint).
 
@@ -66,6 +69,7 @@ SourceFiles
 #include "HGSSolidThermo.H"
 #include "solidFields.H"
 #include "solidDiagnostics.H"
+#include "solidPacking.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -102,6 +106,9 @@ class SolidFeed
 
         const SolidDiagnostics& solidDiagnostics_;
 
+        //- The cap on the apparent volume, if it acts
+        const SolidPacking& solidPacking_;
+
         //- Whether a solidFeed subdictionary was given
         bool active_;
 
@@ -121,6 +128,9 @@ class SolidFeed
         scalar rhoFeed_;
         scalar hFeed_;
 
+        //- Apparent volume of the feed [m3/kg]; zero when the cap is off
+        scalar apparentVolumeFeed_;
+
         //- Totals since the run started [kg], [J]
         scalar fedMass_;
         scalar fedEnthalpy_;
@@ -129,6 +139,13 @@ class SolidFeed
     // Private Member Functions
 
         void readFeed(const dictionary& dict);
+
+        //- Stops the run if fresh feed is packed above the apparent cap
+        void checkApparentPacking(const dictionary& dict) const;
+
+        //- Feed mass that tops up a cell, per cell volume [kg/m3]; zero or
+        //  negative when the cell has no room for it
+        scalar topUp(const label cellI) const;
 
         //- Ts from the cell's enthalpy and mass, at its new composition
         scalar cellTemperature(const label cellI, const scalar H) const;
@@ -145,7 +162,8 @@ public:
         (
             const dictionary& coeffs,
             const SolidFields& solid,
-            const SolidDiagnostics& solidDiagnostics
+            const SolidDiagnostics& solidDiagnostics,
+            const SolidPacking& solidPacking
         );
 
 

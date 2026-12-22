@@ -95,10 +95,56 @@ void SolidFeed::readFeed(const dictionary& dict)
     rhoFeed_ = mixture.rhoOfComposition(Tfeed_, Yfeed_);
     hFeed_ = mixture.CpOfComposition(Tfeed_, Yfeed_)*Tfeed_;
 
+    if (solidPacking_.capped())
+    {
+        forAll(Yfeed_, i)
+        {
+            apparentVolumeFeed_ +=
+                Yfeed_[i]*solidPacking_.apparentVolumePerMass()[i];
+        }
+        checkApparentPacking(dict);
+    }
+
     Info<< "solidFeed: cellZone " << zoneName << " ("
         << returnReduce(cells_.size(), sumOp<label>()) << " cells), porosity "
         << 1.0 - alphaFeed_ << ", T " << Tfeed_ << " K, skeletal density "
         << rhoFeed_ << " kg/m3" << endl;
+}
+
+
+void SolidFeed::checkApparentPacking(const dictionary& dict) const
+{
+    const scalar alphaApparent = alphaFeed_*rhoFeed_*apparentVolumeFeed_;
+    const scalar cap = solidPacking_.maxApparentVolumeFraction();
+
+    if (alphaApparent > cap + solidState_.checkTolerance())
+    {
+        FatalIOErrorInFunction(dict)
+            << "solidFeed: porosity " << 1.0 - alphaFeed_ << " packs the"
+            << " fresh feed to an apparent volume fraction of "
+            << alphaApparent << ", above maxApparentVolumeFraction = " << cap
+            << "; the lowest porosity this feed can have is "
+            << 1.0 - cap/(rhoFeed_*apparentVolumeFeed_)
+            << exit(FatalIOError);
+    }
+}
+
+
+scalar SolidFeed::topUp(const label cellI) const
+{
+    const scalar skeletalRoom = alphaFeed_ - (1.0 - porosity_[cellI]);
+    const scalar dm = skeletalRoom*rhoFeed_;
+
+    if (!solidPacking_.capped())
+    {
+        return dm;
+    }
+
+    const scalar apparentRoom =
+        solidPacking_.maxApparentVolumeFraction()
+      - solidPacking_.apparentFraction(cellI);
+
+    return min(dm, apparentRoom/apparentVolumeFeed_);
 }
 
 
@@ -138,7 +184,8 @@ SolidFeed::SolidFeed
 (
     const dictionary& coeffs,
     const SolidFields& solid,
-    const SolidDiagnostics& solidDiagnostics
+    const SolidDiagnostics& solidDiagnostics,
+    const SolidPacking& solidPacking
 )
 :
     mesh_(solid.mesh),
@@ -151,11 +198,13 @@ SolidFeed::SolidFeed
     porosity_(solid.porosity),
     solidState_(solid.state),
     solidDiagnostics_(solidDiagnostics),
+    solidPacking_(solidPacking),
     active_(coeffs.isDict("solidFeed")),
     alphaFeed_(0),
     Tfeed_(0),
     rhoFeed_(0),
     hFeed_(0),
+    apparentVolumeFeed_(0),
     fedMass_(0),
     fedEnthalpy_(0)
 {
@@ -189,13 +238,12 @@ bool SolidFeed::feed()
     forAll(cells_, j)
     {
         const label cellI = cells_[j];
-        const scalar alpha = 1.0 - porosity_[cellI];
-        if (alpha >= alphaFeed_)
+        const scalar dm = topUp(cellI);    // [kg/m3]
+        if (dm <= 0)
         {
             continue;
         }
 
-        const scalar dm = (alphaFeed_ - alpha)*rhoFeed_;    // [kg/m3]
         forAll(Ym_, i)
         {
             Ym_[i][cellI] += Yfeed_[i]*dm;

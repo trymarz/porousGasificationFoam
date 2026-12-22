@@ -85,9 +85,11 @@ A fed bed, such as a gasifier, needs fresh solid at the top of the bed as fast a
 
 The optional `solidFeed` subdictionary of `pyrolysisCoeffs` gives it on the mesh, whatever moves the solid (a set `Us` or the DEM). A `cellZone` marks the feed layer, and its top is the bed level.
 
-At the end of each solid step, every cell of the layer whose solid fraction is below the feed's gets fresh solid of the feed's composition and temperature until it reaches it ([#465](https://github.com/trymarz/porousGasificationFoam/issues/465)).
+At the end of each solid step, every cell of the layer whose solid fraction is below the feed's gets fresh solid of the feed's composition and temperature until it reaches it ([#465](https://github.com/trymarz/porousGasificationFoam/issues/465)). With `limitApparentVolume on`, the top-up stops earlier if the particle volume reaches `maxApparentVolumeFraction` first ([#537](https://github.com/trymarz/porousGasificationFoam/issues/537)).
 
-Solid is never removed there, so the feed rate is what the bed carries out of the layer. Solid leaves the domain as before, through an outlet patch the solid crosses ([solid boundary conditions](case-fields.md#solid-boundary-conditions)).
+This matters when the feed dries in the layer. Water has no pores and wood does, so wood that fills the solid volume the water left takes up more particle volume than the water did. Such a layer settles at the particle cap, with a porosity a little above the feed's.
+
+Solid is never removed there, so the feed rate is what the bed carries out of the layer, plus what fills the room that drying and reactions make there. Solid leaves the domain as before, through an outlet patch the solid crosses ([solid boundary conditions](case-fields.md#solid-boundary-conditions)).
 
 ```cpp
 solidFeed
@@ -99,11 +101,11 @@ solidFeed
 }
 ```
 
-The run stops at start-up if the zone is missing, a specie is not named, `Y` does not sum to 1 or the feed's solid fraction is above `maxSkeletalVolumeFraction`.
+The run stops at start-up if the zone is missing, a specie is not named, `Y` does not sum to 1 or the fresh feed is packed above `maxSkeletalVolumeFraction` or, with `limitApparentVolume on`, above `maxApparentVolumeFraction`.
 
 Each step that feeds prints a `solid feed:` line with the mass and enthalpy it added, and the `solid mass budget` line counts the mass fed.
 
-The fed enthalpy is `Cp(T)·T` per kilogram, as through a declaring patch. Example and balance check: [`canonical/conservation/meshFeed`](../tutorials/cases/canonical/conservation/meshFeed/). Read by [`volPyrolysis/solidFeed/solidFeed.C`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/solidFeed/solidFeed.C).
+The fed enthalpy is `Cp(T)·T` per kilogram, as through a declaring patch. Example and balance check: [`canonical/conservation/meshFeed`](../tutorials/cases/canonical/conservation/meshFeed/); a feed layer that dries: [`prescribedUsCases/packingFeedDries`](../tutorials/cases/prescribedUsCases/packingFeedDries/). Read by [`volPyrolysis/solidFeed/solidFeed.C`](../porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/solidFeed/solidFeed.C).
 
 ### `columnSolidVelocity`: a bed that follows the solid left
 
