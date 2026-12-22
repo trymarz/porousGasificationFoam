@@ -63,6 +63,6 @@ rm -f coupled.ok
 [ -f coupled.ok ] || { tail -30 log.coupled; exit 1; }
 
 # 5. Checks: the contract (rules 3 and 4) and the gas and solid balances.
-reconstructPar > log.reconstructPar
+[ ! -d processor1 ] || reconstructPar -newTimes > log.reconstructPar   # one rank writes to the case folder
 "${PGF_ROOT:-../../..}/pgf" contract --measure area . | tee log.contract
 python3 checkGas.py --log log.coupled 0.1 | tee log.checkGas
