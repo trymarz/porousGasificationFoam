@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" role="img" aria-label="A fed bed: a cellZone layer at the top of the bed. At the end of each solid step, cells in the layer whose solid fraction is below the feed's are topped up with fresh solid of the feed's composition and temperature. The bed moves down and carries solid out of the layer, below it; the bed level is the top of the layer.">
+  <title>solidFeed: holding the bed at a level</title>
+  <style>text{font:14px sans-serif;fill:#222}.s{font-size:12px;fill:#555}.b{font-weight:bold}</style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555"/></marker></defs>
+  <rect x="140" y="20" width="200" height="50" fill="#e8f0fe" stroke="#7a9cd6"/>
+  <text x="240" y="50" text-anchor="middle" class="s">gas above the bed</text>
+  <rect x="140" y="70" width="200" height="50" fill="#d9ecd0" stroke="#6a9a55" stroke-dasharray="5 3"/>
+  <text x="240" y="92" text-anchor="middle" class="b">feed layer (cellZone)</text>
+  <text x="240" y="110" text-anchor="middle" class="s">topped up to the feed's solid fraction</text>
+  <rect x="140" y="120" width="200" height="150" fill="#f3e9dc" stroke="#b58a55"/>
+  <text x="240" y="205" text-anchor="middle" class="b">bed</text>
+  <path d="M240 150 L240 250" stroke="#555" marker-end="url(#a)"/>
+  <text x="250" y="175" class="s">solid moves down (Us or DEM)</text>
+  <path d="M60 70 L138 70" stroke="#555" stroke-dasharray="3 3"/>
+  <text x="20" y="62" class="s">bed level = top of layer</text>
+  <path d="M390 95 L342 95" stroke="#555" marker-end="url(#a)"/>
+  <text x="396" y="92" class="s">fresh solid:</text>
+  <text x="396" y="108" class="s">feed Y and T</text>
+  <text x="240" y="290" text-anchor="middle" class="s">solid leaves through an outlet patch the solid crosses</text>
+</svg>

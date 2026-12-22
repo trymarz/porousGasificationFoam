@@ -25,7 +25,7 @@ pyrolysisCoeffs
 
     // Solid regimes, by solid volume fraction alpha = 1 - porosityF.
     // Each threshold ends the regime below it:
-    // empty (alpha = 0) | trace | dispersed | connected | maxSolidFraction
+    // empty (alpha = 0) | trace | dispersed | connected | maxSkeletalVolumeFraction
     solidRegimes
     {
         dispersedAboveSolidFraction  1e-8;    // below: trace, Ts follows the gas
@@ -33,7 +33,11 @@ pyrolysisCoeffs
         // porosity has reached this value, as they hold too little solid to carry
         // the sphere skeleton.
         connectedAboveSolidFraction  0.0001;  // below: dispersed, no solid sources, may be emptied
-        maxSolidFraction             0.9999;  // connected up to here; never exceeded
+        // Cap on the apparent particle volume sum_i Ym_i/rhoApparent_i (#520);
+        // provisional. maxSkeletalVolumeFraction stays the skeletal backstop.
+        limitApparentVolume          on;
+        maxApparentVolumeFraction    0.6;
+        maxSkeletalVolumeFraction    0.9999;  // skeletal backstop for the gas equations
         dispersedSolidTemperature    solid;   // solid | gas
     }
 }

@@ -1,0 +1,32 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  v2406
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      setFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// T2 (#506): a column of char packed at maxApparentVolumeFraction 0.7 moves down as a
+// plug at 0.01 m/s, fed at the cap through the top and leaving through the
+// open bottom. In - out = 0 in every cell, so no face may be limited.
+defaultFieldValues
+(
+    volScalarFieldValue porosityF  0.3
+    volScalarFieldValue porosityF0 0.3
+    volVectorFieldValue Us         (0 -0.01 0)
+);
+
+regions
+(
+);
+
+// ************************************************************************* //

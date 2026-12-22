@@ -3,18 +3,19 @@
 doc/theory-DEM.md ("The mesh and its scaffold", rule 5) puts the bed's
 mechanical boundaries in the DEM. The grate is a wall only. A sphere leaves when
 the mesh flags it (its cell stopped being connected, #493) and joins a pool of
-spares parked out of the way: not dynamic, colliding with nothing, out of the
-coupling. Every period, columns whose top lies below the fill level take spares
-from the pool at full size (lambda = 1), lowest column first, so the scaffold
-top follows the mesh bed level. No body is inserted into mpy's split scene. An
-empty pool while a column is still low stops every rank.
+spares parked out of the way, each in its own spot: not dynamic, colliding with
+nothing, out of the coupling. Every period, columns whose top lies below the
+fill level take spares from the pool at full size (lambda = 1), lowest column
+first, so the scaffold top follows the mesh bed level. No body is inserted into
+mpy's split scene. An empty pool while a column is still low stops every rank.
 
 Usage in a coupled Yade script, after the spheres and fluidCoupling exist:
 
     import bedFeed
     spares = bedFeed.park_new(nSpares, sphere_radius, (0.0, 0.0, -1.0), "spheremat")
     feed = bedFeed.BedFeed(sphereIDs, spares, r0=sphere_radius, xRange=(-0.1, 0.1),
-                           level=0.36, period=0.05)   # flagged: State.action == 1 (#493)
+                           level=0.36, period=0.05,   # flagged: State.action == 1 (#493)
+                           blockedDOFs="yXZ")
     O.engines = [...] + [feed.runner()]
 
 Each rank sends the coupled spheres it owns and the flagged ones among them;
@@ -72,18 +73,26 @@ def refill(spheres, pool, xRange, r0, level, floor):
                 tops[k] = max(tops[k], z + r0)
 
 
+def park_spot(k, at, r0):
+    """Spot k of the parking block, growing in +x and -z from `at`. Yade makes no contact
+    between two bodies whose bounds already overlapped while parked, so spots are 4 r0 apart."""
+    return (at[0] + 4.0 * r0 * (k % 50), at[1], at[2] - 4.0 * r0 * (k // 50))
+
+
 class BedFeed:
     """Every period: park the flagged spheres, then refill low columns from the pool."""
 
     def __init__(self, ids, spares, r0, xRange, level, period, floor=0.0,
-                 flagged=None, setRadius=None, parkAt=None):
+                 flagged=None, setRadius=None, parkAt=None, blockedDOFs=""):
         flagged = flagged or mesh_says_remove
         self.active = list(ids)
         self.pool = list(spares)
         self.r0, self.xRange, self.level, self.period, self.floor = r0, tuple(xRange), level, period, floor
         self.flagged = flagged            # flagged(body) -> bool; default: the mesh's flag
         self.setRadius = setRadius        # setRadius(body, r); default: body.shape.radius = r
-        self.parkAt = parkAt              # parking centre; default: where the spares were made
+        self.parkAt = parkAt              # first parking spot, in the bed plane; default: the first spare's
+        self.blockedDOFs = blockedDOFs    # of a sphere in the bed, e.g. "yXZ" for one layer
+        self.spot = {i: k for k, i in enumerate(self.pool + self.active)}
         self.removed = 0
         self.refilled = 0
 
@@ -112,6 +121,10 @@ class BedFeed:
         _FEED = self
         from yade.wrapper import PyRunner
         from yade.system import O
+        if self.parkAt is None:
+            if not self.pool:
+                raise ValueError("bedFeed: no spares to park beside; give parkAt")
+            self.parkAt = tuple(O.bodies[self.pool[0]].state.pos)
         return PyRunner(command="sys.modules['bedFeed']._FEED.apply()",
                         iterPeriod=max(1, round(self.period / O.dt)), label="bedFeed")
 
@@ -136,7 +149,7 @@ class BedFeed:
         coupling = mp.fluidCouplingEngine() if parallel else None
         for i in gone:
             if _owned(O.bodies[i], parallel, mp.rank):
-                self._park(O.bodies[i])
+                self._park(O.bodies[i], i)
             if coupling:
                 coupling.eraseId(i)
         for i, (x, z) in placed.items():
@@ -148,17 +161,18 @@ class BedFeed:
             if not parallel or mp.rank == 0:
                 print(f"[bedFeed] t={O.time:.6g} removed {len(gone)} refilled {len(placed)} "
                       f"pool {len(self.pool)}", flush=True)
+                with open("bedFeed.log", "a") as f:   # read by pgf contract (#497)
+                    f.write(f"t {O.time:.10g} refill {len(placed)} {self.r0:.10g} remove {len(gone)}\n")
 
-    def _park(self, b):
+    def _park(self, b, i):
         V = type(b.state.pos)   # Yade's own Vector3 (minieigen or minieigenHP)
         b.state.vel, b.state.angVel = V(0, 0, 0), V(0, 0, 0)
-        if self.parkAt:
-            b.state.pos = V(*self.parkAt)
+        b.state.pos = V(*park_spot(self.spot[i], self.parkAt, self.r0))
         b.dynamic, b.mask = False, 0
 
     def _place(self, b, x, z):
         V = type(b.state.pos)
-        b.state.pos = V(x, b.state.pos[1] if not self.parkAt else 0.0, z)
+        b.state.pos = V(x, self.parkAt[1], z)
         b.state.vel, b.state.angVel = V(0, 0, 0), V(0, 0, 0)
         b.state.lambda_ = 1.0
         if hasattr(b.state, "action"):   # yade-pgf with #493: a fresh body is kept
@@ -168,6 +182,7 @@ class BedFeed:
         else:
             b.shape.radius = self.r0
         b.dynamic, b.mask = True, 1
+        b.state.blockedDOFs = self.blockedDOFs   # setting dynamic cleared them
 
 
 def mesh_says_remove(b):
@@ -175,15 +190,14 @@ def mesh_says_remove(b):
     return b.state.action == 1
 
 
-def park_new(n, r0, at, material, blockedDOFs=""):
-    """Append n spare spheres, parked at `at`: not dynamic and colliding with nothing. Their ids."""
+def park_new(n, r0, at, material):
+    """Append n spare spheres, parked from `at` on: not dynamic and colliding with nothing. Their ids."""
     from yade import utils
     from yade.system import O
     ids = []
-    for _ in range(n):
-        b = utils.sphere(at, r0, material=material, dynamic=False)
+    for k in range(n):
+        b = utils.sphere(park_spot(k, at, r0), r0, material=material, dynamic=False)
         b.mask = 0
-        b.state.blockedDOFs = blockedDOFs
         ids.append(O.bodies.append(b))
     return ids
 

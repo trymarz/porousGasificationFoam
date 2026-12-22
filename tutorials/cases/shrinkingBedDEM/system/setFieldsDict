@@ -29,15 +29,16 @@ defaultFieldValues
 // Regions apply in order; a later one overrides an earlier one cell by cell.
 regions
 (
-    // Inert bed, z 0-0.36 m, porosity 0.4: carries the spheres, never reacts.
+    // Inert bed, z 0-0.36 m, porosity 0.64: carries the spheres, never reacts.
+    // Particles fill 0.6 of the bed (= maxApparentVolumeFraction): 1 - 0.6*630/1050.
     boxToCell
     {
         box (-0.11 -0.1 0.0) (0.11 0.1 0.36);
         fieldValues
         (
             volScalarFieldValue Yinert         1.0
-            volScalarFieldValue porosityF      0.40
-            volScalarFieldValue porosityF0     0.40
+            volScalarFieldValue porosityF      0.64
+            volScalarFieldValue porosityF0     0.64
         );
     }
     // Reactive layer, z 0.10-0.16 m: wood devolatilises to tar and vanishes,

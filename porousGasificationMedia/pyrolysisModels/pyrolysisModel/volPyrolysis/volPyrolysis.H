@@ -42,12 +42,14 @@ SourceFiles
 #include "solidFluxLimiter.H"
 #include "solidDiagnostics.H"
 #include "solidState.H"
+#include "solidPacking.H"
 #include "solidFields.H"
 #include "demCoupling.H"
 #include "gasSolidHeatExchange.H"
 #include "solidEnergy.H"
 #include "porosityRecovery.H"
 #include "solidFeed.H"
+#include "columnSolidVelocity.H"
 #include "solidSpeciesTransport.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -80,10 +82,10 @@ private:
         //  (or its deprecated alias equilibrium)
         void readControls();
 
-        //- Scale the shared solid flux to what the cells can supply and take.
-        //  When limiting, refreshes the Ym patches the limiter reads; stores
-        //  the result in phiSolid_, the flux every solid field rides.
-        void limitSolidFlux();
+        //- Scale the shared solid flux to what the cells can supply and take
+        //  once chemistry has acted (YmAfterChemistry); stores the result in
+        //  phiSolid_, the flux every solid field rides.
+        void limitSolidFlux(const PtrList<volScalarField>& YmAfterChemistry);
 
         //- Ym_i = Yi*rho*(1 - porosity), and the initial solid mass. Patches
         //  where Yi is fixedValue become fixedYm, which keeps Ym current as
@@ -241,6 +243,9 @@ protected:
         //  not by the limiter: SolidSpeciesTransport and SolidEnergy read it.
         surfaceScalarField phiSolid_;
 
+        //- The cap on apparent particle volume, maxApparentVolumeFraction (#520)
+        autoPtr<SolidPacking> solidPacking_;
+
         //- Reference to the solid flux limiter
         autoPtr<SolidFluxLimiter> solidFluxLimiter_;
 
@@ -252,6 +257,9 @@ protected:
 
         //- The mesh feed that holds the bed at a level (#465)
         autoPtr<SolidFeed> solidFeed_;
+
+        //- Us from the solid left in each column, if set (#494)
+        autoPtr<ColumnSolidVelocity> columnSolidVelocity_;
 
     // DEM (YADE) coupling — lambdaDot
 

@@ -10,7 +10,10 @@ tmp<fv::convectionScheme<scalar>> mvConvection
 );
 
 {
+    addProfiling(gasChemistry, "pgf::YEqn::reaction");
     reaction->correct();
+    endProfiling(gasChemistry);
+
     volScalarField Yt(0.0*Y[0]);
 
     forAll(Y, i)

@@ -53,7 +53,7 @@ void SolidState::rejectReplacedKeys(const dictionary& coeffs) const
     {
         replacements
             << "    minPorosity " << coeffs.get<scalar>("minPorosity")
-            << ";  ->  solidRegimes { maxSolidFraction "
+            << ";  ->  solidRegimes { maxSkeletalVolumeFraction "
             << 1.0 - coeffs.get<scalar>("minPorosity") << "; }" << nl;
     }
 
@@ -80,6 +80,28 @@ void SolidState::rejectReplacedKeys(const dictionary& coeffs) const
             << "    gasTemperatureBelowCriticalPorosity " << gas
             << ";  ->  solidRegimes { dispersedSolidTemperature "
             << (gas ? "gas" : "solid") << "; }" << nl;
+    }
+
+    // Renamed in #531 so each name says which volume it caps.
+    const dictionary& regimes = coeffs.subOrEmptyDict("solidRegimes");
+
+    if (regimes.found("maxSolidFraction"))
+    {
+        replacements
+            << "    solidRegimes { maxSolidFraction "
+            << regimes.get<scalar>("maxSolidFraction")
+            << "; }  ->  solidRegimes { maxSkeletalVolumeFraction "
+            << regimes.get<scalar>("maxSolidFraction") << "; }" << nl;
+    }
+
+    if (regimes.found("packingFraction"))
+    {
+        replacements
+            << "    solidRegimes { packingFraction "
+            << regimes.get<scalar>("packingFraction")
+            << "; }  ->  solidRegimes { limitApparentVolume on;"
+            << " maxApparentVolumeFraction "
+            << regimes.get<scalar>("packingFraction") << "; }" << nl;
     }
 
     if (!replacements.str().empty())
@@ -135,10 +157,10 @@ void SolidState::checkThresholds(const dictionary& regimes) const
             << exit(FatalIOError);
     }
 
-    if (maxSolidFraction_ >= 1.0)
+    if (maxSkeletalVolumeFraction_ >= 1.0)
     {
         FatalIOErrorInFunction(regimes)
-            << "maxSolidFraction must be below 1, but is " << maxSolidFraction_
+            << "maxSkeletalVolumeFraction must be below 1, but is " << maxSkeletalVolumeFraction_
             << "." << nl
             << "Every gas equation multiplies porosityF straight into its"
             << " ddt coefficient, so a cell packed to zero gas volume leaves"
@@ -155,15 +177,34 @@ void SolidState::checkThresholds(const dictionary& regimes) const
             << dispersedAboveSolidFraction_ << "." << exit(FatalIOError);
     }
 
-    // The regimes must nest: trace < dispersed < connected < maxSolidFraction.
-    if (connectedAboveSolidFraction_ >= maxSolidFraction_)
+    // The regimes must nest: trace < dispersed < connected < maxSkeletalVolumeFraction.
+    if (connectedAboveSolidFraction_ >= maxSkeletalVolumeFraction_)
     {
         FatalIOErrorInFunction(regimes)
             << "connectedAboveSolidFraction (" << connectedAboveSolidFraction_
-            << ") must be below maxSolidFraction (" << maxSolidFraction_
+            << ") must be below maxSkeletalVolumeFraction (" << maxSkeletalVolumeFraction_
             << ")." << nl
-            << "A cell packed to maxSolidFraction would otherwise never be"
+            << "A cell packed to maxSkeletalVolumeFraction would otherwise never be"
             << " connected, so a full bed could never react."
+            << exit(FatalIOError);
+    }
+
+    if
+    (
+        exchangeBlendSolidFraction_ < 0.0
+     || connectedAboveSolidFraction_ + exchangeBlendSolidFraction_
+     >= maxSkeletalVolumeFraction_
+    )
+    {
+        FatalIOErrorInFunction(regimes)
+            << "exchangeBlendSolidFraction (" << exchangeBlendSolidFraction_
+            << ") must be at least 0, and connectedAboveSolidFraction plus it ("
+            << connectedAboveSolidFraction_ + exchangeBlendSolidFraction_
+            << ") must be below maxSkeletalVolumeFraction (" << maxSkeletalVolumeFraction_
+            << ")." << nl
+            << "The exchange ramps from 0 at connectedAboveSolidFraction to 1"
+            << " a band above it; a packed cell must reach the full exchange."
+            << " 0 keeps the step at connected."
             << exit(FatalIOError);
     }
 
@@ -184,11 +225,24 @@ void SolidState::setGatePatches()
 {
     volScalarField::Boundary& gateBf = connectedAtStepStart_.boundaryFieldRef();
 
+    volScalarField::Boundary& weightBf = exchangeWeight_.boundaryFieldRef();
+
     forAll(gateBf, patchI)
     {
         gateBf[patchI] ==
             solidPresent_.boundaryField()[patchI]
            *pos(connectedBelowPorosity_ - porosity_.boundaryField()[patchI]);
+
+        scalarField w(gateBf[patchI]);
+        const scalarField& pp = porosity_.boundaryField()[patchI];
+        forAll(w, faceI)
+        {
+            if (w[faceI] > 0)
+            {
+                w[faceI] = exchangeWeightOf(1 - pp[faceI]);
+            }
+        }
+        weightBf[patchI] == w;
     }
 }
 
@@ -203,8 +257,9 @@ void SolidState::printRegimes() const
         << "    dispersed  alpha <= " << setw(10) << connectedAboveSolidFraction()
         << "  no solid sources; may be emptied; Ts from the "
         << (dispersedTakesGasTemperature_ ? "gas" : "solid") << nl
-        << "    connected  alpha <= " << setw(10) << maxSolidFraction()
-        << "  full model" << nl
+        << "    connected  alpha <= " << setw(10) << maxSkeletalVolumeFraction()
+        << "  full model; exchange and radiation ramp over "
+        << exchangeBlendSolidFraction_ << " above its lower end" << nl
         << "Solid state check tolerance " << checkTolerance() << nl
         << endl;
 }
@@ -234,14 +289,19 @@ SolidState::SolidState
         coeffs.subOrEmptyDict("solidRegimes")
             .lookupOrDefault<scalar>("connectedAboveSolidFraction", 1e-4)
     ),
-    maxSolidFraction_
+    exchangeBlendSolidFraction_
     (
         coeffs.subOrEmptyDict("solidRegimes")
-            .lookupOrDefault<scalar>("maxSolidFraction", 0.9999)
+            .lookupOrDefault<scalar>("exchangeBlendSolidFraction", 0.0)
+    ),
+    maxSkeletalVolumeFraction_
+    (
+        coeffs.subOrEmptyDict("solidRegimes")
+            .lookupOrDefault<scalar>("maxSkeletalVolumeFraction", 0.9999)
     ),
     traceAbovePorosity_(1.0 - dispersedAboveSolidFraction_),
     connectedBelowPorosity_(1.0 - connectedAboveSolidFraction_),
-    minPorosity_(1.0 - maxSolidFraction_),
+    minPorosity_(1.0 - maxSkeletalVolumeFraction_),
     dispersedTakesGasTemperature_
     (
         readDispersedSolidTemperature(coeffs.subOrEmptyDict("solidRegimes"))
@@ -285,6 +345,19 @@ SolidState::SolidState
         mesh_,
         dimensionedScalar("zero", dimless, 0.0)
     ),
+    exchangeWeight_
+    (
+        IOobject
+        (
+            "solidExchangeWeight",
+            mesh_.time().timeName(),
+            mesh_,
+            IOobject::NO_READ,
+            IOobject::NO_WRITE
+        ),
+        mesh_,
+        dimensionedScalar("zero", dimless, 0.0)
+    ),
     emptiedThisStep_(porosity.size(), false)
 {
     rejectReplacedKeys(coeffs);
@@ -318,6 +391,24 @@ tmp<volScalarField> SolidState::totalMass
         tTotalYm.ref() += Ym[i];
     }
     return tTotalYm;
+}
+
+
+tmp<volScalarField> SolidState::massAfterChemistry
+(
+    const volScalarField& Ym_i,
+    const volScalarField& RRs_i
+)
+{
+    // An unregistered copy keeps Ym_i's name, which fixedYm reads.
+    tmp<volScalarField> tYm(new volScalarField(Ym_i));
+    volScalarField& Ym = tYm.ref();
+
+    Ym.primitiveFieldRef() +=
+        Ym_i.mesh().time().deltaTValue()*RRs_i.primitiveField();
+    Ym.correctBoundaryConditions();
+
+    return tYm;
 }
 
 
@@ -512,6 +603,10 @@ void SolidState::classify
 
         solidRegime_[cellI] = scalar(label(regime));
         connectedAtStepStart_[cellI] = (regime == Regime::connected) ? 1.0 : 0.0;
+        exchangeWeight_[cellI] =
+            (regime == Regime::connected)
+          ? exchangeWeightOf(1 - porosity[cellI])
+          : 0.0;
 
         // Read by withTraceRule after the step's first classification,
         // while solidPresent_ still holds the step start.

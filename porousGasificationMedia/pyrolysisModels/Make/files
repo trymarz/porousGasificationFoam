@@ -12,7 +12,9 @@ pyrolysisModel/volPyrolysis/gasSolidHeatExchange/gasSolidHeatExchange.C
 pyrolysisModel/volPyrolysis/solidEnergy/solidEnergy.C
 pyrolysisModel/volPyrolysis/porosityRecovery/porosityRecovery.C
 pyrolysisModel/volPyrolysis/solidFeed/solidFeed.C
+pyrolysisModel/volPyrolysis/columnSolidVelocity/columnSolidVelocity.C
 pyrolysisModel/volPyrolysis/solidSpeciesTransport/solidSpeciesTransport.C
 pyrolysisModel/volPyrolysis/solidState/solidState.C
+pyrolysisModel/volPyrolysis/solidPacking/solidPacking.C
 
 LIB = $(FOAM_USER_LIBBIN)/libHGSheterogeneousPyrolysisModels

@@ -24,7 +24,7 @@ solidComponents
     char ash rubberwood
 );
 
-charCoeffs { $park2010Char; }
+charCoeffs { $park2010Char; density { rho 1050; rhoApparent 1050; } }  // non-porous particles (#520)
 
 rubberwoodCoeffs
 {
@@ -39,6 +39,7 @@ rubberwoodCoeffs
     density
     {
         rho          1050; // 630/0.6 Park2010
+        rhoApparent  1050;  // non-porous particles (#520)
     }
 };
 
@@ -55,6 +56,7 @@ ashCoeffs
     density
     {
         rho           3000;
+        rhoApparent  3000;  // non-porous particles (#520)
     }
 };
 

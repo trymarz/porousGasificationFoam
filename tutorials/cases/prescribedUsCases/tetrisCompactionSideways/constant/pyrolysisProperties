@@ -28,7 +28,7 @@ pyrolysisCoeffs
 
     // Solid regimes, by solid volume fraction alpha = 1 - porosityF.
     // Each threshold ends the regime below it:
-    // empty (alpha = 0) | trace | dispersed | connected | maxSolidFraction
+    // empty (alpha = 0) | trace | dispersed | connected | maxSkeletalVolumeFraction
     solidRegimes
     {
         dispersedAboveSolidFraction  1e-8;    // below: trace, Ts follows the gas
@@ -36,7 +36,11 @@ pyrolysisCoeffs
         // Falling columns land and stack, so cells fill from the bottom up until
         // the receiver cap stops them. 0.7 is loose enough that the cap binds well
         // before the gas equations run out of gas volume to divide by.
-        maxSolidFraction             0.7;     // connected up to here; never exceeded
+        // Apparent-volume cap (#520). This fixture tests the limiter, not a
+        // real bed: its particles are non-porous (rhoApparent = rho), so the
+        // apparent and skeletal measures agree and the cap is the old one.
+        limitApparentVolume          on;
+        maxApparentVolumeFraction    0.7;  // cap on apparent particle volume; never exceeded
         dispersedSolidTemperature    solid;   // solid | gas
     }
 }

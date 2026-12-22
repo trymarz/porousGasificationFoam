@@ -4,6 +4,13 @@
 
 To do that, `pgf` builds each checkout into its own build, keyed by sources, variant, OpenFOAM and compiler versions. It runs every case and test in a clean environment with the matching build, and records which one it used.
 
+```mermaid
+flowchart LR
+    S["Settings<br/>OpenFOAM, yade, directories"] --> B["Builds<br/>one per checkout and toolchain"]
+    B --> R["Runs<br/>cases and tests with a known build"]
+    R --> C["Run record<br/>which build ran"]
+```
+
 `pgf` manages three areas, and has a few other commands:
 
 - **[Settings](#settings):** which OpenFOAM, yade and directories to use (`setup`, `config`, `doctor`).

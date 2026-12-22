@@ -25,9 +25,22 @@ pyrolysisCoeffs
     solidRegimes
     {
         connectedAboveSolidFraction  0.01;   // was criticalPorosity 0.99
-        // Packing limit for the solid flux limiter's receiver cap, and the
-        // bound above which PorosityRecovery aborts.
-        maxSolidFraction             0.9;    // was minPorosity 0.1
+        // Cap on the apparent particle volume sum_i Ym_i/rhoApparent_i (#520);
+        // provisional. maxSkeletalVolumeFraction stays the skeletal backstop.
+        limitApparentVolume          on;
+        maxApparentVolumeFraction    0.6;
+        // Skeletal backstop: the gas equations divide by the gas volume.
+        maxSkeletalVolumeFraction    0.9;    // was minPorosity 0.1
+    }
+
+    // Us follows the solid left (#494): the bed slumps into burnt cells.
+    // Provisional values. It packs to packingTargetFractionOfCap
+    // (default 0.99) of maxApparentVolumeFraction above.
+    columnSolidVelocity
+    {
+        relaxationTime        20;       // s
+        withdrawalVelocity    2e-5;     // m/s, ash and char at the outlet
+        direction             (0 0 -1); // g is zero in this case
     }
 }
 

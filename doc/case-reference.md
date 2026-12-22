@@ -8,7 +8,7 @@ A PGF case is a normal OpenFOAM case with a few extra fields and files for the s
 | [Solid boundary conditions](case-fields.md#solid-boundary-conditions) | always | where solid may enter or leave |
 | [`solidThermophysicalProperties`](case-solid.md#constantsolidthermophysicalproperties) | always | the solid components and their material data |
 | [`chemistryProperties`](case-solid.md#constantchemistryproperties) | always | the solid reactions and how they are solved |
-| [`pyrolysisProperties`](case-solid.md#constantpyrolysisproperties) | always | the solid model: heat, movement, regimes, checks |
+| [`pyrolysisProperties`](case-pyrolysis.md#constantpyrolysisproperties) | always | the solid model: heat, movement, regimes, checks |
 | [`heatTransferProperties`](case-transport.md#constantheattransferproperties) | always | heat exchange between gas and solid |
 | [`specieTransferProperties`](case-transport.md#constantspecietransferproperties) | with `diffusionLimitedReactions` | how fast gas reaches the solid surface |
 | [`porosityProperties`](case-transport.md#constantporosityproperties-optional) | optional | the Forchheimer flow resistance |
@@ -17,6 +17,6 @@ A PGF case is a normal OpenFOAM case with a few extra fields and files for the s
 | [`yadeProperties`](case-dem.md#constantyadeproperties) | DEM only | turns the DEM coupling on |
 | [`lambdaDict`](case-dem.md#constantlambdadict) | DEM only | what PGF sends back to YADE |
 
-The files are on four pages: [case fields and boundaries](case-fields.md), [solid and chemistry files](case-solid.md), [heat, flow and radiation files](case-transport.md) and [DEM case files](case-dem.md). Each section there shows an example file, lists its keys with their defaults, and names a tutorial that uses it and the source that reads it.
+The files are on five pages: [case fields and boundaries](case-fields.md), [solid and chemistry files](case-solid.md), [the solid model file](case-pyrolysis.md), [heat, flow and radiation files](case-transport.md) and [DEM case files](case-dem.md). Each section there shows an example file, lists its keys with their defaults, and names a tutorial that uses it and the source that reads it.
 
 [← Back to the table of contents](README.md)

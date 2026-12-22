@@ -3,14 +3,17 @@
 
     python3 checkGas.py [--log LOG] [window]     window: s averaged at the end (default 2)
 
-With --log (a run whose solid comes from a solidFeed layer, as in
-rectangleGasifierDEM), the wood fed is read from the log's "solid feed:" run
-totals instead of v_solid; the solid out of the bottom always uses the written Us.
-
 The balance compares, between the first written time and the last, the change
 of what the domain holds with what crossed its boundary: O2 in at the ports,
 wood in at the top, gas and solid out at the bottom. Its residual is relative
-to the element that entered or that the solid released.
+to the element that entered or that the solid released. The solid crosses the
+top and bottom at the speeds columnSolidVelocity set: each column's face
+speeds follow from its written cell Us (a cell's Us is the mean of its two
+faces), up from the withdrawal speed at the bottom.
+
+With --log (rectangleGasifierDEM: the spheres set Us, a solidFeed layer feeds
+the bed and the outlet is a grate) no solid crosses either end; the wood fed is
+read from the log's "solid feed:" run totals.
 """
 import re
 import sys
@@ -49,11 +52,24 @@ def field(time, name, n):
 
 def vector_z(time, name, n):
     txt = Path(time, name).read_text()
-    body = txt[txt.index("internalField"):]
+    body = txt[txt.index("internalField"):txt.index("boundaryField")]
     if body.split()[1] == "uniform":
-        return [float(re.search(r"\(([^()]*)\)", body).group(1).split()[2])] * n
-    inner = body[body.index("(", body.index("List<vector>")):]
-    return [float(v.split()[2]) for v in re.findall(r"\(([^()]*)\)", inner)[:n]]
+        return [float(re.search(r"\(\S+ \S+ (\S+)\)", body).group(1))] * n
+    return [float(z) for z in re.findall(r"\(\S+ \S+ (\S+)\)", body)]
+
+
+def withdrawal():
+    txt = Path("constant/pyrolysisProperties").read_text()
+    return float(re.search(r"withdrawalVelocity\s+([\d.e+-]+)", txt).group(1))
+
+
+def top_speeds(t, nx, n, w):
+    """Downward speed at each column's top face, from the cell Us."""
+    Usz = vector_z(t, "Us", n)
+    u = [w] * nx
+    for c in range(n):
+        u[c % nx] = -2 * Usz[c] - u[c % nx]
+    return u
 
 
 def elements():
@@ -114,11 +130,11 @@ def main():
     dx = case.width / nx
     vol = dx * dx * case.depth
     el = elements()
+    w = 0.0 if log else withdrawal()   # the grate holds the solid
 
     def held(t):
         Y = {s: field(t, s, n) for s in GASES}
         T, Ts, p, por = (field(t, f, n) for f in ("T", "Ts", "p", "porosityF"))
-        Usz = vector_z(t, "Us", n)
         S = {s: field(t, "Y" + s, n) for s in SOLIDS}
         gas, solid, out = [0.0] * 3, [0.0] * 3, [0.0] * 3
         for c in range(n):
@@ -130,8 +146,9 @@ def main():
                 m = bulk * sum(S[s][c] * el[s][i] for s in SOLIDS)
                 solid[i] += vol * m
                 if c < nx:
-                    out[i] += dx * case.depth * max(0.0, -Usz[c]) * m
-        return gas, solid, out, max(T), max(Ts)
+                    out[i] += dx * case.depth * w * m
+        top = sum(top_speeds(t, nx, n, w)) * dx * case.depth
+        return gas, solid, out, max(T), max(Ts), top
 
     t0, t1 = float(times[0].name), float(times[-1].name)
     t = [float(p.name) for p in times]
@@ -145,8 +162,10 @@ def main():
            for i in range(len(GASES))]
     o2 = float(re.search(r"massFlowRate\s+constant\s+([\d.e+-]+)",
                          Path("0/U").read_text()).group(1)) * (t1 - t0)
-    wood, water = (m * case.v_solid * case.width * case.depth * (t1 - t0)
-                   for m in case.fresh_bulk())
+    # Fresh solid in at the top: trapezoids of the top-face volume flow.
+    top_in = sum(0.5 * (u[5] + v[5]) * (tv - tu)
+                 for u, v, tu, tv in zip(state, state[1:], t, t[1:]))
+    wood, water = (m * top_in for m in case.fresh_bulk())
     if log:   # solidFeed: wet wood at the fresh bed's composition (setupCase)
         fed = fed_between(log, t0, t1)
         w0, m0 = case.fresh_bulk()

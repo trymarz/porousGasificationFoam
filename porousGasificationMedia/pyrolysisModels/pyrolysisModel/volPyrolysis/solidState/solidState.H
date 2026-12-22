@@ -38,10 +38,10 @@ Description
         dispersed  alpha <= connectedAboveSolidFraction
                    the solid no longer forms a connected matrix: no solid
                    sources, and the cell may be emptied
-        connected  alpha <= maxSolidFraction
+        connected  alpha <= maxSkeletalVolumeFraction
                    the full model
 
-    alpha never exceeds maxSolidFraction: SolidFluxLimiter stops inflow
+    alpha never exceeds maxSkeletalVolumeFraction: SolidFluxLimiter stops inflow
     there and SolidDiagnostics aborts past it. The regimes hold at any
     scale - a cell may be a piece of one pellet or hold many pellets.
 
@@ -67,6 +67,11 @@ Description
     that step's species step, and the solid energy equation reads the same
     gate, so every reaction heat and exchanged joule is booked on both sides.
 
+    The exchange weight is that gate ramped over a band of solid fraction:
+    0 at connectedAboveSolidFraction, 1 at exchangeBlendSolidFraction above
+    it (#503). Gas-solid heat exchange and solid radiation take the weight;
+    the solid's reaction heat and the reacting flags keep the binary gate.
+
     refreshSolidPresent() keeps solidPresent on the porosity as it stands,
     for the flip search and the checks around the bed motion.
 
@@ -76,15 +81,17 @@ Description
         {
             dispersedAboveSolidFraction  1e-8;
             connectedAboveSolidFraction  1e-4;
-            maxSolidFraction             0.9999;
+            exchangeBlendSolidFraction   0;       // 0: step at connected
+            maxSkeletalVolumeFraction    0.9999;
             dispersedSolidTemperature    solid;   // solid | gas
         }
         solidStateCheckTolerance         1e-8;
 
     The values shown are the defaults. The keys these replace
     (criticalPorosity, minPorosity, solidStateTolerance,
-    gasTemperatureBelowCriticalPorosity) are refused with the exact
-    replacement, since two of them were porosities.
+    gasTemperatureBelowCriticalPorosity, and in solidRegimes
+    maxSolidFraction and packingFraction) are refused with the exact
+    replacement.
 
     Owned directly by volPyrolysis (like SolidDiagnostics and
     SolidFluxLimiter) - no runtime selection. The radiation models read
@@ -151,8 +158,11 @@ private:
         //- Solid fraction above which the solid is connected [-]
         scalar connectedAboveSolidFraction_;
 
+        //- Solid-fraction band above connected over which the exchange ramps
+        scalar exchangeBlendSolidFraction_;
+
         //- Solid fraction no cell may exceed [-]
-        scalar maxSolidFraction_;
+        scalar maxSkeletalVolumeFraction_;
 
         //- 1 - dispersedAboveSolidFraction_, for tests on the porosity [-]
         scalar traceAbovePorosity_;
@@ -160,7 +170,7 @@ private:
         //- 1 - connectedAboveSolidFraction_, for tests on the porosity [-]
         scalar connectedBelowPorosity_;
 
-        //- 1 - maxSolidFraction_, for tests on the porosity [-]
+        //- 1 - maxSkeletalVolumeFraction_, for tests on the porosity [-]
         scalar minPorosity_;
 
         //- Whether dispersed solid takes the gas temperature
@@ -177,6 +187,9 @@ private:
         //  The gate on the volumetric solid sources. Stored rather than
         //  recomputed so the radiation model can hold a reference to it.
         volScalarField connectedAtStepStart_;
+
+        //- The gate ramped over the blend band: 0 to 1, 0 where not connected
+        volScalarField exchangeWeight_;
 
         //- Cells a step's reaction emptied: present at its start, empty after
         //  They take the trace rule, so their Ts stays defined.
@@ -241,9 +254,9 @@ public:
             }
 
             //- Solid fraction no cell may exceed [-]
-            scalar maxSolidFraction() const
+            scalar maxSkeletalVolumeFraction() const
             {
-                return maxSolidFraction_;
+                return maxSkeletalVolumeFraction_;
             }
 
 
@@ -297,6 +310,25 @@ public:
                 return connectedAtStepStart_;
             }
 
+            //- The gate ramped over the blend band (#503)
+            const volScalarField& exchangeWeight() const
+            {
+                return exchangeWeight_;
+            }
+
+            //- Weight of connected solid with solid fraction alpha [-]
+            scalar exchangeWeightOf(const scalar alpha) const
+            {
+                return exchangeBlendSolidFraction_ > 0
+                  ? min
+                    (
+                        scalar(1),
+                        (alpha - connectedAboveSolidFraction_)
+                       /exchangeBlendSolidFraction_
+                    )
+                  : scalar(1);
+            }
+
             //- Solid volume fraction alpha = 1 - porosity [-]
             tmp<volScalarField> solidFraction() const;
 
@@ -322,6 +354,15 @@ public:
             static tmp<volScalarField> totalMass
             (
                 const PtrList<volScalarField>& Ym
+            );
+
+            //- Ym_i + deltaT*RRs_i, the mass transport carries (#505)
+            //  Ym_i's patch types: a fixedYm patch keeps its declared
+            //  composition, an inheriting or coupled one the cell's.
+            static tmp<volScalarField> massAfterChemistry
+            (
+                const volScalarField& Ym_i,
+                const volScalarField& RRs_i
             );
 
             //- Ys_i = Ym_i/sum_j Ym_j; a cell with no mass gets the
