@@ -125,6 +125,6 @@ A moving bed loses spheres at the bottom and needs new ones at the top. [`DEM_co
 - Every period, columns whose top lies below the fill level take parked spares at full size (λ = 1), lowest column first. Give `BedFeed` the `blockedDOFs` of the bed's spheres, or a one-layer bed buckles out of its plane. An empty pool while a column is still low stops the run.
 - It writes `bedFeed.log`, which [`pgf contract`](pgf-reference.md#pgf-help-contract) reads to count refills as feed.
 
-Its docstring gives the call to put in a Yade script. No tutorial uses it yet.
+Its docstring gives the call to put in a Yade script. Example: [`rectangleGasifierDEM`](../tutorials/cases/rectangleGasifierDEM/README.md).
 
 [← Back to the case reference](case-reference.md) · [table of contents](README.md)

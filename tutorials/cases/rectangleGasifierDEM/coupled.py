@@ -48,8 +48,7 @@ for c, r in sp:
     b.state.blockedDOFs = geom.blocked_dofs
     O.bodies.append(b)
 sphereIDs = [b.id for b in O.bodies if type(b.shape) == Sphere]
-spares = bedFeed.park_new(N_SPARES, r0, (0.0, 0.0, -1.0), "spheremat",
-                          blockedDOFs=geom.blocked_dofs)
+spares = bedFeed.park_new(N_SPARES, r0, (0.0, 0.0, -1.0), "spheremat")
 os.makedirs("spheres", exist_ok=True)
 if mp.rank == 0:
     print(f"[DEM] {len(sphereIDs)} relaxed spheres, {len(spares)} spares, O.dt={O.dt}")
@@ -59,7 +58,8 @@ fluidCoupling.setIdList(sphereIDs)
 
 feed = bedFeed.BedFeed(sphereIDs, spares, r0=r0,
                        xRange=(-geom.width / 2, geom.width / 2),
-                       level=geom.level, period=FEED_PERIOD)
+                       level=geom.level, period=FEED_PERIOD,
+                       blockedDOFs=geom.blocked_dofs)
 
 
 def changeRadius():

@@ -25,19 +25,21 @@ pyrolysisCoeffs
     solidRegimes
     {
         connectedAboveSolidFraction  0.01;   // was criticalPorosity 0.99
-        // Packing limit for the solid flux limiter's receiver cap, and the
-        // bound above which PorosityRecovery aborts.
-        maxSolidFraction             0.9;    // was minPorosity 0.1
+        // As in rectangleGasifier: cap on the apparent particle volume (#520),
+        // provisional, and the skeletal backstop.
+        limitApparentVolume          on;
+        maxApparentVolumeFraction    0.6;
+        maxSkeletalVolumeFraction    0.9;    // was minPorosity 0.1
     }
 
-    // Fresh wet wood fills the top cell row up to the fresh bed's solid
-    // fraction (setupCase: solid_fraction 0.6, moisture 0.10), so the mesh
-    // bed level stays at 0.8 m (#465). Provisional values, as in setupCase.
+    // Fresh wet wood (setupCase: moisture 0.10) fills the top cell row to 0.99
+    // of the cap above, so the mesh bed level stays at 0.8 m (#465). The feed
+    // ignores the cap: a cell topped up above it stops the run. Provisional.
     solidFeed
     {
         cellZone    feed;
         Y           { Ywood 0.9; Ychar 0; Ymoisture 0.1; }
-        porosity    0.4;
+        porosity    0.602;   // apparent 0.594; the fresh bed is 0.598
         T           300;
     }
 }
