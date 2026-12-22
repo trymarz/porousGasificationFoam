@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 246" width="258" height="246" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Second error: remedy</title>
+<rect x=".75" y=".75" width="256.5" height="244.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Second error: remedy</text>
+<g transform="translate(11 40) scale(.93)">
+<path d="M22 22V176H250" fill="none" stroke="#241815" stroke-width="2" />
+<text x="28" y="16" text-anchor="start" fill="#241815" font-weight="400" font-size="14">gas temperature</text>
+<text x="250" y="194" text-anchor="end" fill="#241815" font-weight="400" font-size="14">time</text>
+<path d="M24 58H78V134L120 138H168V62L246 66" fill="none" stroke="#c8321c" stroke-width="4" stroke-dasharray="7 4"/>
+<path d="M24 58H78C130 62 150 116 246 122" fill="none" stroke="#0d6f79" stroke-width="4" />
+<text x="82" y="160" text-anchor="start" fill="#c8321c" font-weight="700" font-size="15">before</text>
+<text x="250" y="160" text-anchor="end" fill="#0d6f79" font-weight="700" font-size="15">with remedy</text>
+</g>
+</svg>

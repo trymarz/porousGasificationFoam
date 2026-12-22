@@ -1,51 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 284" width="690" height="284" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Gas temperature over time: detailed model, old and new reactions</title>
-<rect width="690" height="284" rx="6" fill="#fff"/>
-<path d="M64 34V250H674" fill="none" stroke="#241815" stroke-width="2" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 802 284" width="802" height="284" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Gas temperature over time: detailed model, old and new reactions</title>
+<rect x=".75" y=".75" width="800.5" height="282.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M64 34V250H786" fill="none" stroke="#241815" stroke-width="2" />
 <path d="M64.0 250v6" fill="none" stroke="#241815" stroke-width="2" />
 <text x="64" y="274" text-anchor="start" fill="#241815" font-weight="400" font-size="15">0.0001 s</text>
-<path d="M214.0 250v6" fill="none" stroke="#241815" stroke-width="2" />
-<text x="214" y="274" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">0.001 s</text>
-<path d="M364.0 250v6" fill="none" stroke="#241815" stroke-width="2" />
-<text x="364" y="274" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">0.01 s</text>
-<path d="M514.0 250v6" fill="none" stroke="#241815" stroke-width="2" />
-<text x="514" y="274" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">0.1 s</text>
-<path d="M664.0 250v6" fill="none" stroke="#241815" stroke-width="2" />
-<text x="664" y="274" text-anchor="end" fill="#241815" font-weight="400" font-size="15">1 s</text>
-<path d="M64 230.9H674" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M242.0 250v6" fill="none" stroke="#241815" stroke-width="2" />
+<text x="242" y="274" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">0.001 s</text>
+<path d="M420.0 250v6" fill="none" stroke="#241815" stroke-width="2" />
+<text x="420" y="274" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">0.01 s</text>
+<path d="M598.0 250v6" fill="none" stroke="#241815" stroke-width="2" />
+<text x="598" y="274" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">0.1 s</text>
+<path d="M776.0 250v6" fill="none" stroke="#241815" stroke-width="2" />
+<text x="776" y="274" text-anchor="end" fill="#241815" font-weight="400" font-size="15">1 s</text>
+<path d="M64 230.9H786" fill="none" stroke="#cdbfb8" stroke-width="1" />
 <text x="56" y="236" text-anchor="end" fill="#241815" font-weight="400" font-size="14">1200</text>
-<path d="M64 154.5H674" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M64 154.5H786" fill="none" stroke="#cdbfb8" stroke-width="1" />
 <text x="56" y="160" text-anchor="end" fill="#241815" font-weight="400" font-size="14">1600</text>
-<path d="M64 78.2H674" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<path d="M64 78.2H786" fill="none" stroke="#cdbfb8" stroke-width="1" />
 <text x="56" y="83" text-anchor="end" fill="#241815" font-weight="400" font-size="14">2000</text>
-<text x="4" y="18" text-anchor="start" fill="#241815" font-weight="400" font-size="15">gas temperature, K</text>
-<path d="M71.8 230.7L81.7 230.7L91.6 230.7L101.4 230.7L111.2 230.7L121.0 230.7L130.9 230.7L140.7 230.7L150.6 230.3L160.4 229.8L170.2 228.8L180.1 226.9L189.8 223.8L199.7 219.1L209.5 210.1L219.4 198.6L259.0 104.0L278.5 106.4L288.2 108.5L298.1 110.1L307.9 111.2L317.8 112.4L327.6 113.3L337.4 114.5L347.3 115.6L357.1 116.4L367.0 117.1L376.8 118.3L386.6 118.8L396.4 119.6L406.3 120.4L416.2 120.9L426.0 121.7L435.9 122.3L445.6 123.0L455.5 123.6L465.2 124.2L475.2 124.8L485.1 125.3L494.8 125.9L504.7 126.3L514.5 126.9L524.3 127.4L534.1 128.0L551.8 128.6L561.7 129.2L571.6 129.7L581.4 129.9L591.2 130.5L601.0 130.1L610.9 131.3L664.0 133.2" fill="none" stroke="#241815" stroke-width="8" stroke-linejoin="round" opacity=".32"/>
-<path d="M64.0 225.9L73.9 225.6L83.6 225.0L93.6 223.8L103.3 223.1L113.2 221.9L122.9 220.6L132.9 219.5L158.5 217.5L168.2 216.2L178.2 215.4L187.9 215.4L197.8 214.9L207.5 215.4L227.3 214.9L237.1 214.9L247.0 214.9L276.4 214.3L286.3 214.3L296.2 214.3L315.8 214.3L325.6 213.9L335.5 213.9L365.0 212.8L374.8 212.8L404.4 211.1L414.1 209.5L433.9 208.8L443.6 207.0L473.2 201.1L483.0 196.2L502.8 192.2L512.5 182.4L542.1 134.5L551.8 96.1L571.6 64.1L581.4 55.1L610.9 55.1L620.6 55.7L640.5 55.7L650.2 55.1" fill="none" stroke="#2a6fb0" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 5"/>
-<path d="M67.9 227.5L77.8 226.9L87.6 226.3L97.4 225.2L107.4 224.6L117.1 223.7L127.0 221.9L136.8 220.6L146.7 218.5L156.4 216.2L166.3 213.3L176.2 209.7L186.0 205.5L195.8 199.8L205.6 192.0L259.0 101.1L274.5 107.2L284.3 111.4L294.1 115.2L313.9 117.1L323.6 120.9L333.6 122.7L362.9 125.9L372.9 127.8L402.4 130.5L412.1 132.0L431.8 132.0L441.7 132.6L471.2 133.7L481.0 133.9L500.6 134.3L510.6 133.7L520.5 134.3L540.1 133.7L549.8 133.9L569.5 134.3L579.4 133.7L609.0 133.9L618.7 133.9L648.2 133.7" fill="none" stroke="#c8321c" stroke-width="3" stroke-linejoin="round" />
-<circle cx="215.5" cy="215.4" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
-<circle cx="260.5" cy="214.9" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
-<circle cx="305.5" cy="214.3" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
-<circle cx="350.5" cy="213.3" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
-<circle cx="388.0" cy="212.2" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
-<circle cx="422.5" cy="209.5" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
-<circle cx="457.0" cy="205.1" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
-<circle cx="493.0" cy="194.8" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
-<circle cx="529.0" cy="167.3" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
-<circle cx="562.0" cy="69.2" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
-<circle cx="596.5" cy="55.7" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
-<circle cx="631.0" cy="55.7" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
-<circle cx="215.5" cy="190.6" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
-<circle cx="305.5" cy="116.4" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
-<circle cx="350.5" cy="125.0" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
-<circle cx="388.0" cy="129.3" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
-<circle cx="422.5" cy="132.0" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
-<circle cx="457.0" cy="133.7" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
-<circle cx="493.0" cy="134.3" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
-<circle cx="529.0" cy="134.3" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
-<circle cx="562.0" cy="134.3" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
-<circle cx="596.5" cy="134.3" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
-<circle cx="631.0" cy="134.3" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
-<circle cx="260.5" cy="79.1" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
-<text x="545" y="48" text-anchor="end" fill="#1f5a92" font-weight="700" font-size="16">old reactions</text>
-<text x="272.5" y="72" text-anchor="start" fill="#c8321c" font-weight="700" font-size="16">new reactions</text>
-<text x="405" y="102" text-anchor="middle" fill="#6b5650" font-weight="700" font-size="16">detailed model</text>
+<text x="14" y="22" text-anchor="start" fill="#241815" font-weight="400" font-size="15">gas temperature, K</text>
+<path d="M73.3 230.7L85.0 230.7L96.8 230.7L108.3 230.7L120.1 230.7L131.6 230.7L143.4 230.7L155.0 230.7L166.7 230.3L178.5 229.8L190.0 228.8L201.8 226.9L213.3 223.8L225.1 219.1L236.7 210.1L248.4 198.6L295.4 104.0L318.5 106.4L330.1 108.5L341.9 110.1L353.4 111.2L365.2 112.4L376.7 113.3L388.5 114.5L400.2 115.6L411.8 116.4L423.6 117.1L435.1 118.3L446.9 118.8L458.4 119.6L470.2 120.4L481.9 120.9L493.5 121.7L505.3 122.3L516.8 123.0L528.6 123.6L540.1 124.2L551.9 124.8L563.6 125.3L575.2 125.9L587.0 126.3L598.5 126.9L610.3 127.4L621.9 128.0L642.9 128.6L654.6 129.2L666.4 129.7L677.9 129.9L689.7 130.5L701.2 130.1L713.0 131.3L776.0 133.2" fill="none" stroke="#241815" stroke-width="8" stroke-linejoin="round" opacity=".32"/>
+<path d="M64.0 225.9L75.7 225.6L87.3 225.0L99.1 223.8L110.6 223.1L122.4 221.9L134.0 220.6L145.7 219.5L176.1 217.5L187.7 216.2L199.5 215.4L211.0 215.4L222.8 214.9L234.3 215.4L257.8 214.9L269.4 214.9L281.2 214.9L316.0 214.3L327.8 214.3L339.5 214.3L362.9 214.3L374.4 213.9L386.2 213.9L421.2 212.8L432.8 212.8L467.9 211.1L479.5 209.5L502.9 208.8L514.5 207.0L549.6 201.1L561.2 196.2L584.6 192.2L596.2 182.4L631.3 134.5L642.9 96.1L666.4 64.1L677.9 55.1L713.0 55.1L724.6 55.7L748.1 55.7L759.6 55.1" fill="none" stroke="#2a6fb0" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<path d="M68.6 227.5L80.4 226.9L91.9 226.3L103.7 225.2L115.4 224.6L127.0 223.7L138.8 221.9L150.3 220.6L162.1 218.5L173.6 216.2L185.4 213.3L197.1 209.7L208.7 205.5L220.5 199.8L232.0 192.0L295.4 101.1L313.7 107.2L325.5 111.4L337.1 115.2L360.5 117.1L372.1 120.9L383.9 122.7L418.8 125.9L430.5 127.8L465.6 130.5L477.1 132.0L500.5 132.0L512.2 132.6L547.3 133.7L558.8 133.9L582.2 134.3L593.9 133.7L605.7 134.3L629.0 133.7L640.5 133.9L663.9 134.3L675.6 133.7L710.7 133.9L722.2 133.9L757.3 133.7" fill="none" stroke="#c8321c" stroke-width="3" stroke-linejoin="round" />
+<circle cx="243.8" cy="215.4" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
+<circle cx="297.2" cy="214.9" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
+<circle cx="350.6" cy="214.3" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
+<circle cx="404.0" cy="213.3" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
+<circle cx="448.5" cy="212.2" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
+<circle cx="489.4" cy="209.5" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
+<circle cx="530.4" cy="205.1" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
+<circle cx="573.1" cy="194.8" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
+<circle cx="615.8" cy="167.3" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
+<circle cx="655.0" cy="69.2" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
+<circle cx="695.9" cy="55.7" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
+<circle cx="736.8" cy="55.7" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
+<circle cx="243.8" cy="190.6" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
+<circle cx="350.6" cy="116.4" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
+<circle cx="404.0" cy="125.0" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
+<circle cx="448.5" cy="129.3" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
+<circle cx="489.4" cy="132.0" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
+<circle cx="530.4" cy="133.7" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
+<circle cx="573.1" cy="134.3" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
+<circle cx="615.8" cy="134.3" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
+<circle cx="655.0" cy="134.3" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
+<circle cx="695.9" cy="134.3" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
+<circle cx="736.8" cy="134.3" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
+<circle cx="297.2" cy="79.1" r="4.5" fill="#fff" stroke="#c8321c" stroke-width="2.5"/>
+<text x="637.84" y="48" text-anchor="end" fill="#1f5a92" font-weight="700" font-size="16">old reactions</text>
+<text x="309.18" y="72" text-anchor="start" fill="#c8321c" font-weight="700" font-size="16">new reactions</text>
+<text x="465" y="100" text-anchor="middle" fill="#6b5650" font-weight="700" font-size="16">detailed model</text>
 </svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 236" width="258" height="236" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Solid</title>
+<rect x=".75" y=".75" width="256.5" height="234.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Solid</text>
+<g transform="translate(11 40) scale(.93)">
+<rect x="20.0" y="22.0" width="46.0" height="34.0" fill="#9a6a3c" stroke="#6b5650" stroke-width="1.5"/>
+<text x="43" y="45" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">C</text>
+<rect x="20.0" y="60.0" width="46.0" height="34.0" fill="#9a6a3c" stroke="#6b5650" stroke-width="1.5"/>
+<text x="43" y="83" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">B</text>
+<rect x="20.0" y="98.0" width="46.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="43" y="158" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">a gap</text>
+<path d="M76 78L95.5 78.0" fill="none" stroke="#241815" stroke-width="3" />
+<path d="M104 78L95.5 83.1L95.5 72.9Z" fill="#241815"/>
+<rect x="112.0" y="22.0" width="46.0" height="34.0" fill="#9a6a3c" stroke="#c8321c" stroke-width="3" stroke-dasharray="5 4"/>
+<text x="135" y="45" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">C</text>
+<rect x="112.0" y="60.0" width="46.0" height="34.0" fill="#9a6a3c" stroke="#6b5650" stroke-width="1.5"/>
+<text x="135" y="83" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">C</text>
+<rect x="112.0" y="98.0" width="46.0" height="34.0" fill="#9a6a3c" stroke="#6b5650" stroke-width="1.5"/>
+<text x="135" y="121" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">B</text>
+<text x="135" y="158" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">before</text>
+<rect x="190.0" y="22.0" width="46.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="190.0" y="60.0" width="46.0" height="34.0" fill="#9a6a3c" stroke="#6b5650" stroke-width="1.5"/>
+<text x="213" y="83" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">C</text>
+<rect x="190.0" y="98.0" width="46.0" height="34.0" fill="#9a6a3c" stroke="#6b5650" stroke-width="1.5"/>
+<text x="213" y="121" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">B</text>
+<text x="213" y="158" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">correct</text>
+<text x="4" y="184" text-anchor="start" fill="#6b5650" font-weight="400" font-size="14">One block too many. Removed.</text>
+</g>
+</svg>

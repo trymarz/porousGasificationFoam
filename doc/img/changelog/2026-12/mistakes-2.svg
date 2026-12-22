@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 236" width="258" height="236" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Gas</title>
+<rect x=".75" y=".75" width="256.5" height="234.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Gas</text>
+<g transform="translate(11 40) scale(.93)">
+<text x="4" y="16" text-anchor="start" fill="#6b5650" font-weight="400" font-size="15">Before</text>
+<rect x="8.0" y="30.0" width="82.0" height="52.0" fill="#9a6a3c" />
+<text x="49" y="61" text-anchor="middle" fill="#fff" font-weight="400" font-size="15">solid</text>
+<path d="M96 56L126.0 56.0" fill="none" stroke="#c8321c" stroke-width="4" />
+<path d="M136 56L126.0 62.0L126.0 50.0Z" fill="#c8321c"/>
+<circle cx="154" cy="44" r="9" fill="none" stroke="#6b5650" stroke-width="2" stroke-dasharray="3 3"/>
+<circle cx="182" cy="60" r="9" fill="none" stroke="#6b5650" stroke-width="2" stroke-dasharray="3 3"/>
+<circle cx="154" cy="72" r="9" fill="none" stroke="#6b5650" stroke-width="2" stroke-dasharray="3 3"/>
+<circle cx="210" cy="42" r="9" fill="none" stroke="#6b5650" stroke-width="2" stroke-dasharray="3 3"/>
+<text x="222" y="80" text-anchor="middle" fill="#6b5650" font-weight="400" font-size="15">lost</text>
+<path d="M4 100H250" fill="none" stroke="#cdbfb8" stroke-width="1.5" />
+<text x="4" y="120" text-anchor="start" fill="#6b5650" font-weight="400" font-size="15">Now</text>
+<rect x="8.0" y="134.0" width="82.0" height="52.0" fill="#9a6a3c" />
+<text x="49" y="165" text-anchor="middle" fill="#fff" font-weight="400" font-size="15">solid</text>
+<path d="M96 160L126.0 160.0" fill="none" stroke="#c8321c" stroke-width="4" />
+<path d="M136 160L126.0 166.0L126.0 154.0Z" fill="#c8321c"/>
+<path d="M172 134H204L226 150V171L204 187H172L150 171V150Z" fill="#c8321c"/>
+<text x="188" y="166" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">stop</text>
+</g>
+</svg>

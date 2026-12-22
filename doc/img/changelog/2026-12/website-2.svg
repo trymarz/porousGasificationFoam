@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 236" width="394" height="236" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Now</title>
+<rect x=".75" y=".75" width="392.5" height="234.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Now</text>
+<g transform="translate(70 36)">
+<rect x="4.0" y="4.0" width="246.0" height="186.0" fill="#fff" stroke="#6b5650" stroke-width="2" rx="6"/>
+<rect x="5.0" y="5.0" width="244.0" height="40.0" fill="#65564f" />
+<rect x="166.0" y="10.0" width="74.0" height="16.0" fill="#fff" rx="8"/>
+<text x="176" y="22.5" text-anchor="start" fill="#6b5650" font-weight="400" font-size="12">Search</text>
+<rect x="14.0" y="35.0" width="30.0" height="4.0" fill="#fff" opacity="0.45"/>
+<rect x="52.0" y="35.0" width="30.0" height="4.0" fill="#fff" opacity="1"/>
+<rect x="90.0" y="35.0" width="30.0" height="4.0" fill="#fff" opacity="0.45"/>
+<rect x="128.0" y="35.0" width="30.0" height="4.0" fill="#fff" opacity="0.45"/>
+<rect x="166.0" y="35.0" width="30.0" height="4.0" fill="#fff" opacity="0.45"/>
+<rect x="204.0" y="35.0" width="30.0" height="4.0" fill="#fff" opacity="0.45"/>
+<text x="14" y="68" text-anchor="start" fill="#241815" font-weight="400" font-size="13">Installing</text>
+<text x="14" y="92" text-anchor="start" fill="#241815" font-weight="700" font-size="13">Tutorials</text>
+<text x="14" y="116" text-anchor="start" fill="#241815" font-weight="400" font-size="13">Your own case</text>
+<text x="14" y="140" text-anchor="start" fill="#241815" font-weight="400" font-size="13">Tips</text>
+<path d="M118 45V189" fill="none" stroke="#cdbfb8" stroke-width="2" />
+<rect x="132.0" y="58.0" width="78.0" height="9.0" fill="#6b5650" />
+<rect x="132.0" y="80.0" width="106.0" height="4.0" fill="#cdbfb8" />
+<rect x="132.0" y="91.0" width="98.0" height="4.0" fill="#cdbfb8" />
+<rect x="132.0" y="102.0" width="106.0" height="4.0" fill="#cdbfb8" />
+<rect x="132.0" y="113.0" width="72.0" height="4.0" fill="#cdbfb8" />
+<rect x="132.0" y="126.0" width="106.0" height="26.0" fill="#efe7e3" />
+<text x="240" y="178" text-anchor="end" fill="#a3240f" font-weight="700" font-size="13">Next page</text>
+</g>
+</svg>

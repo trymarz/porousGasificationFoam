@@ -12,7 +12,14 @@ In short, the fire in the example cases became more realistic, and the bed of wo
 
 The guides were checked against the program and rewritten for people who are new to it ([#385](https://github.com/trymarz/porousGasificationFoam/pull/385)). They are now a website that you can search and read page by page, like a book ([#388](https://github.com/trymarz/porousGasificationFoam/pull/388)). The hardest topic, the heat that reactions give off or take up, got its own page ([#412](https://github.com/trymarz/porousGasificationFoam/pull/412)).
 
-![Before, the guides were separate pages; now they are one website with parts, a menu, a search box and a next page button](img/changelog/2026-12/website.svg)
+<div class="panels">
+
+![Before: loose pages](img/changelog/2026-12/website-1.svg)
+![Now: one website](img/changelog/2026-12/website-2.svg)
+
+*Before, the guides were separate pages; now they are one website with parts, a menu, a search box and a next page button*
+
+</div>
 
 ## Writing the guides uncovered mistakes
 
@@ -26,7 +33,15 @@ Explaining the program line by line showed places where it did something wrong:
 
 Two more options did not start at all, and now they do ([#418](https://github.com/trymarz/porousGasificationFoam/pull/418)).
 
-![Three mistakes as sketches: too little heat between gas and solid, gas that was lost, and one block of solid too many; the arrows are not to scale](img/changelog/2026-12/mistakes.svg)
+<div class="panels">
+
+![Heat: too little before, the right amount now](img/changelog/2026-12/mistakes-1.svg)
+![Gas: lost before, the run stops now](img/changelog/2026-12/mistakes-2.svg)
+![Solid: one block too many](img/changelog/2026-12/mistakes-3.svg)
+
+*Three mistakes as sketches: too little heat between gas and solid, gas that was lost, and one block of solid too many; the arrows are not to scale*
+
+</div>
 
 ## Long simulations can be split
 
@@ -36,7 +51,15 @@ Simulations with separate pieces of wood can take days. You can now stop one and
 
 One slow step was found and fixed. A small test case now takes 101 instead of 185 seconds; another, which waits for the pieces of wood most of the time, did not get faster ([#527](https://github.com/trymarz/porousGasificationFoam/pull/527)). Results are easier to look at too, with the gas and the pieces side by side ([#455](https://github.com/trymarz/porousGasificationFoam/pull/455)).
 
-![A run in two parts ends like a run in one go; PGF stays off cores that another user keeps busy; one small case runs almost twice as fast](img/changelog/2026-12/long-runs.svg)
+<div class="panels">
+
+![A run in one go and in two parts](img/changelog/2026-12/long-runs-1.svg)
+![Cores used before and now](img/changelog/2026-12/long-runs-2.svg)
+![185 s before, 101 s now](img/changelog/2026-12/long-runs-3.svg)
+
+*A run in two parts ends like a run in one go; PGF stays off cores that another user keeps busy; one small case runs almost twice as fast*
+
+</div>
 
 ## The fire behaves more like a real one
 
@@ -57,7 +80,15 @@ The simplest gasifier we could build is a plain box, with wood on top and oxygen
 - **First error.** With one solver setting, the gas suddenly became impossibly hot. This is fixed ([#492](https://github.com/trymarz/porousGasificationFoam/pull/492)).
 - **Second error.** In an almost empty spot, the gas temperature fell in one jump and later shot up again. There is a remedy that you can switch on, but it has only had a short test ([#504](https://github.com/trymarz/porousGasificationFoam/pull/504)).
 
-![The test box, and sketches of the gas temperature before and after for both errors; not to scale, the real box is four times as tall as it is wide](img/changelog/2026-12/test-box.svg)
+<div class="panels">
+
+![The test box](img/changelog/2026-12/test-box-1.svg)
+![First error: the temperature shot up](img/changelog/2026-12/test-box-2.svg)
+![Second error: the temperature fell in one jump](img/changelog/2026-12/test-box-3.svg)
+
+*The test box, and sketches of the gas temperature before and after for both errors; not to scale, the real box is four times as tall as it is wide*
+
+</div>
 
 ## The bed of wood now stays full
 
@@ -67,7 +98,14 @@ In the test box, the bed sank at one fixed speed everywhere. The fire burned the
 
 Now it does. The bed follows the space that opens below it ([#496](https://github.com/trymarz/porousGasificationFoam/pull/496)), a layer at the top can add new wood ([#486](https://github.com/trymarz/porousGasificationFoam/pull/486)), and the bed can no longer be packed tighter than real wood ([#523](https://github.com/trymarz/porousGasificationFoam/pull/523)).
 
-![The bed cut through the middle. Before, after about 1100 s, holes ran down both walls and little char was left between them. Now, after about 750 s, the bed is full. Not to scale](img/changelog/2026-12/bed.svg)
+<div class="panels">
+
+![Before: holes along both walls](img/changelog/2026-12/bed-1.svg)
+![Now: the bed is full](img/changelog/2026-12/bed-2.svg)
+
+*The bed cut through the middle. Before, after about 1100 s, holes ran down both walls and little char was left between them. Now, after about 750 s, the bed is full. Not to scale*
+
+</div>
 
 The number of burnt-out cells shows the difference. The newest run is shorter and started from a slightly different bed, so compare the trend.
 
@@ -77,7 +115,15 @@ The version with separate pieces of wood works alike. The pieces shrink as they 
 
 A new example puts it all together ([#539](https://github.com/trymarz/porousGasificationFoam/pull/539)). In its first 10 seconds, spares were added but no piece had to leave yet; that step has only been seen in smaller tests.
 
-![Pieces near the oxygen shrink and burn, burnt-out pieces leave and the ones above sink, spares fill the top; a sketch, the real bed has thousands of pieces](img/changelog/2026-12/pieces.svg)
+<div class="panels">
+
+![1. Pieces shrink and burn](img/changelog/2026-12/pieces-1.svg)
+![2. Burnt-out pieces leave](img/changelog/2026-12/pieces-2.svg)
+![3. Spares fill the top](img/changelog/2026-12/pieces-3.svg)
+
+*Pieces near the oxygen shrink and burn, burnt-out pieces leave and the ones above sink, spares fill the top; a sketch, the real bed has thousands of pieces*
+
+</div>
 
 ## What is still open
 
