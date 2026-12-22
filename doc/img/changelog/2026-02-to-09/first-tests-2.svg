@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 220" width="394" height="220" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>A missing stored result</title>
+<rect x=".75" y=".75" width="392.5" height="218.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">A missing stored result</text>
+<g transform="translate(70 36)">
+<rect x="6.0" y="20.0" width="58.0" height="74.0" fill="#fff" stroke="#6b5650" stroke-width="2"/>
+<rect x="14.0" y="29.0" width="30.0" height="6.0" fill="#6b5650" />
+<rect x="14.0" y="44.0" width="42.0" height="4.0" fill="#cdbfb8" />
+<rect x="14.0" y="55.0" width="36.0" height="4.0" fill="#cdbfb8" />
+<rect x="14.0" y="66.0" width="42.0" height="4.0" fill="#cdbfb8" />
+<rect x="14.0" y="77.0" width="28.0" height="4.0" fill="#cdbfb8" />
+<text x="35" y="110" text-anchor="middle" fill="#241815" font-weight="400" font-size="13">result</text>
+<rect x="98.0" y="20.0" width="58.0" height="74.0" fill="none" stroke="#6b5650" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="127" y="62" text-anchor="middle" fill="#6b5650" font-weight="400" font-size="13">nothing</text>
+<text x="127" y="110" text-anchor="middle" fill="#241815" font-weight="400" font-size="13">stored one</text>
+<path d="M166 57L183.5 57.0" fill="none" stroke="#241815" stroke-width="3" />
+<path d="M192 57L183.5 62.1L183.5 51.9Z" fill="#241815"/>
+<text x="200" y="40" text-anchor="start" fill="#241815" font-weight="400" font-size="13">before</text>
+<circle cx="228" cy="58" r="9" fill="#0d6f79"/>
+<path d="M224 58L227 62L233 54" fill="none" stroke="#fff" stroke-width="2.5" />
+<text x="200" y="92" text-anchor="start" fill="#241815" font-weight="400" font-size="13">now</text>
+<circle cx="228" cy="110" r="9" fill="#c8321c"/>
+<path d="M224 106L232 114M232 106L224 114" fill="none" stroke="#fff" stroke-width="2.5" />
+<text x="4" y="160" text-anchor="start" fill="#6b5650" font-weight="400" font-size="14">nothing to compare with</text>
+</g>
+</svg>
