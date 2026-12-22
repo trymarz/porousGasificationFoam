@@ -1,0 +1,49 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  8
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      pyrolysisProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+active          true;
+
+heterogeneousPyrolysisModel  volPyrolysis;
+
+pyrolysisCoeffs
+{
+    subintegrateHeatTransfer true;
+    solidRegimes
+    {
+        connectedAboveSolidFraction  0.01;   // was criticalPorosity 0.99
+        // As in rectangleGasifier: cap on the apparent particle volume (#520),
+        // provisional, and the skeletal backstop.
+        limitApparentVolume          on;
+        maxApparentVolumeFraction    0.6;
+        maxSkeletalVolumeFraction    0.9;    // was minPorosity 0.1
+    }
+
+    // Fresh wet wood (setupCase: moisture 0.10) fills the top cell row to 0.99
+    // of the cap above, so the mesh bed level stays at 0.8 m (#465). A layer
+    // that dries fills up to the cap and no further (#537). Provisional.
+    solidFeed
+    {
+        cellZone    feed;
+        Y           { Ywood 0.9; Ychar 0; Ymoisture 0.1; }
+        porosity    0.602;   // apparent 0.594; the fresh bed is 0.598
+        T           300;
+    }
+}
+
+infoOutput      true;
+
+// ************************************************************************* //

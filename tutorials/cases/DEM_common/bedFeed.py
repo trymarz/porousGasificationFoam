@@ -112,6 +112,15 @@ class BedFeed:
         self.refilled += len(placed)
         return gone, placed
 
+    def saved(self):
+        """What a resumed run needs beside Yade's scene, for demState's scriptState (#322)."""
+        return {k: getattr(self, k) for k in ("active", "pool", "spot", "removed", "refilled")}
+
+    def restore(self, saved):
+        """Go on from what saved() returned."""
+        for k in self.saved():
+            setattr(self, k, saved[k])
+
     # Yade side ---------------------------------------------------------------
     def runner(self):
         """The PyRunner that calls apply() every period, counted in DEM steps (O.dt set first).

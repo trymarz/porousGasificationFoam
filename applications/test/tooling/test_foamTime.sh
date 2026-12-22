@@ -59,6 +59,16 @@ check "a deltaT from an #include'd file is read (4 x 0.25 s)" [ "$(times "$inc")
 check "deltaT keeps every digit, not foamDictionary's default 6" \
     [ "$(times "$(fake_case 'endTime 1; deltaT 1.234567891234e-6; writeControl runTime; writeInterval 0.5;')" r)" = "1.234567891234e-06 0.5 1.0" ]
 
+# time_dirs CASE — the solver's written times, from timeDirs().
+time_dirs() {
+    PYTHONPATH="$PGF_ROOT/tutorials/cases/DEM_common" python3 -c \
+        'import foamTime, sys; print(*foamTime.timeDirs(sys.argv[1]))' "$1"
+}
+mkdir -p "$TEST_TMP/ranks/0" "$TEST_TMP/ranks/0.5" "$TEST_TMP/ranks/processor0/0"
+check "one solver rank: the times are the case's, not processor0's" [ "$(time_dirs "$TEST_TMP/ranks")" = "0.0 0.5" ]
+mkdir -p "$TEST_TMP/ranks/processor0/0.75" "$TEST_TMP/ranks/processor1"
+check "several solver ranks: the times are processor0's" [ "$(time_dirs "$TEST_TMP/ranks")" = "0.0 0.75" ]
+
 before="$(git -C "$PGF_ROOT" diff -- tutorials | sha1sum)"
 dem="tutorials/cases/MicroTGA-DEM_lambdaDotOff"
 staged="$(reg_stage_case "$PGF_ROOT" "$dem" "$TEST_TMP/dem")" || die "cannot stage $dem"

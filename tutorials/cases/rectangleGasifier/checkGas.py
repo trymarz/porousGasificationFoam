@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Outlet gas, temperatures and C/H/O balance of a rectangleGasifier run.
 
-    python3 checkGas.py [window]     window: s averaged at the end (default 2)
+    python3 checkGas.py [--log LOG] [window]     window: s averaged at the end (default 2)
 
 The balance compares, between the first written time and the last, the change
 of what the domain holds with what crossed its boundary: O2 in at the ports,
@@ -10,6 +10,10 @@ to the element that entered or that the solid released. The solid crosses the
 top and bottom at the speeds columnSolidVelocity set: each column's face
 speeds follow from its written cell Us (a cell's Us is the mean of its two
 faces), up from the withdrawal speed at the bottom.
+
+With --log (rectangleGasifierDEM: the spheres set Us, a solidFeed layer feeds
+the bed and the outlet is a grate) no solid crosses either end; the wood fed is
+read from the log's "solid feed:" run totals.
 """
 import re
 import sys
@@ -79,8 +83,32 @@ def elements():
     return e
 
 
+def fed_totals(log):
+    """[(time, kg fed so far)] from the solver log's "solid feed:" lines."""
+    out, t, before = [(0.0, 0.0)], 0.0, 0.0
+    for line in Path(log).read_text(errors="replace").splitlines():
+        if line.startswith("Time = "):
+            t = float(line.split()[2])
+        elif line.startswith("solid feed:"):
+            m = before + float(re.search(r"run totals (\S+) kg", line).group(1))
+            if m < out[-1][1]:   # a resumed solver counts from zero again
+                m, before = m - before + out[-1][1], out[-1][1]
+            out.append((t, m))
+    return out
+
+
+def fed_between(log, t0, t1):
+    rows = fed_totals(log)
+    at = lambda t: max((m for tt, m in rows if tt <= t + 1e-9), default=0.0)
+    return at(t1) - at(t0)
+
+
 def main():
-    window = float(sys.argv[1]) if len(sys.argv) > 1 else 2.0
+    args = sys.argv[1:]
+    log = None
+    if args[:1] == ["--log"]:
+        log, args = args[1], args[2:]
+    window = float(args[0]) if args else 2.0
     rows = table("outletGas")
     end = rows[-1][0]
     last = [r for r in rows if r[0] > end - window]
@@ -105,7 +133,7 @@ def main():
     dx = case.width / nx
     vol = dx * dx * case.depth
     el = elements()
-    w = withdrawal()
+    w = 0.0 if log else withdrawal()   # the grate holds the solid
 
     def held(t):
         Y = {s: field(t, s, n) for s in GASES}
@@ -141,6 +169,10 @@ def main():
     top_in = sum(0.5 * (u[5] + v[5]) * (tv - tu)
                  for u, v, tu, tv in zip(state, state[1:], t, t[1:]))
     wood, water = (m * top_in for m in case.fresh_bulk())
+    if log:   # solidFeed: wet wood at the fresh bed's composition (setupCase)
+        fed = fed_between(log, t0, t1)
+        w0, m0 = case.fresh_bulk()
+        wood, water = fed * w0 / (w0 + m0), fed * m0 / (w0 + m0)
     print("max T %.0f -> %.0f K, max Ts %.0f -> %.0f K (%g -> %g s)"
           % (a[3], b[3], a[4], b[4], t0, t1))
     for i, e in enumerate("CHO"):

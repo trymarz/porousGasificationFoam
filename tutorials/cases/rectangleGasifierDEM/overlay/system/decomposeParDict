@@ -1,0 +1,21 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      decomposeParDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+numberOfSubdomains  2;
+
+method          simple;
+
+simpleCoeffs
+{
+    n               (1 1 2);   // split in z, the long direction
+    delta           0.001;
+}
+
+// ************************************************************************* //

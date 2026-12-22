@@ -1,0 +1,5 @@
+#!/bin/sh
+cd "${0%/*}" || exit
+rm -rf processor* 0 [1-9]* 0.[0-9]* log.* *.foam postProcessing
+rm -rf constant system 0.orig setupCase.py checkGas.py
+rm -rf demState coupled.ok bedFeed.log spheres relaxedSpheres.txt __pycache__ dtInfo.txt

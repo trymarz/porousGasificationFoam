@@ -90,10 +90,9 @@ def read(caseDir="."):
 
 
 def timeDirs(caseDir="."):
-    """Sorted times of the solver's time directories; processor0's, as a coupled run is -parallel."""
-    d = os.path.join(caseDir, "processor0")
-    if not os.path.isdir(d):
-        d = caseDir
+    """Sorted times of the solver's time directories: processor0's with several solver ranks, the case's with one."""
+    several = os.path.isdir(os.path.join(caseDir, "processor1"))  # one rank writes to the case, not to its processor0
+    d = os.path.join(caseDir, "processor0") if several else caseDir
     times = []
     for name in os.listdir(d):
         try:

@@ -1,0 +1,8 @@
+FoamFile { version 2.0; format ascii; class dictionary; object topoSetDict; }
+// The feed layer: the top cell row (dx = 0.02). Its top, 0.8 m, is the mesh
+// bed level; demGeometry.level is its bottom, where the sphere tops stop.
+actions
+(
+    { name feed; type cellSet; action new; source boxToCell; box (-1 -1 0.78) (1 1 1); }
+    { name feed; type cellZoneSet; action new; source setToCellZone; set feed; }
+);
