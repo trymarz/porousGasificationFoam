@@ -33,8 +33,8 @@ pyrolysisCoeffs
     }
 
     // Fresh wet wood (setupCase: moisture 0.10) fills the top cell row to 0.99
-    // of the cap above, so the mesh bed level stays at 0.8 m (#465). The feed
-    // ignores the cap: a cell topped up above it stops the run. Provisional.
+    // of the cap above, so the mesh bed level stays at 0.8 m (#465). A layer
+    // that dries fills up to the cap and no further (#537). Provisional.
     solidFeed
     {
         cellZone    feed;
