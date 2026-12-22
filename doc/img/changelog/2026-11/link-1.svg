@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 230" width="258" height="230" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Before: to every part</title>
+<rect x=".75" y=".75" width="256.5" height="228.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Before: to every part</text>
+<g transform="translate(11 40) scale(.93)">
+<rect x="150.0" y="20.0" width="96.0" height="60.0" fill="#efe7e3" stroke="#6b5650" stroke-width="1.5"/>
+<text x="198" y="55" text-anchor="middle" fill="#241815" font-weight="400" font-size="13">gas, part 1</text>
+<rect x="150.0" y="92.0" width="96.0" height="60.0" fill="#efe7e3" stroke="#6b5650" stroke-width="1.5"/>
+<text x="198" y="127" text-anchor="middle" fill="#241815" font-weight="400" font-size="13">gas, part 2</text>
+<path d="M54 34L139.0 41.4" fill="none" stroke="#7a3b8f" stroke-width="2" />
+<path d="M146 42L138.7 45.6L139.4 37.2Z" fill="#7a3b8f"/>
+<path d="M54 34L140.7 109.4" fill="none" stroke="#a99c96" stroke-width="2" />
+<path d="M146 114L138.0 112.6L143.5 106.2Z" fill="#a99c96"/>
+<circle cx="40" cy="34" r="13" fill="#9a6a3c"/>
+<path d="M54 68L139.0 58.8" fill="none" stroke="#7a3b8f" stroke-width="2" />
+<path d="M146 58L139.5 62.9L138.6 54.6Z" fill="#7a3b8f"/>
+<path d="M54 68L140.2 126.1" fill="none" stroke="#a99c96" stroke-width="2" />
+<path d="M146 130L137.8 129.6L142.5 122.6Z" fill="#a99c96"/>
+<circle cx="40" cy="68" r="13" fill="#9a6a3c"/>
+<path d="M54 106L140.3 46.0" fill="none" stroke="#a99c96" stroke-width="2" />
+<path d="M146 42L142.7 49.4L137.9 42.5Z" fill="#a99c96"/>
+<path d="M54 106L139.0 113.4" fill="none" stroke="#7a3b8f" stroke-width="2" />
+<path d="M146 114L138.7 117.6L139.4 109.2Z" fill="#7a3b8f"/>
+<circle cx="40" cy="106" r="13" fill="#9a6a3c"/>
+<path d="M54 140L140.8 62.7" fill="none" stroke="#a99c96" stroke-width="2" />
+<path d="M146 58L143.6 65.8L138.0 59.5Z" fill="#a99c96"/>
+<path d="M54 140L139.0 130.8" fill="none" stroke="#7a3b8f" stroke-width="2" />
+<path d="M146 130L139.5 134.9L138.6 126.6Z" fill="#7a3b8f"/>
+<circle cx="40" cy="140" r="13" fill="#9a6a3c"/>
+<text x="40" y="176" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">pieces</text>
+<text x="198" y="176" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">gas</text>
+</g>
+</svg>

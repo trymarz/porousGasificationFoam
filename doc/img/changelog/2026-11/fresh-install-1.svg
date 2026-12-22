@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 208" width="258" height="208" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>1. Start empty</title>
+<rect x=".75" y=".75" width="256.5" height="206.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">1. Start empty</text>
+<g transform="translate(11 40) scale(.93)">
+<rect x="67.0" y="26.0" width="120.0" height="76.0" fill="#fff" rx="5" stroke="#241815" stroke-width="3"/>
+<rect x="115.0" y="104.0" width="24.0" height="10.0" fill="#241815" />
+<rect x="97.0" y="114.0" width="60.0" height="5.0" fill="#241815" />
+<text x="127" y="60" text-anchor="middle" fill="#6b5650" font-weight="400" font-size="15">empty</text>
+<text x="127" y="78" text-anchor="middle" fill="#6b5650" font-weight="400" font-size="15">computer</text>
+<text x="127" y="154" text-anchor="middle" fill="#6b5650" font-weight="400" font-size="14">started new for each test</text>
+</g>
+</svg>

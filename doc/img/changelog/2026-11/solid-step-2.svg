@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 230" width="394" height="230" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>The result</title>
+<rect x=".75" y=".75" width="392.5" height="228.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">The result</text>
+<g transform="translate(70 36)">
+<path d="M6.0 140H246.0" fill="none" stroke="#241815" stroke-width="2" />
+<path d="M54 140v6" fill="none" stroke="#241815" stroke-width="2" />
+<text x="54" y="162" text-anchor="middle" fill="#241815" font-weight="400" font-size="13">300</text>
+<path d="M150 140v6" fill="none" stroke="#241815" stroke-width="2" />
+<text x="150" y="162" text-anchor="middle" fill="#241815" font-weight="400" font-size="13">400</text>
+<path d="M246 140v6" fill="none" stroke="#241815" stroke-width="2" />
+<text x="246" y="162" text-anchor="middle" fill="#241815" font-weight="400" font-size="13">500</text>
+<text x="127" y="182" text-anchor="middle" fill="#6b5650" font-weight="400" font-size="14">temperature of the solid, K</text>
+<text x="6" y="24" text-anchor="start" fill="#241815" font-weight="400" font-size="15">Before: 270 to 489</text>
+<rect x="25.2" y="32.0" width="210.2" height="24.0" fill="#c8321c" />
+<text x="6" y="88" text-anchor="start" fill="#241815" font-weight="400" font-size="15">Now: exactly 300</text>
+<rect x="51.0" y="96.0" width="6.0" height="24.0" fill="#0d6f79" />
+</g>
+</svg>

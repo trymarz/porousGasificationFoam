@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 208" width="258" height="208" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>2. Follow the guide</title>
+<rect x=".75" y=".75" width="256.5" height="206.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">2. Follow the guide</text>
+<g transform="translate(11 40) scale(.93)">
+<rect x="20.0" y="30.0" width="58.0" height="74.0" fill="#fff" stroke="#6b5650" stroke-width="2"/>
+<rect x="28.0" y="39.0" width="30.0" height="6.0" fill="#6b5650" />
+<rect x="28.0" y="54.0" width="42.0" height="4.0" fill="#cdbfb8" />
+<rect x="28.0" y="65.0" width="36.0" height="4.0" fill="#cdbfb8" />
+<rect x="28.0" y="76.0" width="42.0" height="4.0" fill="#cdbfb8" />
+<rect x="28.0" y="87.0" width="28.0" height="4.0" fill="#cdbfb8" />
+<path d="M86 68L103.5 68.0" fill="none" stroke="#241815" stroke-width="3" />
+<path d="M112 68L103.5 73.1L103.5 62.9Z" fill="#241815"/>
+<rect x="118.0" y="26.0" width="120.0" height="76.0" fill="#fff" rx="5" stroke="#241815" stroke-width="3"/>
+<rect x="166.0" y="104.0" width="24.0" height="10.0" fill="#241815" />
+<rect x="148.0" y="114.0" width="60.0" height="5.0" fill="#241815" />
+<rect x="130.0" y="38.0" width="70.0" height="5.0" fill="#cdbfb8" />
+<rect x="130.0" y="51.0" width="56.0" height="5.0" fill="#cdbfb8" />
+<rect x="130.0" y="64.0" width="84.0" height="5.0" fill="#cdbfb8" />
+<rect x="130.0" y="77.0" width="40.0" height="5.0" fill="#cdbfb8" />
+<circle cx="222" cy="92" r="9" fill="#c8321c"/>
+<path d="M218 88L226 96M226 88L218 96" fill="none" stroke="#fff" stroke-width="2.5" />
+<text x="127" y="154" text-anchor="middle" fill="#6b5650" font-weight="400" font-size="14">every stumble is noted</text>
+</g>
+</svg>
