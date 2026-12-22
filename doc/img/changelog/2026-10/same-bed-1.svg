@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 200" width="394" height="200" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Before: a new bed each time</title>
+<rect x=".75" y=".75" width="392.5" height="198.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Before: a new bed each time</text>
+<g transform="translate(70 36)">
+<rect x="14.0" y="30.0" width="96.0" height="96.0" fill="#fff" stroke="#241815" stroke-width="2.5"/>
+<circle cx="42.6" cy="81.3" r="9" fill="#9a6a3c"/>
+<circle cx="71.3" cy="45.8" r="9" fill="#9a6a3c"/>
+<circle cx="26.0" cy="103.0" r="9" fill="#9a6a3c"/>
+<circle cx="44.2" cy="58.3" r="9" fill="#9a6a3c"/>
+<circle cx="98.7" cy="75.8" r="9" fill="#9a6a3c"/>
+<circle cx="72.0" cy="105.2" r="9" fill="#9a6a3c"/>
+<circle cx="81.1" cy="84.7" r="9" fill="#9a6a3c"/>
+<circle cx="62.5" cy="69.6" r="9" fill="#9a6a3c"/>
+<circle cx="90.2" cy="113.6" r="9" fill="#9a6a3c"/>
+<circle cx="48.2" cy="111.9" r="9" fill="#9a6a3c"/>
+<circle cx="26.6" cy="45.5" r="9" fill="#9a6a3c"/>
+<circle cx="83.7" cy="61.1" r="9" fill="#9a6a3c"/>
+<circle cx="60.8" cy="88.6" r="9" fill="#9a6a3c"/>
+<circle cx="25.5" cy="65.8" r="9" fill="#9a6a3c"/>
+<circle cx="94.6" cy="43.5" r="9" fill="#9a6a3c"/>
+<circle cx="98.8" cy="96.0" r="9" fill="#9a6a3c"/>
+<rect x="144.0" y="30.0" width="96.0" height="96.0" fill="#fff" stroke="#241815" stroke-width="2.5"/>
+<circle cx="171.8" cy="112.2" r="9" fill="#9a6a3c"/>
+<circle cx="164.3" cy="93.2" r="9" fill="#9a6a3c"/>
+<circle cx="161.3" cy="59.3" r="9" fill="#9a6a3c"/>
+<circle cx="228.9" cy="56.5" r="9" fill="#9a6a3c"/>
+<circle cx="202.5" cy="75.0" r="9" fill="#9a6a3c"/>
+<circle cx="183.1" cy="49.4" r="9" fill="#9a6a3c"/>
+<circle cx="221.7" cy="84.0" r="9" fill="#9a6a3c"/>
+<circle cx="197.8" cy="94.9" r="9" fill="#9a6a3c"/>
+<circle cx="204.1" cy="113.1" r="9" fill="#9a6a3c"/>
+<circle cx="181.9" cy="73.0" r="9" fill="#9a6a3c"/>
+<circle cx="207.2" cy="55.9" r="9" fill="#9a6a3c"/>
+<circle cx="223.6" cy="113.6" r="9" fill="#9a6a3c"/>
+<text x="62" y="20" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">run 1</text>
+<text x="192" y="20" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">run 2</text>
+<text x="127" y="152" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">results up to 34 % apart</text>
+</g>
+</svg>

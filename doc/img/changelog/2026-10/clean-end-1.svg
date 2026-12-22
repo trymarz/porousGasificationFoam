@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 200" width="394" height="200" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Before</title>
+<rect x=".75" y=".75" width="392.5" height="198.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Before</text>
+<g transform="translate(70 36)">
+<circle cx="24" cy="24" r="9" fill="#c8321c"/>
+<path d="M20 20L28 28M28 20L20 28" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="64" cy="24" r="9" fill="#c8321c"/>
+<path d="M60 20L68 28M68 20L60 28" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="104" cy="24" r="9" fill="#c8321c"/>
+<path d="M100 20L108 28M108 20L100 28" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="144" cy="24" r="9" fill="#c8321c"/>
+<path d="M140 20L148 28M148 20L140 28" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="184" cy="24" r="9" fill="#c8321c"/>
+<path d="M180 20L188 28M188 20L180 28" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="224" cy="24" r="9" fill="#c8321c"/>
+<path d="M220 20L228 28M228 20L220 28" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="24" cy="56" r="9" fill="#c8321c"/>
+<path d="M20 52L28 60M28 52L20 60" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="64" cy="56" r="9" fill="#c8321c"/>
+<path d="M60 52L68 60M68 52L60 60" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="104" cy="56" r="9" fill="#c8321c"/>
+<path d="M100 52L108 60M108 52L100 60" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="144" cy="56" r="9" fill="#c8321c"/>
+<path d="M140 52L148 60M148 52L140 60" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="184" cy="56" r="9" fill="#c8321c"/>
+<path d="M180 52L188 60M188 52L180 60" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="224" cy="56" r="9" fill="#c8321c"/>
+<path d="M220 52L228 60M228 52L220 60" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="24" cy="88" r="9" fill="#0d6f79"/>
+<path d="M20 88L23 92L29 84" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="64" cy="88" r="9" fill="#0d6f79"/>
+<path d="M60 88L63 92L69 84" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="104" cy="88" r="9" fill="#0d6f79"/>
+<path d="M100 88L103 92L109 84" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="144" cy="88" r="9" fill="#0d6f79"/>
+<path d="M140 88L143 92L149 84" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="184" cy="88" r="9" fill="#0d6f79"/>
+<path d="M180 88L183 92L189 84" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="224" cy="88" r="9" fill="#0d6f79"/>
+<path d="M220 88L223 92L229 84" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="24" cy="120" r="9" fill="#0d6f79"/>
+<path d="M20 120L23 124L29 116" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="64" cy="120" r="9" fill="#0d6f79"/>
+<path d="M60 120L63 124L69 116" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="104" cy="120" r="9" fill="#0d6f79"/>
+<path d="M100 120L103 124L109 116" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="144" cy="120" r="9" fill="#0d6f79"/>
+<path d="M140 120L143 124L149 116" fill="none" stroke="#fff" stroke-width="2.5" />
+<circle cx="184" cy="120" r="9" fill="#0d6f79"/>
+<path d="M180 120L183 124L189 116" fill="none" stroke="#fff" stroke-width="2.5" />
+<text x="127" y="154" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">12 of 23 crashed at the very end</text>
+</g>
+</svg>
