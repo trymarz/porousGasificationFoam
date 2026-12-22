@@ -1,0 +1,241 @@
+# December 2026
+
+This page tells in plain words what changed in PGF from 1 to 22 December 2026. Read it to follow the work without reading code; every number links to the change or issue behind it.
+
+In short, the fire in the example cases became more realistic, and the bed of wood now sinks and refills instead of burning into holes. Whether that lasts over a long run is still being tested.
+
+![Six topics of the month and the number of merged changes per day, on one time line](img/changelog/2026-12/timeline.svg)
+
+## The guides became a website
+
+*2 to 5 December*
+
+The guides were checked against the program and rewritten for people who are new to it ([#385](https://github.com/trymarz/porousGasificationFoam/pull/385)). They are now a website that you can search and read page by page, like a book ([#388](https://github.com/trymarz/porousGasificationFoam/pull/388)). The hardest topic, the heat that reactions give off or take up, got its own page ([#412](https://github.com/trymarz/porousGasificationFoam/pull/412)).
+
+<div class="panels">
+
+![Before: loose pages](img/changelog/2026-12/website-1.svg)
+![Now: one website](img/changelog/2026-12/website-2.svg)
+
+*Before, the guides were separate pages; now they are one website with parts, a menu, a search box and a next page button*
+
+</div>
+
+## Writing the guides uncovered mistakes
+
+*4 and 5 December*
+
+Explaining the program line by line showed places where it did something wrong:
+
+- **Heat.** Two of the options for heat exchange passed too little heat between hot gas and the solid ([#415](https://github.com/trymarz/porousGasificationFoam/pull/415)).
+- **Gas.** One option left out the gas that the solid gives off. It now stops the run and says so ([#420](https://github.com/trymarz/porousGasificationFoam/pull/420)).
+- **Solid.** A feature meant to let the bed slump into a gap also left a copy of the top block in place, which made material out of nothing. No example used it, and it was taken out ([#427](https://github.com/trymarz/porousGasificationFoam/pull/427)).
+
+Two more options did not start at all, and now they do ([#418](https://github.com/trymarz/porousGasificationFoam/pull/418)).
+
+<div class="panels">
+
+![Heat: too little before, the right amount now](img/changelog/2026-12/mistakes-1.svg)
+![Gas: lost before, the run stops now](img/changelog/2026-12/mistakes-2.svg)
+![Solid: one block too many](img/changelog/2026-12/mistakes-3.svg)
+
+*Three mistakes as sketches: too little heat between gas and solid, gas that was lost, and one block of solid too many; the arrows are not to scale*
+
+</div>
+
+## Long simulations can be split
+
+*14 to 21 December*
+
+Simulations with separate pieces of wood can take days. You can now stop one and continue it later, with practically the same result ([#432](https://github.com/trymarz/porousGasificationFoam/pull/432), [#481](https://github.com/trymarz/porousGasificationFoam/pull/481)). On a shared computer, a run now stays on the processor cores you give it ([#447](https://github.com/trymarz/porousGasificationFoam/pull/447)).
+
+One slow step was found and fixed. A small test case now takes 101 instead of 185 seconds; another, which waits for the pieces of wood most of the time, did not get faster ([#527](https://github.com/trymarz/porousGasificationFoam/pull/527)). Results are easier to look at too, with the gas and the pieces side by side ([#455](https://github.com/trymarz/porousGasificationFoam/pull/455)).
+
+<div class="panels">
+
+![A run in one go and in two parts](img/changelog/2026-12/long-runs-1.svg)
+![Cores used before and now](img/changelog/2026-12/long-runs-2.svg)
+![185 s before, 101 s now](img/changelog/2026-12/long-runs-3.svg)
+
+*A run in two parts ends like a run in one go; PGF stays off cores that another user keeps busy; one small case runs almost twice as fast*
+
+</div>
+
+## The fire behaves more like a real one
+
+*17 December*
+
+In the example cases, gas burned far too slowly and often ended much too hot. The reactions were fitted to a much more detailed model ([#477](https://github.com/trymarz/porousGasificationFoam/pull/477)), and the gas from heated wood now ends within about 80 K of it. [Gas reactions against detailed chemistry](gas-reaction-check.md) shows every mixture that was tested.
+
+Fast, realistic fire is also harder to calculate, and the program used to crash on it. That is fixed for the cases tested ([#471](https://github.com/trymarz/porousGasificationFoam/pull/471), [#476](https://github.com/trymarz/porousGasificationFoam/pull/476)). These are small tests; the check in a full reactor is still to come ([#467](https://github.com/trymarz/porousGasificationFoam/issues/467)).
+
+![Gas from heated wood burning with oxygen, from 1200 K: the new reactions stay close to the detailed model, the old ones burn late and end too hot. Circles are PGF, thin lines a separate check program. Each step along the bottom is ten times longer](img/changelog/2026-12/fire.svg)
+
+## A simple test box revealed hidden errors
+
+*18 and 19 December*
+
+The simplest gasifier we could build is a plain box, with wood on top and oxygen from the sides ([#466](https://github.com/trymarz/porousGasificationFoam/pull/466)). In a box this simple, errors have nowhere to hide. Two showed up quickly:
+
+- **First error.** With one solver setting, the gas suddenly became impossibly hot. This is fixed ([#492](https://github.com/trymarz/porousGasificationFoam/pull/492)).
+- **Second error.** In an almost empty spot, the gas temperature fell in one jump and later shot up again. There is a remedy that you can switch on, but it has only had a short test ([#504](https://github.com/trymarz/porousGasificationFoam/pull/504)).
+
+<div class="panels">
+
+![The test box](img/changelog/2026-12/test-box-1.svg)
+![First error: the temperature shot up](img/changelog/2026-12/test-box-2.svg)
+![Second error: the temperature fell in one jump](img/changelog/2026-12/test-box-3.svg)
+
+*The test box, and sketches of the gas temperature before and after for both errors; not to scale, the real box is four times as tall as it is wide*
+
+</div>
+
+## The bed of wood now stays full
+
+*14 to 22 December*
+
+In the test box, the bed sank at one fixed speed everywhere. The fire burned the char below the oxygen inlets faster than that, so holes opened along both walls and nothing filled them. In a real reactor the wood would sink into them.
+
+Now it does. The bed follows the space that opens below it ([#496](https://github.com/trymarz/porousGasificationFoam/pull/496)), a layer at the top can add new wood ([#486](https://github.com/trymarz/porousGasificationFoam/pull/486)), and the bed can no longer be packed tighter than real wood ([#523](https://github.com/trymarz/porousGasificationFoam/pull/523)).
+
+<div class="panels">
+
+![Before: holes along both walls](img/changelog/2026-12/bed-1.svg)
+![Now: the bed is full](img/changelog/2026-12/bed-2.svg)
+
+*The bed cut through the middle. Before, after about 1100 s, holes ran down both walls and little char was left between them. Now, after about 750 s, the bed is full. Not to scale*
+
+</div>
+
+The number of burnt-out cells shows the difference. The newest run is shorter and started from a slightly different bed, so compare the trend.
+
+![Burnt-out cells over time: with a fixed speed they grew to 100 of 200, with the first try to 27, and now there are none up to 753 s](img/changelog/2026-12/burnt-out-cells.svg)
+
+The version with separate pieces of wood works alike. The pieces shrink as they burn, and the ones above follow. Where a spot burns out completely, its piece is taken away ([#495](https://github.com/trymarz/porousGasificationFoam/pull/495)), and spare pieces fill the top ([#491](https://github.com/trymarz/porousGasificationFoam/pull/491)).
+
+A new example puts it all together ([#539](https://github.com/trymarz/porousGasificationFoam/pull/539)). In its first 10 seconds, spares were added but no piece had to leave yet; that step has only been seen in smaller tests.
+
+<div class="panels">
+
+![1. Pieces shrink and burn](img/changelog/2026-12/pieces-1.svg)
+![2. Burnt-out pieces leave](img/changelog/2026-12/pieces-2.svg)
+![3. Spares fill the top](img/changelog/2026-12/pieces-3.svg)
+
+*Pieces near the oxygen shrink and burn, burnt-out pieces leave and the ones above sink, spares fill the top; a sketch, the real bed has thousands of pieces*
+
+</div>
+
+## What is still open
+
+As of 22 December:
+
+- In very hot gas, small amounts of material go missing or appear from nowhere, and we don't know why yet ([#524](https://github.com/trymarz/porousGasificationFoam/issues/524)).
+- In some cases, pieces of wood are taken out and put back without end ([#540](https://github.com/trymarz/porousGasificationFoam/issues/540)).
+- A full bed that is pushed sideways slowly loses material ([#541](https://github.com/trymarz/porousGasificationFoam/issues/541)).
+- A finished run that is started again by mistake can be hard to continue ([#542](https://github.com/trymarz/porousGasificationFoam/issues/542)).
+- Two long runs are under way, one of the simple box ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463)) and one with separate pieces of wood ([#498](https://github.com/trymarz/porousGasificationFoam/issues/498)). They will show whether the bed really stays full.
+
+If you run your own cases, note that some settings have new names. The program stops and tells you the new name ([#532](https://github.com/trymarz/porousGasificationFoam/pull/532)).
+
+## All changes
+
+<details>
+<summary>All 79 changes, with their issues and commits</summary>
+
+**Guides and website**
+
+- [#385](https://github.com/trymarz/porousGasificationFoam/pull/385) docs: docs round 2, checked against the code and made easier to read. Solves [#378](https://github.com/trymarz/porousGasificationFoam/issues/378). Commit [`acaff7e`](https://github.com/trymarz/porousGasificationFoam/commit/acaff7e9485e0cb34139ac30802b4c122a6b0f32).
+- [#388](https://github.com/trymarz/porousGasificationFoam/pull/388) docs: documentation website built from doc/ with MkDocs Material. Solves [#387](https://github.com/trymarz/porousGasificationFoam/issues/387). Related: [#368](https://github.com/trymarz/porousGasificationFoam/issues/368), [#383](https://github.com/trymarz/porousGasificationFoam/issues/383), [#386](https://github.com/trymarz/porousGasificationFoam/issues/386). Commit [`5ce8959`](https://github.com/trymarz/porousGasificationFoam/commit/5ce8959259a45d3c9fd50e8456245cb0e4e20a9e).
+- [#389](https://github.com/trymarz/porousGasificationFoam/pull/389) docs: round 3, fresh-install fixes, stale text, structure by kind of doc. Solves [#386](https://github.com/trymarz/porousGasificationFoam/issues/386). Related: [#366](https://github.com/trymarz/porousGasificationFoam/issues/366), [#368](https://github.com/trymarz/porousGasificationFoam/issues/368), [#378](https://github.com/trymarz/porousGasificationFoam/issues/378), [#383](https://github.com/trymarz/porousGasificationFoam/issues/383), [#387](https://github.com/trymarz/porousGasificationFoam/issues/387), [#388](https://github.com/trymarz/porousGasificationFoam/pull/388). Commit [`de8f6f2`](https://github.com/trymarz/porousGasificationFoam/commit/de8f6f2552adf4efc170a5cd1ae18cecc6c8a9a4).
+- [#391](https://github.com/trymarz/porousGasificationFoam/pull/391) docs: round 4, site layout and reading. Solves [#390](https://github.com/trymarz/porousGasificationFoam/issues/390). Related: [#392](https://github.com/trymarz/porousGasificationFoam/issues/392). Commit [`520cf97`](https://github.com/trymarz/porousGasificationFoam/commit/520cf97067f7e889d578b2019af3b5c8fe585740).
+- [#394](https://github.com/trymarz/porousGasificationFoam/pull/394) docs: round 5, theory.md run-through. Solves [#393](https://github.com/trymarz/porousGasificationFoam/issues/393). Commit [`4ae81e7`](https://github.com/trymarz/porousGasificationFoam/commit/4ae81e785d8fc9a50fe1bef3a82dbb32f0c39c2c).
+- [#396](https://github.com/trymarz/porousGasificationFoam/pull/396) docs: round 6, theory.md history in detail boxes. Solves [#395](https://github.com/trymarz/porousGasificationFoam/issues/395). Related: [#53](https://github.com/trymarz/porousGasificationFoam/issues/53), [#92](https://github.com/trymarz/porousGasificationFoam/issues/92), [#98](https://github.com/trymarz/porousGasificationFoam/issues/98), [#105](https://github.com/trymarz/porousGasificationFoam/issues/105), [#114](https://github.com/trymarz/porousGasificationFoam/issues/114), [#132](https://github.com/trymarz/porousGasificationFoam/issues/132), [#200](https://github.com/trymarz/porousGasificationFoam/issues/200), [#201](https://github.com/trymarz/porousGasificationFoam/issues/201), [#204](https://github.com/trymarz/porousGasificationFoam/issues/204), [#209](https://github.com/trymarz/porousGasificationFoam/issues/209), [#212](https://github.com/trymarz/porousGasificationFoam/issues/212), [#225](https://github.com/trymarz/porousGasificationFoam/issues/225), [#226](https://github.com/trymarz/porousGasificationFoam/issues/226), [#305](https://github.com/trymarz/porousGasificationFoam/issues/305), [#313](https://github.com/trymarz/porousGasificationFoam/issues/313), [#330](https://github.com/trymarz/porousGasificationFoam/issues/330). Commit [`eb67556`](https://github.com/trymarz/porousGasificationFoam/commit/eb675565d495c3beaa53b2bbc436e19b4ae42868).
+- [#398](https://github.com/trymarz/porousGasificationFoam/pull/398) docs: round 7, boxes for the rest of the theory pages. Solves [#397](https://github.com/trymarz/porousGasificationFoam/issues/397). Related: [#165](https://github.com/trymarz/porousGasificationFoam/pull/165), [#271](https://github.com/trymarz/porousGasificationFoam/issues/271), [#273](https://github.com/trymarz/porousGasificationFoam/pull/273), [#335](https://github.com/trymarz/porousGasificationFoam/pull/335), [#396](https://github.com/trymarz/porousGasificationFoam/pull/396). Commit [`b99a543`](https://github.com/trymarz/porousGasificationFoam/commit/b99a5435037303dbd1a528033a42a0f5f1482d28).
+- [#400](https://github.com/trymarz/porousGasificationFoam/pull/400) docs: round 8, boxes for the DEM pages. Solves [#399](https://github.com/trymarz/porousGasificationFoam/issues/399). Related: [#43](https://github.com/trymarz/porousGasificationFoam/pull/43), [#206](https://github.com/trymarz/porousGasificationFoam/issues/206), [#229](https://github.com/trymarz/porousGasificationFoam/issues/229), [#230](https://github.com/trymarz/porousGasificationFoam/issues/230), [#235](https://github.com/trymarz/porousGasificationFoam/pull/235), [#273](https://github.com/trymarz/porousGasificationFoam/pull/273), [#329](https://github.com/trymarz/porousGasificationFoam/pull/329). Commit [`cbc7e2d`](https://github.com/trymarz/porousGasificationFoam/commit/cbc7e2d167d6a21f43b3d9f5a8db839951e22454).
+- [#403](https://github.com/trymarz/porousGasificationFoam/pull/403) docs: round 9, pipe/cylinder kf warning and [#383](https://github.com/trymarz/porousGasificationFoam/issues/383) leftovers. Solves [#401](https://github.com/trymarz/porousGasificationFoam/issues/401), [#383](https://github.com/trymarz/porousGasificationFoam/issues/383). Related: [#379](https://github.com/trymarz/porousGasificationFoam/issues/379), [#385](https://github.com/trymarz/porousGasificationFoam/pull/385), [#389](https://github.com/trymarz/porousGasificationFoam/pull/389), [#402](https://github.com/trymarz/porousGasificationFoam/issues/402). Commit [`d06c006`](https://github.com/trymarz/porousGasificationFoam/commit/d06c0065788daed09dbdade3d21cf74b81b0a55b).
+- [#404](https://github.com/trymarz/porousGasificationFoam/pull/404) docs: move the site build to Zensical. Solves [#392](https://github.com/trymarz/porousGasificationFoam/issues/392). Commit [`e786bfa`](https://github.com/trymarz/porousGasificationFoam/commit/e786bfaedb6b71a8c0e69c26b36930b9f84f15c8).
+- [#406](https://github.com/trymarz/porousGasificationFoam/pull/406) docs: round 10, install pages, phone figures, flipped cells ([#342](https://github.com/trymarz/porousGasificationFoam/issues/342)). Related: [#342](https://github.com/trymarz/porousGasificationFoam/issues/342). Commit [`bf188df`](https://github.com/trymarz/porousGasificationFoam/commit/bf188dfc7e425ea88dcf326bd2aa68f3379f9b16).
+- [#408](https://github.com/trymarz/porousGasificationFoam/pull/408) docs: absolute and sensible enthalpy box with two Sankey figures. Commit [`b6c9b93`](https://github.com/trymarz/porousGasificationFoam/commit/b6c9b93273ee2dc367d7f6e3d94876e2ebbc7bb0).
+- [#410](https://github.com/trymarz/porousGasificationFoam/pull/410) docs: round 11, solid energy and chemistry readability. Commit [`3d396d4`](https://github.com/trymarz/porousGasificationFoam/commit/3d396d49696e525f02a74d19385c80b31204cfa5).
+- [#412](https://github.com/trymarz/porousGasificationFoam/pull/412) docs: explanation page on heatOfReaction. Solves [#413](https://github.com/trymarz/porousGasificationFoam/issues/413). Related: [#411](https://github.com/trymarz/porousGasificationFoam/issues/411). Commit [`70ba643`](https://github.com/trymarz/porousGasificationFoam/commit/70ba64370979485c6dc2ca111502d397f72ac390).
+- [#425](https://github.com/trymarz/porousGasificationFoam/pull/425) docs: how-to on choosing a constant heatOfReaction. Solves [#411](https://github.com/trymarz/porousGasificationFoam/issues/411). Related: [#421](https://github.com/trymarz/porousGasificationFoam/pull/421). Commit [`b02f256`](https://github.com/trymarz/porousGasificationFoam/commit/b02f256b8d6e93d8681f0b7868235e53176253a0).
+- [#426](https://github.com/trymarz/porousGasificationFoam/pull/426) docs: correct the flipped-cell and bed-collapse descriptions. Related: [#342](https://github.com/trymarz/porousGasificationFoam/issues/342), [#407](https://github.com/trymarz/porousGasificationFoam/issues/407). Commit [`3f40440`](https://github.com/trymarz/porousGasificationFoam/commit/3f40440e8105986bea668f269915f546dad5de36).
+- [#428](https://github.com/trymarz/porousGasificationFoam/pull/428) docs(theory): assumptions first, a source pointer per equation, less history. Related: [#427](https://github.com/trymarz/porousGasificationFoam/pull/427). Commit [`982adc0`](https://github.com/trymarz/porousGasificationFoam/commit/982adc03cea91de8e309f61b4237111ce98d8cd8).
+- [#430](https://github.com/trymarz/porousGasificationFoam/pull/430) docs: move merge, label, folded-detail and sandbox conventions into the docs. Commit [`52f73ff`](https://github.com/trymarz/porousGasificationFoam/commit/52f73ff2c47135ec05e17ade5963a88cc1e2d1c4).
+- [#431](https://github.com/trymarz/porousGasificationFoam/pull/431) docs(contributing): crash explicitly instead of adding floors or clamps. Commit [`24044df`](https://github.com/trymarz/porousGasificationFoam/commit/24044dfb9eb2112a8dabaa3104d82bd12b94d24e).
+- [#460](https://github.com/trymarz/porousGasificationFoam/pull/460) docs(AGENTS): keep the agent working rules and the dev loop in the repo. Solves [#458](https://github.com/trymarz/porousGasificationFoam/issues/458). Commit [`6c7a5c3`](https://github.com/trymarz/porousGasificationFoam/commit/6c7a5c3243a5073624c7273bca8cb03539791c25).
+- [#522](https://github.com/trymarz/porousGasificationFoam/pull/522) docs: cover recent features and make the docs easier to read. Solves [#521](https://github.com/trymarz/porousGasificationFoam/issues/521). Related: [#491](https://github.com/trymarz/porousGasificationFoam/pull/491), [#502](https://github.com/trymarz/porousGasificationFoam/pull/502), [#504](https://github.com/trymarz/porousGasificationFoam/pull/504), [#510](https://github.com/trymarz/porousGasificationFoam/pull/510). Commit [`3349551`](https://github.com/trymarz/porousGasificationFoam/commit/33495510fa891eae0dda90032422955e83c19afc).
+- [#526](https://github.com/trymarz/porousGasificationFoam/pull/526) docs(agents): record commit identity, attribution and account rules. Solves [#525](https://github.com/trymarz/porousGasificationFoam/issues/525). Commit [`c29573f`](https://github.com/trymarz/porousGasificationFoam/commit/c29573fbe4ff9455a45362820d173e494001d6f8).
+- [#529](https://github.com/trymarz/porousGasificationFoam/pull/529) docs: split long pages, shorten paragraphs, add figures. Solves [#528](https://github.com/trymarz/porousGasificationFoam/issues/528). Commit [`92d5f07`](https://github.com/trymarz/porousGasificationFoam/commit/92d5f077f485f693ebaefb3d23f308681376380d).
+
+**Bugs in the solver**
+
+- [#415](https://github.com/trymarz/porousGasificationFoam/pull/415) fix: drop rho from the pipe and cylinder gas conductivity. Solves [#379](https://github.com/trymarz/porousGasificationFoam/issues/379). Commit [`a236e62`](https://github.com/trymarz/porousGasificationFoam/commit/a236e62117dc905485531b32eb0c74411ef38e84).
+- [#417](https://github.com/trymarz/porousGasificationFoam/pull/417) fix: in-step solid temperature uses the full reaction enthalpy in enthalpy mode. Solves [#409](https://github.com/trymarz/porousGasificationFoam/issues/409). Commit [`4fa51b1`](https://github.com/trymarz/porousGasificationFoam/commit/4fa51b10a996d7e8955b49ab417c3f4d212d18da).
+- [#418](https://github.com/trymarz/porousGasificationFoam/pull/418) fix: pipeST and cylinderST field names and diffusivity units. Solves [#416](https://github.com/trymarz/porousGasificationFoam/issues/416). Commit [`06872f1`](https://github.com/trymarz/porousGasificationFoam/commit/06872f1ca69f3d30cf0e340000efa39a4cb307fa).
+- [#419](https://github.com/trymarz/porousGasificationFoam/pull/419) fix: make solid Hf optional, needed only in enthalpy mode. Solves [#414](https://github.com/trymarz/porousGasificationFoam/issues/414). Commit [`617fb25`](https://github.com/trymarz/porousGasificationFoam/commit/617fb259aeb6363a2b6ae45b67a3f3275037767c).
+- [#420](https://github.com/trymarz/porousGasificationFoam/pull/420) fix: stop with FatalError when PIMPLE transonic is set. Solves [#402](https://github.com/trymarz/porousGasificationFoam/issues/402). Commit [`1dde109`](https://github.com/trymarz/porousGasificationFoam/commit/1dde109a4f9aaca82c236bcdd35c3d788bfafda9).
+- [#421](https://github.com/trymarz/porousGasificationFoam/pull/421) fix: remove the unused Treact key from solid chemistry. Solves [#382](https://github.com/trymarz/porousGasificationFoam/issues/382). Commit [`372709f`](https://github.com/trymarz/porousGasificationFoam/commit/372709f83b7e00404c4f957d4d21a238bd27c83c).
+- [#424](https://github.com/trymarz/porousGasificationFoam/pull/424) fix: warn that gasChemistryTimeStepControl is ignored. Solves [#367](https://github.com/trymarz/porousGasificationFoam/issues/367). Commit [`c3b3424`](https://github.com/trymarz/porousGasificationFoam/commit/c3b34247d134eb406360728dea413ea2838b895b).
+- [#427](https://github.com/trymarz/porousGasificationFoam/pull/427) fix: remove BedCollapse; keep it at tag archive/bed-collapse. Solves [#407](https://github.com/trymarz/porousGasificationFoam/issues/407). Commit [`b8092e2`](https://github.com/trymarz/porousGasificationFoam/commit/b8092e20618420cb055e319676eb96e7dc263e98).
+- [#444](https://github.com/trymarz/porousGasificationFoam/pull/444) fix: accept an empty patch that 0/ fields leave out in the start-up check. Solves [#440](https://github.com/trymarz/porousGasificationFoam/issues/440). Related: [#311](https://github.com/trymarz/porousGasificationFoam/issues/311). Commit [`1c67fad`](https://github.com/trymarz/porousGasificationFoam/commit/1c67fad959b5be061b324a6179fd4b12dbab5247).
+
+**Long runs and tools**
+
+- [#422](https://github.com/trymarz/porousGasificationFoam/pull/422) fix: pgf build honours PGF_YADE=1. Solves [#380](https://github.com/trymarz/porousGasificationFoam/issues/380). Commit [`ca85cf9`](https://github.com/trymarz/porousGasificationFoam/commit/ca85cf97d46c4de5b942532409368a7d6227a8d4).
+- [#423](https://github.com/trymarz/porousGasificationFoam/pull/423) fix: pgf setup refuses PGF_BUILD for the user layer. Solves [#381](https://github.com/trymarz/porousGasificationFoam/issues/381). Commit [`0aa75f8`](https://github.com/trymarz/porousGasificationFoam/commit/0aa75f8eba419cd5f391b3844ae9bd439131bf24).
+- [#432](https://github.com/trymarz/porousGasificationFoam/pull/432) feat(dem): stop and resume a coupled YADE run. Solves [#322](https://github.com/trymarz/porousGasificationFoam/issues/322). Commit [`302c25f`](https://github.com/trymarz/porousGasificationFoam/commit/302c25f0487200693b5799fbc27b789bdc80ae43).
+- [#436](https://github.com/trymarz/porousGasificationFoam/pull/436) docs: run cases kept outside the tree; retire the private companion-repo workflow. Solves [#434](https://github.com/trymarz/porousGasificationFoam/issues/434). Commit [`b0fce97`](https://github.com/trymarz/porousGasificationFoam/commit/b0fce97e392a9ce3dc5045ee0dce724c385d6a83).
+- [#438](https://github.com/trymarz/porousGasificationFoam/pull/438) ci: run the tooling tests and the regression tools' Python tests. Solves [#437](https://github.com/trymarz/porousGasificationFoam/issues/437). Related: [#422](https://github.com/trymarz/porousGasificationFoam/pull/422). Commit [`a58535e`](https://github.com/trymarz/porousGasificationFoam/commit/a58535ee7a8e39dad099a6a6c8005d20939f0e12).
+- [#441](https://github.com/trymarz/porousGasificationFoam/pull/441) fix(pgf): find uv on the caller's PATH in pgf shell and run. Solves [#439](https://github.com/trymarz/porousGasificationFoam/issues/439). Commit [`3e0dbcf`](https://github.com/trymarz/porousGasificationFoam/commit/3e0dbcf292db531c14f3d36c4d5abd305bb002ce).
+- [#442](https://github.com/trymarz/porousGasificationFoam/pull/442) feat(pack): record Open MPI, VTK and uv in the image; bake in py_utils. Related: [#433](https://github.com/trymarz/porousGasificationFoam/issues/433), [#439](https://github.com/trymarz/porousGasificationFoam/issues/439). Commit [`fff0231`](https://github.com/trymarz/porousGasificationFoam/commit/fff023130fe3712d1e4f22186f585a715d925696).
+- [#447](https://github.com/trymarz/porousGasificationFoam/pull/447) fix(DEM): keep --bind-to core inside the taskset fence with Open MPI 5. Solves [#445](https://github.com/trymarz/porousGasificationFoam/issues/445). Commit [`1da7a81`](https://github.com/trymarz/porousGasificationFoam/commit/1da7a819cc6f91f898237e1bd17fa2bf554afc7f).
+- [#448](https://github.com/trymarz/porousGasificationFoam/pull/448) fix(pgf): status and doctor in a packed image with an unbound run root. Solves [#446](https://github.com/trymarz/porousGasificationFoam/issues/446). Commit [`30c4cbf`](https://github.com/trymarz/porousGasificationFoam/commit/30c4cbf1b52be26cf414fc7701fcfd96bbf917d7).
+- [#450](https://github.com/trymarz/porousGasificationFoam/pull/450) refactor: lean on foamDictionary, foamlib and hwloc-calc where scripts reimplement them. Solves [#449](https://github.com/trymarz/porousGasificationFoam/issues/449). Commit [`6237077`](https://github.com/trymarz/porousGasificationFoam/commit/62370776619b5a61428e5d97950b6f9aab2187e6).
+- [#453](https://github.com/trymarz/porousGasificationFoam/pull/453) fix(pgf): find Open MPI and compare hwloc-calc's stdout in a packed image. Solves [#452](https://github.com/trymarz/porousGasificationFoam/issues/452). Commit [`cace517`](https://github.com/trymarz/porousGasificationFoam/commit/cace517930213ec35fa08282d19cceff0c6d4dbc).
+- [#455](https://github.com/trymarz/porousGasificationFoam/pull/455) feat(pgf): one-tab overview of mesh fields and DEM spheres, remote cases in pgf view. Solves [#454](https://github.com/trymarz/porousGasificationFoam/issues/454). Commit [`e661989`](https://github.com/trymarz/porousGasificationFoam/commit/e661989635796d71426c2c9ad37bffbfbf67d423).
+- [#461](https://github.com/trymarz/porousGasificationFoam/pull/461) ci: build the OpenFOAM image once and pull it from ghcr.io. Solves [#459](https://github.com/trymarz/porousGasificationFoam/issues/459). Commit [`3574ad4`](https://github.com/trymarz/porousGasificationFoam/commit/3574ad4d126d8fdc71ad1ad9b08207e1820eb43e).
+- [#480](https://github.com/trymarz/porousGasificationFoam/pull/480) fix(DEM): name each sphere frame by the solver's write time. Solves [#451](https://github.com/trymarz/porousGasificationFoam/issues/451). Commit [`0afd298`](https://github.com/trymarz/porousGasificationFoam/commit/0afd298033abad45984a90ab6a8236d4fb1c038a).
+- [#481](https://github.com/trymarz/porousGasificationFoam/pull/481) feat(dem): split a long coupled run into chunks. Solves [#478](https://github.com/trymarz/porousGasificationFoam/issues/478). Related: [#322](https://github.com/trymarz/porousGasificationFoam/issues/322). Commit [`c102e30`](https://github.com/trymarz/porousGasificationFoam/commit/c102e30c48fa589217fc9656e8824eb9203dfe2e).
+- [#489](https://github.com/trymarz/porousGasificationFoam/pull/489) docs(containers): say how to give pgf pack more temporary space. Related: [#433](https://github.com/trymarz/porousGasificationFoam/issues/433). Commit [`f78f8e3`](https://github.com/trymarz/porousGasificationFoam/commit/f78f8e31c9673ea95177271c49985c86097fa82b).
+- [#513](https://github.com/trymarz/porousGasificationFoam/pull/513) feat: time PGF stages with addProfiling and add benchmark scripts. Related: [#511](https://github.com/trymarz/porousGasificationFoam/issues/511). Commit [`09b115d`](https://github.com/trymarz/porousGasificationFoam/commit/09b115dc254322618968e8a5273bef70f3870934).
+- [#514](https://github.com/trymarz/porousGasificationFoam/pull/514) feat(view): run pgf view with a Kitware ParaView set as PGF_PARAVIEW. Solves [#512](https://github.com/trymarz/porousGasificationFoam/issues/512). Related: [#320](https://github.com/trymarz/porousGasificationFoam/issues/320). Commit [`590385c`](https://github.com/trymarz/porousGasificationFoam/commit/590385c221741c629e02f949ae181de9526a6ea6).
+- [#516](https://github.com/trymarz/porousGasificationFoam/pull/516) ci: install pinned uv in the CI image so py_utils tooling tests run. Solves [#515](https://github.com/trymarz/porousGasificationFoam/issues/515). Related: [#497](https://github.com/trymarz/porousGasificationFoam/issues/497). Commit [`4c59fed`](https://github.com/trymarz/porousGasificationFoam/commit/4c59fed393cab1340e8a31a5c407b0d1bbba3ca2).
+- [#527](https://github.com/trymarz/porousGasificationFoam/pull/527) perf(DEM): collect laplaceSetValues' pinned cells in linear time. Solves [#519](https://github.com/trymarz/porousGasificationFoam/issues/519). Related: [#511](https://github.com/trymarz/porousGasificationFoam/issues/511), [#513](https://github.com/trymarz/porousGasificationFoam/pull/513). Commit [`9616965`](https://github.com/trymarz/porousGasificationFoam/commit/9616965df357e348beb725f0b52a677237ad4cc0).
+- [#530](https://github.com/trymarz/porousGasificationFoam/pull/530) fix(build): refuse pgf build --yade when PgfDemBridge is off its pin. Solves [#518](https://github.com/trymarz/porousGasificationFoam/issues/518). Related: [#511](https://github.com/trymarz/porousGasificationFoam/issues/511). Commit [`e1bfe69`](https://github.com/trymarz/porousGasificationFoam/commit/e1bfe69ca735896ba5b6a522097e811d1077227d).
+
+**Fire and gas**
+
+- [#457](https://github.com/trymarz/porousGasificationFoam/pull/457) feat(tutorials): reversible gas oxidation and shift as the flame-temperature heat sink. Solves [#456](https://github.com/trymarz/porousGasificationFoam/issues/456). Commit [`58a163f`](https://github.com/trymarz/porousGasificationFoam/commit/58a163f8dacf0e8932be939449cb671c5e721cab).
+- [#466](https://github.com/trymarz/porousGasificationFoam/pull/466) feat(tutorials): add rectangleGasifier, a simple 2D downdraft case. Related: [#463](https://github.com/trymarz/porousGasificationFoam/issues/463), [#477](https://github.com/trymarz/porousGasificationFoam/pull/477), [#488](https://github.com/trymarz/porousGasificationFoam/issues/488). Commit [`dff5b9f`](https://github.com/trymarz/porousGasificationFoam/commit/dff5b9fc0f9d1af0641db12ec75db85955b5b460).
+- [#471](https://github.com/trymarz/porousGasificationFoam/pull/471) fix: complete the gas chemistry Jacobian with its temperature row. Solves [#470](https://github.com/trymarz/porousGasificationFoam/issues/470). Related: [#464](https://github.com/trymarz/porousGasificationFoam/issues/464), [#472](https://github.com/trymarz/porousGasificationFoam/issues/472). Commit [`6b0c747`](https://github.com/trymarz/porousGasificationFoam/commit/6b0c74788a9fd13906c4ae86c573ad69ad4b3b2f).
+- [#476](https://github.com/trymarz/porousGasificationFoam/pull/476) fix: repeat a gas chemistry step that tries an impossible temperature. Solves [#472](https://github.com/trymarz/porousGasificationFoam/issues/472). Related: [#463](https://github.com/trymarz/porousGasificationFoam/issues/463), [#467](https://github.com/trymarz/porousGasificationFoam/issues/467). Commit [`ada93c1`](https://github.com/trymarz/porousGasificationFoam/commit/ada93c12e50a500f552ca18a03410814d01b75e4).
+- [#477](https://github.com/trymarz/porousGasificationFoam/pull/477) feat(tutorials): use a gas set fitted to detailed chemistry. Solves [#464](https://github.com/trymarz/porousGasificationFoam/issues/464). Related: [#467](https://github.com/trymarz/porousGasificationFoam/issues/467). Commit [`eae5a4d`](https://github.com/trymarz/porousGasificationFoam/commit/eae5a4dd1f6b780ec770c61638ad22dfb8828c3c).
+- [#492](https://github.com/trymarz/porousGasificationFoam/pull/492) fix(solver): refresh porosityRho each PIMPLE outer pass. Solves [#488](https://github.com/trymarz/porousGasificationFoam/issues/488). Related: [#463](https://github.com/trymarz/porousGasificationFoam/issues/463). Commit [`bcf1642`](https://github.com/trymarz/porousGasificationFoam/commit/bcf16420a85360129619517763d54bbc990b6fca).
+- [#501](https://github.com/trymarz/porousGasificationFoam/pull/501) feat(tools): flag gas cells hotter than their adiabatic equilibrium. Solves [#500](https://github.com/trymarz/porousGasificationFoam/issues/500). Related: [#488](https://github.com/trymarz/porousGasificationFoam/issues/488), [#499](https://github.com/trymarz/porousGasificationFoam/issues/499). Commit [`6b2e994`](https://github.com/trymarz/porousGasificationFoam/commit/6b2e9940641563f6e767e4c4321cdc282a676674).
+- [#504](https://github.com/trymarz/porousGasificationFoam/pull/504) feat(solid): ramp the gas-solid exchange over a band above connected. Solves [#503](https://github.com/trymarz/porousGasificationFoam/issues/503). Related: [#501](https://github.com/trymarz/porousGasificationFoam/pull/501). Commit [`120c2ce`](https://github.com/trymarz/porousGasificationFoam/commit/120c2ceed4fcfcf479770e9ef8cf38722d10712b).
+
+**The moving bed**
+
+- [#429](https://github.com/trymarz/porousGasificationFoam/pull/429) fix(pyrolysis): multiply solid flux limiter scale factors instead of min. Solves [#405](https://github.com/trymarz/porousGasificationFoam/issues/405). Commit [`414d78f`](https://github.com/trymarz/porousGasificationFoam/commit/414d78f1839baea0ff4a75ee7d78c6cd96a43f4e).
+- [#468](https://github.com/trymarz/porousGasificationFoam/pull/468) fix(DEM): edit the coupling list through the engine mpy runs. Solves [#462](https://github.com/trymarz/porousGasificationFoam/issues/462). Commit [`13fb4eb`](https://github.com/trymarz/porousGasificationFoam/commit/13fb4ebec9509e88ddeae60dae0a370d6c3c86a8).
+- [#479](https://github.com/trymarz/porousGasificationFoam/pull/479) docs(tutorials): say why shrinkingBedDEM spheres level off. Solves [#473](https://github.com/trymarz/porousGasificationFoam/issues/473). Related: [#482](https://github.com/trymarz/porousGasificationFoam/issues/482). Commit [`552d556`](https://github.com/trymarz/porousGasificationFoam/commit/552d55643e43948314b47b151d8102cbb2213923).
+- [#485](https://github.com/trymarz/porousGasificationFoam/pull/485) docs(DEM): state the mesh-scaffold contract in theory-DEM. Solves [#483](https://github.com/trymarz/porousGasificationFoam/issues/483). Related: [#482](https://github.com/trymarz/porousGasificationFoam/issues/482). Commit [`2bdefb6`](https://github.com/trymarz/porousGasificationFoam/commit/2bdefb6c4c1e5fb11de16748ee2ac95d0472f857).
+- [#486](https://github.com/trymarz/porousGasificationFoam/pull/486) feat(pyrolysis): hold the mesh bed at a level with a feed layer. Solves [#465](https://github.com/trymarz/porousGasificationFoam/issues/465). Related: [#482](https://github.com/trymarz/porousGasificationFoam/issues/482). Commit [`bca1c98`](https://github.com/trymarz/porousGasificationFoam/commit/bca1c98ee9aa8c7fc8bc72cea1a1fffa8168fa59).
+- [#487](https://github.com/trymarz/porousGasificationFoam/pull/487) feat(DEM): report the coverage and kinematics contract checks. Solves [#484](https://github.com/trymarz/porousGasificationFoam/issues/484). Related: [#473](https://github.com/trymarz/porousGasificationFoam/issues/473), [#482](https://github.com/trymarz/porousGasificationFoam/issues/482). Commit [`8be4a80`](https://github.com/trymarz/porousGasificationFoam/commit/8be4a80c1c9ab0ae74754b84d723d1371bd488e4).
+- [#491](https://github.com/trymarz/porousGasificationFoam/pull/491) feat(dem): refill the sphere bed from a parked pool and remove flagged spheres. Solves [#490](https://github.com/trymarz/porousGasificationFoam/issues/490). Related: [#482](https://github.com/trymarz/porousGasificationFoam/issues/482), [#493](https://github.com/trymarz/porousGasificationFoam/issues/493). Commit [`29725b4`](https://github.com/trymarz/porousGasificationFoam/commit/29725b47de3d40ac8724c4cc30d3e94f406370bc).
+- [#495](https://github.com/trymarz/porousGasificationFoam/pull/495) feat(DEM): ask the DEM to remove bodies whose cell stopped being connected. Solves [#493](https://github.com/trymarz/porousGasificationFoam/issues/493). Related: [#491](https://github.com/trymarz/porousGasificationFoam/pull/491). Commit [`c1ea130`](https://github.com/trymarz/porousGasificationFoam/commit/c1ea130851e559bb31318976e228795c0ae8f2e8).
+- [#496](https://github.com/trymarz/porousGasificationFoam/pull/496) feat(solid): add columnSolidVelocity, a Us that follows the solid left. Solves [#494](https://github.com/trymarz/porousGasificationFoam/issues/494). Related: [#463](https://github.com/trymarz/porousGasificationFoam/issues/463). Commit [`121014a`](https://github.com/trymarz/porousGasificationFoam/commit/121014a901d7d0598272a4c9d192c0d8a19ba427).
+- [#502](https://github.com/trymarz/porousGasificationFoam/pull/502) fix(contract): leave parked bodies out and count refills as feed. Solves [#497](https://github.com/trymarz/porousGasificationFoam/issues/497). Related: [#490](https://github.com/trymarz/porousGasificationFoam/issues/490), [#491](https://github.com/trymarz/porousGasificationFoam/pull/491). Commit [`946247e`](https://github.com/trymarz/porousGasificationFoam/commit/946247e3aea97a6fc4d0f2276c0f6610ab349500).
+- [#508](https://github.com/trymarz/porousGasificationFoam/pull/508) fix(solid): let chemistry act before the solid flux limiter. Solves [#505](https://github.com/trymarz/porousGasificationFoam/issues/505). Related: [#506](https://github.com/trymarz/porousGasificationFoam/issues/506). Commit [`db569fe`](https://github.com/trymarz/porousGasificationFoam/commit/db569fe98badf070c9057651513a8722cfcbb2d9).
+- [#510](https://github.com/trymarz/porousGasificationFoam/pull/510) feat(solid): limit the solid flux on net budgets with a reported fallback. Solves [#509](https://github.com/trymarz/porousGasificationFoam/issues/509). Related: [#506](https://github.com/trymarz/porousGasificationFoam/issues/506). Commit [`099732b`](https://github.com/trymarz/porousGasificationFoam/commit/099732beeb6affeb9b2c99eceb95f58186086e5b).
+- [#517](https://github.com/trymarz/porousGasificationFoam/pull/517) test(solid): check the limiter on 1e-6 scale cells. Related: [#506](https://github.com/trymarz/porousGasificationFoam/issues/506), [#510](https://github.com/trymarz/porousGasificationFoam/pull/510). Commit [`909fd49`](https://github.com/trymarz/porousGasificationFoam/commit/909fd491a416cc40ddaf1e15a9b7b0e6e303df2a).
+- [#523](https://github.com/trymarz/porousGasificationFoam/pull/523) feat(solid): cap solid packing by apparent particle volume. Solves [#520](https://github.com/trymarz/porousGasificationFoam/issues/520). Related: [#506](https://github.com/trymarz/porousGasificationFoam/issues/506), [#510](https://github.com/trymarz/porousGasificationFoam/pull/510). Commit [`5597867`](https://github.com/trymarz/porousGasificationFoam/commit/559786768e3522228f23fa70b7b8bbb319082528).
+- [#532](https://github.com/trymarz/porousGasificationFoam/pull/532) feat(solid): switchable apparent-volume limit with clear key names. Solves [#531](https://github.com/trymarz/porousGasificationFoam/issues/531). Commit [`0803073`](https://github.com/trymarz/porousGasificationFoam/commit/08030731388973ddb1289339a8b0aa6ae89b69b0).
+- [#536](https://github.com/trymarz/porousGasificationFoam/pull/536) fix(dem): park spares apart and keep refilled spheres in the bed plane. Solves [#535](https://github.com/trymarz/porousGasificationFoam/issues/535). Related: [#498](https://github.com/trymarz/porousGasificationFoam/issues/498). Commit [`e77c7be`](https://github.com/trymarz/porousGasificationFoam/commit/e77c7be7ee1a3a111508b8189addffcfe5131e9d).
+- [#538](https://github.com/trymarz/porousGasificationFoam/pull/538) fix(solid): stop the mesh feed at the apparent packing cap. Solves [#537](https://github.com/trymarz/porousGasificationFoam/issues/537). Related: [#498](https://github.com/trymarz/porousGasificationFoam/issues/498). Commit [`2b3c3dc`](https://github.com/trymarz/porousGasificationFoam/commit/2b3c3dccae60139b5169935100c80d0aa1e64961).
+- [#539](https://github.com/trymarz/porousGasificationFoam/pull/539) feat(tutorials): add rectangleGasifierDEM, the full DEM scaffold. Related: [#482](https://github.com/trymarz/porousGasificationFoam/issues/482), [#498](https://github.com/trymarz/porousGasificationFoam/issues/498), [#540](https://github.com/trymarz/porousGasificationFoam/issues/540). Commit [`5e75772`](https://github.com/trymarz/porousGasificationFoam/commit/5e757720103755a5c5f89d0a437c04cbf1854d90).
+
+</details>
+
+[← Back to the table of contents](README.md)

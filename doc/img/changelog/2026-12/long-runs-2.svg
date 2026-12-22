@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 220" width="258" height="220" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Stay on your own cores</title>
+<rect x=".75" y=".75" width="256.5" height="218.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Stay on your own cores</text>
+<g transform="translate(11 40) scale(.93)">
+<text x="4" y="16" text-anchor="start" fill="#6b5650" font-weight="400" font-size="15">Before</text>
+<rect x="4.0" y="24.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="9.0" y="33.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="35.0" y="24.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="40.0" y="33.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="66.0" y="24.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="71.0" y="33.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="97.0" y="24.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="102.0" y="33.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="128.0" y="24.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="159.0" y="24.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="190.0" y="24.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="221.0" y="24.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<text x="4" y="94" text-anchor="start" fill="#6b5650" font-weight="400" font-size="15">Now</text>
+<rect x="4.0" y="102.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="35.0" y="102.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="66.0" y="102.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="97.0" y="102.0" width="27.0" height="34.0" fill="#cdbfb8" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="128.0" y="102.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="133.0" y="111.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="159.0" y="102.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="164.0" y="111.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="190.0" y="102.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="195.0" y="111.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="221.0" y="102.0" width="27.0" height="34.0" fill="#fff" stroke="#6b5650" stroke-width="1.5"/>
+<rect x="226.0" y="111.0" width="17.0" height="16.0" fill="#0d6f79" />
+<rect x="4.0" y="160.0" width="13.0" height="13.0" fill="#cdbfb8" />
+<text x="22" y="172" text-anchor="start" fill="#241815" font-weight="400" font-size="13">busy, another user</text>
+<rect x="170.0" y="160.0" width="13.0" height="13.0" fill="#0d6f79" />
+<text x="188" y="172" text-anchor="start" fill="#241815" font-weight="400" font-size="13">PGF</text>
+</g>
+</svg>

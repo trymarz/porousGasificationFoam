@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 220" width="258" height="220" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Stop and continue</title>
+<rect x=".75" y=".75" width="256.5" height="218.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Stop and continue</text>
+<g transform="translate(11 40) scale(.93)">
+<text x="4" y="24" text-anchor="start" fill="#241815" font-weight="400" font-size="15">in one go</text>
+<rect x="4.0" y="34.0" width="216.0" height="16.0" fill="#0d6f79" />
+<circle cx="238" cy="42" r="9" fill="#0d6f79"/>
+<path d="M234 42L237 46L243 38" fill="none" stroke="#fff" stroke-width="2.5" />
+<text x="4" y="102" text-anchor="start" fill="#241815" font-weight="400" font-size="15">in two parts</text>
+<rect x="4.0" y="112.0" width="92.0" height="16.0" fill="#0d6f79" />
+<rect x="128.0" y="112.0" width="92.0" height="16.0" fill="#0d6f79" />
+<circle cx="238" cy="120" r="9" fill="#0d6f79"/>
+<path d="M234 120L237 124L243 116" fill="none" stroke="#fff" stroke-width="2.5" />
+<rect x="103.0" y="110.0" width="18.0" height="20.0" fill="#fff" stroke="#241815" stroke-width="2"/>
+<rect x="107.0" y="110.0" width="10.0" height="7.0" fill="#241815" />
+<text x="112" y="152" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">save</text>
+<text x="178" y="152" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">continue</text>
+</g>
+</svg>

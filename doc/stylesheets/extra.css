@@ -101,3 +101,34 @@
     max-width: calc(100vw - 2.4rem);
   }
 }
+
+/* A figure in panels (<div class="panels">, changelog pages): side by side
+   and as wide as the text on a screen, one under the other on a phone.
+   The paragraph after the pictures is the caption. */
+.md-typeset .panels {
+  margin: 1.5em 0;
+}
+.md-typeset .panels p:first-child {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 1.75%;
+  margin: 0;
+}
+.md-typeset .panels img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.md-typeset .panels p:last-child {
+  max-width: 36rem;
+  margin: 0.6em auto 0;
+  text-align: center;
+  color: var(--md-default-fg-color--light);
+}
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .panels p:first-child {
+    grid-auto-flow: row;
+    gap: 0.6rem;
+  }
+}

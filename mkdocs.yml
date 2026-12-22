@@ -127,3 +127,5 @@ nav:
       - fresh-install-testing.md
       - dev-workflow.md
       - dev-tools.md
+  - Changelog:
+      - changelog-2026-12.md

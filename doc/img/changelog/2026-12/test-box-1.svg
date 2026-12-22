@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 246" width="258" height="246" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>The test box</title>
+<rect x=".75" y=".75" width="256.5" height="244.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">The test box</text>
+<g transform="translate(11 40) scale(.93)">
+<rect x="100.0" y="34.0" width="60.0" height="140.0" fill="#9a6a3c" />
+<rect x="100.0" y="104.0" width="60.0" height="70.0" fill="#4a3024" />
+<path d="M100 26V174M160 26V174" fill="none" stroke="#241815" stroke-width="4" />
+<circle cx="103" cy="101" r="11" fill="#c8321c" opacity=".85"/>
+<circle cx="157" cy="101" r="11" fill="#c8321c" opacity=".85"/>
+<path d="M60 101L82.0 101.0" fill="none" stroke="#c8321c" stroke-width="4" />
+<path d="M92 101L82.0 107.0L82.0 95.0Z" fill="#c8321c"/>
+<path d="M200 101L178.0 101.0" fill="none" stroke="#c8321c" stroke-width="4" />
+<path d="M168 101L178.0 95.0L178.0 107.0Z" fill="#c8321c"/>
+<text x="28" y="106" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">oxygen</text>
+<text x="229" y="106" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">oxygen</text>
+<path d="M130 4L130.0 20.0" fill="none" stroke="#7a3b8f" stroke-width="4" />
+<path d="M130 30L124.0 20.0L136.0 20.0Z" fill="#7a3b8f"/>
+<text x="146" y="16" text-anchor="start" fill="#241815" font-weight="400" font-size="15">new wood</text>
+<text x="130" y="72" text-anchor="middle" fill="#fff" font-weight="400" font-size="15">wood</text>
+<text x="130" y="146" text-anchor="middle" fill="#fff" font-weight="400" font-size="15">char</text>
+<path d="M130 176L130.0 189.0" fill="none" stroke="#6b5650" stroke-width="4" />
+<path d="M130 199L124.0 189.0L136.0 189.0Z" fill="#6b5650"/>
+<text x="146" y="194" text-anchor="start" fill="#241815" font-weight="400" font-size="15">gas</text>
+</g>
+</svg>

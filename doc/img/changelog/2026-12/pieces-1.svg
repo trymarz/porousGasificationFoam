@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 234" width="258" height="234" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>1. Pieces shrink and burn</title>
+<rect x=".75" y=".75" width="256.5" height="232.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">1. Pieces shrink and burn</text>
+<g transform="translate(11 40) scale(.93)">
+<circle cx="90.5" cy="173.5" r="9.9" fill="#4a3024" />
+<circle cx="111.5" cy="173.5" r="9.9" fill="#4a3024" />
+<circle cx="132.5" cy="173.5" r="9.9" fill="#4a3024" />
+<circle cx="153.5" cy="173.5" r="9.9" fill="#4a3024" />
+<circle cx="174.5" cy="173.5" r="9.9" fill="#4a3024" />
+<circle cx="101.0" cy="155.3" r="9.9" fill="#4a3024" />
+<circle cx="122.0" cy="155.3" r="9.9" fill="#4a3024" />
+<circle cx="143.0" cy="155.3" r="9.9" fill="#4a3024" />
+<circle cx="164.0" cy="155.3" r="9.9" fill="#4a3024" />
+<circle cx="90.5" cy="137.1" r="5.8" fill="#ffd9c9" stroke="#c8321c" stroke-width="2"/>
+<circle cx="111.5" cy="137.1" r="9.9" fill="#4a3024" />
+<circle cx="132.5" cy="137.1" r="9.9" fill="#4a3024" />
+<circle cx="153.5" cy="137.1" r="9.9" fill="#4a3024" />
+<circle cx="174.5" cy="137.1" r="5.8" fill="#ffd9c9" stroke="#c8321c" stroke-width="2"/>
+<circle cx="101.0" cy="118.9" r="9.9" fill="#4a3024" />
+<circle cx="122.0" cy="118.9" r="9.9" fill="#4a3024" />
+<circle cx="143.0" cy="118.9" r="9.9" fill="#4a3024" />
+<circle cx="164.0" cy="118.9" r="9.9" fill="#4a3024" />
+<circle cx="90.5" cy="100.8" r="5.8" fill="#ffd9c9" stroke="#c8321c" stroke-width="2"/>
+<circle cx="111.5" cy="100.8" r="9.9" fill="#4a3024" />
+<circle cx="132.5" cy="100.8" r="9.9" fill="#4a3024" />
+<circle cx="153.5" cy="100.8" r="9.9" fill="#4a3024" />
+<circle cx="174.5" cy="100.8" r="5.8" fill="#ffd9c9" stroke="#c8321c" stroke-width="2"/>
+<circle cx="101.0" cy="82.6" r="9.9" fill="#9a6a3c" />
+<circle cx="122.0" cy="82.6" r="9.9" fill="#9a6a3c" />
+<circle cx="143.0" cy="82.6" r="9.9" fill="#9a6a3c" />
+<circle cx="164.0" cy="82.6" r="9.9" fill="#9a6a3c" />
+<circle cx="90.5" cy="64.4" r="9.9" fill="#9a6a3c" />
+<circle cx="111.5" cy="64.4" r="9.9" fill="#9a6a3c" />
+<circle cx="132.5" cy="64.4" r="9.9" fill="#9a6a3c" />
+<circle cx="153.5" cy="64.4" r="9.9" fill="#9a6a3c" />
+<circle cx="174.5" cy="64.4" r="9.9" fill="#9a6a3c" />
+<circle cx="101.0" cy="46.2" r="9.9" fill="#9a6a3c" />
+<circle cx="122.0" cy="46.2" r="9.9" fill="#9a6a3c" />
+<circle cx="143.0" cy="46.2" r="9.9" fill="#9a6a3c" />
+<circle cx="164.0" cy="46.2" r="9.9" fill="#9a6a3c" />
+<circle cx="90.5" cy="28.0" r="9.9" fill="#9a6a3c" />
+<circle cx="111.5" cy="28.0" r="9.9" fill="#9a6a3c" />
+<circle cx="132.5" cy="28.0" r="9.9" fill="#9a6a3c" />
+<circle cx="153.5" cy="28.0" r="9.9" fill="#9a6a3c" />
+<circle cx="174.5" cy="28.0" r="9.9" fill="#9a6a3c" />
+<circle cx="216.0" cy="40.0" r="9.9" fill="#7a3b8f"/>
+<circle cx="240.2" cy="40.0" r="9.9" fill="#7a3b8f"/>
+<circle cx="216.0" cy="64.2" r="9.9" fill="#7a3b8f"/>
+<circle cx="240.2" cy="64.2" r="9.9" fill="#7a3b8f"/>
+<text x="226" y="92" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">spares</text>
+<path d="M78 14V186H187V14" fill="none" stroke="#241815" stroke-width="4" />
+<path d="M36 128L60.0 128.0" fill="none" stroke="#c8321c" stroke-width="4" />
+<path d="M70 128L60.0 134.0L60.0 122.0Z" fill="#c8321c"/>
+<path d="M225.0 128L203.0 128.0" fill="none" stroke="#c8321c" stroke-width="4" />
+<path d="M193.0 128L203.0 122.0L203.0 134.0Z" fill="#c8321c"/>
+<text x="32" y="118" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">oxygen</text>
+<text x="225.0" y="118" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">oxygen</text>
+</g>
+</svg>

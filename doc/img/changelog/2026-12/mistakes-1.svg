@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 236" width="258" height="236" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Heat</title>
+<rect x=".75" y=".75" width="256.5" height="234.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Heat</text>
+<g transform="translate(11 40) scale(.93)">
+<text x="4" y="16" text-anchor="start" fill="#6b5650" font-weight="400" font-size="15">Before</text>
+<rect x="8.0" y="30.0" width="82.0" height="52.0" fill="#ffd9c9" />
+<text x="49" y="61" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">hot gas</text>
+<rect x="164.0" y="30.0" width="82.0" height="52.0" fill="#9a6a3c" />
+<text x="205" y="61" text-anchor="middle" fill="#fff" font-weight="400" font-size="15">solid</text>
+<path d="M96 56L151.0 56.0" fill="none" stroke="#c8321c" stroke-width="2" />
+<path d="M158 56L151.0 60.2L151.0 51.8Z" fill="#c8321c"/>
+<path d="M4 100H250" fill="none" stroke="#cdbfb8" stroke-width="1.5" />
+<text x="4" y="120" text-anchor="start" fill="#6b5650" font-weight="400" font-size="15">Now</text>
+<rect x="8.0" y="134.0" width="82.0" height="52.0" fill="#ffd9c9" />
+<text x="49" y="165" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">hot gas</text>
+<rect x="164.0" y="134.0" width="82.0" height="52.0" fill="#9a6a3c" />
+<text x="205" y="165" text-anchor="middle" fill="#fff" font-weight="400" font-size="15">solid</text>
+<path d="M96 160L140.5 160.0" fill="none" stroke="#c8321c" stroke-width="9" />
+<path d="M158 160L140.5 170.5L140.5 149.5Z" fill="#c8321c"/>
+</g>
+</svg>

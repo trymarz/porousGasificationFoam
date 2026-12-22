@@ -1,6 +1,6 @@
 # Table of contents
 
-New to PGF? Start with the [quick start](../README.md#quick-start) in the README. The pages fall into four kinds, plus one part for developers:
+New to PGF? Start with the [quick start](../README.md#quick-start) in the README. The pages fall into four kinds, plus one part for developers and a changelog:
 
 | Kind | Read it when you want to |
 |---|---|
@@ -9,6 +9,7 @@ New to PGF? Start with the [quick start](../README.md#quick-start) in the README
 | [How-to guides](#how-to-guides) | do one task |
 | [Reference](#reference) | look up a key, field or command |
 | [Developing PGF](#developing-pgf) | change the code |
+| [Changelog](#changelog) | see what changed, month by month |
 
 Where a doc page and the source code file disagree, the source code wins.
 
@@ -96,3 +97,9 @@ Changing PGF safely.
 - [Testing a fresh install](fresh-install-testing.md): the install page in a clean container
 - [Development workflow](dev-workflow.md): one worktree per task, from branch to server run to merge
 - [Developer tools](dev-tools.md): clangd, Serena, git hooks, Doxygen
+
+## Changelog
+
+What changed, in plain words, one page per month.
+
+- [December 2026](changelog-2026-12.md): a more realistic fire, and a bed of wood that stays full
