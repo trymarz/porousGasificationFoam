@@ -10,14 +10,21 @@ The mesh and its scaffold; #484). Per output time it prints:
   kinematics  body volume (or area) in the mesh solid against chi0 times the
               mesh apparent volume sum_k Ym_k/rhoApparent_k, per zone along z;
               chi0 is taken at the first time. In total, the ratio of the
-              losses since then: 1 is the promise, above 1 the scaffold shrinks
-              too fast, below 1 too slowly. Per zone, the drift of the zone's own
+              losses since then, each with its feed added back (below for when
+              1 is its target): above 1 the scaffold shrinks too fast, below 1
+              too slowly. Per zone, the drift of the zone's own
               ratio chi_k(t)/chi_k(t0): solid carried by Us moves both sides
               together and cancels, so below 1 is too fast, above 1 too slow;
   solid       the highest solid fraction 1 - porosityF in each zone;
   removal     where demAction is written (lambdaDict removeDisconnected, #493):
               cells asking the DEM to remove their bodies, and bodies still
               in them (they should leave at the next exchange).
+
+The total ratio is printed only for lambdaMode apparentVolume and bodies whose
+radius changes; else the two losses and the reason. With radius = r0*lambda, 1
+is then the target for --measure volume, as far as bodies and mesh solid burn in
+the same proportion everywhere (chi0 is one mean). Area goes with volume^(2/3):
+the ratio starts near 0.67 and nears 1 as the bodies are used up (#547).
 
 The drift assumes bodies and mesh solid move together, which rule 2 makes
 true up to the interpolation; solid leaving through a patch counts as loss.
@@ -28,6 +35,11 @@ feeder puts into the bed are a feed, not negative loss: bedFeed.log (written by
 tutorials/cases/DEM_common/bedFeed.py) gives them, and the total ratio then
 compares body loss plus feed. Without the log, a change in the parked count is
 reported and the ratio is not corrected.
+
+Solid that solidFeed (constant/pyrolysisProperties) puts into the mesh is a feed
+too: --log gives the solver log, whose "solid feed:" run totals are joined over
+restarts and turned into apparent volume with the feed's Y. Without --log the
+mesh feed is unknown and no total ratio is printed.
 
 Bodies come from spheres/spheres_<t>.vtp, spheres/spheres.pvd, or YADE
 vtk-spheres_<iter>.pvtu frames timed iter*deltaT; each needs a radii (or
@@ -205,6 +217,87 @@ def fed(log, t0, t, measure):
     return sum(measure(r) for tt, rs in log if t0 < tt <= t + 1e-12 for r in rs)
 
 
+def lambda_mode(case):
+    try:
+        return str(FoamFile(os.path.join(case, "constant", "lambdaDict")).get("lambdaMode", "constant"))
+    except Exception as exc:
+        die(f"cannot read lambdaMode in constant/lambdaDict: {exc}")
+
+
+def mesh_feed(case, rho):
+    """Apparent volume of 1 kg of the solidFeed [m3/kg]; None without a solidFeed."""
+    d = FoamFile(os.path.join(case, "constant", "pyrolysisProperties"))
+    try:
+        if "solidFeed" not in d["pyrolysisCoeffs"]:
+            return None
+        Y = d["pyrolysisCoeffs", "solidFeed", "Y"]
+        return sum(float(Y[f"Y{s}"]) / rho[s] for s in rho)
+    except Exception as exc:
+        die(f"cannot read solidFeed in constant/pyrolysisProperties: {exc!r}")
+
+
+def mesh_feed_log(path):
+    """[(time, kg fed so far)] from the solver log's "solid feed:" run totals.
+
+    A resumed solver counts from zero again: its totals go on from the total at
+    its start time, and what an interrupted run fed after that time is dropped.
+    """
+    rows, t, before, last, start = [(-math.inf, 0.0)], 0.0, 0.0, 0.0, None
+    with open(path, errors="replace") as f:
+        for line in f:
+            if m := re.match(r"Create mesh for time = ([-+0-9.eE]+)", line):
+                start = float(m.group(1))
+            elif m := re.match(r"Time = ([-+0-9.eE]+)", line):
+                t = float(m.group(1))
+            elif m := re.match(r"solid feed:.*run totals ([-+0-9.eE]+) kg", line):
+                kg = float(m.group(1))
+                if start is not None or kg < last:
+                    t0 = t if start is None else start
+                    rows = [r for r in rows if r[0] <= t0 + 1e-9]
+                    before, start = rows[-1][1], None
+                last = kg
+                rows.append((t, before + kg))
+    return rows
+
+
+def mesh_fed(rows, t0, t):
+    """Mass [kg] fed into the mesh in (t0, t]."""
+    def at(x):
+        return max((r for r in rows if r[0] <= x + 1e-9), key=lambda r: r[0])[1]
+    return at(t) - at(t0)
+
+
+def resized(radii, known):
+    """Whether any radius is not among the known ones (sorted)."""
+    i = np.clip(np.searchsorted(known, radii), 1, max(len(known) - 1, 1))
+    near = np.minimum(np.abs(known[np.minimum(i, len(known) - 1)] - radii),
+                      np.abs(known[i - 1] - radii))
+    return bool((near > 1e-5 * radii).any())
+
+
+def no_ratio_reason(mode, changed, meshFeedUnknown):
+    """Why the total ratio has no target of 1 here; "" where it has one."""
+    if mode != "apparentVolume":
+        return f"lambdaMode {mode} does not tie body size to the mesh apparent volume"
+    if not changed:
+        return "no body radius has changed, so the check cannot see the shrinkage"
+    if meshFeedUnknown:
+        return "solidFeed is set and its feed is unknown, give the solver log with --log"
+    return ""
+
+
+def total_line(bodyLost, bodyFed, meshLost, meshFed, reason, measure):
+    """The total of rule 4; meshLost and meshFed times chi0, meshFed None without a feed."""
+    out = f"  kinematics total: body lost {bodyLost:.4g}, fed {bodyFed:.4g}, chi0 x mesh lost {meshLost:.4g}"
+    if meshFed is not None:
+        out += f", chi0 x mesh fed {meshFed:.4g}"
+    if reason:
+        return f"{out}, no ratio: {reason}"
+    lost = meshLost + (meshFed or 0.0)
+    out += f", ratio {(bodyLost + bodyFed) / lost if lost else float('nan'):.3g}"
+    return out + (" (area: about 0.67 to 1 while bodies are partly burnt)" if measure == "area" else "")
+
+
 def nearest_gap(centres, pos, radii):
     """Distance from each cell centre to the nearest body surface (0 inside)."""
     pts = vtkPoints()
@@ -255,6 +348,8 @@ def main():
     ap.add_argument("--measure", choices=("volume", "area"), default="volume",
                     help="body volume, or area for a scaffold one body thick")
     ap.add_argument("--rho-app", action="append", default=[], metavar="NAME=VALUE")
+    ap.add_argument("--log", metavar="FILE",
+                    help="solver log with the solid feed: lines, for a case with a solidFeed")
     ap.add_argument("--decomposed", action="store_true",
                     help="read processor* directories instead of the reconstructed case")
     a = ap.parse_args()
@@ -263,6 +358,13 @@ def main():
     species = solid_species(case)
     rho = rho_apparent(case, species,
                        [(kv.split("=")[0], float(kv.split("=")[1])) for kv in a.rho_app])
+    mode = lambda_mode(case)
+    feedVolume = mesh_feed(case, rho)
+    if a.log and not os.path.isfile(a.log):
+        die(f"no log {a.log}")
+    feedRows = mesh_feed_log(a.log) if a.log and feedVolume is not None else None
+    if feedRows is not None and len(feedRows) == 1:
+        die(f"{a.log}: no 'solid feed:' line, though the case has a solidFeed")
     frames = body_frames(case)
     if not frames:
         die("no body frames (spheres/spheres_<t>.vtp, spheres.pvd or vtk-spheres_*.pvtu)")
@@ -276,7 +378,10 @@ def main():
     print(f"case {case}")
     print(f"species {' '.join(f'{s}(rhoApparent {rho[s]:g})' for s in species)}; "
           f"measure {a.measure}; solid below porosityF {a.solid_below:g}; "
-          f"reach {a.reach:g} cells; {a.zones} zones along z")
+          f"reach {a.reach:g} cells; {a.zones} zones along z; lambdaMode {mode}")
+    if feedRows is not None:
+        print(f"mesh feed from {a.log}: {feedVolume:.4g} m3 apparent volume per kg, "
+              f"last read at t {feedRows[-1][0]:g}")
 
     def body_measure(r):
         return math.pi * r**2 if a.measure == "area" else 4.0 / 3.0 * math.pi * r**3
@@ -320,6 +425,8 @@ def main():
             chi0 = bz.sum() / max(mz.sum(), 1e-300)
             ref = (bz.copy(), mz.copy())
             t0, nOut0 = t, nOut
+            knownRadii = np.unique(np.concatenate([radii] + [rs for _, rs in log if rs]))
+            changed = False
             print(f"chi0 {chi0:.4g} at t {t:g} ({bz.sum():.4g} body {a.measure} / "
                   f"{mz.sum():.4g} m3 apparent volume)")
 
@@ -327,10 +434,6 @@ def main():
         for k in range(a.zones):
             m = zone == k
             sf[k] = (1.0 - f["porosityF"][m]).max() if m.any() else 0.0
-
-        def ratio(b, m, b0, m0):
-            lost_m = chi0 * (m0 - m)
-            return (b0 - b) / lost_m if abs(lost_m) > 1e-12 * max(abs(chi0 * m0), 1e-300) else float("nan")
 
         act = mesh.read(t, ["demAction"])
         removal = ""
@@ -344,9 +447,15 @@ def main():
         feed = fed(log, t0, t, body_measure)
         note = "" if log or nOut == nOut0 else \
             f" (parked count changed {nOut0} -> {nOut} with no bedFeed.log: feed not counted)"
-        print(f"  kinematics total: body lost {ref[0].sum() - bz.sum():.4g}, fed {feed:.4g}, "
-              f"chi0 x mesh lost {chi0 * (ref[1].sum() - mz.sum()):.4g}, "
-              f"ratio {ratio(bz.sum() - feed, mz.sum(), ref[0].sum(), ref[1].sum()):.3g}{note}")
+        changed = changed or resized(radii, knownRadii)
+        meshFed = None if feedRows is None else \
+            chi0 * feedVolume * mesh_fed(feedRows, t0, t)
+        reason = no_ratio_reason(mode, changed, feedVolume is not None and feedRows is None)
+        meshLost = chi0 * (ref[1].sum() - mz.sum())
+        if abs(meshLost) <= 1e-12 * ref[0].sum():   # round-off, not a loss
+            meshLost = 0.0
+        print(total_line(ref[0].sum() - bz.sum(), feed, meshLost,
+                         meshFed, reason, a.measure) + note)
         for k in range(a.zones):
             drift = (bz[k] / mz[k]) / (ref[0][k] / ref[1][k]) \
                 if mz[k] > 0 and ref[0][k] > 0 and ref[1][k] > 0 else float("nan")

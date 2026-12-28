@@ -207,21 +207,24 @@ pgf_cmd_ex view "pgf view <caseDir> --png out/" "headless: out/<view>.png"
 pgf_cmd_ex view "pgf view user@server:/scratch/run/CASE --views overview" "copy a server's case, then T | Ts | spheres in one tab"
 
 pgf_cmd contract "report the mesh-scaffold contract checks of a coupled run" \
-  "pgf contract <caseDir> [--measure volume|area] [--zones N] [--reach R] [--solid-below P] [--rho-app NAME=VALUE]... [--decomposed]" \
-  "--measure --zones --reach --solid-below --rho-app --decomposed" dir
+  "pgf contract <caseDir> [--measure volume|area] [--zones N] [--reach R] [--solid-below P] [--rho-app NAME=VALUE]... [--log FILE] [--decomposed]" \
+  "--measure --zones --reach --solid-below --rho-app --log --decomposed" dir
 pgf_cmd_desc contract "Reads a finished DEM-coupled run (mesh fields and body frames) and prints,
 per written time, the contract checks of doc/theory-DEM.md: solid cells out of
 reach of every body (rule 3), body volume against mesh apparent volume through
 chi0 (rule 4), and the highest solid fraction per zone. Bodies parked out of
-the mesh are left out; refills listed in the case's bedFeed.log count as feed.
-Report only: it changes
-nothing and fails no run. This is utilities/contractCheck.py, run with uv in
+the mesh are left out; refills listed in the case's bedFeed.log count as feed,
+and so does the mesh's solidFeed, read from the solver log (--log). The total
+ratio is printed only where 1 is its target: lambdaMode apparentVolume and
+bodies whose radius follows lambda. Report only: it changes nothing and fails
+no run. This is utilities/contractCheck.py, run with uv in
 utilities/py_utils; its docstring gives the formulas."
 pgf_cmd_opt contract "--measure volume|area" "compare body volume, or area for a scaffold one body thick" volume
 pgf_cmd_opt contract "--zones N" "bands along z over the solid" 4
 pgf_cmd_opt contract "--reach R" "largest gap to a body, in local cell sizes" 2
 pgf_cmd_opt contract "--solid-below P" "porosityF below which a cell is solid" 0.9999
 pgf_cmd_opt contract "--rho-app NAME=VALUE" "rhoApparent of a specie" "foamDictionary -expand"
+pgf_cmd_opt contract "--log FILE" "solver log with the solid feed: lines, for a case with a solidFeed"
 pgf_cmd_opt contract --decomposed "read processor* directories" "the reconstructed case"
 pgf_cmd_ex contract "pgf contract \$PGF_CASE_ROOT/main/shrinkingBedDEM --measure area" "a bed one sphere thick"
 
