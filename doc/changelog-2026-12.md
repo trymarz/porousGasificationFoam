@@ -69,9 +69,17 @@ In the example cases, gas burned far too slowly and often ended much too hot. Th
 
 First, the main reactions can now also run backwards, as they do in a real flame. This limits how hot the gas can get ([#457](https://github.com/trymarz/porousGasificationFoam/pull/457)). Then the reactions were fitted to a much more detailed model ([#477](https://github.com/trymarz/porousGasificationFoam/pull/477)), and the gas from heated wood now ends within about 80 K of it. [Gas reactions against detailed chemistry](gas-reaction-check.md) shows every mixture that was tested.
 
-Fast, realistic fire is also harder to calculate, and the program used to crash on it. That is fixed for the cases tested ([#471](https://github.com/trymarz/porousGasificationFoam/pull/471), [#476](https://github.com/trymarz/porousGasificationFoam/pull/476)). These are small tests; the check in a full reactor is still to come ([#467](https://github.com/trymarz/porousGasificationFoam/issues/467)).
+The chart below tests the reactions alone, not a whole gasifier. A small sealed box holds gas from heated wood, mixed with oxygen, at 1200 K. No heat gets out and nothing flows. The chart answers two questions: does the gas burn at the right moment, and does it end at the right temperature?
 
-![Gas from heated wood burning with oxygen, from 1200 K: the new reactions stay close to the detailed model, the old ones burn late and end too hot. Circles are PGF, thin lines a separate check program. Each step along the bottom is ten times longer](img/changelog/2026-12/fire.svg)
+![Temperature of gas from heated wood burning with oxygen in a sealed box. The closer to the grey band, the better. Circles are PGF, lines a separate check program](img/changelog/2026-12/fire.svg)
+
+How to read it:
+
+- **Left to right is time in the simulation**, not the time the computer needed. The gas flares up within about two thousandths of a second, then changes slowly for the rest of the second. So each mark is ten times the one before (a *log scale*); on an ordinary scale, the flare-up would vanish into the left edge.
+- **A steep rise is the gas burning.** The further right it is, the later the gas burns. The new reactions rise together with the detailed model, the old ones about 100 times later.
+- **The right end is the final temperature.** From this start at 1200 K, the new reactions end within 10 K of the detailed model, the old ones about 400 K too hot.
+
+Fast, realistic fire is also harder to calculate, and the program used to crash on it. That is fixed for the cases tested ([#471](https://github.com/trymarz/porousGasificationFoam/pull/471), [#476](https://github.com/trymarz/porousGasificationFoam/pull/476)). These are small tests; the check in a full reactor is still to come ([#467](https://github.com/trymarz/porousGasificationFoam/issues/467)).
 
 ## A simple test box revealed hidden errors
 

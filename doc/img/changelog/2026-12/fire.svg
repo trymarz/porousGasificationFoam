@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 802 284" width="802" height="284" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Gas temperature over time: detailed model, old and new reactions</title>
-<rect x=".75" y=".75" width="800.5" height="282.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 802 312" width="802" height="312" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Gas temperature over simulated time, on a log scale: detailed model, old and new reactions</title>
+<rect x=".75" y=".75" width="800.5" height="310.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
 <path d="M64 34V250H786" fill="none" stroke="#241815" stroke-width="2" />
 <path d="M64.0 250v6" fill="none" stroke="#241815" stroke-width="2" />
-<text x="64" y="274" text-anchor="start" fill="#241815" font-weight="400" font-size="15">0.0001 s</text>
+<text x="64" y="274" text-anchor="start" fill="#241815" font-weight="400" font-size="15">0.0001</text>
 <path d="M242.0 250v6" fill="none" stroke="#241815" stroke-width="2" />
-<text x="242" y="274" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">0.001 s</text>
+<text x="242" y="274" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">0.001</text>
 <path d="M420.0 250v6" fill="none" stroke="#241815" stroke-width="2" />
-<text x="420" y="274" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">0.01 s</text>
+<text x="420" y="274" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">0.01</text>
 <path d="M598.0 250v6" fill="none" stroke="#241815" stroke-width="2" />
-<text x="598" y="274" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">0.1 s</text>
+<text x="598" y="274" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">0.1</text>
 <path d="M776.0 250v6" fill="none" stroke="#241815" stroke-width="2" />
-<text x="776" y="274" text-anchor="end" fill="#241815" font-weight="400" font-size="15">1 s</text>
+<text x="776" y="274" text-anchor="end" fill="#241815" font-weight="400" font-size="15">1</text>
 <path d="M64 230.9H786" fill="none" stroke="#cdbfb8" stroke-width="1" />
 <text x="56" y="236" text-anchor="end" fill="#241815" font-weight="400" font-size="14">1200</text>
 <path d="M64 154.5H786" fill="none" stroke="#cdbfb8" stroke-width="1" />
@@ -18,9 +18,9 @@
 <path d="M64 78.2H786" fill="none" stroke="#cdbfb8" stroke-width="1" />
 <text x="56" y="83" text-anchor="end" fill="#241815" font-weight="400" font-size="14">2000</text>
 <text x="14" y="22" text-anchor="start" fill="#241815" font-weight="400" font-size="15">gas temperature, K</text>
-<path d="M73.3 230.7L85.0 230.7L96.8 230.7L108.3 230.7L120.1 230.7L131.6 230.7L143.4 230.7L155.0 230.7L166.7 230.3L178.5 229.8L190.0 228.8L201.8 226.9L213.3 223.8L225.1 219.1L236.7 210.1L248.4 198.6L295.4 104.0L318.5 106.4L330.1 108.5L341.9 110.1L353.4 111.2L365.2 112.4L376.7 113.3L388.5 114.5L400.2 115.6L411.8 116.4L423.6 117.1L435.1 118.3L446.9 118.8L458.4 119.6L470.2 120.4L481.9 120.9L493.5 121.7L505.3 122.3L516.8 123.0L528.6 123.6L540.1 124.2L551.9 124.8L563.6 125.3L575.2 125.9L587.0 126.3L598.5 126.9L610.3 127.4L621.9 128.0L642.9 128.6L654.6 129.2L666.4 129.7L677.9 129.9L689.7 130.5L701.2 130.1L713.0 131.3L776.0 133.2" fill="none" stroke="#241815" stroke-width="8" stroke-linejoin="round" opacity=".32"/>
-<path d="M64.0 225.9L75.7 225.6L87.3 225.0L99.1 223.8L110.6 223.1L122.4 221.9L134.0 220.6L145.7 219.5L176.1 217.5L187.7 216.2L199.5 215.4L211.0 215.4L222.8 214.9L234.3 215.4L257.8 214.9L269.4 214.9L281.2 214.9L316.0 214.3L327.8 214.3L339.5 214.3L362.9 214.3L374.4 213.9L386.2 213.9L421.2 212.8L432.8 212.8L467.9 211.1L479.5 209.5L502.9 208.8L514.5 207.0L549.6 201.1L561.2 196.2L584.6 192.2L596.2 182.4L631.3 134.5L642.9 96.1L666.4 64.1L677.9 55.1L713.0 55.1L724.6 55.7L748.1 55.7L759.6 55.1" fill="none" stroke="#2a6fb0" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 5"/>
-<path d="M68.6 227.5L80.4 226.9L91.9 226.3L103.7 225.2L115.4 224.6L127.0 223.7L138.8 221.9L150.3 220.6L162.1 218.5L173.6 216.2L185.4 213.3L197.1 209.7L208.7 205.5L220.5 199.8L232.0 192.0L295.4 101.1L313.7 107.2L325.5 111.4L337.1 115.2L360.5 117.1L372.1 120.9L383.9 122.7L418.8 125.9L430.5 127.8L465.6 130.5L477.1 132.0L500.5 132.0L512.2 132.6L547.3 133.7L558.8 133.9L582.2 134.3L593.9 133.7L605.7 134.3L629.0 133.7L640.5 133.9L663.9 134.3L675.6 133.7L710.7 133.9L722.2 133.9L757.3 133.7" fill="none" stroke="#c8321c" stroke-width="3" stroke-linejoin="round" />
+<path d="M64.0 230.9L153.0 230.8L169.0 230.4L181.5 229.7L195.7 227.9L202.8 226.5L209.1 224.9L214.4 223.3L219.8 221.3L225.1 218.8L229.5 216.2L234.0 213.2L237.6 210.2L241.1 206.7L243.8 203.7L247.3 198.8L250.0 194.3L252.7 189.0L254.5 184.8L258.0 174.3L261.6 160.1L264.2 146.0L268.7 117.1L270.5 107.7L271.4 104.5L272.3 102.2L273.2 100.7L274.0 99.8L275.8 99.0L278.5 99.3L290.1 102.5L299.9 104.5L312.3 106.5L329.2 108.6L354.1 111.4L382.6 114.1L412.0 116.5L443.1 118.7L518.8 123.2L611.4 127.5L697.7 130.7L776.0 132.7" fill="none" stroke="#241815" stroke-width="8" stroke-linejoin="round" opacity=".32"/>
+<path d="M64.0 226.6L85.4 225.3L105.8 223.7L172.6 217.4L199.3 215.8L228.7 215.2L323.0 214.7L379.9 214.0L425.3 212.9L461.8 211.4L489.4 209.6L513.5 207.2L533.9 204.3L542.8 202.6L551.7 200.7L562.4 197.8L572.2 194.5L581.1 190.7L589.1 186.5L596.2 181.9L602.5 177.0L608.7 171.0L614.0 164.6L618.5 158.3L622.9 150.7L626.5 143.6L630.0 135.3L636.3 118.1L647.0 83.9L651.4 72.1L653.2 68.3L655.9 63.7L658.5 60.5L661.2 58.2L663.9 56.8L666.5 55.9L670.1 55.3L674.5 55.1L776.0 55.1" fill="none" stroke="#2a6fb0" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<path d="M64.0 227.8L96.0 226.0L122.7 223.9L145.9 221.2L166.4 217.7L175.2 215.9L184.2 213.6L192.2 211.3L200.2 208.6L207.3 205.9L214.4 202.6L220.6 199.4L226.9 195.6L232.2 191.9L236.7 188.3L241.1 184.3L245.6 179.7L250.0 174.3L253.6 169.4L257.1 163.6L259.8 158.5L264.2 148.3L266.9 140.7L268.7 134.8L273.2 116.9L278.5 91.2L279.4 88.6L280.3 87.4L281.2 87.4L282.1 88.1L286.5 93.5L290.1 96.8L293.6 99.4L297.2 101.6L302.5 104.3L308.8 106.9L315.9 109.3L323.0 111.4L331.9 113.7L342.6 116.0L366.6 120.3L395.1 124.2L427.1 127.7L453.8 129.9L480.5 131.6L507.2 132.7L535.7 133.5L587.3 133.9L776.0 133.9" fill="none" stroke="#c8321c" stroke-width="3" stroke-linejoin="round" />
 <circle cx="243.8" cy="215.4" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
 <circle cx="297.2" cy="214.9" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
 <circle cx="350.6" cy="214.3" r="4.5" fill="#fff" stroke="#2a6fb0" stroke-width="2.5"/>
@@ -48,4 +48,10 @@
 <text x="637.84" y="48" text-anchor="end" fill="#1f5a92" font-weight="700" font-size="16">old reactions</text>
 <text x="309.18" y="72" text-anchor="start" fill="#c8321c" font-weight="700" font-size="16">new reactions</text>
 <text x="465" y="100" text-anchor="middle" fill="#6b5650" font-weight="700" font-size="16">detailed model</text>
+<text x="420" y="298" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">seconds in the simulation (log scale: each mark is ten times the one before)</text>
+<path d="M266 178H584M576 173L584 178L576 183" fill="none" stroke="#241815" stroke-width="1.5"/>
+<text x="425" y="170" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">old: burns about 100 times too late</text>
+<path d="M764 126V63M759 71L764 63L769 71" fill="none" stroke="#241815" stroke-width="1.5"/>
+<text x="755" y="90" text-anchor="end" fill="#241815" font-weight="400" font-size="15">about 400 K</text>
+<text x="755" y="109" text-anchor="end" fill="#241815" font-weight="400" font-size="15">too hot</text>
 </svg>
