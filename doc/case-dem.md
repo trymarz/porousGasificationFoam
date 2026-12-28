@@ -38,10 +38,13 @@ This file sets what PGF sends back to YADE about each body's size, and how the D
 - `exactDifferential` sends `lambdaDot` from how fast `Ts` and each solid specie's mass change. With both coefficients at their `0.0` default it sends `lambdaDot = 0`, so there is no separate "off" mode. The comment above the class in `DEM/lambdaDotModels/exactDifferentialLambdaDot/exactDifferentialLambdaDot.H` gives the equations, and the [case guide](case-tips.md#starting-values-for-exactdifferential) helps you choose a value.
 - `apparentVolume` sends the factor `r` that YADE multiplies λ by once per exchange (1 = no change). It needs `rhoApparent` for every solid specie, and counts the volume of every solid specie, none left out.
 
+`exchangeEvery` sets how many solver steps pass between two exchanges, in every mode ([when to raise it](dem-exchange.md#exchanging-less-often)).
+
 Where the solid counts as connected is set in `pyrolysisProperties` by `solidRegimes/connectedAboveSolidFraction`, which a DEM case needs.
 
 ```cpp
 lambdaMode      exactDifferential;   // or constant, apparentVolume
+exchangeEvery   1;                   // solver steps per exchange
 
 // constant
 lambdaValue     0.0;
@@ -60,6 +63,7 @@ minVolumeRatio  1e-6;
 | Key | What it is | Default |
 |---|---|---|
 | `lambdaMode` | Model name | `constant` |
+| `exchangeEvery` | Solver steps per exchange with YADE (≥ 1). Above 1 it needs `adjustTimeStep no` and a `writeInterval` that is a multiple of `exchangeEvery · deltaT` | 1 |
 | `lambdaValue` | Fixed `lambdaDot` [m/s] | 0 |
 | `dlambdaOverDTs` | dλ/dTs [m/K], either sign | 0 |
 | `dlambdaOverDYmi` | dλ/dYm_i [m⁴/kg], either sign; one value for every solid specie, or a dictionary keyed by `solidComponents` name | 0 |

@@ -43,6 +43,7 @@ lambdaDotModel::lambdaDotModel
     volScalarField& porosityF,
     volScalarField& disconnectedExchanges,
     volScalarField& demAction,
+    volScalarField& lambdaDotToSend,
     const demParticleList& particles
 )
 :
@@ -59,6 +60,10 @@ lambdaDotModel::lambdaDotModel
     demAction_(demAction),
     removeDisconnected_(false),
     removeAfterExchanges_(0),
+    lambdaDotToSend_(lambdaDotToSend),
+    exchangeEvery_(1),
+    step_(0),
+    exchangeDue_(false),
     particles_(particles),
     interpolateUs_(true),
     solidPorosityCutoff_(1),
@@ -100,6 +105,30 @@ lambdaDotModel::lambdaDotModel
     lambdaDotNeutral_ =
         lambdaDict.lookupOrDefault<word>("lambdaMode", "constant")
      == "apparentVolume" ? 1.0 : 0.0;
+
+    exchangeEvery_ = lambdaDict.lookupOrDefault<label>("exchangeEvery", 1);
+    if (exchangeEvery_ < 1)
+    {
+        FatalIOErrorInFunction(lambdaDict)
+            << "exchangeEvery must be >= 1, got " << exchangeEvery_
+            << exit(FatalIOError);
+    }
+    if
+    (
+        exchangeEvery_ > 1
+     && mesh.time().controlDict().getOrDefault<Switch>("adjustTimeStep", false)
+    )
+    {
+        FatalIOErrorInFunction(lambdaDict)
+            << "exchangeEvery " << exchangeEvery_ << " needs a fixed deltaT;"
+            << " set adjustTimeStep no" << exit(FatalIOError);
+    }
+
+    // Only a resumed run reads it, and only between exchanges is it partial.
+    lambdaDotToSend_.writeOpt
+    (
+        exchangeEvery_ > 1 ? IOobject::AUTO_WRITE : IOobject::NO_WRITE
+    );
 
     // A body leaves when its cell has been not connected for the hold: the
     // matrix failed, and the dispersed solid stays on the mesh (#493).
@@ -171,13 +200,55 @@ void lambdaDotModel::updateLambdaDot()
     // particles here is the previous step's.
     forAll(lambdaDot_, cellI)
     {
-        const bool connected = porosityF_[cellI] < connectedBelowPorosity_;
-        if (!connected)
+        if (porosityF_[cellI] >= connectedBelowPorosity_)
         {
             lambdaDot_[cellI] = lambdaDotNeutral_;
         }
+    }
+    lambdaDot_.correctBoundaryConditions();
 
-        // Once per exchange, so the hold counts exchanges, not PIMPLE passes.
+    // The step after an exchange starts a new fold (every step if N = 1).
+    exchangeDue_ = step_ % exchangeEvery_ == 0;
+    if (step_ % exchangeEvery_ == 1 % exchangeEvery_)
+    {
+        lambdaDotToSend_.primitiveFieldRef() = lambdaDotNeutral_;
+    }
+
+    const bool factor = lambdaDotNeutral_ > 0.5;
+    forAll(lambdaDot_, cellI)
+    {
+        if (factor)
+        {
+            lambdaDotToSend_[cellI] *= lambdaDot_[cellI];
+        }
+        else
+        {
+            lambdaDotToSend_[cellI] += lambdaDot_[cellI]/exchangeEvery_;
+        }
+    }
+
+    ++step_;
+
+    // A resumed run exchanges on its first step, so a write must come just
+    // before an exchange, or the two sides restart at different times.
+    if (mesh_.time().writeTime() && step_ % exchangeEvery_ != 0)
+    {
+        FatalErrorInFunction
+            << "The write at time " << mesh_.time().timeName()
+            << " falls between two DEM exchanges; make writeInterval a"
+            << " multiple of exchangeEvery*deltaT = "
+            << exchangeEvery_*mesh_.time().deltaTValue()
+            << exit(FatalError);
+    }
+}
+
+
+void lambdaDotModel::updateDemAction()
+{
+    forAll(demAction_, cellI)
+    {
+        const bool connected = porosityF_[cellI] < connectedBelowPorosity_;
+
         disconnectedExchanges_[cellI] =
             connected ? 0 : disconnectedExchanges_[cellI] + 1;
 
@@ -187,7 +258,6 @@ void lambdaDotModel::updateLambdaDot()
           ? 1.0 : 0.0;
     }
 
-    lambdaDot_.correctBoundaryConditions();
     disconnectedExchanges_.correctBoundaryConditions();
     demAction_.correctBoundaryConditions();
 }
