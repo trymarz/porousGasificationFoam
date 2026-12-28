@@ -2,7 +2,8 @@
 
 doc/theory-DEM.md ("The mesh and its scaffold", rule 5) puts the bed's
 mechanical boundaries in the DEM. The grate is a wall only. A sphere leaves when
-the mesh flags it (its cell stopped being connected, #493) and joins a pool of
+the mesh flags it (its cell stopped being connected, #493) or, with parkBelow,
+once its radius is below that share of r0 (#557), and joins a pool of
 spares parked out of the way, each in its own spot: not dynamic, colliding with
 nothing, out of the coupling. Every period, columns whose top lies below the
 fill level take spares from the pool at full size (lambda = 1), lowest column
@@ -80,10 +81,12 @@ def park_spot(k, at, r0):
 
 
 class BedFeed:
-    """Every period: park the flagged spheres, then refill low columns from the pool."""
+    """Every period: park the flagged and the too small spheres, then refill low columns from the pool."""
 
     def __init__(self, ids, spares, r0, xRange, level, period, floor=0.0,
-                 flagged=None, setRadius=None, parkAt=None, blockedDOFs=""):
+                 flagged=None, setRadius=None, parkAt=None, blockedDOFs="", parkBelow=0.0):
+        if not 0.0 <= parkBelow < 1.0:
+            raise ValueError(f"bedFeed: parkBelow {parkBelow} is not in [0, 1)")
         flagged = flagged or mesh_says_remove
         self.active = list(ids)
         self.pool = list(spares)
@@ -92,13 +95,15 @@ class BedFeed:
         self.setRadius = setRadius        # setRadius(body, r); default: body.shape.radius = r
         self.parkAt = parkAt              # first parking spot, in the bed plane; default: the first spare's
         self.blockedDOFs = blockedDOFs    # of a sphere in the bed, e.g. "yXZ" for one layer
+        self.parkBelow = parkBelow        # also park spheres smaller than this share of r0; 0: never
         self.spot = {i: k for k, i in enumerate(self.pool + self.active)}
         self.removed = 0
         self.refilled = 0
 
     def step(self, spheres, flaggedIds):
         """(parked ids, placed {id: (x, z)}): the decision every rank takes alike."""
-        gone = sorted(set(flaggedIds) & {s.id for s in spheres})
+        small = {s.id for s in spheres if s.r < self.parkBelow * self.r0}
+        gone = sorted(set(flaggedIds) & {s.id for s in spheres} | small)
         keep = [s for s in spheres if s.id not in set(gone)]
         self.active = [i for i in self.active if i not in set(gone)]
         self.pool += gone

@@ -21,7 +21,8 @@ Operating values are provisional, as there.
   the bottom, fresh wet wood added by the `solidFeed` layer (top cell row).
   In the DEM: gravity, the walls, the outlet as a grate (a wall only), removal
   of spheres whose cell has been not connected for 3 exchanges
-  (`removeDisconnected`, #493), and refill of every column below the feed
+  (`removeDisconnected`, #493) or that have shrunk below 0.2 of the fresh radius
+  (`parkBelow`, #557), and refill of every column below the feed
   level from a pool of parked spares (`bedFeed.py`, #490).
 
 ## Run

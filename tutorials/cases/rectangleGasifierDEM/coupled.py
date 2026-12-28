@@ -3,7 +3,8 @@
 Both channels are live, as in shrinkingBedDEM: the mesh sends each sphere r
 (lambdaMode apparentVolume) and the remove flag (removeDisconnected, #493);
 the spheres send their velocity back as Us. bedFeed.py (#490) parks the
-spheres the mesh flags and refills every column below the feed level from a
+spheres the mesh flags, and those shrunk below PARK_BELOW of the fresh radius
+(#557), and refills every column below the feed level from a
 pool of parked spares, so the scaffold top follows the mesh bed level held by
 solidFeed (#465). The outlet facet is the grate: a wall only.
 
@@ -30,6 +31,7 @@ import foamTime
 N_SPARES     = int(os.environ.get("PGF_DEM_SPARES", "1500"))   # pool size; an empty pool stops the run
 FEED_PERIOD  = 0.05     # s, between removal/refill passes
 RADIUS_EVERY = 0.01     # s, between radius updates
+PARK_BELOW   = 0.2      # share of the fresh radius below which a sphere is parked (#557)
 
 foam = foamTime.read()
 DEM_SUBSTEPS  = max(1, math.ceil(foam.exchangeInterval / geom.dem_dt - 1e-9))
@@ -60,7 +62,7 @@ fluidCoupling.setIdList(sphereIDs)
 feed = bedFeed.BedFeed(sphereIDs, spares, r0=r0,
                        xRange=(-geom.width / 2, geom.width / 2),
                        level=geom.level, period=FEED_PERIOD,
-                       blockedDOFs=geom.blocked_dofs)
+                       blockedDOFs=geom.blocked_dofs, parkBelow=PARK_BELOW)
 
 
 def changeRadius():
