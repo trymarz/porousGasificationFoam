@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 220" width="394" height="220" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Before: 18.8</title>
+<rect x=".75" y=".75" width="392.5" height="218.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Before: 18.8</text>
+<g transform="translate(70 36)">
+<text x="4" y="16" text-anchor="start" fill="#241815" font-weight="400" font-size="15">pieces</text>
+<rect x="4.0" y="24.0" width="236.6" height="26.0" fill="#7a3b8f" />
+<rect x="240.6" y="24.0" width="1.2" height="26.0" fill="#a99c96" />
+<text x="236" y="42" text-anchor="end" fill="#fff" font-weight="700" font-size="15">1,384</text>
+<text x="4" y="78" text-anchor="start" fill="#241815" font-weight="400" font-size="15">small boxes</text>
+<rect x="4.0" y="86.0" width="12.7" height="26.0" fill="#a99c96" />
+<rect x="16.7" y="86.0" width="225.3" height="26.0" fill="#fff" stroke="#7a3b8f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="26" y="104" text-anchor="start" fill="#241815" font-weight="700" font-size="15">74</text>
+<text x="236" y="104" text-anchor="end" fill="#7a3b8f" font-weight="400" font-size="14">added wood forgotten</text>
+<text x="4" y="142" text-anchor="start" fill="#c8321c" font-weight="700" font-size="17">1,384 ÷ 74 = 18.8</text>
+<rect x="4.0" y="158.0" width="13.0" height="13.0" fill="#7a3b8f" />
+<text x="22" y="170" text-anchor="start" fill="#241815" font-weight="400" font-size="14">wood added</text>
+<rect x="118.0" y="158.0" width="13.0" height="13.0" fill="#a99c96" />
+<text x="136" y="170" text-anchor="start" fill="#241815" font-weight="400" font-size="14">less in the bed</text>
+</g>
+</svg>

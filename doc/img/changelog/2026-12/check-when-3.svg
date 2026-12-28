@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 190" width="258" height="190" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Half-burnt wood</title>
+<rect x=".75" y=".75" width="256.5" height="188.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Half-burnt wood</text>
+<g transform="translate(11 40) scale(.93)">
+<circle cx="62.0" cy="52.0" r="38.0" fill="#9a6a3c" stroke="#4a3024" stroke-width="1"/>
+<path d="M110 52L137.5 52.0" fill="none" stroke="#241815" stroke-width="3" />
+<path d="M146 52L137.5 57.1L137.5 46.9Z" fill="#241815"/>
+<circle cx="196.0" cy="52.0" r="30.2" fill="#9a6a3c" stroke="#4a3024" stroke-width="1"/>
+<text x="127" y="122" text-anchor="middle" fill="#241815" font-weight="700" font-size="15">half the volume is gone</text>
+<text x="127" y="144" text-anchor="middle" fill="#6b5650" font-weight="400" font-size="14">but only 37 % of the area</text>
+</g>
+</svg>
