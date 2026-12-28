@@ -46,7 +46,7 @@ The physics, and how the code carries it out.
 
 - [Code map](code-map.md): where each model lives, one time step in order
 - [Solid step](solid-step.md): the solid update, stage by stage
-- [DEM exchange](dem-exchange.md): what PGF and YADE swap each step
+- [DEM exchange](dem-exchange.md): what PGF and YADE swap, and how often
 
 ## How-to guides
 

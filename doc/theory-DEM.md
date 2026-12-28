@@ -1,10 +1,10 @@
 # DEM coupling
 
-PGF can run coupled to YADE, a discrete-element (DEM) code that moves individual bodies. The DEM bodies tell PGF how the solid moves; PGF tells the bodies how their solid changes. The two sides take turns, exchanging data once per PGF time step.
+PGF can run coupled to YADE, a discrete-element (DEM) code that moves individual bodies. The DEM bodies tell PGF how the solid moves; PGF tells the bodies how their solid changes. The two sides take turns, exchanging data once per PGF time step, or every few steps if the case [asks for it](dem-exchange.md#exchanging-less-often).
 
 ## Why couple to a DEM
 
-On the mesh alone, the solid reacts where it is. A gasifier bed burns away from below, and unless a solid velocity is prescribed (`0/Us`), nothing moves the solid above it down: the bed hangs in place and leaves a gap that does not exist in a real reactor:
+On the mesh alone, the solid reacts where it is. A gasifier bed burns away from below, and unless the case sets a solid velocity (`0/Us`, or [`columnSolidVelocity`](case-pyrolysis.md#columnsolidvelocity-a-bed-that-follows-the-solid-left)), nothing moves the solid above it down: the bed hangs in place and leaves a gap that does not exist in a real reactor:
 
 ![Without a solid velocity, the solid burns away in place and the bed above it hangs](img/fvm-bed-hangs.svg)
 
@@ -76,14 +76,14 @@ Five rules hold for any coupled case, whatever the scaffold looks like ([#482](h
 4. **Kinematics.** Inside the mesh solid, the scaffold loses (or gains) volume where and as fast as the mesh does. This is the one physical promise the scaffold makes.
 5. **Split of boundary conditions.** Thermochemical boundaries (mass, species and energy in and out) live on the mesh. Mechanical ones (gravity, walls, supports, a grate, a feeder that keeps the scaffold full) live in the DEM.
 
-Rules 1 and 2 are the exchange itself ([DEM exchange](dem-exchange.md)). Rule 5 holds for patches ([Solid boundary conditions](case-fields.md#solid-boundary-conditions)); a mesh feed at a bed surface inside the domain does not exist yet ([#465](https://github.com/trymarz/porousGasificationFoam/issues/465)). Rules 3 and 4 are checked after a run by [`pgf contract`](pgf-reference.md#pgf-help-contract).
+Rules 1 and 2 are the exchange itself ([DEM exchange](dem-exchange.md)). Rule 5 holds for patches ([Solid boundary conditions](case-fields.md#solid-boundary-conditions)), and [`solidFeed`](case-pyrolysis.md#solidfeed-hold-the-bed-at-a-level) feeds the mesh at a bed surface inside the domain. Rules 3 and 4 are checked after a run by [`pgf contract`](pgf-reference.md#pgf-help-contract).
 
 <details>
 <summary>Where rule 3 stands in the code</summary>
 
 Many solid cells hold no body, by design: in `MicroTGA-DEM_lambdaDotApparentVolume` the beads are smaller than the cells, and the interpolation fills the cells between them. What breaks rule 3 is a solid region far from any body, where the smoothed `U_s` is set only by the background value and no body stands for it.
 
-Scenery half works: a cell above the connected-porosity threshold sends the neutral λ̇ or `r` (`porousGasificationMedia/DEM/lambdaDotModel.C:174-178`, `updateLambdaDot()`). Under `laplaceAnchored`, though, a cell holding a body keeps that body's velocity even when it has no solid; only cells with no body get the background value (`porousGasificationMedia/DEM/interpolationModels/laplaceAnchored/laplaceAnchored.C:254-264`). That moves no mass by itself, but scenery bodies can set `U_s` on the faces at the bed surface.
+Scenery half works: a cell above the connected-porosity threshold sends the neutral λ̇ or `r` (`porousGasificationMedia/DEM/lambdaDotModel.C:201-207`, `updateLambdaDot()`). Under `laplaceAnchored`, though, a cell holding a body keeps that body's velocity even when it has no solid; only cells with no body get the background value (`porousGasificationMedia/DEM/interpolationModels/laplaceAnchored/laplaceAnchored.C:254-264`). That moves no mass by itself, but scenery bodies can set `U_s` on the faces at the bed surface.
 
 </details>
 
@@ -107,9 +107,9 @@ A cheaper symptom is the mesh's solid fraction in the burning zone: if it climbs
 
 ### Two examples
 
-**A moving-bed gasifier.** The scaffold is loose spheres, kept full at least up to the mesh bed top; spheres above it are scenery. The feed is a mesh boundary condition that adds solid of a declared composition and temperature to hold the mesh bed at a level. The discharge is a grate in the DEM, which sets the rate; the mesh outlet takes `U_s` from the spheres above it.
+**A moving-bed gasifier.** The scaffold is loose spheres, kept full at least up to the mesh bed top; spheres above it are scenery. On the mesh, a [`solidFeed`](case-pyrolysis.md#solidfeed-hold-the-bed-at-a-level) layer adds solid of a declared composition and temperature to hold the bed at a level. At the bottom, a grate in the DEM holds the spheres.
 
-A sphere whose material is gone may stay as scenery, as long as rule 4 holds in its zone. `shrinkingBedDEM` is the closest tutorial: no feed yet, and spheres erased below 0.1 mm radius (`tutorials/cases/shrinkingBedDEM/MPI_lambda.py:94-97`).
+A sphere whose material is gone may stay as scenery, as long as rule 4 holds in its zone. The full example is [`rectangleGasifierDEM`](../tutorials/cases/rectangleGasifierDEM/README.md), whose README goes through the five rules. `shrinkingBedDEM` is simpler: no feed, and spheres erased below 0.1 mm radius (`tutorials/cases/shrinkingBedDEM/MPI_lambda.py:94-97`).
 
 **A single pellet.** The scaffold is beads joined by springs whose rest length follows λ ([the fixtures' spring model](dem-exchange.md#the-fixtures-spring-model)). As the pellet pyrolyses, λ falls, the springs shorten, `U_s` points inward, and the mesh solid contracts with the pellet instead of only growing more porous. The `MicroTGA-DEM_lambdaDot*` fixtures do this for a block of wood.
 
@@ -169,6 +169,6 @@ Only chemistry changes the size: solid transport moves bodies without resizing t
 - **One value per cell.** Every body in a cell gets the cell's `λ̇` or `r`, whatever its own composition. Where reacting and inert solid share a cell, all its bodies shrink together and stop when the reacting solid is gone, so none vanishes. In `shrinkingBedDEM` the spheres level off at about half their radius for this reason.
 - **Units of λ.** `lambda` and `lambdaDEM` are declared in m, and `lambdaDot` in m/s. Under `apparentVolume`, `lambdaDot` holds `r` and has no unit. In the fixtures' spring model λ starts at 1 and multiplies a rest length, so it acts as a stretch ratio.
 
-How the data passes between the two codes in each time step: [DEM exchange](dem-exchange.md). The `lambdaDict` keys: [DEM case files → `constant/lambdaDict`](case-dem.md#constantlambdadict).
+How the data passes between the two codes at each exchange: [DEM exchange](dem-exchange.md). The `lambdaDict` keys: [DEM case files → `constant/lambdaDict`](case-dem.md#constantlambdadict).
 
 [← Back to the table of contents](README.md)

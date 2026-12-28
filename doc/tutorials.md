@@ -20,7 +20,7 @@ These are the cases to start with if you want to see what PGF is for. Each one s
 | Case | What it models |
 |---|---|
 | `gasifier/` | A fixed-bed gasifier: air flows up through a wood bed lit at its top |
-| `rectangleGasifier/` | A plain 2D downdraft gasifier: wood descends at a set speed, O₂ enters from both side walls |
+| `rectangleGasifier/` | A plain 2D downdraft gasifier: the wood bed sinks as it burns away below, O₂ enters from both side walls |
 | `macroTGA_*` | A wood sphere heating up and pyrolysing in a furnace at 688 K or 879 K; `_fine` on a finer mesh |
 | `microTGA/` | A small wood sample in a thermogravimetric analyser, heated at 10 K/min |
 | `flatPlate/` | Air flowing along a flat plate covered by a porous layer, cold and hot, without reactions |

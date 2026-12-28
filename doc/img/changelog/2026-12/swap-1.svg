@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 220" width="394" height="220" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Swap numbers less often</title>
+<rect x=".75" y=".75" width="392.5" height="218.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Swap numbers less often</text>
+<text x="14" y="56" fill="#241815" font-weight="400" font-size="15">Before: at every step</text>
+<path d="M64 72H380M64 108H380" fill="none" stroke="#241815" stroke-width="2"/>
+<text x="14" y="77" fill="#241815" font-weight="400" font-size="14">fire</text>
+<text x="14" y="113" fill="#241815" font-weight="400" font-size="14">pieces</text>
+<path d="M70 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M80 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M90 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M100 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M110 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M120 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M130 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M140 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M150 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M160 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M170 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M180 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M190 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M200 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M210 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M220 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M230 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M240 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M250 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M260 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M270 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M280 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M290 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M300 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M310 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M320 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M330 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M340 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M350 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M360 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<path d="M370 72V108" stroke="#a99c96" stroke-width="2.5"/>
+<text x="14" y="142" fill="#241815" font-weight="400" font-size="15">Now possible: every 10 steps</text>
+<path d="M64 158H380M64 194H380" fill="none" stroke="#241815" stroke-width="2"/>
+<text x="14" y="163" fill="#241815" font-weight="400" font-size="14">fire</text>
+<text x="14" y="199" fill="#241815" font-weight="400" font-size="14">pieces</text>
+<path d="M70 158V194" stroke="#0d6f79" stroke-width="5"/>
+<path d="M80 155v6M80 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M90 155v6M90 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M100 155v6M100 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M110 155v6M110 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M120 155v6M120 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M130 155v6M130 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M140 155v6M140 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M150 155v6M150 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M160 155v6M160 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M170 158V194" stroke="#0d6f79" stroke-width="5"/>
+<path d="M180 155v6M180 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M190 155v6M190 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M200 155v6M200 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M210 155v6M210 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M220 155v6M220 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M230 155v6M230 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M240 155v6M240 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M250 155v6M250 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M260 155v6M260 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M270 158V194" stroke="#0d6f79" stroke-width="5"/>
+<path d="M280 155v6M280 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M290 155v6M290 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M300 155v6M300 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M310 155v6M310 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M320 155v6M320 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M330 155v6M330 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M340 155v6M340 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M350 155v6M350 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M360 155v6M360 191v6" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M370 158V194" stroke="#0d6f79" stroke-width="5"/>
+</svg>
