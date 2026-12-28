@@ -152,12 +152,53 @@ The pieces left one surprise. Small, burnt-down leftovers gather at the walls be
 
 </div>
 
+### The check was wrong, not the run
+
+*28 December*
+
+After the long run with pieces, a checking tool reported a number that looked very bad: 18.8, where 1 would be perfect. The simulation was fine. The tool had two mistakes, and both are now fixed ([#547](https://github.com/trymarz/porousGasificationFoam/issues/547), [#551](https://github.com/trymarz/porousGasificationFoam/pull/551)).
+
+The program describes the same bed twice. Separate pieces show how the wood moves, and a grid of small boxes works out how it burns. When wood burns, the pieces shrink and the boxes lose wood. The tool divides one loss by the other. If both lose the same, the answer is 1.
+
+<div class="panels">
+
+![As pieces](img/changelog/2026-12/check-1.svg)
+![As small boxes](img/changelog/2026-12/check-2.svg)
+
+*One bed, described twice (a sketch): both should lose the same amount of wood*
+
+</div>
+
+**The first mistake: forgotten wood.** Fresh wood is added all the time, so the bed always looks almost full. To know how much has burned, you must also count the wood that was added. The tool did that for the pieces but not for the boxes, so the boxes seemed to have burned almost nothing. Now it counts the added wood on both sides.
+
+<div class="panels">
+
+![Before: 18.8](img/changelog/2026-12/check-feed-1.svg)
+![Now: 1.00](img/changelog/2026-12/check-feed-2.svg)
+
+*Wood used up in the long run, in cm² of piece area: the tool now also counts the wood added to the boxes*
+
+</div>
+
+**The second mistake: a number where it means nothing.** The answer should be 1 only if the pieces shrink as the wood burns. In some cases the wood gets lighter but keeps its size. Then the pieces lose nothing, and 1 is the wrong goal. Now the tool gives no number there and says why.
+
+<div class="panels">
+
+![Wood that shrinks](img/changelog/2026-12/check-when-1.svg)
+![Wood that gets lighter](img/changelog/2026-12/check-when-2.svg)
+![Half-burnt wood](img/changelog/2026-12/check-when-3.svg)
+
+*When the number makes sense, when it does not, and why volume is the fairer measure*
+
+</div>
+
+Measuring by area makes half-burnt pieces look less burnt than they are, so volume is fairer. By volume, the long run gives 1.06. The extra 6 % most likely comes from the first bed, which was packed a little looser than the wood added later.
+
 ## What is still open
 
 As of 28 December:
 
 - In one very hot run, small amounts of material still go missing or appear from nowhere. One cause was found in a small test, but in the test box it is far too small to matter. The search for the main cause goes on ([#524](https://github.com/trymarz/porousGasificationFoam/issues/524)).
-- A tool that checks whether the pieces shrink at the right pace forgets the newly added wood, so its number is far too high in long runs. Only the report is wrong, not the run ([#547](https://github.com/trymarz/porousGasificationFoam/issues/547)).
 - In some cases, pieces of wood are taken out and put back without end ([#540](https://github.com/trymarz/porousGasificationFoam/issues/540)). This did not happen in the long run.
 - A full bed that is pushed sideways slowly loses material ([#541](https://github.com/trymarz/porousGasificationFoam/issues/541)).
 - A finished run that is started again by mistake can be hard to continue ([#542](https://github.com/trymarz/porousGasificationFoam/issues/542)).
