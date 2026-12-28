@@ -4,7 +4,7 @@ This page tells in plain words what changed in PGF from 1 to 28 December 2026. R
 
 In short, the fire in the example cases became more realistic, and the bed of wood now sinks and refills instead of burning into holes. Two long runs have since shown that it stays full and alight. They also showed that such runs are too slow, so the work now goes into speed.
 
-![Seven topics of the month and the number of merged changes per day, on one time line](img/changelog/2026-12/timeline.svg)
+![Eight topics of the month and the number of merged changes per day, on one time line](img/changelog/2026-12/timeline.svg)
 
 ## The guides became a website
 
@@ -81,9 +81,21 @@ How to read it:
 
 Fast, realistic fire is also harder to calculate, and the program used to crash on it. That is fixed for the cases tested ([#471](https://github.com/trymarz/porousGasificationFoam/pull/471), [#476](https://github.com/trymarz/porousGasificationFoam/pull/476)). These are small tests; the check in a full reactor is still to come ([#467](https://github.com/trymarz/porousGasificationFoam/issues/467)).
 
-One more error was fixed on 28 December ([#565](https://github.com/trymarz/porousGasificationFoam/pull/565), [#564](https://github.com/trymarz/porousGasificationFoam/issues/564)). The program can calculate each time step in several rounds, to make the result more exact. But every extra round started the fire from gas that had already burned. The rounds then disagreed, and in a small test box the gas could heat up to an impossible 6000 K.
+### Extra rounds no longer start from burned gas
+
+*28 December*
+
+The program can calculate each time step in several rounds, to make the result more exact. But every extra round started the fire from gas that had already burned. The rounds then disagreed, and in a small test box the gas could heat up to an impossible 6000 K ([#565](https://github.com/trymarz/porousGasificationFoam/pull/565), [#564](https://github.com/trymarz/porousGasificationFoam/issues/564)).
 
 Now all rounds use the same burning rates. In that test, 1, 2, 3 and 8 rounds give the same answer, 2808 K, which is the exact one. Runs with one round per step, such as the two long runs below, were never affected.
+
+### The main loss of material is fixed
+
+*28 December*
+
+In one very hot run with pure oxygen, small amounts of material went missing while others appeared from nowhere. In each time step, the gases were moved with a flow that was slightly out of date. Now they are moved once more with the final flow of the step ([#560](https://github.com/trymarz/porousGasificationFoam/pull/560), [#524](https://github.com/trymarz/porousGasificationFoam/issues/524)).
+
+In a 5-second repeat of that run, at most 0.02 % of the carbon, hydrogen or oxygen is unaccounted for. Before, it was up to 0.24 %. The extra work made that run about 8 % slower.
 
 ## A simple test box revealed hidden errors
 
@@ -158,24 +170,15 @@ A new example puts it all together ([#539](https://github.com/trymarz/porousGasi
 
 </div>
 
-## Work behind the scenes
-
-*15 to 21 December*
-
-Some changes don't alter any result. They make long runs easier to start, to check and to speed up:
-
-- **One file for the server.** PGF and everything it needs fit into a single file that runs on a shared computer without a separate installation ([#442](https://github.com/trymarz/porousGasificationFoam/pull/442), [#453](https://github.com/trymarz/porousGasificationFoam/pull/453)).
-- **Checks after a run.** One tool tests whether the pieces of wood and the grid still describe the same bed ([#487](https://github.com/trymarz/porousGasificationFoam/pull/487)). Another finds spots where the gas is hotter than burning can make it ([#501](https://github.com/trymarz/porousGasificationFoam/pull/501)).
-- **A clock for every part of the program.** It shows where the time goes, so we know what to speed up ([#513](https://github.com/trymarz/porousGasificationFoam/pull/513)).
-- **Steadier automatic tests.** Every change is tested before it goes in. They now rarely depend on outside download servers, whose failures used to stop them ([#461](https://github.com/trymarz/porousGasificationFoam/pull/461)).
-
 ## Two long runs passed
 
 *22 to 28 December*
 
 Until now, the longest runs with a full bed were short. So we let the test box run twice for much longer, once without and once with separate pieces of wood. Both ended normally. The fire kept burning, and no hole opened below the oxygen inlets at any saved moment.
 
-**What was run.** Both runs use the same box and the same starting bed. Wood sinks from the top, oxygen enters through both side walls about halfway up, and the gas leaves at the bottom.
+### What was run
+
+Both runs use the same box and the same starting bed. Wood sinks from the top, oxygen enters through both side walls about halfway up, and the gas leaves at the bottom.
 
 | | Without pieces | With pieces |
 |---|---|---|
@@ -198,9 +201,11 @@ These are test values, not those of a real gasifier. The cases are [`rectangleGa
 
 </details>
 
-**How the run without pieces went.** After about 1,000 seconds, the fire hardly changed: the hottest gas and the hottest wood cooled by only about 10 K until the end. After 4,000 seconds, no gas changed by more than 0.7 of a percentage point. Only the bed was still changing, as shown below.
+### How the runs went
 
-**How the run with pieces went.** This fire is less even. The hottest wood cooled from about 1550 K to 1420 K in the first 1,500 seconds, then went up and down between about 1420 and 1490 K. The gas needed about 2,000 seconds to settle, and the wood in the bed about 3,000. Char still fell a little, by about 2 g per 1,000 seconds.
+**Without pieces.** After about 1,000 seconds, the fire hardly changed: the hottest gas and the hottest wood cooled by only about 10 K until the end. After 4,000 seconds, no gas changed by more than 0.7 of a percentage point. Only the bed was still changing ([see below](#why-the-bed-without-pieces-kept-gaining-wood)).
+
+**With pieces.** This fire is less even. The hottest wood cooled from about 1550 K to 1420 K in the first 1,500 seconds, then went up and down between about 1420 and 1490 K. The gas needed about 2,000 seconds to settle, and the wood in the bed about 3,000. Char still fell a little, by about 2 g per 1,000 seconds.
 
 <div class="panels">
 
@@ -231,9 +236,13 @@ The pictures below show the whole box from the front. The small triangles mark t
 
 </div>
 
+### Why the bed without pieces kept gaining wood
+
+With pieces, the amount of wood in the bed levelled off. Without them, it was still growing at the end:
+
 ![Wood in the bed during the two long runs: with separate pieces it levels off, without them it still grows slowly at the end](img/changelog/2026-12/long-wood.svg)
 
-**Why did the bed without pieces not settle?** The likely reason is what happens at the bottom of the box:
+The likely reason is what happens at the bottom of the box:
 
 - **Without pieces, the bottom is open.** The bed is drawn out there at a set pace, 2 cm every 1,000 seconds, however much has burned. This pulls the whole bed down. In the middle, far from the oxygen, wood passes the fire before it has turned into char.
 - **With pieces, the bottom is closed.** The bed rests on a grate, and new wood comes in only where old wood was used up. The bed cannot be pulled past the fire, so the amount of wood levels off.
@@ -249,9 +258,11 @@ The pictures fit this. Without pieces, a tongue of wood grows down the middle un
 
 </div>
 
-After 12,003 seconds, the tongue had only just reached the bottom. So this bed was still filling with wood, by about 12 g per 1,000 seconds. It may level off once wood also leaves at the bottom, but the run was too short to show it. The reason itself is read from the program and the pictures ([explanation](https://github.com/trymarz/porousGasificationFoam/issues/498#issuecomment-8144863714)). To prove it, the same box would have to run with a different pace at the bottom.
+After 12,003 seconds, the tongue had only just reached the bottom. So this bed was still filling with wood, by about 12 g per 1,000 seconds. It may level off once wood also leaves at the bottom, but the run was too short to show it. The reason itself is read from the program and the pictures ([explanation](https://github.com/trymarz/porousGasificationFoam/issues/498#issuecomment-8144863714)). A run with the bottom closed now tests it ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463#issuecomment-8158458365)).
 
-**The two runs in numbers.** The gas is given without its water and tar, in percent by volume, averaged over the last 50 seconds in every column. The material gap is the largest share of carbon, hydrogen or oxygen that is not accounted for:
+### The two runs in numbers
+
+The gas is given without its water and tar, in percent by volume, averaged over the last 50 seconds in every column. The material gap is the largest share of carbon, hydrogen or oxygen that is not accounted for:
 
 | | Without, 4,003 s | Without, 12,003 s | With, 4,000 s |
 |---|---|---|---|
@@ -264,6 +275,10 @@ After 12,003 seconds, the tongue had only just reached the bottom. So this bed w
 | Hottest wood or char | 1534 K | 1533 K | 1487 K |
 | Wood in the bed | 445 g | 544 g | 479 g |
 | Largest material gap | 0.42 % | 0.41 % | 0.58 % |
+
+One checking tool reported a very bad number after the run with pieces. The tool was wrong, not the run ([see below](#the-check-was-wrong-not-the-run)).
+
+### What the runs show, and what they do not
 
 **What this shows**
 
@@ -280,7 +295,15 @@ After 12,003 seconds, the tongue had only just reached the bottom. So this bed w
 - **That all material is accounted for.** Much of the gap probably comes from the checking tool. Without pieces, it leaves out some gas exchange at the oxygen inlets, and a hand estimate brings the gap below 0.1 % ([#524](https://github.com/trymarz/porousGasificationFoam/issues/524#issuecomment-8145543431)). With pieces, a 5-second test that counted every step closed to within 0.004 %, but the long run was not checked that way. Both runs were also made before the fix for lost material ([#560](https://github.com/trymarz/porousGasificationFoam/pull/560)).
 - **That a finer grid gives the same result.** That test is still to come ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463)).
 
-The pieces left one surprise. Small, burnt-down leftovers gather at the walls below the oxygen inlets. They hardly change how the bed sinks there, so they do no harm to the result. But the run became about four times slower while the number of pieces grew, and the pile may be the reason. Such leftovers can now be taken out ([see below](#almost-used-up-pieces-are-taken-out)).
+## Making runs faster
+
+*28 December*
+
+The long run with pieces took almost six days for 4,000 simulated seconds. That is too slow for trying many settings. Two changes now help, and one new problem was found.
+
+### What slowed the long run down
+
+The run became about four times slower while the number of pieces grew. Small, burnt-down leftovers gathered at the walls below the oxygen inlets, and that pile may be the reason. The leftovers hardly change how the bed sinks there, so they do no harm to the result.
 
 <div class="panels">
 
@@ -291,6 +314,42 @@ The pieces left one surprise. Small, burnt-down leftovers gather at the walls be
 *Leftovers gather at both walls (a sketch), the number of pieces grows, and each simulated second takes longer*
 
 </div>
+
+### Almost used-up pieces are taken out
+
+Leftovers no longer have to pile up. A piece can now leave once it has shrunk below a fifth of its fresh radius ([#562](https://github.com/trymarz/porousGasificationFoam/pull/562)). The wood it stood for is not lost: it stays in the grid of small boxes and goes on burning there.
+
+The new example with pieces uses this rule; elsewhere it is off unless you turn it on. In a test of 20 simulated seconds, the bed hardly changed. How much time the rule saves in a long run has not been shown yet.
+
+### The two programs swap numbers less often
+
+Two programs work together in a run with pieces. One calculates the fire, the other moves the pieces. Until now they swapped their numbers at every time step, although the pieces hardly move in one step.
+
+A new setting lets them swap only every few steps ([#558](https://github.com/trymarz/porousGasificationFoam/pull/558)). In a test of 5 simulated seconds, swapping every 10 steps made each step about 30 % shorter, and the bed sank at nearly the same speed. The setting is off unless you turn it on, and longer runs still have to confirm the result.
+
+<div class="panels">
+
+![Every step before, every 10 steps now](img/changelog/2026-12/swap-1.svg)
+![23.4 ms before, 16.5 ms now](img/changelog/2026-12/swap-2.svg)
+
+*The two programs swap numbers less often (a sketch), and each time step takes less real time (measured in the test box with pieces)*
+
+</div>
+
+### What is still slow
+
+A run with pieces becomes about 1.5 times slower after it is stopped and resumed. The results stay the same, and the cause is not known yet ([#566](https://github.com/trymarz/porousGasificationFoam/issues/566)). More ideas for speed are being tested; they are under [What comes next](#what-comes-next).
+
+## Work behind the scenes
+
+*15 to 28 December*
+
+Some changes don't alter any result. They make long runs easier to start, to check and to speed up:
+
+- **One file for the server.** PGF and everything it needs fit into a single file that runs on a shared computer without a separate installation ([#442](https://github.com/trymarz/porousGasificationFoam/pull/442), [#453](https://github.com/trymarz/porousGasificationFoam/pull/453)).
+- **Checks after a run.** One tool tests whether the pieces of wood and the grid still describe the same bed ([#487](https://github.com/trymarz/porousGasificationFoam/pull/487)). Another finds spots where the gas is hotter than burning can make it ([#501](https://github.com/trymarz/porousGasificationFoam/pull/501)). The first tool had two mistakes of its own ([see below](#the-check-was-wrong-not-the-run)).
+- **A clock for every part of the program.** It shows where the time goes, so we know what to speed up ([#513](https://github.com/trymarz/porousGasificationFoam/pull/513)).
+- **Steadier automatic tests.** Every change is tested before it goes in. They now rarely depend on outside download servers, whose failures used to stop them ([#461](https://github.com/trymarz/porousGasificationFoam/pull/461)).
 
 ### The check was wrong, not the run
 
@@ -334,46 +393,13 @@ The program describes the same bed twice. Separate pieces show how the wood move
 
 Measuring by area makes half-burnt pieces look less burnt than they are, so volume is fairer. By volume, the long run gives 1.06. The extra 6 % most likely comes from the first bed, which was packed a little looser than the wood added later.
 
-### A first step towards faster runs
-
-*28 December*
-
-Two programs work together in a run with pieces. One calculates the fire, the other moves the pieces. Until now they swapped their numbers at every time step, although the pieces hardly move in one step.
-
-A new setting lets them swap only every few steps ([#558](https://github.com/trymarz/porousGasificationFoam/pull/558)). In a test of 5 simulated seconds, swapping every 10 steps made each step about 30 % shorter, and the bed sank at nearly the same speed. The setting is off unless you turn it on, and longer runs still have to confirm the result.
-
-<div class="panels">
-
-![Every step before, every 10 steps now](img/changelog/2026-12/swap-1.svg)
-![23.4 ms before, 16.5 ms now](img/changelog/2026-12/swap-2.svg)
-
-*The two programs swap numbers less often (a sketch), and each time step takes less real time (measured in the test box with pieces)*
-
-</div>
-
-### Almost used-up pieces are taken out
-
-*28 December*
-
-The leftovers from the long run no longer have to pile up. A piece can now leave once it has shrunk below a fifth of its fresh radius ([#562](https://github.com/trymarz/porousGasificationFoam/pull/562)). The wood it stood for is not lost: it stays in the grid of small boxes and goes on burning there.
-
-The new example with pieces uses this rule; elsewhere it is off unless you turn it on. In a test of 20 simulated seconds, the bed hardly changed. How much time the rule saves in a long run has not been shown yet.
-
-### The main loss of material is fixed
-
-*28 December*
-
-In one very hot run with pure oxygen, small amounts of material went missing while others appeared from nowhere. In each time step, the gases were moved with a flow that was slightly out of date. Now they are moved once more with the final flow of the step ([#560](https://github.com/trymarz/porousGasificationFoam/pull/560), [#524](https://github.com/trymarz/porousGasificationFoam/issues/524)).
-
-In a 5-second repeat of that run, at most 0.02 % of the carbon, hydrogen or oxygen is unaccounted for. Before, it was up to 0.24 %. The extra work made that run about 8 % slower.
-
 ## What is still open
 
 As of 28 December:
 
 - The fix for missing material has been tested for 5 seconds in a very hot run. The fix for extra rounds ran for 3 seconds in a similar case. Longer runs still have to confirm both ([#560](https://github.com/trymarz/porousGasificationFoam/pull/560), [#565](https://github.com/trymarz/porousGasificationFoam/pull/565)).
 - Why the bed without pieces kept gaining wood is being tested. A run started on 28 December continues from the end of the long run, with the bottom closed. If the wood then levels off, that supports the likely reason given above ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463#issuecomment-8158458365)).
-- A run with pieces becomes about 1.5 times slower after it is stopped and resumed. The results stay the same, and the cause is not known yet ([#566](https://github.com/trymarz/porousGasificationFoam/issues/566)).
+- Runs with pieces get slower after a resume ([#566](https://github.com/trymarz/porousGasificationFoam/issues/566), [see above](#what-is-still-slow)).
 - In some cases, pieces of wood are taken out and put back without end ([#540](https://github.com/trymarz/porousGasificationFoam/issues/540)). This did not happen in the long run.
 - A full bed that is pushed sideways slowly loses material ([#541](https://github.com/trymarz/porousGasificationFoam/issues/541)).
 - A finished run that is started again by mistake can be hard to continue ([#542](https://github.com/trymarz/porousGasificationFoam/issues/542)).
