@@ -126,6 +126,7 @@ Example: [`MicroTGA-DEM_lambdaDotApparentVolume`](../tutorials/cases/MicroTGA-DE
 A moving bed loses spheres at the bottom and needs new ones at the top. [`DEM_common/bedFeed.py`](../tutorials/cases/DEM_common/bedFeed.py) does both on the DEM side ([theory-DEM → The mesh and its scaffold](theory-DEM.md#the-mesh-and-its-scaffold), rule 5):
 
 - A sphere leaves when the mesh flags it (its cell stopped being connected) and is parked out of the mesh, in a spot of its own: not dynamic, colliding with nothing, out of the coupling.
+- With `parkBelow`, a sphere also leaves once its radius is below that share of the fresh one, so nearly used-up spheres do not pile up and slow YADE down ([#557](https://github.com/trymarz/porousGasificationFoam/issues/557)). The mesh keeps their solid. Off by default. Have it on from the start: switched on late, it parks the whole pile at once and cold solid drops into the hot zone.
 - Every period, columns whose top lies below the fill level take parked spares at full size (λ = 1), lowest column first. Give `BedFeed` the `blockedDOFs` of the bed's spheres, or a one-layer bed buckles out of its plane. An empty pool while a column is still low stops the run.
 - It writes `bedFeed.log`, which [`pgf contract`](pgf-reference.md#pgf-help-contract) reads to count refills as feed.
 

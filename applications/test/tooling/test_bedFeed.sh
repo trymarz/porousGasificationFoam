@@ -2,7 +2,7 @@
 # DEM_common/bedFeed.py (#490) without Yade: flagged spheres join the pool;
 # spares refill the lowest column below the fill level; an empty pool with a
 # low column stops the run; parked bodies lie apart and a refilled one keeps the
-# bed's blocked DOFs.
+# bed's blocked DOFs; parkBelow also parks spheres that shrank too far (#557).
 
 . "$(dirname "${BASH_SOURCE[0]}")/toolingLib.sh"
 
@@ -27,6 +27,10 @@ try:
     g.step(bed, []); print("pool no error")
 except RuntimeError as e:
     print("pool", str(e).split(":")[0])
+worn = bed[:4] + [S(4, 0.0, 3 * r, 0.19 * r), S(5, 0.008, 3 * r, 0.21 * r)]
+for share in (0.0, 0.2):
+    k = bf.BedFeed(range(6), [10, 11], r, X, 0.008, 0.1, parkBelow=share)
+    print("worn", share, k.step(worn, [3])[0], sorted(k.pool))
 at = (0.0, 0.0, -1.0)
 spots = [bf.park_spot(k, at, r) for k in range(120)]
 gap = min(max(abs(a[0] - b[0]), abs(a[2] - b[2])) for i, a in enumerate(spots) for b in spots[:i])
@@ -56,6 +60,9 @@ check "spares sit side by side on the top row, lowest column first" \
 check "a pool too small for the gap reports short" grep -qx "short \[10\] True" <<<"$out"
 check "flagged spheres are parked, two spares refill the row, unknown ids are ignored" \
     grep -qx "step \[3, 4, 5\] \[10, 11\] \[3, 4, 5\] \[0, 1, 2, 10, 11\]" <<<"$out"
+check "without parkBelow only the flagged sphere is parked" grep -qx "worn 0.0 \[3\] \[3, 10, 11\]" <<<"$out"
+check "parkBelow 0.2 also parks the sphere at 0.19 r0, not the one at 0.21" \
+    grep -qx "worn 0.2 \[3, 4\] \[3, 4, 10, 11\]" <<<"$out"
 check "an empty pool with a low column stops, by name" \
     grep -qx "pool pool of spare spheres empty with a column below the level 0.03 m" <<<"$out"
 check "parked bodies lie apart, none above the parking point" grep -qx "spots True True" <<<"$out"
