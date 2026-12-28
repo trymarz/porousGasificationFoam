@@ -25,9 +25,18 @@ The test is a sealed box of gas that loses no heat. It starts hot, reacts for on
 
 There are eleven mixtures, each from 1000, 1200, 1500 and 2000 K at 1 bar. Nine test one reaction each. The last two, producer gas and pyrolysis gas with O₂, test the whole set.
 
-![Gas temperature over time from 1200 K, for eleven mixtures](img/gas-chemistry/cells-fitted-1200K.png)
+The figure shows, for the start at 1200 K, whether each mixture burns at the right moment and ends at the right temperature. The closer a curve is to the black one, the better.
 
-Black is detailed chemistry, blue the old set (*present* in the legend), orange the fitted set. Lines are the reference and circles are PGF. The circles lie on the lines of their own colour, so PGF solves both sets correctly. The first circle or two after a fast flame can sit above the line, because PGF takes 1 ms steps and the flame is shorter than that.
+![Gas temperature over time in the simulation, from 1200 K, for eleven mixtures. Black is detailed chemistry, blue the old set, orange the fitted set](img/gas-chemistry/cells-fitted-1200K.png)
+
+How to read it:
+
+- **Left to right is time in the simulation**, from a millionth of a second (1 µs) to one second. The scale is logarithmic, because a flame can take well under a millisecond while slower reactions go on for the whole second.
+- **A steep rise is the gas burning.** The further right it is, the later the gas burns; one mark further is ten times later.
+- **The right end is the final temperature.** The temperature scale differs from panel to panel.
+- **Without O₂ nothing burns**, so three panels stay flat or fall: the reactions with steam are slow at 1200 K, or absorb heat.
+
+Lines are the reference and circles are PGF, which starts at 1 ms, its time step. The circles lie on the lines of their own colour, so PGF solves both sets correctly. The first circle or two after a fast flame can sit above the line, because PGF takes 1 ms steps and the flame is shorter than that.
 
 ## The fitted set
 

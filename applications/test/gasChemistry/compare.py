@@ -57,42 +57,46 @@ TITLES = dict(CO_lean="CO + much O2", CO_rich="CO + little O2", H2_lean="H2 + mu
               tar_rich="tar + little O2", CH4_steam="CH4 + steam, no O2",
               tar_steam="tar + steam, no O2", shift="CO + steam, no O2",
               producer="producer gas + O2", pyro="pyrolysis gas with tar + O2")
+NAMES = dict(present="old set", fitted="fitted set")  # as doc/gas-reaction-check.md calls them
 
 
 def plot(sets, label, T0=1200):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    fig, axes = plt.subplots(3, 4, figsize=(15, 9), constrained_layout=True)
+    plt.rcParams.update({"font.size": 13, "axes.titlesize": 14})
+    fig, axes = plt.subplots(4, 3, figsize=(11, 11.5), constrained_layout=True)
     colours = ("#2a78d6", "#eb6834", "#1baf7a", "#4a3aa7")
     for ax, mix in zip(axes.flat, gs.MIXTURES):
         d = load(OUT / "refs" / f"detail_{mix}_{T0}.npz")
         if d is not None:
             ax.plot(d["t"], d["T"], color="0.2", lw=2, label="detailed chemistry")
         for name, c in zip(sets, colours):
+            shown = NAMES.get(name, name)
             s = load(OUT / "refs" / f"{name}_{mix}_{T0}.npz")
             p = load(OUT / "cells" / label / name / f"{mix}_{T0}/hist.npz")
             if s is not None:
-                ax.plot(s["t"], s["T"], color=c, lw=1.6, label=f"{name}, reference")
+                ax.plot(s["t"], s["T"], color=c, lw=1.6, label=f"{shown}, reference")
             if p is not None:
                 k = np.unique(np.geomspace(1, len(p["T"]), 14).astype(int)) - 1
                 ax.plot(p["Time"][k], p["T"][k], "o", ms=5, mfc="white", color=c,
-                        label=f"{name}, PGF")
+                        label=f"{shown}, PGF")
         ax.set_xscale("log")
         ax.set_xlim(1e-6, 1)
+        ax.set_xticks([10.0**n for n in range(-6, 1)],
+                      ["1 µs", "", "", "1 ms", "", "", "1 s"])
+        ax.minorticks_off()
         low, high = ax.get_ylim()
         if high - low < 100:              # do not magnify a change of a few K
             ax.set_ylim(T0 - 50, T0 + 50)
         ax.set_title(TITLES[mix])
         ax.grid(alpha=.25)
-    for ax in axes[2]:
-        ax.set_xlabel("time, s")
-    for ax in axes[:, 0]:
-        ax.set_ylabel("gas temperature, K")
+    fig.supxlabel("time in the simulation (log scale: each mark is ten times the one before)")
+    fig.supylabel("gas temperature, K")
     handles, names = axes[0, 0].get_legend_handles_labels()
     for ax in axes.flat[len(gs.MIXTURES):]:
         ax.axis("off")
-    axes[2, 3].legend(handles, names, loc="center", frameon=False)
+    axes[-1, -1].legend(handles, names, loc="center", frameon=False, fontsize=13)
     path = OUT / f"cells_{label}_{'_'.join(sets)}_{T0}K.png"
     fig.savefig(path, dpi=150)
     print("wrote", path)
