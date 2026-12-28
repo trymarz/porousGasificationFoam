@@ -1,10 +1,10 @@
 # December 2026
 
-This page tells in plain words what changed in PGF from 1 to 22 December 2026. Read it to follow the work without reading code; every number links to the change or issue behind it.
+This page tells in plain words what changed in PGF from 1 to 28 December 2026. Read it to follow the work without reading code; every number links to the change or issue behind it.
 
-In short, the fire in the example cases became more realistic, and the bed of wood now sinks and refills instead of burning into holes. Whether that lasts over a long run is still being tested.
+In short, the fire in the example cases became more realistic, and the bed of wood now sinks and refills instead of burning into holes. Two long runs have since shown that it stays full and alight. They also showed that such runs are too slow, so speed comes next.
 
-![Six topics of the month and the number of merged changes per day, on one time line](img/changelog/2026-12/timeline.svg)
+![Seven topics of the month and the number of merged changes per day, on one time line](img/changelog/2026-12/timeline.svg)
 
 ## The guides became a website
 
@@ -107,7 +107,7 @@ Now it does. The bed follows the space that opens below it ([#496](https://githu
 
 </div>
 
-The number of burnt-out cells shows the difference. The newest run is shorter and started from a slightly different bed, so compare the trend.
+The number of burnt-out cells shows the difference. The newest run in this chart is shorter and started from a slightly different bed, so compare the trend.
 
 ![Burnt-out cells over time: with a fixed speed they grew to 100 of 200, with the first try to 27, and now there are none up to 753 s](img/changelog/2026-12/burnt-out-cells.svg)
 
@@ -125,22 +125,69 @@ A new example puts it all together ([#539](https://github.com/trymarz/porousGasi
 
 </div>
 
+## Two long runs passed
+
+*22 to 28 December*
+
+Until now, the longest runs with a full bed were short. So we let the test box run twice for much longer:
+
+- **Without separate pieces of wood**, for 12,003 simulated seconds, more than three hours. It took a little over two days ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463)).
+- **With separate pieces of wood**, for 4,000 simulated seconds. It took almost six days ([#498](https://github.com/trymarz/porousGasificationFoam/issues/498)).
+
+Both ended normally. The fire kept burning, and no hole opened below the oxygen inlets at any saved moment.
+
+With pieces, the bed settled: after about 3,000 seconds the amount of wood stayed level. Without pieces, wood was still slowly building up at the end. The likely reason is that this bed is pushed down at a set pace, while the bed of pieces only replaces what has burned.
+
+![Wood in the bed during the two long runs: with separate pieces it levels off, without them it still grows slowly at the end](img/changelog/2026-12/long-wood.svg)
+
+The pieces left one surprise. Small, burnt-down leftovers gather at the walls below the oxygen inlets. They hardly change how the bed sinks there, so they do no harm to the result. But the run became about four times slower while the number of pieces grew, and the pile may be the reason.
+
+<div class="panels">
+
+![Leftovers pile up](img/changelog/2026-12/pile-1.svg)
+![More pieces](img/changelog/2026-12/pile-2.svg)
+![A slower run](img/changelog/2026-12/pile-3.svg)
+
+*Leftovers gather at both walls (a sketch), the number of pieces grows, and each simulated second takes longer*
+
+</div>
+
 ## What is still open
 
-As of 22 December:
+As of 28 December:
 
-- In very hot gas, small amounts of material go missing or appear from nowhere, and we don't know why yet ([#524](https://github.com/trymarz/porousGasificationFoam/issues/524)).
-- In some cases, pieces of wood are taken out and put back without end ([#540](https://github.com/trymarz/porousGasificationFoam/issues/540)).
+- In one very hot run, small amounts of material still go missing or appear from nowhere. One cause was found in a small test, but in the test box it is far too small to matter. The search for the main cause goes on ([#524](https://github.com/trymarz/porousGasificationFoam/issues/524)).
+- A tool that checks whether the pieces shrink at the right pace forgets the newly added wood, so its number is far too high in long runs. Only the report is wrong, not the run ([#547](https://github.com/trymarz/porousGasificationFoam/issues/547)).
+- In some cases, pieces of wood are taken out and put back without end ([#540](https://github.com/trymarz/porousGasificationFoam/issues/540)). This did not happen in the long run.
 - A full bed that is pushed sideways slowly loses material ([#541](https://github.com/trymarz/porousGasificationFoam/issues/541)).
 - A finished run that is started again by mistake can be hard to continue ([#542](https://github.com/trymarz/porousGasificationFoam/issues/542)).
-- Two long runs are under way, one of the simple box ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463)) and one with separate pieces of wood ([#498](https://github.com/trymarz/porousGasificationFoam/issues/498)). They will show whether the bed really stays full.
 
 If you run your own cases, note that some settings have new names. The program stops and tells you the new name ([#532](https://github.com/trymarz/porousGasificationFoam/pull/532)).
+
+## What comes next
+
+<div class="panels">
+
+![1. Now](img/changelog/2026-12/next-1.svg)
+![2. Next, in the simple box](img/changelog/2026-12/next-2.svg)
+![3. After that](img/changelog/2026-12/next-3.svg)
+
+*The order of the next steps, without dates*
+
+</div>
+
+**Faster runs come first.** Wood needs about 4,000 simulated seconds to pass through the box once. With pieces that takes almost six days, and the goal is about one day ([#546](https://github.com/trymarz/porousGasificationFoam/issues/546)). Three ideas are being tested, and none has a measured gain yet:
+
+- much simpler pieces that only need to show roughly how the bed sinks;
+- letting the two programs talk to each other less often ([#548](https://github.com/trymarz/porousGasificationFoam/issues/548));
+- longer time steps once the fire is burning.
+
+**Then come more tests in the simple box**, with different amounts of gas from the wood and with finer cells ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463)), and a check of the new fire in a long run ([#467](https://github.com/trymarz/porousGasificationFoam/issues/467)). A full gasifier follows when the list of checks before it is done ([#499](https://github.com/trymarz/porousGasificationFoam/issues/499)). The [roadmap](https://github.com/trymarz/porousGasificationFoam/issues/469) keeps the order.
 
 ## All changes
 
 <details>
-<summary>All 79 changes, with their issues and commits</summary>
+<summary>All 81 changes, with their issues and commits</summary>
 
 **Guides and website**
 
@@ -167,6 +214,8 @@ If you run your own cases, note that some settings have new names. The program s
 - [#522](https://github.com/trymarz/porousGasificationFoam/pull/522) docs: cover recent features and make the docs easier to read. Solves [#521](https://github.com/trymarz/porousGasificationFoam/issues/521). Related: [#491](https://github.com/trymarz/porousGasificationFoam/pull/491), [#502](https://github.com/trymarz/porousGasificationFoam/pull/502), [#504](https://github.com/trymarz/porousGasificationFoam/pull/504), [#510](https://github.com/trymarz/porousGasificationFoam/pull/510). Commit [`3349551`](https://github.com/trymarz/porousGasificationFoam/commit/33495510fa891eae0dda90032422955e83c19afc).
 - [#526](https://github.com/trymarz/porousGasificationFoam/pull/526) docs(agents): record commit identity, attribution and account rules. Solves [#525](https://github.com/trymarz/porousGasificationFoam/issues/525). Commit [`c29573f`](https://github.com/trymarz/porousGasificationFoam/commit/c29573fbe4ff9455a45362820d173e494001d6f8).
 - [#529](https://github.com/trymarz/porousGasificationFoam/pull/529) docs: split long pages, shorten paragraphs, add figures. Solves [#528](https://github.com/trymarz/porousGasificationFoam/issues/528). Commit [`92d5f07`](https://github.com/trymarz/porousGasificationFoam/commit/92d5f077f485f693ebaefb3d23f308681376380d).
+- [#544](https://github.com/trymarz/porousGasificationFoam/pull/544) docs: add a changelog tab with December 2026. Related: [#543](https://github.com/trymarz/porousGasificationFoam/issues/543). Commit [`2019738`](https://github.com/trymarz/porousGasificationFoam/commit/20197383c41a77232937a42f98a0bd7e2b827dd1).
+- [#545](https://github.com/trymarz/porousGasificationFoam/pull/545) docs: add the older months to the changelog. Related: [#543](https://github.com/trymarz/porousGasificationFoam/issues/543). Commit [`23b3ece`](https://github.com/trymarz/porousGasificationFoam/commit/23b3ece40dd79382e4cdf14818b05e84c0bcda11).
 
 **Bugs in the solver**
 
