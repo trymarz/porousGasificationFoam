@@ -54,6 +54,7 @@ for each time step:
         momentum, species, energy
         pressure correctors
     turbulence
+    species once more, with the final gas flow
 ```
 
 What each step calls:
@@ -65,6 +66,7 @@ What each step calls:
 5. **Gas continuity.** `rhoEqn.H` solves it.
 6. **PIMPLE loop.** It runs `UEqn.H`, `YEqn.H`, `EEqn.H`, then `pEqn.H`, or `pcEqn.H` when `consistent` is on.
 7. **Turbulence.** `turbulence->correct()` runs when `pimple.turbCorr()` allows it.
+8. **Species at the end of the step.** `speciesTransport.H`, which `YEqn.H` runs in every pass, moves the gas species once more, with the gas flow and density the last pressure solve left. Without it, elements drift whenever that solve still changes the flow (#524).
 
 ## Gas–solid energy terms
 
