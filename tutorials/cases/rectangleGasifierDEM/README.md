@@ -15,7 +15,8 @@ Operating values are provisional, as there.
 - **Volume change (rule 1) and motion (rule 2).** `lambdaMode apparentVolume`
   sends each sphere r, and `coupled.py` sets radius = r0·λ. The spheres'
   velocity comes back as `Us`; no gas drag on them, by design.
-- **Kinematics (rule 4).** Checked by `pgf contract --measure area` after the run.
+- **Kinematics (rule 4).** Checked by `pgf contract --measure area` after
+  the run, with the wood fed into the mesh read from `log.coupled`.
 - **Split of boundaries (rule 5).** On the mesh: O₂ at the ports, gas out of
   the bottom, fresh wet wood added by the `solidFeed` layer (top cell row).
   In the DEM: gravity, the walls, the outlet as a grate (a wall only), removal

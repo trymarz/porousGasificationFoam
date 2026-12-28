@@ -537,16 +537,18 @@ Global options: --color WHEN, -h/--help. All commands: pgf help.
 pgf contract: report the mesh-scaffold contract checks of a coupled run
 
 Usage:
-  pgf contract <caseDir> [--measure volume|area] [--zones N] [--reach R] [--solid-below P] [--rho-app NAME=VALUE]... [--decomposed]
+  pgf contract <caseDir> [--measure volume|area] [--zones N] [--reach R] [--solid-below P] [--rho-app NAME=VALUE]... [--log FILE] [--decomposed]
 
 Description:
   Reads a finished DEM-coupled run (mesh fields and body frames) and prints,
   per written time, the contract checks of doc/theory-DEM.md: solid cells out of
   reach of every body (rule 3), body volume against mesh apparent volume through
   chi0 (rule 4), and the highest solid fraction per zone. Bodies parked out of
-  the mesh are left out; refills listed in the case's bedFeed.log count as feed.
-  Report only: it changes
-  nothing and fails no run. This is utilities/contractCheck.py, run with uv in
+  the mesh are left out; refills listed in the case's bedFeed.log count as feed,
+  and so does the mesh's solidFeed, read from the solver log (--log). The total
+  ratio is printed only where 1 is its target: lambdaMode apparentVolume and
+  bodies whose radius follows lambda. Report only: it changes nothing and fails
+  no run. This is utilities/contractCheck.py, run with uv in
   utilities/py_utils; its docstring gives the formulas.
 
 Options:
@@ -555,6 +557,7 @@ Options:
   --reach R              largest gap to a body, in local cell sizes (default: 2)
   --solid-below P        porosityF below which a cell is solid (default: 0.9999)
   --rho-app NAME=VALUE   rhoApparent of a specie (default: foamDictionary -expand)
+  --log FILE             solver log with the solid feed: lines, for a case with a solidFeed
   --decomposed           read processor* directories (default: the reconstructed case)
 
 Examples:

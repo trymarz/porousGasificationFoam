@@ -49,7 +49,7 @@ What a body does with λ is up to the DEM script; YADE only stores and updates i
 
 **One-way, in cycles.** Each side takes the other's latest data as it is, updates its own state and sends its new fields back. PGF does not correct the body velocities, and YADE does not correct λ̇ or `r`.
 
-The two descriptions are not tied together beyond this exchange. What each side must promise so that they stay coherent is the [contract](#the-mesh-and-its-scaffold) below; nothing checks it yet.
+The two descriptions are not tied together beyond this exchange. What each side must promise so that they stay coherent is the [contract](#the-mesh-and-its-scaffold) below; `pgf contract` reports how well a finished run keeps rules 3 and 4.
 
 **Left out on purpose.** The gas puts no drag or torque on the bodies, and λ changes nothing else in YADE ([Limitations](#limitations)).
 
@@ -76,7 +76,7 @@ Five rules hold for any coupled case, whatever the scaffold looks like ([#482](h
 4. **Kinematics.** Inside the mesh solid, the scaffold loses (or gains) volume where and as fast as the mesh does. This is the one physical promise the scaffold makes.
 5. **Split of boundary conditions.** Thermochemical boundaries (mass, species and energy in and out) live on the mesh. Mechanical ones (gravity, walls, supports, a grate, a feeder that keeps the scaffold full) live in the DEM.
 
-Rules 1 and 2 are the exchange itself ([DEM exchange](dem-exchange.md)). Rule 5 holds for patches ([Solid boundary conditions](case-fields.md#solid-boundary-conditions)); a mesh feed at a bed surface inside the domain does not exist yet ([#465](https://github.com/trymarz/porousGasificationFoam/issues/465)). Rules 3 and 4 are not checked yet ([#484](https://github.com/trymarz/porousGasificationFoam/issues/484)).
+Rules 1 and 2 are the exchange itself ([DEM exchange](dem-exchange.md)). Rule 5 holds for patches ([Solid boundary conditions](case-fields.md#solid-boundary-conditions)); a mesh feed at a bed surface inside the domain does not exist yet ([#465](https://github.com/trymarz/porousGasificationFoam/issues/465)). Rules 3 and 4 are checked after a run by [`pgf contract`](pgf-reference.md#pgf-help-contract).
 
 <details>
 <summary>Where rule 3 stands in the code</summary>
@@ -102,6 +102,8 @@ $$
 $$
 
 A cheaper symptom is the mesh's solid fraction in the burning zone: if it climbs, the scaffold is too fast. How each body shares the loss does not matter, only the total in each zone. `apparentVolume` is built to keep rule 4; the rate modes do not promise it, and there the case author answers for it.
+
+**When the check gives a ratio.** [`pgf contract`](pgf-reference.md#pgf-help-contract) divides the two losses, each with its feed added back: bodies refilled into the bed on one side, solid added by [`solidFeed`](case-pyrolysis.md#solidfeed-hold-the-bed-at-a-level) on the other. The target is 1 only if λ follows the apparent volume (`lambdaMode apparentVolume`) and the script sets each radius to `r0·λ`. Otherwise the report prints the two losses without a ratio: wood that loses mass at constant size, or λ that sets a spring length, would miss 1 without any fault. For a scaffold one body thick, compared by area, partly burnt bodies give less than 1 (about 0.67 at first), because area goes with the volume to the power 2/3.
 
 ### Two examples
 
