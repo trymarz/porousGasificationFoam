@@ -119,11 +119,28 @@ Now it does. The bed follows the space that opens below it ([#496](https://githu
 
 The rule that keeps each small box of the grid from overfilling was rewritten too. Before, a last trace of water in one box could hold back all the wood in it ([#508](https://github.com/trymarz/porousGasificationFoam/pull/508)). A tightly packed bed also could not slide down as one block ([#510](https://github.com/trymarz/porousGasificationFoam/pull/510)). Both are fixed. A trace of water can still hold the wood back in some steps, and that work goes on ([#506](https://github.com/trymarz/porousGasificationFoam/issues/506)).
 
-The number of burnt-out cells shows the difference. The newest run in this chart is shorter and started from a slightly different bed, so compare the trend.
+The chart below shows how well the bed fills its holes. The computer divides the box into small cells, 200 of them below the oxygen inlets. A cell counts as *burnt out* when solid fills 2 % of it or less. A healthy bed has no such cells.
 
-![Burnt-out cells over time: with a fixed speed they grew to 100 of 200, with the first try to 27, and now there are none up to 753 s](img/changelog/2026-12/burnt-out-cells.svg)
+![Burnt-out cells below the oxygen inlets, in three versions of the test box without separate pieces of wood. Lower is better; each dot is a saved moment of the run](img/changelog/2026-12/burnt-out-cells.svg)
+
+The three lines are three versions of the same test box:
+
+1. **Fixed speed everywhere.** The whole bed sinks at 0.2 mm per second, whatever burns below ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463#issuecomment-7850359948)). After 1203 seconds, half of the cells are burnt out.
+2. **The bed follows the fire, but jams.** This was an early version of [#496](https://github.com/trymarz/porousGasificationFoam/pull/496), run on 19 December ([results](https://github.com/trymarz/porousGasificationFoam/issues/494#issuecomment-7861857981)). The middle of the bed stayed full. Along both walls, the wood got stuck just above the inlets, so nothing fell into the holes below, and 27 cells burnt out.
+3. **The jam is fixed.** This is the version of 21 December, with [#508](https://github.com/trymarz/porousGasificationFoam/pull/508), [#510](https://github.com/trymarz/porousGasificationFoam/pull/510) and [#523](https://github.com/trymarz/porousGasificationFoam/pull/523) ([results](https://github.com/trymarz/porousGasificationFoam/issues/494#issuecomment-7930462673)). No cell burnt out.
+
+**Why the second version jammed.** The most likely cause is the last trace of water described above. When it dried up within one time step, the program held back everything in that cell, wood and char too ([#505](https://github.com/trymarz/porousGasificationFoam/issues/505)). The jam went away with the three changes together; they were not tested one by one.
+
+**How far to trust the comparison.** The third run is shorter: its last saved moment is at 753 seconds, when the second version had only just begun to fail. A later run of the finished version lasted 12,003 seconds, and no cell was burnt out at any moment that was checked ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463)). The three runs also started with differently packed beds, with about 144, 263 and 176 g of char below the inlets. So compare how the lines develop, not the exact numbers.
 
 The version with separate pieces of wood works alike. The pieces shrink as they burn, and the ones above follow. Where a spot burns out completely, its piece is taken away ([#495](https://github.com/trymarz/porousGasificationFoam/pull/495)), and spare pieces fill the top ([#491](https://github.com/trymarz/porousGasificationFoam/pull/491)).
+
+**Why pieces are parked, not deleted.** A piece that leaves is not deleted, and no new one is created. It is *parked*: moved out of the way, where it touches nothing and takes no part in the run. When the top of the bed sinks, a parked piece returns there at full size.
+
+- **The set of pieces stays the same.** In a large run, the pieces are divided between several processes that work side by side. All spares are made before the run starts, so no new piece has to be fitted into that divided set later ([#490](https://github.com/trymarz/porousGasificationFoam/issues/490)).
+- **No wood is lost.** The pieces only show how the bed moves; the wood itself is counted in the grid. So a piece can leave the bottom and return at the top without moving any wood with it.
+
+The number of spares is chosen before the run. If they run out while the bed still needs one, the run stops and says so.
 
 A new example puts it all together ([#539](https://github.com/trymarz/porousGasificationFoam/pull/539)). In its first 10 seconds, spares were added but no piece had to leave yet; that step has only been seen in smaller tests.
 
