@@ -124,30 +124,14 @@ int main(int argc, char *argv[])
         #ifdef WITH_YADE
         if (DEM)
         {
-            // Last step: run() will be false after it (Time::run()).
-            const bool lastStep =
-                runTime.value()
-             >= runTime.endTime().value() - 0.5*runTime.deltaTValue();
-
             addProfiling(demLambdaDot, "pgf::DEM::updateLambdaDot");
             lambdaDotUpdater->updateLambdaDot();
             endProfiling(demLambdaDot);
 
-            addProfiling(demExchange, "pgf::DEM::exchange");
-            const bool demRunning =
-                pgfCoupling->exchange(runTime.deltaTValue(), lastStep);
-            endProfiling(demExchange);
-
-            if (demRunning)
+            // Between exchanges Us and lambda keep their last values.
+            if (lambdaDotUpdater->exchangeDue())
             {
-                addProfiling(demFields, "pgf::DEM::updateParticleFields");
-                lambdaDotUpdater->updateParticleFields();
-            }
-            else
-            {
-                // Writes now and again at the step's end, with this step's fields.
-                Info<< "DEM side stopped: ending the run after this step" << endl;
-                runTime.writeAndEnd();
+                #include "exchangeWithDEM.H"
             }
         }
         #endif

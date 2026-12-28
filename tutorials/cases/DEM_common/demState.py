@@ -75,15 +75,15 @@ class DemState:
         self.resuming = bool(times) and self.startTime > times[0] + 0.5 * foam.deltaT
         # Time from the iteration count, the same on every rank: O.time can differ
         # between ranks (a time stepper on the workers), and a save is collective (#478).
-        self.k = foamTime.FoamTime.iterations(foam.deltaT, O.dt)
+        self.k = foamTime.FoamTime.iterations(foam.exchangeInterval, O.dt)
         self.t0 = times[0] if times else self.startTime
         self.startIter = None
         global _DEM
         _DEM = self  # the saver engine's handle
 
     def time(self):
-        """The solver time of this DEM iteration: k iterations per solver step from the first time."""
-        return self.t0 + O.iter / self.k * self.foam.deltaT
+        """The solver time of this DEM iteration: k iterations per exchange from the first time."""
+        return self.t0 + O.iter / self.k * self.foam.exchangeInterval
 
     def _writeIndex(self, t):
         # Time::operator++ for adjustableRunTime/runTime; timeStep gives the same steps.
@@ -102,6 +102,8 @@ class DemState:
 
     def save(self):
         """Collective on the Yade ranks: this rank's scene and script state, in demState/<iter>/."""
+        if O.iter % self.k:  # the solver stopped the run between two exchanges: nothing resumes there
+            return
         d = os.path.join(STATE_DIR, str(O.iter))
         os.makedirs(d, exist_ok=True)
         base = os.path.join(d, f"rank{mp.rank}")

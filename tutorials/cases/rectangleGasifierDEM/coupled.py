@@ -32,9 +32,9 @@ FEED_PERIOD  = 0.05     # s, between removal/refill passes
 RADIUS_EVERY = 0.01     # s, between radius updates
 
 foam = foamTime.read()
-DEM_SUBSTEPS  = max(1, math.ceil(foam.deltaT / geom.dem_dt - 1e-9))
+DEM_SUBSTEPS  = max(1, math.ceil(foam.exchangeInterval / geom.dem_dt - 1e-9))
 O.dynDt       = False
-O.dt          = foam.deltaT / DEM_SUBSTEPS
+O.dt          = foam.exchangeInterval / DEM_SUBSTEPS
 writeInterval = foam.writeInterval
 timeRatio     = foamTime.FoamTime.iterations(writeInterval, O.dt)
 r0            = geom.sphere_radius

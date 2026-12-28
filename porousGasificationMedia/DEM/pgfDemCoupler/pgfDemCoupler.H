@@ -35,11 +35,11 @@ Description
     -mpi-split-by-appnum -mpi-threads (one Foam rank: a one-piece processor0
     decomposition). Yade's half is the DemSide engine in yade-pgf.
 
-    Per exchange (once per PGF step): each body Yade sends here is
+    Per exchange (every exchangeEvery PGF steps, constant/lambdaDict): each body Yade sends here is
     {pos, vel, lambda}; the rank whose mesh holds its centre answers with
     {value, action}: lambdaDot [m/s] (rate modes) or the apparentVolume
-    factor r, and its cell's demAction code; the others with NaN. Bodies found here are kept for lambdaDotModel. Then Foam's
-    deltaT, and whether this was the run's last step.
+    factor r, and its cell's demAction code; the others with NaN. Bodies found here are kept for lambdaDotModel. Then the
+    solver time to the next exchange, and whether this was the last one.
 
 SourceFiles
     pgfDemCoupler.C
@@ -86,7 +86,8 @@ public:
     //- Aborts the run if close() was not called (the DEM side would hang).
     ~pgfDemCoupler();
 
-    //- One exchange: locate the bodies, answer each, send deltaT and lastStep.
+    //- One exchange: locate the bodies, answer each, send the solver time to
+    //  the next exchange as deltaT, and whether this is the last one.
     //  Returns false if the DEM side stopped; particles() is then empty.
     bool exchange(scalar deltaT, bool lastStep);
 

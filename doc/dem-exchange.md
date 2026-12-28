@@ -1,6 +1,6 @@
 # DEM exchange
 
-Once per PGF time step, YADE sends PGF where its DEM bodies are and how fast they move, and PGF sends back how each body's λ changes. This page follows that exchange, step 2 of the [per-time-step flow](code-map.md#per-time-step-flow).
+Once per PGF time step, or every few steps if the case asks for it, YADE sends PGF where its DEM bodies are and how fast they move, and PGF sends back how each body's λ changes. This page follows that exchange, step 2 of the [per-time-step flow](code-map.md#per-time-step-flow).
 
 [DEM coupling](theory-DEM.md) explains why the coupling works this way, and the [case guide → Setting up a DEM case](case-guide.md#setting-up-a-dem-case) how to set up and run a coupled case.
 
@@ -14,7 +14,7 @@ sequenceDiagram
   Note over P: 2. bodies per cell → Us, lambda
   P->>Y: 3. per body: λ̇ or r, and an action code
   Note over Y: 4. apply λ̇ or r, keep or remove
-  P->>Y: 5. deltaT, last step?
+  P->>Y: 5. time to the next exchange, last one?
   Note over Y: run to the next exchange
 ```
 
@@ -22,7 +22,7 @@ sequenceDiagram
 2. **Bodies land on the mesh.** Each rank finds the cell holding each body and averages the bodies per cell into `UsDEM` and `lambdaDEM`. These are smoothed over the solid region into `Us` and `lambda` ([`constant/lambdaDict`](case-dem.md#constantlambdadict)). `Us` then moves the solid in this step's solid transport; `lambda` is output only, since YADE owns each body's λ.
 3. **λ values and actions go down.** Each rank returns two numbers per body. The first is the rate `λ̇` or the factor `r`, depending on the [body size model](theory-DEM.md#body-size-models). It is the value the solid step assembled in the previous time step, because this step's solid step has not run yet. Cells that are almost all gas (`porosityF ≥ 1 − connectedAboveSolidFraction`, from `solidRegimes` in `pyrolysisProperties`) send the neutral value, 0 for a rate and 1 for `r`. The second is an action code: 0 keep, 1 remove ([Removing bodies whose solid has failed](theory-DEM.md#removing-bodies-whose-solid-has-failed)); YADE stops the run on a code it does not know.
 4. **YADE applies them.** A body near a rank boundary may be sent to several ranks. Only the ranks that found it in their cells answer, and YADE takes the lowest such rank's value. A body no rank found keeps its previous value and is counted in `PgfCoupling.nLost`. A rate is then integrated by YADE every DEM step; `r` multiplies λ once, here.
-5. **YADE runs to the next exchange.** The solver tells YADE its `deltaT` and whether this was its last step. YADE moves the bodies until the next exchange.
+5. **YADE runs to the next exchange.** The solver tells YADE the time to the next exchange (`deltaT`, times `exchangeEvery`) and whether this was the last one. YADE moves the bodies until the next exchange.
 
 <details>
 <summary>Why only the ranks that found a body answer</summary>
@@ -45,7 +45,7 @@ Coupling a body adds no solid to the mesh. It only lets the body take part in th
 
 The solver's `system/controlDict` alone sets the run's time. The YADE script reads `deltaT` and `writeInterval` from it through `tutorials/cases/DEM_common/foamTime.py` and sets no step count of its own: the solver's last step ends YADE ([Start and stop](#start-and-stop)).
 
-YADE runs several DEM steps per PGF step, set by `O.dt = deltaT / DEM_SUBSTEPS` with a whole number of substeps.
+YADE runs several DEM steps per exchange, set by `O.dt = exchangeInterval / DEM_SUBSTEPS` with a whole number of substeps. `exchangeInterval` is `deltaT`, times `exchangeEvery` when the case sets it; read `deltaT` below as that interval.
 
 - **Rate modes** (`constant`, `exactDifferential`). YADE integrates `λ̇` every DEM step, so λ advances by `λ̇ · deltaT` per exchange only when the DEM steps fill the PGF step exactly. The run stops unless YADE's `dt` divides `deltaT` to within 10⁻⁶.
 - **`apparentVolume`.** `r` is applied once per exchange, so the ratio of the steps does not change λ, and no exact ratio is needed: YADE exchanges every `int(deltaT / dt)` DEM steps, or every step when `dt ≥ deltaT`.
@@ -63,6 +63,19 @@ Before [#235](https://github.com/trymarz/porousGasificationFoam/pull/235), nothi
 A wrong λ gave no message, so a rate mode now stops at startup instead. `apparentVolume` applies `r` once per exchange, so neither error reached it.
 
 </details>
+
+## Exchanging less often
+
+The bodies in a slowly burning bed hardly move in one PGF step, so a case can exchange every `N` steps with `exchangeEvery N;` in [`constant/lambdaDict`](case-dem.md#constantlambdadict). Between exchanges `Us` and `lambda` keep their last values, and YADE covers the `N` steps with fewer, longer DEM steps if its contacts allow them.
+
+No size change is lost. Each exchange sends what the `N` solid steps before it add up to: the product of their `r`, or the mean of their `λ̇`, which YADE integrates over the `N` steps. `lambdaDotModel::updateLambdaDot()` does the sum, cell by cell, in the field `lambdaDotToSend`.
+
+Two things follow from the longer interval:
+
+- **A body should stay in its cell.** It gets the change of the cell it is in at the exchange, so it should move much less than a cell in `N · deltaT`.
+- **Holds last longer.** `removeAfterExchanges` counts exchanges, so the same number means `N` times the time.
+
+An exchange must fall on the first step after every write, or the run could not resume there: a `writeInterval` that is not a multiple of `N · deltaT` stops the run, and so does `adjustTimeStep yes`.
 
 ## Start and stop
 
@@ -106,7 +119,7 @@ The coupling engine is new after a restore: it handshakes with the new solver, a
 <details>
 <summary>How close a resumed run comes to an uninterrupted one</summary>
 
-YADE's state is restored exactly. PGF reads its fields back from the time directory, with two that only a restart needs: `lambdaDot`, which the next exchange sends, and `TsForLambdaOld`, the `Ts` that `exactDifferential` takes its next `dTs/dt` from.
+YADE's state is restored exactly. PGF reads its fields back from the time directory, with those that only a restart needs: `lambdaDot`, which the next exchange sends; `TsForLambdaOld`, the `Ts` that `exactDifferential` takes its next `dTs/dt` from; and, with `exchangeEvery` above 1, `lambdaDotToSend`.
 
 With `writeFormat ascii` the fields come back rounded to `writePrecision`, which a resume does not forgive: at 8 digits, cells with porosity 0.99999999 came back in another solid regime, and λ − 1 drifted from the uninterrupted run by up to 0.5 %. Use `writePrecision 17` (a double's full precision) or `writeFormat binary` in a run you may resume. `demState.py` warns at the start of a run written with less, and a resume from such a save stops.
 

@@ -26,6 +26,9 @@ License
 autoPtr<pgfDemCoupler> pgfCoupling(nullptr);
 autoPtr<lambdaDotModel> lambdaDotUpdater(nullptr);
 
+// What the next exchange sends; lambdaDotModel fills it from lambdaDot.
+autoPtr<volScalarField> lambdaDotToSend(nullptr);
+
 if (DEM)
 {
   // Tells Yade at startup how to apply what PGF sends per particle: a rate it
@@ -42,10 +45,32 @@ if (DEM)
     ? PgfDemBridge::LambdaMode::apparentVolume
     : PgfDemBridge::LambdaMode::rate;
 
-  pgfCoupling.reset(new pgfDemCoupler(mesh, lambdaDot, demAction, yadeLambdaMode));
+  // After the pyrolysis model, which gives lambdaDot its dimensions.
+  lambdaDotToSend.reset
+  (
+      new volScalarField
+      (
+          IOobject
+          (
+              "lambdaDotToSend", runTime.timeName(), mesh,
+              IOobject::READ_IF_PRESENT, IOobject::NO_WRITE
+          ),
+          mesh,
+          dimensionedScalar
+          (
+              "neutral",
+              lambdaDot.dimensions(),
+              yadeLambdaMode == PgfDemBridge::LambdaMode::apparentVolume ? 1.0 : 0.0
+          )
+      )
+  );
+
+  pgfCoupling.reset(new pgfDemCoupler(mesh, *lambdaDotToSend, demAction,
+                                      yadeLambdaMode));
 
   lambdaDotUpdater.reset(new lambdaDotModel(mesh, lambdaDot, nParticles, UsDEM,
                                         Us, lambdaDEM, lambda, porosityF,
                                         disconnectedExchanges, demAction,
+                                        *lambdaDotToSend,
                                         pgfCoupling->particles()));
 }

@@ -56,6 +56,13 @@ private:
     Switch removeDisconnected_;
     label removeAfterExchanges_;
 
+    // What the next exchange sends: lambdaDot_ folded over the solver steps
+    // since the last one, their product (factor) or mean (rate).
+    volScalarField& lambdaDotToSend_;
+    label exchangeEvery_;   // solver steps per exchange, constant/lambdaDict
+    label step_;            // solver steps since this start; step 0 exchanges
+    bool exchangeDue_;
+
     // Particles located on this rank at the last exchange (either backend).
     const demParticleList& particles_;
 
@@ -82,15 +89,26 @@ public:
         volScalarField& porosityF, // from the main solver
         volScalarField& disconnectedExchanges,
         volScalarField& demAction,
+        volScalarField& lambdaDotToSend,
         const demParticleList& particles
     );
 
     ~lambdaDotModel();
 
     //- Zero lambdaDot outside the mechanically active solid region before
-    //  particles read it (volPyrolysis assembles the value itself); count
-    //  each cell's not-connected exchanges and set demAction from them.
+    //  particles read it (volPyrolysis assembles the value itself), and fold
+    //  it into lambdaDotToSend. Call once per solver step.
     void updateLambdaDot();
+
+    //- Whether the current solver step exchanges with the DEM.
+    bool exchangeDue() const { return exchangeDue_; }
+
+    //- Solver steps per exchange.
+    label exchangeEvery() const { return exchangeEvery_; }
+
+    //- Before an exchange: count each cell's not-connected exchanges and set
+    //  demAction from them.
+    void updateDemAction();
 
     //- Average the located particles' state onto the mesh (count, UsDEM_,
     //  lambdaDEM_), then smooth each into its continuous field (Us_, lambda_).

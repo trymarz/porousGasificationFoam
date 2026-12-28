@@ -59,6 +59,35 @@ check "a deltaT from an #include'd file is read (4 x 0.25 s)" [ "$(times "$inc")
 check "deltaT keeps every digit, not foamDictionary's default 6" \
     [ "$(times "$(fake_case 'endTime 1; deltaT 1.234567891234e-6; writeControl runTime; writeInterval 0.5;')" r)" = "1.234567891234e-06 0.5 1.0" ]
 
+# exchange CASE — the seconds between two exchanges, or "ValueError: <message>".
+exchange() {
+    "$PGF" exec --bare -- python3 -I -B - "$HELPER_DIR" "$1" <<'PY' 2>/dev/null
+import sys
+sys.path.insert(0, sys.argv[1])
+import foamTime
+try:
+    print(f"{foamTime.read(sys.argv[2]).exchangeInterval:g}")
+except ValueError as e:
+    print(f"ValueError: {e}")
+PY
+}
+# every_case <exchangeEvery line> — deltaT 5e-4, writes every 1 s.
+every_case() {
+    local d
+    d="$(fake_case 'endTime 2; deltaT 5e-4; writeControl adjustableRunTime; writeInterval 1;')"
+    mkdir "$d/constant"
+    printf 'FoamFile { version 2.0; object lambdaDict; }\n%s\n' "$1" >"$d/constant/lambdaDict"
+    printf '%s' "$d"
+}
+check "without exchangeEvery the exchange interval is deltaT" [ "$(exchange "$(every_case '')")" = "0.0005" ]
+check "exchangeEvery 20 makes it 20 deltaT" [ "$(exchange "$(every_case 'exchangeEvery 20;')")" = "0.01" ]
+check "refuses a write between two exchanges (exchangeEvery 30)" \
+    grep -q "^ValueError: .*writeInterval 1 s is not a multiple" <<<"$(exchange "$(every_case 'exchangeEvery 30;')")"
+for n in 0 -2 1.5; do
+    check "refuses exchangeEvery $n" \
+        grep -q "^ValueError: .*'exchangeEvery' must be a whole number" <<<"$(exchange "$(every_case "exchangeEvery $n;")")"
+done
+
 # time_dirs CASE — the solver's written times, from timeDirs().
 time_dirs() {
     PYTHONPATH="$PGF_ROOT/tutorials/cases/DEM_common" python3 -c \

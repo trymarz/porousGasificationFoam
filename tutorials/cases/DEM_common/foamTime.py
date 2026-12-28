@@ -1,7 +1,8 @@
 """The solver's time settings, read from the case's system/controlDict.
 
 controlDict is the one place that sets a coupled run's time (#328). The Yade
-script follows it: O.dt is deltaT divided by a whole number of DEM substeps,
+script follows it: O.dt is the time between two exchanges (exchangeInterval:
+deltaT times exchangeEvery of constant/lambdaDict) over a whole number of substeps,
 Yade writes at the solver's writeInterval, and it sets no step count of its
 own; the coupling ends Yade on the solver's last step (PgfCoupling::action).
 The keys are read with OpenFOAM's foamDictionary, the reference reader (#449),
@@ -12,7 +13,7 @@ Usage, before O.engines and mp.mpirun:
     sys.path.insert(0, os.path.join(os.getcwd(), '..', 'DEM_common'))
     import foamTime
     foam = foamTime.read()
-    O.dt = foam.deltaT / DEM_SUBSTEPS
+    O.dt = foam.exchangeInterval / DEM_SUBSTEPS
     writePeriod = foam.iterations(foam.writeInterval, O.dt)
     ...
     mp.mpirun(foamTime.UNTIL_SOLVER_ENDS)
@@ -26,7 +27,7 @@ from collections import namedtuple
 UNTIL_SOLVER_ENDS = 10**12
 
 
-class FoamTime(namedtuple("FoamTime", "startTime endTime deltaT writeInterval")):
+class FoamTime(namedtuple("FoamTime", "startTime endTime deltaT writeInterval exchangeInterval")):
     """Times in seconds; writeInterval is converted from timeStep writeControl."""
 
     @staticmethod
@@ -65,6 +66,15 @@ def entries(caseDir="."):
     return Entries(os.path.join(caseDir, "system", "controlDict"))
 
 
+def _exchangeEvery(caseDir):
+    """Solver steps per exchange: exchangeEvery of caseDir/constant/lambdaDict, 1 without it."""
+    path = os.path.join(caseDir, "constant", "lambdaDict")
+    value = Entries(path).get("exchangeEvery", "1") if os.path.isfile(path) else "1"
+    if not value.isdigit() or int(value) < 1:
+        raise ValueError(f"{path}: 'exchangeEvery' must be a whole number >= 1, got {value}")
+    return int(value)
+
+
 def read(caseDir="."):
     """Return the FoamTime of caseDir/system/controlDict."""
     d = entries(caseDir)
@@ -86,7 +96,13 @@ def read(caseDir="."):
         writeInterval *= deltaT
     elif writeControl not in ("runTime", "adjustableRunTime"):
         raise ValueError(f"{path}: writeControl {writeControl} has no fixed write time")
-    return FoamTime(number("startTime", 0.0), number("endTime"), deltaT, writeInterval)
+    every = _exchangeEvery(caseDir)
+    exchangeInterval = every * deltaT
+    writes = writeInterval / exchangeInterval
+    if every > 1 and (round(writes) < 1 or abs(writes - round(writes)) > 1e-6):
+        raise ValueError(f"{path}: writeInterval {writeInterval:g} s is not a multiple of the "
+                         f"{exchangeInterval:g} s between exchanges (exchangeEvery {every})")
+    return FoamTime(number("startTime", 0.0), number("endTime"), deltaT, writeInterval, exchangeInterval)
 
 
 def timeDirs(caseDir="."):
