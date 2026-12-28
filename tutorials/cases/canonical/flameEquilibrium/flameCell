@@ -2,9 +2,10 @@
 # Run flameEquilibrium cell $1 (COO2, H2O2) with the gas set $2 in the calling
 # case: reversible as in base/constant/reactions; irreversible with every
 # reversible step made irreversible; fast with half-order reversible oxidation;
-# stiff with very fast H2 oxidation and a 1 ms first chemistry step; or narrow, as
-# stiff with thermo data that end below the flame temperature. fast and stiff set
-# their own A and Ta, so a change of the base set does not change what they test.
+# stiff with very fast H2 oxidation and a 1 ms first chemistry step; narrow, as
+# stiff with thermo data that end below the flame temperature; or twoPasses, the
+# reversible set with two PIMPLE outer passes. fast and stiff set their own A and
+# Ta, so a change of the base set does not change what they test.
 # Then check the end state (flameCell.py).
 f="${0%/*}"
 cp -r "$f/base/0.orig" "$f/base/constant" "$f/base/system" . || exit
@@ -26,6 +27,7 @@ case "$2" in
         rate OxidationOfCarbonMonoxide "CO + 0.5 O2 = CO2" 1e10 15155.16 || exit ;;
     stiff) stiff || exit ;;
     narrow) stiff && sed -i 's/Thigh .*/Thigh           3000;/' constant/thermo.compressibleGas || exit ;;
+    twoPasses) sed -i 's/nOuterCorrectors .*/nOuterCorrectors  2;/' system/fvSolution || exit ;;
     *) echo "flameCell: unknown gas set '$2'" >&2; exit 1 ;;
 esac
 

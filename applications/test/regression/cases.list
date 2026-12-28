@@ -190,6 +190,9 @@ tutorials/cases/canonical/flameEquilibrium/H2O2Fast          fast  expectLog  ^H
 # With thermo data that end below that equilibrium, the run must stop instead.
 tutorials/cases/canonical/flameEquilibrium/H2O2Stiff         fast  expectLog  ^H2O2 stiff: PASS
 tutorials/cases/canonical/flameEquilibrium/H2O2NarrowThermo  fast  expectFail  No gas chemistry step keeps the temperature within the thermo data
+# The reversible cell with two PIMPLE outer passes: the same equilibrium. When
+# every pass solved the chemistry again, it ran away to 6000 K.
+tutorials/cases/canonical/flameEquilibrium/COO2TwoPasses     fast  expectLog  ^COO2 twoPasses: PASS
 
 # Prescribed-Us solid-transport suite — Ycharm advection under analytic Us
 # fields (asserts the transported Ycharm and the porosityF recovered from it,
