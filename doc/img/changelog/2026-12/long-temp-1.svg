@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 304" width="394" height="304" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Hottest gas in the bed over time</title>
+<rect x=".75" y=".75" width="392.5" height="302.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" text-anchor="start" fill="#241815" font-weight="700" font-size="16">Hottest gas</text>
+<text x="14" y="48" text-anchor="start" fill="#241815" font-weight="400" font-size="14">temperature in K</text>
+<path d="M54 250.0H364" stroke="#cdbfb8"/>
+<text x="47" y="255" text-anchor="end" fill="#241815" font-weight="400" font-size="14">1,300</text>
+<path d="M54 213.6H364" stroke="#cdbfb8"/>
+<text x="47" y="218.6" text-anchor="end" fill="#241815" font-weight="400" font-size="14">1,400</text>
+<path d="M54 177.2H364" stroke="#cdbfb8"/>
+<text x="47" y="182.2" text-anchor="end" fill="#241815" font-weight="400" font-size="14">1,500</text>
+<path d="M54 140.8H364" stroke="#cdbfb8"/>
+<text x="47" y="145.8" text-anchor="end" fill="#241815" font-weight="400" font-size="14">1,600</text>
+<path d="M54 104.4H364" stroke="#cdbfb8"/>
+<text x="47" y="109.4" text-anchor="end" fill="#241815" font-weight="400" font-size="14">1,700</text>
+<path d="M54 68.0H364" stroke="#cdbfb8"/>
+<text x="47" y="73" text-anchor="end" fill="#241815" font-weight="400" font-size="14">1,800</text>
+<text x="54" y="270" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">0</text>
+<text x="131.5" y="270" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">1,000</text>
+<text x="209" y="270" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">2,000</text>
+<text x="286.5" y="270" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">3,000</text>
+<text x="364" y="270" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">4,000</text>
+<text x="209" y="291" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">seconds in the simulation</text>
+<path d="M58.1 110.1L62.0 109.6L65.9 110.4L69.7 114.5L73.6 82.9L77.5 79.5L81.4 99.4L85.2 100.6L89.1 97.2L93.0 94.5L96.9 93.0L100.7 92.2L104.6 91.8L108.5 91.7L112.4 91.6L116.2 91.8L120.1 92.1L124.0 92.4L127.9 92.7L131.7 93.0L135.6 93.3L139.5 93.5L143.4 93.7L147.2 93.9L151.1 94.0L155.0 94.2L158.9 94.3L162.7 94.4L166.6 94.5L170.5 94.6L174.4 94.7L178.2 94.8L182.1 94.8L186.0 94.9L189.9 95.0L193.7 95.0L197.6 95.1L201.5 95.1L205.4 95.2L209.2 95.3L213.1 95.3L217.0 95.4L220.9 95.5L224.7 95.5L228.6 95.6L232.5 95.6L236.4 95.7L240.2 95.7L244.1 95.8L248.0 95.8L251.9 95.9L255.7 95.9L259.6 96.0L263.5 96.0L267.4 96.1L271.2 96.1L275.1 96.1L279.0 96.2L282.9 96.2L286.7 96.2L290.6 96.3L294.5 96.3L298.4 96.3L302.2 96.3L306.1 96.4L310.0 96.4L313.9 96.4L317.7 96.4L321.6 96.5L325.5 96.5L329.4 96.5L333.2 96.5L337.1 96.5L341.0 96.5L344.9 96.6L348.7 96.6L352.6 96.6L356.5 96.6L360.4 96.6L364.0 96.6" fill="none" stroke="#9a6a3c" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M57.9 126.8L61.8 135.4L65.6 141.9L69.5 147.0L73.4 149.0L77.2 149.7L81.1 154.5L85.0 151.7L88.9 156.1L92.8 157.5L96.6 158.1L100.5 159.7L104.4 161.5L108.2 161.4L112.1 164.4L116.0 166.4L119.9 165.6L123.8 168.7L127.6 165.7L131.5 131.3L135.4 175.4L139.2 172.2L143.1 177.4L147.0 181.4L150.9 183.5L154.8 185.9L158.6 187.4L162.5 170.1L166.4 170.4L170.2 175.4L174.1 156.3L178.0 139.0L181.9 129.8L185.8 133.1L189.6 156.5L193.5 162.4L197.4 144.2L201.2 160.3L205.1 140.6L209.0 118.3L212.9 147.8L216.8 124.4L220.6 142.5L224.5 147.4L228.4 159.8L232.2 130.5L236.1 145.2L240.0 134.8L243.9 132.8L247.8 135.8L251.6 153.5L255.5 151.5L259.4 133.3L263.2 140.0L267.1 116.9L271.0 153.9L274.9 167.6L278.8 151.9L282.6 142.2L286.5 147.2L290.4 139.6L294.2 160.6L298.1 131.6L302.0 161.5L305.9 136.6L309.8 125.6L313.6 119.6L317.5 107.9L321.4 171.6L325.2 140.1L329.1 88.3L333.0 128.9L336.9 120.3L340.8 112.6L344.6 155.8L348.5 129.4L352.4 114.6L356.2 144.2L360.1 160.8L364.0 108.8" fill="none" stroke="#7a3b8f" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="364" y="48" text-anchor="end" fill="#9a6a3c" font-weight="700" font-size="14">without pieces</text>
+<text x="364" y="241" text-anchor="end" fill="#7a3b8f" font-weight="700" font-size="14">with pieces</text>
+</svg>
