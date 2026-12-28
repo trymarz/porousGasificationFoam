@@ -186,6 +186,8 @@ class BedFeed:
         b.state.lambda_ = 1.0
         if hasattr(b.state, "action"):   # yade-pgf with #493: a fresh body is kept
             b.state.action = 0
+        if hasattr(b.state, "coupledTime"):   # yade-pgf with #555: averaged over its own time in the bed
+            b.state.coupledDisp, b.state.coupledTime = V(0, 0, 0), 0.0
         if self.setRadius:
             self.setRadius(b, self.r0)
         else:

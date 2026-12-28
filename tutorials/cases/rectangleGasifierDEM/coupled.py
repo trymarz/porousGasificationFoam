@@ -30,6 +30,7 @@ import foamTime
 N_SPARES     = int(os.environ.get("PGF_DEM_SPARES", "1500"))   # pool size; an empty pool stops the run
 FEED_PERIOD  = 0.05     # s, between removal/refill passes
 RADIUS_EVERY = 0.01     # s, between radius updates
+MEAN_VELOCITY = False   # send each sphere's mean velocity since the last exchange (#555)
 
 foam = foamTime.read()
 DEM_SUBSTEPS  = max(1, math.ceil(foam.exchangeInterval / geom.dem_dt - 1e-9))
@@ -55,6 +56,8 @@ if mp.rank == 0:
     print(f"[DEM] {len(sphereIDs)} relaxed spheres, {len(spares)} spares, O.dt={O.dt}")
 
 fluidCoupling = PgfCoupling()
+if MEAN_VELOCITY:
+    fluidCoupling.sendMeanVelocity = True
 fluidCoupling.setIdList(sphereIDs)
 
 feed = bedFeed.BedFeed(sphereIDs, spares, r0=r0,

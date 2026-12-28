@@ -18,7 +18,7 @@ sequenceDiagram
   Note over Y: run to the next exchange
 ```
 
-1. **Bodies go up.** YADE sends each body's position, velocity and λ to every OpenFOAM rank whose mesh bounding box holds the body's centre.
+1. **Bodies go up.** YADE sends each body's position, velocity (momentary, or [the mean](#mean-instead-of-momentary-velocity)) and λ to every OpenFOAM rank whose mesh bounding box holds the body's centre.
 2. **Bodies land on the mesh.** Each rank finds the cell holding each body and averages the bodies per cell into `UsDEM` and `lambdaDEM`. These are smoothed over the solid region into `Us` and `lambda` ([`constant/lambdaDict`](case-dem.md#constantlambdadict)). `Us` then moves the solid in this step's solid transport; `lambda` is output only, since YADE owns each body's λ.
 3. **λ values and actions go down.** Each rank returns two numbers per body. The first is the rate `λ̇` or the factor `r`, depending on the [body size model](theory-DEM.md#body-size-models). It is the value the solid step assembled in the previous time step, because this step's solid step has not run yet. Cells that are almost all gas (`porosityF ≥ 1 − connectedAboveSolidFraction`, from `solidRegimes` in `pyrolysisProperties`) send the neutral value, 0 for a rate and 1 for `r`. The second is an action code: 0 keep, 1 remove ([Removing bodies whose solid has failed](theory-DEM.md#removing-bodies-whose-solid-has-failed)); YADE stops the run on a code it does not know.
 4. **YADE applies them.** A body near a rank boundary may be sent to several ranks. Only the ranks that found it in their cells answer, and YADE takes the lowest such rank's value. A body no rank found keeps its previous value and is counted in `PgfCoupling.nLost`. A rate is then integrated by YADE every DEM step; `r` multiplies λ once, here.
@@ -74,6 +74,18 @@ Two things follow from the longer interval:
 
 - **A body should stay in its cell.** It gets the change of the cell it is in at the exchange, so it should move much less than a cell in `N · deltaT`.
 - **Holds last longer.** `removeAfterExchanges` counts exchanges, so the same number means `N` times the time.
+
+### Mean instead of momentary velocity
+
+A bed of spheres bounces while it sinks, and the velocity at the moment of an exchange carries that bounce. With `sendMeanVelocity=True` on the YADE script's `PgfCoupling`, each body sends its mean velocity since the last exchange instead: the distance it moved, divided by the time ([#555](https://github.com/trymarz/porousGasificationFoam/issues/555)). The default is the momentary velocity.
+
+- **The interval must cover the bounce.** Choose `N · deltaT` of at least one full bounce of the bed, best a whole number of them; a shorter mean still bounces. The bounce lasts longer in a taller bed, in softer contacts and with mass scaling: ×100 in inertia makes it 10 times longer.
+- **A body put back into the bed** is averaged over its own time there. `bedFeed.py` resets its sum; a script of its own must set `state.coupledDisp` and `state.coupledTime` to 0.
+- **`Us` is up to one interval old**, so the bed should change little in that time.
+
+`rectangleGasifierDEM` has the switch `MEAN_VELOCITY` in `coupled.py`. YADE sums the distance in `NewtonIntegrator` and sends the mean in `PgfCoupling::gatherBodies` (yade-pgf).
+
+### Writes and restarts
 
 An exchange must fall on the first step after every write, or the run could not resume there: a `writeInterval` that is not a multiple of `N · deltaT` stops the run, and so does `adjustTimeStep yes`.
 

@@ -198,6 +198,8 @@ class DemState:
         engines = O.engines
         i = next(k for k, e in enumerate(engines) if e.__class__.__name__ == "PgfCoupling")
         new = PgfCoupling(expectLambdaMode=engines[i].expectLambdaMode, label=engines[i].label)
+        if hasattr(new, "sendMeanVelocity"):   # yade-pgf with #555
+            new.sendMeanVelocity = engines[i].sendMeanVelocity
         new.comm = mp.comm
         new.setIdList(ids)
         engines[i] = new
