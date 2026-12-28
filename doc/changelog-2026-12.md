@@ -169,16 +169,68 @@ Some changes don't alter any result. They make long runs easier to start, to che
 
 *22 to 28 December*
 
-Until now, the longest runs with a full bed were short. So we let the test box run twice for much longer:
+Until now, the longest runs with a full bed were short. So we let the test box run twice for much longer, once without and once with separate pieces of wood. Both ended normally. The fire kept burning, and no hole opened below the oxygen inlets at any saved moment.
 
-- **Without separate pieces of wood**, for 12,003 simulated seconds, more than three hours. It took a little over two days ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463)).
-- **With separate pieces of wood**, for 4,000 simulated seconds. It took almost six days ([#498](https://github.com/trymarz/porousGasificationFoam/issues/498)).
+**What was run.** Both runs use the same box and the same starting bed. Wood sinks from the top, oxygen enters through both side walls about halfway up, and the gas leaves at the bottom.
 
-Both ended normally. The fire kept burning, and no hole opened below the oxygen inlets at any saved moment.
+| | Without pieces | With pieces |
+|---|---|---|
+| Simulated time | 12,003 s | 4,000 s |
+| Computing time | 2.2 days | 5.7 days |
+| Processor cores | 1 | 4 |
+| Results | [#463](https://github.com/trymarz/porousGasificationFoam/issues/463#issuecomment-8061711215) | [#498](https://github.com/trymarz/porousGasificationFoam/issues/498#issuecomment-8142383956) |
 
-With pieces, the bed settled: after about 3,000 seconds the amount of wood stayed level. Without pieces, wood was still slowly building up at the end. The likely reason is that this bed is pushed down at a set pace, while the bed of pieces only replaces what has burned.
+<details>
+<summary>More about the setup</summary>
+
+- **Box:** 0.2 m wide and 0.8 m tall, one thin layer deep. The grid has 400 cells of 20 mm.
+- **Oxygen:** pure, 0.084 g per second, a quarter of what it would take to burn the wood completely.
+- **Wood:** 10 % of its weight is water. The planned supply is 0.24 g of dry wood per second.
+- **How the bed moves:** without pieces, it is drawn down at the bottom and sinks into the space that opens ([#496](https://github.com/trymarz/porousGasificationFoam/pull/496)). With pieces, it rests on a grate, and wood is only added where there is room at the top ([#539](https://github.com/trymarz/porousGasificationFoam/pull/539)).
+- **Pieces:** round, 4 mm in radius when fresh. There were 2,756 in the bed after 10 s and 5,508 at the end. In between, 2,820 spares were added and none was taken out.
+- **Time step:** without pieces, 0.0005 s for the first 3 s, then 0.001 s; with pieces, 0.0005 s.
+
+These are test values, not those of a real gasifier. The cases are [`rectangleGasifier`](../tutorials/cases/rectangleGasifier) and [`rectangleGasifierDEM`](../tutorials/cases/rectangleGasifierDEM).
+
+</details>
+
+**How the run without pieces went.** After about 1,000 seconds, the hottest gas and the hottest wood no longer changed. The make-up of the gas was the same at 4,600 seconds as at the end, to within half a percentage point. Only the bed was still changing: wood kept building up, about 10 g per 1,000 seconds at the end.
+
+**How the run with pieces went.** The fire cooled a little at first: the hottest wood fell from 1542 K to about 1430 K after 1,400 seconds. It then stayed between about 1440 and 1490 K. After about 3,000 seconds, the amount of wood stayed level, so this bed had settled.
 
 ![Wood in the bed during the two long runs: with separate pieces it levels off, without them it still grows slowly at the end](img/changelog/2026-12/long-wood.svg)
+
+The likely reason for the difference is how the wood moves. Without pieces, the bed is drawn down at a set pace, and some wood sinks past the fire before it is used up. With pieces, new wood only replaces what has burned ([explanation](https://github.com/trymarz/porousGasificationFoam/issues/498#issuecomment-8144863714)).
+
+**Where both runs ended.** The gas is given without its water and tar, in percent by volume:
+
+| | Without pieces, 12,003 s | With pieces, 4,000 s |
+|---|---|---|
+| Carbon monoxide (CO) | 59.2 % | 55.4 % |
+| Hydrogen (H₂) | 21.3 % | 19.1 % |
+| Carbon dioxide (CO₂) | 13.7 % | 17.7 % |
+| Methane (CH₄) | 5.1 % | 6.1 % |
+| Oxygen (O₂) | 0.75 % | 1.7 % |
+| Hottest gas | 1721 K | 1688 K |
+| Hottest wood or char | 1533 K | 1487 K |
+| Wood in the bed | 544 g | 479 g |
+| Material not accounted for | up to 0.41 % | up to 0.57 % |
+
+Compare the gas with care: the first column is an average over the last 200 seconds, the second over only the last 0.1 seconds.
+
+**What this shows**
+
+- The program can run a full, burning bed for one to three hours of simulated time without crashing.
+- The bed keeps refilling the space that the fire opens, with and without pieces.
+- The fire can hold a steady temperature, and with pieces the amount of wood settles too.
+- Two different ways of moving the bed lead to a similar fire and a similar gas.
+
+**What it does not show yet**
+
+- **That the gas is right.** Neither run was compared with a measurement.
+- **That the bed without pieces settles.** It was still slowly gaining wood at the end.
+- **That all material is accounted for.** Most of the gap without pieces probably comes from the checking tool, which leaves out some gas exchange at the oxygen inlets. A hand estimate brings it below 0.1 % ([#524](https://github.com/trymarz/porousGasificationFoam/issues/524#issuecomment-8145543431)). For the run with pieces, there is no such estimate. Both runs were also made before the fix for lost material ([#560](https://github.com/trymarz/porousGasificationFoam/pull/560)).
+- **That a finer grid gives the same result.** That test is still to come ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463)).
 
 The pieces left one surprise. Small, burnt-down leftovers gather at the walls below the oxygen inlets. They hardly change how the bed sinks there, so they do no harm to the result. But the run became about four times slower while the number of pieces grew, and the pile may be the reason. Such leftovers can now be taken out ([see below](#almost-used-up-pieces-are-taken-out)).
 
