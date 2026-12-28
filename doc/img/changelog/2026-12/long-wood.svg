@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 802 290" width="802" height="290" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Wood in the bed during the two long runs</title>
+<rect x=".75" y=".75" width="800.5" height="288.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<path d="M56 236.0H788" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<text x="48" y="241" text-anchor="end" fill="#241815" font-weight="400" font-size="14">0</text>
+<path d="M56 169.3H788" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<text x="48" y="174" text-anchor="end" fill="#241815" font-weight="400" font-size="14">200</text>
+<path d="M56 102.7H788" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<text x="48" y="108" text-anchor="end" fill="#241815" font-weight="400" font-size="14">400</text>
+<path d="M56 36.0H788" fill="none" stroke="#cdbfb8" stroke-width="1" />
+<text x="48" y="41" text-anchor="end" fill="#241815" font-weight="400" font-size="14">600</text>
+<text x="56" y="260" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">0</text>
+<text x="172" y="260" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">2,000</text>
+<text x="287" y="260" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">4,000</text>
+<text x="403" y="260" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">6,000</text>
+<text x="518" y="260" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">8,000</text>
+<text x="634" y="260" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">10,000</text>
+<text x="749" y="260" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">12,000</text>
+<text x="420" y="280" text-anchor="middle" fill="#241815" font-weight="400" font-size="15">seconds in the simulation</text>
+<text x="14" y="22" text-anchor="start" fill="#241815" font-weight="400" font-size="15">wood in the bed, grams</text>
+<path d="M59.1 141.0L114.0 106.3L171.7 97.7L229.5 92.3L322.0 85.0L446.2 75.7L561.7 67.3L677.3 59.7L738.0 55.3L749.5 54.7" fill="none" stroke="#9a6a3c" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="59.1" cy="141.0" r="4.5" fill="#9a6a3c"/>
+<circle cx="114.0" cy="106.3" r="4.5" fill="#9a6a3c"/>
+<circle cx="171.7" cy="97.7" r="4.5" fill="#9a6a3c"/>
+<circle cx="229.5" cy="92.3" r="4.5" fill="#9a6a3c"/>
+<circle cx="322.0" cy="85.0" r="4.5" fill="#9a6a3c"/>
+<circle cx="446.2" cy="75.7" r="4.5" fill="#9a6a3c"/>
+<circle cx="561.7" cy="67.3" r="4.5" fill="#9a6a3c"/>
+<circle cx="677.3" cy="59.7" r="4.5" fill="#9a6a3c"/>
+<circle cx="738.0" cy="55.3" r="4.5" fill="#9a6a3c"/>
+<circle cx="749.5" cy="54.7" r="4.5" fill="#9a6a3c"/>
+<path d="M56.6 142.0L67.6 135.7L79.1 125.7L90.7 117.0L102.2 106.7L113.8 98.7L136.9 86.3L160.0 81.0L177.3 79.7L206.8 78.3L229.3 76.3L252.4 76.0L287.1 76.3" fill="none" stroke="#7a3b8f" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="56.6" cy="142.0" r="4.5" fill="#7a3b8f"/>
+<circle cx="67.6" cy="135.7" r="4.5" fill="#7a3b8f"/>
+<circle cx="79.1" cy="125.7" r="4.5" fill="#7a3b8f"/>
+<circle cx="90.7" cy="117.0" r="4.5" fill="#7a3b8f"/>
+<circle cx="102.2" cy="106.7" r="4.5" fill="#7a3b8f"/>
+<circle cx="113.8" cy="98.7" r="4.5" fill="#7a3b8f"/>
+<circle cx="136.9" cy="86.3" r="4.5" fill="#7a3b8f"/>
+<circle cx="160.0" cy="81.0" r="4.5" fill="#7a3b8f"/>
+<circle cx="177.3" cy="79.7" r="4.5" fill="#7a3b8f"/>
+<circle cx="206.8" cy="78.3" r="4.5" fill="#7a3b8f"/>
+<circle cx="229.3" cy="76.3" r="4.5" fill="#7a3b8f"/>
+<circle cx="252.4" cy="76.0" r="4.5" fill="#7a3b8f"/>
+<circle cx="287.1" cy="76.3" r="4.5" fill="#7a3b8f"/>
+<text x="784" y="92" text-anchor="end" fill="#7d5229" font-weight="700" font-size="16">without pieces: still growing slowly</text>
+<text x="224" y="58" text-anchor="middle" fill="#7a3b8f" font-weight="700" font-size="16">with pieces: level</text>
+</svg>
