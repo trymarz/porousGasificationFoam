@@ -63,7 +63,7 @@ One slow step was found and fixed. A small test case now takes 101 instead of 18
 
 ## The fire behaves more like a real one
 
-*17 December*
+*17 and 28 December*
 
 In the example cases, gas burned far too slowly and often ended much too hot. That matters because the heat of the fire drives everything else in a gasifier.
 
@@ -80,6 +80,10 @@ How to read it:
 - **The right end is the final temperature.** From this start at 1200 K, the new reactions end within 10 K of the detailed model, the old ones about 400 K too hot.
 
 Fast, realistic fire is also harder to calculate, and the program used to crash on it. That is fixed for the cases tested ([#471](https://github.com/trymarz/porousGasificationFoam/pull/471), [#476](https://github.com/trymarz/porousGasificationFoam/pull/476)). These are small tests; the check in a full reactor is still to come ([#467](https://github.com/trymarz/porousGasificationFoam/issues/467)).
+
+One more error was fixed on 28 December ([#565](https://github.com/trymarz/porousGasificationFoam/pull/565), [#564](https://github.com/trymarz/porousGasificationFoam/issues/564)). The program can calculate each time step in several rounds, to make the result more exact. But every extra round started the fire from gas that had already burned. The rounds then disagreed, and in a small test box the gas could heat up to an impossible 6000 K.
+
+Now all rounds use the same burning rates. In that test, 1, 2, 3 and 8 rounds give the same answer, 2808 K, which is the exact one. Runs with one round per step, such as the two long runs below, were never affected.
 
 ## A simple test box revealed hidden errors
 
@@ -367,7 +371,9 @@ In a 5-second repeat of that run, at most 0.02 % of the carbon, hydrogen or oxyg
 
 As of 28 December:
 
-- The fix for missing material has been tested for 5 seconds in a very hot run. Longer runs still have to confirm it, and very hot runs with time steps of a thousandth of a second are still being looked into ([#560](https://github.com/trymarz/porousGasificationFoam/pull/560)).
+- The fix for missing material has been tested for 5 seconds in a very hot run. The fix for extra rounds ran for 3 seconds in a similar case. Longer runs still have to confirm both ([#560](https://github.com/trymarz/porousGasificationFoam/pull/560), [#565](https://github.com/trymarz/porousGasificationFoam/pull/565)).
+- Why the bed without pieces kept gaining wood is being tested. A run started on 28 December continues from the end of the long run, with the bottom closed. If the wood then levels off, that supports the likely reason given above ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463#issuecomment-8158458365)).
+- A run with pieces becomes about 1.5 times slower after it is stopped and resumed. The results stay the same, and the cause is not known yet ([#566](https://github.com/trymarz/porousGasificationFoam/issues/566)).
 - In some cases, pieces of wood are taken out and put back without end ([#540](https://github.com/trymarz/porousGasificationFoam/issues/540)). This did not happen in the long run.
 - A full bed that is pushed sideways slowly loses material ([#541](https://github.com/trymarz/porousGasificationFoam/issues/541)).
 - A finished run that is started again by mistake can be hard to continue ([#542](https://github.com/trymarz/porousGasificationFoam/issues/542)).
@@ -399,7 +405,7 @@ If you run your own cases, note that some settings have new names. The program s
 ## All changes
 
 <details>
-<summary>All 89 changes, with their issues and commits</summary>
+<summary>All 90 changes, with their issues and commits</summary>
 
 **Guides and website**
 
@@ -481,6 +487,7 @@ If you run your own cases, note that some settings have new names. The program s
 - [#504](https://github.com/trymarz/porousGasificationFoam/pull/504) feat(solid): ramp the gas-solid exchange over a band above connected. Solves [#503](https://github.com/trymarz/porousGasificationFoam/issues/503). Related: [#501](https://github.com/trymarz/porousGasificationFoam/pull/501). Commit [`120c2ce`](https://github.com/trymarz/porousGasificationFoam/commit/120c2ceed4fcfcf479770e9ef8cf38722d10712b).
 - [#552](https://github.com/trymarz/porousGasificationFoam/pull/552) test(regression): renew serial_m2 and serial_m4 baselines after #492. Related: [#492](https://github.com/trymarz/porousGasificationFoam/pull/492). Commit [`35377e6`](https://github.com/trymarz/porousGasificationFoam/commit/35377e69c11cc7f8739c9ba0f67273ac7f4b317d).
 - [#560](https://github.com/trymarz/porousGasificationFoam/pull/560) fix(YEqn): move the gas species again with the final flow of the step. Solves [#524](https://github.com/trymarz/porousGasificationFoam/issues/524). Commit [`e57801e`](https://github.com/trymarz/porousGasificationFoam/commit/e57801eddfec364c20b52019ea760ec48c1df7c4).
+- [#565](https://github.com/trymarz/porousGasificationFoam/pull/565) fix(YEqn): use the same reaction rates in every PIMPLE outer pass. Solves [#564](https://github.com/trymarz/porousGasificationFoam/issues/564). Related: [#488](https://github.com/trymarz/porousGasificationFoam/issues/488), [#524](https://github.com/trymarz/porousGasificationFoam/issues/524). Commit [`28ab36c`](https://github.com/trymarz/porousGasificationFoam/commit/28ab36cb79188020adfe0ef02cad07c21db147a1).
 
 **The moving bed**
 
