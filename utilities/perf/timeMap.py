@@ -11,7 +11,8 @@ import sys
 
 GROUPS = [
     ("gas transport", ["pgf::UEqn", "pgf::EEqn", "pgf::pEqn", "pgf::rhoEqn",
-                       "pgf::turbulence", "pgf::YEqn"]),
+                       "pgf::turbulence", "pgf::YEqn",
+                       "pgf::speciesAtStepEnd"]),
     ("gas chemistry", ["pgf::YEqn::reaction"]),
     ("radiation", ["pgf::radiation"]),
     ("solid step", ["pgf::solidStep"]),

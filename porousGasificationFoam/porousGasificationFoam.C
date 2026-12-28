@@ -168,6 +168,8 @@ int main(int argc, char *argv[])
         // stand-in weight before EEqn.H/YEqn.H need it (see EEqn.H banner).
         porosityRho = porosityF * rho;
 
+        bool speciesAtStepEnd = false;
+
         while (pimple.loop())
         {
             // Later passes: the previous pEqn re-solved rhoEqn with its new phi;
@@ -221,6 +223,13 @@ int main(int argc, char *argv[])
         // Next step's porosityRho.oldTime() must be the porosityF*rho that
         // rhoEqn's ddt starts from, or YEqn/EEqn break continuity.
         porosityRho = porosityF * rho;
+
+        // The last pEqn changed phi and rho after YEqn moved the species: move
+        // them again with the final pair, or elements drift (#524).
+        speciesAtStepEnd = true;
+        addProfiling(speciesStepEnd, "pgf::speciesAtStepEnd");
+        #include "speciesTransport.H"
+        endProfiling(speciesStepEnd);
 
         Info<< "rho max/min : " << max(rho).value()
             << " " << min(rho).value() << endl;
