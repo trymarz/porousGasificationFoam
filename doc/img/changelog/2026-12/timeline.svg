@@ -45,15 +45,15 @@
 <rect x="650.0" y="217.0" width="138.0" height="22.0" fill="#0d6f79" rx="3"/>
 <text x="14" y="273" text-anchor="start" fill="#241815" font-weight="700" font-size="15">Merged changes per day</text>
 <rect x="14.0" y="287.0" width="13.0" height="13.0" fill="#65564f" />
-<text x="34" y="299" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Guides and website (27)</text>
+<text x="34" y="299" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Guides and website (28)</text>
 <rect x="14.0" y="310.0" width="13.0" height="13.0" fill="#8a5a00" />
 <text x="34" y="322" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Bugs in the solver (9)</text>
 <rect x="14.0" y="333.0" width="13.0" height="13.0" fill="#0d6f79" />
 <text x="34" y="345" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Long runs and tools (22)</text>
 <rect x="14.0" y="356.0" width="13.0" height="13.0" fill="#c8321c" />
-<text x="34" y="368" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Fire and gas (9)</text>
+<text x="34" y="368" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Fire and gas (10)</text>
 <rect x="14.0" y="379.0" width="13.0" height="13.0" fill="#7a3b8f" />
-<text x="34" y="391" text-anchor="start" fill="#241815" font-weight="400" font-size="14">The moving bed (19)</text>
+<text x="34" y="391" text-anchor="start" fill="#241815" font-weight="400" font-size="14">The moving bed (20)</text>
 <rect x="257.2" y="418.5" width="16.7" height="9.0" fill="#65564f" />
 <rect x="257.2" y="408.0" width="16.7" height="9.0" fill="#65564f" />
 <rect x="257.2" y="397.5" width="16.7" height="9.0" fill="#65564f" />
@@ -137,9 +137,12 @@
 <rect x="651.5" y="366.0" width="16.7" height="9.0" fill="#7a3b8f" />
 <rect x="769.8" y="418.5" width="16.7" height="9.0" fill="#65564f" />
 <rect x="769.8" y="408.0" width="16.7" height="9.0" fill="#65564f" />
-<rect x="769.8" y="397.5" width="16.7" height="9.0" fill="#0d6f79" />
-<rect x="769.8" y="387.0" width="16.7" height="9.0" fill="#c8321c" />
-<rect x="769.8" y="376.5" width="16.7" height="9.0" fill="#7a3b8f" />
+<rect x="769.8" y="397.5" width="16.7" height="9.0" fill="#65564f" />
+<rect x="769.8" y="387.0" width="16.7" height="9.0" fill="#0d6f79" />
+<rect x="769.8" y="376.5" width="16.7" height="9.0" fill="#c8321c" />
+<rect x="769.8" y="366.0" width="16.7" height="9.0" fill="#c8321c" />
+<rect x="769.8" y="355.5" width="16.7" height="9.0" fill="#7a3b8f" />
+<rect x="769.8" y="345.0" width="16.7" height="9.0" fill="#7a3b8f" />
 <path d="M236 430L791.5 430.0" fill="none" stroke="#241815" stroke-width="3" />
 <path d="M800.0 430L791.5 435.1L791.5 424.9Z" fill="#241815"/>
 <text x="246" y="450" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">1</text>
