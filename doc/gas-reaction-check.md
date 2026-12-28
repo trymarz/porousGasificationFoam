@@ -71,6 +71,8 @@ Time to half of the temperature change, divided by that of detailed chemistry (1
 
 The fitted set ran for 10 s in the 2D downdraft rectangle of [issue 463](https://github.com/trymarz/porousGasificationFoam/issues/463), which now uses it. C, H and O balanced within 0.25 %, and the hottest gas was 1750 K, against 1457 K with the set the case had before. Faster burning makes the oxygen zone hotter, not cooler. The first 10 s are start-up, so they say nothing yet about the gas a steady gasifier makes.
 
+A later run went on to 12,003 s ([results](https://github.com/trymarz/porousGasificationFoam/issues/463)). Its temperatures and gas had settled after about 1000 s, with the hottest gas at 1721 K at the end, and C, H and O balanced within 0.41 %. Its bed was still changing slowly, and the tighter balance check of [issue 467](https://github.com/trymarz/porousGasificationFoam/issues/467) is still open.
+
 This run needed two things:
 
 - **A solver that rejects impossible trial steps**, which `fullJacobian` does ([when a trial step leaves the valid range](reversible-gas-reactions.md#when-a-trial-step-leaves-the-valid-range)).

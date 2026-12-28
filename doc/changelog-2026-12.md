@@ -2,7 +2,7 @@
 
 This page tells in plain words what changed in PGF from 1 to 28 December 2026. Read it to follow the work without reading code; every number links to the change or issue behind it.
 
-In short, the fire in the example cases became more realistic, and the bed of wood now sinks and refills instead of burning into holes. Two long runs have since shown that it stays full and alight. They also showed that such runs are too slow, so speed comes next.
+In short, the fire in the example cases became more realistic, and the bed of wood now sinks and refills instead of burning into holes. Two long runs have since shown that it stays full and alight. They also showed that such runs are too slow, so the work now goes into speed.
 
 ![Seven topics of the month and the number of merged changes per day, on one time line](img/changelog/2026-12/timeline.svg)
 
@@ -65,7 +65,9 @@ One slow step was found and fixed. A small test case now takes 101 instead of 18
 
 *17 December*
 
-In the example cases, gas burned far too slowly and often ended much too hot. The reactions were fitted to a much more detailed model ([#477](https://github.com/trymarz/porousGasificationFoam/pull/477)), and the gas from heated wood now ends within about 80 K of it. [Gas reactions against detailed chemistry](gas-reaction-check.md) shows every mixture that was tested.
+In the example cases, gas burned far too slowly and often ended much too hot. That matters because the heat of the fire drives everything else in a gasifier.
+
+First, the main reactions can now also run backwards, as they do in a real flame. This limits how hot the gas can get ([#457](https://github.com/trymarz/porousGasificationFoam/pull/457)). Then the reactions were fitted to a much more detailed model ([#477](https://github.com/trymarz/porousGasificationFoam/pull/477)), and the gas from heated wood now ends within about 80 K of it. [Gas reactions against detailed chemistry](gas-reaction-check.md) shows every mixture that was tested.
 
 Fast, realistic fire is also harder to calculate, and the program used to crash on it. That is fixed for the cases tested ([#471](https://github.com/trymarz/porousGasificationFoam/pull/471), [#476](https://github.com/trymarz/porousGasificationFoam/pull/476)). These are small tests; the check in a full reactor is still to come ([#467](https://github.com/trymarz/porousGasificationFoam/issues/467)).
 
@@ -107,6 +109,8 @@ Now it does. The bed follows the space that opens below it ([#496](https://githu
 
 </div>
 
+The rule that keeps each small box of the grid from overfilling was rewritten too. Before, a last trace of water in one box could hold back all the wood in it ([#508](https://github.com/trymarz/porousGasificationFoam/pull/508)). A tightly packed bed also could not slide down as one block ([#510](https://github.com/trymarz/porousGasificationFoam/pull/510)). Both are fixed. A trace of water can still hold the wood back in some steps, and that work goes on ([#506](https://github.com/trymarz/porousGasificationFoam/issues/506)).
+
 The number of burnt-out cells shows the difference. The newest run in this chart is shorter and started from a slightly different bed, so compare the trend.
 
 ![Burnt-out cells over time: with a fixed speed they grew to 100 of 200, with the first try to 27, and now there are none up to 753 s](img/changelog/2026-12/burnt-out-cells.svg)
@@ -124,6 +128,17 @@ A new example puts it all together ([#539](https://github.com/trymarz/porousGasi
 *Pieces near the oxygen shrink and burn, burnt-out pieces leave and the ones above sink, spares fill the top; a sketch, the real bed has thousands of pieces*
 
 </div>
+
+## Work behind the scenes
+
+*15 to 21 December*
+
+Some changes don't alter any result. They make long runs easier to start, to check and to speed up:
+
+- **One file for the server.** PGF and everything it needs fit into a single file that runs on a shared computer without a separate installation ([#442](https://github.com/trymarz/porousGasificationFoam/pull/442), [#453](https://github.com/trymarz/porousGasificationFoam/pull/453)).
+- **Checks after a run.** One tool tests whether the pieces of wood and the grid still describe the same bed ([#487](https://github.com/trymarz/porousGasificationFoam/pull/487)). Another finds spots where the gas is hotter than burning can make it ([#501](https://github.com/trymarz/porousGasificationFoam/pull/501)).
+- **A clock for every part of the program.** It shows where the time goes, so we know what to speed up ([#513](https://github.com/trymarz/porousGasificationFoam/pull/513)).
+- **Steadier automatic tests.** Every change is tested before it goes in. They now rarely depend on outside download servers, whose failures used to stop them ([#461](https://github.com/trymarz/porousGasificationFoam/pull/461)).
 
 ## Two long runs passed
 
@@ -194,14 +209,33 @@ The program describes the same bed twice. Separate pieces show how the wood move
 
 Measuring by area makes half-burnt pieces look less burnt than they are, so volume is fairer. By volume, the long run gives 1.06. The extra 6 % most likely comes from the first bed, which was packed a little looser than the wood added later.
 
+### A first step towards faster runs
+
+*28 December*
+
+Two programs work together in a run with pieces. One calculates the fire, the other moves the pieces. Until now they swapped their numbers at every time step, although the pieces hardly move in one step.
+
+A new setting lets them swap only every few steps ([#558](https://github.com/trymarz/porousGasificationFoam/pull/558)). In a test of 5 simulated seconds, swapping every 10 steps made each step about 30 % shorter, and the bed sank at nearly the same speed. The setting is off unless you turn it on, and longer runs still have to confirm the result.
+
+<div class="panels">
+
+![Every step before, every 10 steps now](img/changelog/2026-12/swap-1.svg)
+![23.4 ms before, 16.5 ms now](img/changelog/2026-12/swap-2.svg)
+
+*The two programs swap numbers less often (a sketch), and each time step takes less real time (measured in the test box with pieces)*
+
+</div>
+
 ## What is still open
 
 As of 28 December:
 
-- In one very hot run, small amounts of material still go missing or appear from nowhere. One cause was found in a small test, but in the test box it is far too small to matter. The search for the main cause goes on ([#524](https://github.com/trymarz/porousGasificationFoam/issues/524)).
+- In one very hot run, small amounts of material still go missing or appear from nowhere. The main cause is now known: the gases were moved with a flow that was slightly out of date. A correction is being tested and is not part of the program yet ([#524](https://github.com/trymarz/porousGasificationFoam/issues/524)).
 - In some cases, pieces of wood are taken out and put back without end ([#540](https://github.com/trymarz/porousGasificationFoam/issues/540)). This did not happen in the long run.
 - A full bed that is pushed sideways slowly loses material ([#541](https://github.com/trymarz/porousGasificationFoam/issues/541)).
 - A finished run that is started again by mistake can be hard to continue ([#542](https://github.com/trymarz/porousGasificationFoam/issues/542)).
+- If the part that moves the pieces fails right at the start, the run can hang instead of stopping ([#550](https://github.com/trymarz/porousGasificationFoam/issues/550)).
+- In the test box, one choice for the amount of methane from the wood stops the run at the start, because of a rounding error ([#559](https://github.com/trymarz/porousGasificationFoam/issues/559)).
 
 If you run your own cases, note that some settings have new names. The program stops and tells you the new name ([#532](https://github.com/trymarz/porousGasificationFoam/pull/532)).
 
@@ -217,18 +251,19 @@ If you run your own cases, note that some settings have new names. The program s
 
 </div>
 
-**Faster runs come first.** Wood needs about 4,000 simulated seconds to pass through the box once. With pieces that takes almost six days, and the goal is about one day ([#546](https://github.com/trymarz/porousGasificationFoam/issues/546)). Three ideas are being tested, and none has a measured gain yet:
+**Faster runs come first.** Wood needs about 4,000 simulated seconds to pass through the box once. With pieces that takes almost six days, and the goal is about one day ([#546](https://github.com/trymarz/porousGasificationFoam/issues/546)). Swapping numbers less often was the first step. These ideas are being tested and are not part of the program yet:
 
-- much simpler pieces that only need to show roughly how the bed sinks;
-- letting the two programs talk to each other less often ([#548](https://github.com/trymarz/porousGasificationFoam/issues/548));
-- longer time steps once the fire is burning.
+- **Calmer pieces.** They only need to show roughly how the bed sinks, so their bouncing is damped and only their average speed counts ([#555](https://github.com/trymarz/porousGasificationFoam/issues/555)).
+- **Longer time steps** once the fire is burning. In the box without pieces, steps twice as long made the run about twice as fast.
+- **Fewer leftovers.** Pieces that are almost used up would be taken out ([#557](https://github.com/trymarz/porousGasificationFoam/issues/557)).
+- **A bed that sinks as fast as it burns.** Early in a run, the pieces sink only about half as fast as they should ([#556](https://github.com/trymarz/porousGasificationFoam/issues/556)). This is about a better result, not speed.
 
 **Then come more tests in the simple box**, with different amounts of gas from the wood and with finer cells ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463)), and a check of the new fire in a long run ([#467](https://github.com/trymarz/porousGasificationFoam/issues/467)). A full gasifier follows when the list of checks before it is done ([#499](https://github.com/trymarz/porousGasificationFoam/issues/499)). The [roadmap](https://github.com/trymarz/porousGasificationFoam/issues/469) keeps the order.
 
 ## All changes
 
 <details>
-<summary>All 81 changes, with their issues and commits</summary>
+<summary>All 86 changes, with their issues and commits</summary>
 
 **Guides and website**
 
@@ -257,6 +292,8 @@ If you run your own cases, note that some settings have new names. The program s
 - [#529](https://github.com/trymarz/porousGasificationFoam/pull/529) docs: split long pages, shorten paragraphs, add figures. Solves [#528](https://github.com/trymarz/porousGasificationFoam/issues/528). Commit [`92d5f07`](https://github.com/trymarz/porousGasificationFoam/commit/92d5f077f485f693ebaefb3d23f308681376380d).
 - [#544](https://github.com/trymarz/porousGasificationFoam/pull/544) docs: add a changelog tab with December 2026. Related: [#543](https://github.com/trymarz/porousGasificationFoam/issues/543). Commit [`2019738`](https://github.com/trymarz/porousGasificationFoam/commit/20197383c41a77232937a42f98a0bd7e2b827dd1).
 - [#545](https://github.com/trymarz/porousGasificationFoam/pull/545) docs: add the older months to the changelog. Related: [#543](https://github.com/trymarz/porousGasificationFoam/issues/543). Commit [`23b3ece`](https://github.com/trymarz/porousGasificationFoam/commit/23b3ece40dd79382e4cdf14818b05e84c0bcda11).
+- [#549](https://github.com/trymarz/porousGasificationFoam/pull/549) docs: bring the changelog up to 28 December. Related: [#543](https://github.com/trymarz/porousGasificationFoam/issues/543). Commit [`5998f8f`](https://github.com/trymarz/porousGasificationFoam/commit/5998f8ff5950cfdc2d2c43846c97e4822c2c4231).
+- [#553](https://github.com/trymarz/porousGasificationFoam/pull/553) docs: explain the coupling check fix in the changelog. Related: [#543](https://github.com/trymarz/porousGasificationFoam/issues/543), [#547](https://github.com/trymarz/porousGasificationFoam/issues/547), [#551](https://github.com/trymarz/porousGasificationFoam/pull/551). Commit [`aa8888c`](https://github.com/trymarz/porousGasificationFoam/commit/aa8888c8b1e28ebbecb966e459014e6b5c760456).
 
 **Bugs in the solver**
 
@@ -293,6 +330,7 @@ If you run your own cases, note that some settings have new names. The program s
 - [#516](https://github.com/trymarz/porousGasificationFoam/pull/516) ci: install pinned uv in the CI image so py_utils tooling tests run. Solves [#515](https://github.com/trymarz/porousGasificationFoam/issues/515). Related: [#497](https://github.com/trymarz/porousGasificationFoam/issues/497). Commit [`4c59fed`](https://github.com/trymarz/porousGasificationFoam/commit/4c59fed393cab1340e8a31a5c407b0d1bbba3ca2).
 - [#527](https://github.com/trymarz/porousGasificationFoam/pull/527) perf(DEM): collect laplaceSetValues' pinned cells in linear time. Solves [#519](https://github.com/trymarz/porousGasificationFoam/issues/519). Related: [#511](https://github.com/trymarz/porousGasificationFoam/issues/511), [#513](https://github.com/trymarz/porousGasificationFoam/pull/513). Commit [`9616965`](https://github.com/trymarz/porousGasificationFoam/commit/9616965df357e348beb725f0b52a677237ad4cc0).
 - [#530](https://github.com/trymarz/porousGasificationFoam/pull/530) fix(build): refuse pgf build --yade when PgfDemBridge is off its pin. Solves [#518](https://github.com/trymarz/porousGasificationFoam/issues/518). Related: [#511](https://github.com/trymarz/porousGasificationFoam/issues/511). Commit [`e1bfe69`](https://github.com/trymarz/porousGasificationFoam/commit/e1bfe69ca735896ba5b6a522097e811d1077227d).
+- [#558](https://github.com/trymarz/porousGasificationFoam/pull/558) feat(DEM): let the DEM exchange run every N solver steps. Solves [#548](https://github.com/trymarz/porousGasificationFoam/issues/548). Related: [#546](https://github.com/trymarz/porousGasificationFoam/issues/546), [#550](https://github.com/trymarz/porousGasificationFoam/issues/550). Commit [`a99a3bc`](https://github.com/trymarz/porousGasificationFoam/commit/a99a3bc1162d02cb0dd122010c5163bca114b059).
 
 **Fire and gas**
 
@@ -304,6 +342,7 @@ If you run your own cases, note that some settings have new names. The program s
 - [#492](https://github.com/trymarz/porousGasificationFoam/pull/492) fix(solver): refresh porosityRho each PIMPLE outer pass. Solves [#488](https://github.com/trymarz/porousGasificationFoam/issues/488). Related: [#463](https://github.com/trymarz/porousGasificationFoam/issues/463). Commit [`bcf1642`](https://github.com/trymarz/porousGasificationFoam/commit/bcf16420a85360129619517763d54bbc990b6fca).
 - [#501](https://github.com/trymarz/porousGasificationFoam/pull/501) feat(tools): flag gas cells hotter than their adiabatic equilibrium. Solves [#500](https://github.com/trymarz/porousGasificationFoam/issues/500). Related: [#488](https://github.com/trymarz/porousGasificationFoam/issues/488), [#499](https://github.com/trymarz/porousGasificationFoam/issues/499). Commit [`6b2e994`](https://github.com/trymarz/porousGasificationFoam/commit/6b2e9940641563f6e767e4c4321cdc282a676674).
 - [#504](https://github.com/trymarz/porousGasificationFoam/pull/504) feat(solid): ramp the gas-solid exchange over a band above connected. Solves [#503](https://github.com/trymarz/porousGasificationFoam/issues/503). Related: [#501](https://github.com/trymarz/porousGasificationFoam/pull/501). Commit [`120c2ce`](https://github.com/trymarz/porousGasificationFoam/commit/120c2ceed4fcfcf479770e9ef8cf38722d10712b).
+- [#552](https://github.com/trymarz/porousGasificationFoam/pull/552) test(regression): renew serial_m2 and serial_m4 baselines after #492. Related: [#492](https://github.com/trymarz/porousGasificationFoam/pull/492). Commit [`35377e6`](https://github.com/trymarz/porousGasificationFoam/commit/35377e69c11cc7f8739c9ba0f67273ac7f4b317d).
 
 **The moving bed**
 
@@ -325,6 +364,7 @@ If you run your own cases, note that some settings have new names. The program s
 - [#536](https://github.com/trymarz/porousGasificationFoam/pull/536) fix(dem): park spares apart and keep refilled spheres in the bed plane. Solves [#535](https://github.com/trymarz/porousGasificationFoam/issues/535). Related: [#498](https://github.com/trymarz/porousGasificationFoam/issues/498). Commit [`e77c7be`](https://github.com/trymarz/porousGasificationFoam/commit/e77c7be7ee1a3a111508b8189addffcfe5131e9d).
 - [#538](https://github.com/trymarz/porousGasificationFoam/pull/538) fix(solid): stop the mesh feed at the apparent packing cap. Solves [#537](https://github.com/trymarz/porousGasificationFoam/issues/537). Related: [#498](https://github.com/trymarz/porousGasificationFoam/issues/498). Commit [`2b3c3dc`](https://github.com/trymarz/porousGasificationFoam/commit/2b3c3dccae60139b5169935100c80d0aa1e64961).
 - [#539](https://github.com/trymarz/porousGasificationFoam/pull/539) feat(tutorials): add rectangleGasifierDEM, the full DEM scaffold. Related: [#482](https://github.com/trymarz/porousGasificationFoam/issues/482), [#498](https://github.com/trymarz/porousGasificationFoam/issues/498), [#540](https://github.com/trymarz/porousGasificationFoam/issues/540). Commit [`5e75772`](https://github.com/trymarz/porousGasificationFoam/commit/5e757720103755a5c5f89d0a437c04cbf1854d90).
+- [#551](https://github.com/trymarz/porousGasificationFoam/pull/551) fix(contract): count the mesh feed in the kinematics ratio. Solves [#547](https://github.com/trymarz/porousGasificationFoam/issues/547). Related: [#498](https://github.com/trymarz/porousGasificationFoam/issues/498). Commit [`d04fbd8`](https://github.com/trymarz/porousGasificationFoam/commit/d04fbd8e55a863c755311e815eb4fc8dada11726).
 
 </details>
 
