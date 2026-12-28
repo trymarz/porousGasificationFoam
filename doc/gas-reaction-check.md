@@ -76,6 +76,8 @@ Time to half of the temperature change, divided by that of detailed chemistry (1
 | Pyrolysis gas with tar + O₂ | 21 to 300 | 0.19 to 1.3 |
 | Producer gas + O₂ | 68 to 810 | 0.10 to 2.2 |
 
+These times are those of the reference, so they judge the reactions themselves. PGF cannot show a flame shorter than its time step: at the 1 ms used here, such a flame appears in the first step.
+
 ## In a 2D gasifier case
 
 The fitted set ran for 10 s in the 2D downdraft rectangle of [issue 463](https://github.com/trymarz/porousGasificationFoam/issues/463), which now uses it. C, H and O balanced within 0.25 %, and the hottest gas was 1750 K, against 1457 K with the set the case had before. Faster burning makes the oxygen zone hotter, not cooler. The first 10 s are start-up, so they say nothing yet about the gas a steady gasifier makes.
