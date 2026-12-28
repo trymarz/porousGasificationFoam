@@ -194,42 +194,86 @@ These are test values, not those of a real gasifier. The cases are [`rectangleGa
 
 </details>
 
-**How the run without pieces went.** After about 1,000 seconds, the hottest gas and the hottest wood no longer changed. The make-up of the gas was the same at 4,600 seconds as at the end, to within half a percentage point. Only the bed was still changing: wood kept building up, about 10 g per 1,000 seconds at the end.
+**How the run without pieces went.** After about 1,000 seconds, the fire hardly changed: the hottest gas and the hottest wood cooled by only about 10 K until the end. After 4,000 seconds, no gas changed by more than 0.7 of a percentage point. Only the bed was still changing, as shown below.
 
-**How the run with pieces went.** The fire cooled a little at first: the hottest wood fell from 1542 K to about 1430 K after 1,400 seconds. It then stayed between about 1440 and 1490 K. After about 3,000 seconds, the amount of wood stayed level, so this bed had settled.
+**How the run with pieces went.** This fire is less even. The hottest wood cooled from about 1550 K to 1420 K in the first 1,500 seconds, then went up and down between about 1420 and 1490 K. The gas needed about 2,000 seconds to settle, and the wood in the bed about 3,000. Char still fell a little, by about 2 g per 1,000 seconds.
+
+<div class="panels">
+
+![Gas leaving the bed without pieces: 60 % CO, 21 % H₂, 13 % CO₂ and 5 % CH₄ after 4,000 s](img/changelog/2026-12/long-gas-1.svg)
+![Gas leaving the bed with pieces: 55 % CO, 18 % H₂, 19 % CO₂ and 6 % CH₄ after 4,000 s](img/changelog/2026-12/long-gas-2.svg)
+
+*What the gas is made of, as it leaves at the bottom. Both runs settle; after that, the lines are flat*
+
+</div>
+
+<div class="panels">
+
+![Hottest gas over time: steady near 1,720 K without pieces, between about 1,500 and 1,750 K with pieces](img/changelog/2026-12/long-temp-1.svg)
+![Hottest wood or char over time: steady near 1,535 K without pieces, between about 1,420 and 1,490 K with pieces](img/changelog/2026-12/long-temp-2.svg)
+
+*The hottest spot in the bed, read every 50 seconds. Without pieces it is steady, with pieces it jumps up and down*
+
+</div>
+
+The pictures below show the whole box from the front. The small triangles mark the oxygen inlets. Once the hot start has faded, the fire sits at the inlets in both runs, and the wood above it stays cold.
+
+<div class="panels">
+
+![Temperature of the wood and char without pieces, from 3 s to 12,003 s](img/changelog/2026-12/long-bed-heat-1.svg)
+![Temperature of the wood and char with pieces, from 10 s to 4,000 s](img/changelog/2026-12/long-bed-heat-2.svg)
+
+*Temperature of the wood and char. Darker is hotter. The hot start of the test fades within the first 1,000 seconds*
+
+</div>
 
 ![Wood in the bed during the two long runs: with separate pieces it levels off, without them it still grows slowly at the end](img/changelog/2026-12/long-wood.svg)
 
-The likely reason for the difference is how the wood moves. Without pieces, the bed is drawn down at a set pace, and some wood sinks past the fire before it is used up. With pieces, new wood only replaces what has burned ([explanation](https://github.com/trymarz/porousGasificationFoam/issues/498#issuecomment-8144863714)).
+**Why did the bed without pieces not settle?** The likely reason is what happens at the bottom of the box:
 
-**Where both runs ended.** The gas is given without its water and tar, in percent by volume:
+- **Without pieces, the bottom is open.** The bed is drawn out there at a set pace, 2 cm every 1,000 seconds, however much has burned. This pulls the whole bed down. In the middle, far from the oxygen, wood passes the fire before it has turned into char.
+- **With pieces, the bottom is closed.** The bed rests on a grate, and new wood comes in only where old wood was used up. The bed cannot be pulled past the fire, so the amount of wood levels off.
 
-| | Without pieces, 12,003 s | With pieces, 4,000 s |
-|---|---|---|
-| Carbon monoxide (CO) | 59.2 % | 55.4 % |
-| Hydrogen (H₂) | 21.3 % | 19.1 % |
-| Carbon dioxide (CO₂) | 13.7 % | 17.7 % |
-| Methane (CH₄) | 5.1 % | 6.1 % |
-| Oxygen (O₂) | 0.75 % | 1.7 % |
-| Hottest gas | 1721 K | 1688 K |
-| Hottest wood or char | 1533 K | 1487 K |
-| Wood in the bed | 544 g | 479 g |
-| Material not accounted for | up to 0.41 % | up to 0.57 % |
+The pictures fit this. Without pieces, a tongue of wood grows down the middle until the end. With pieces, it stays short: it grows only a little between 2,000 and 4,000 seconds.
 
-Compare the gas with care: the first column is an average over the last 200 seconds, the second over only the last 0.1 seconds.
+<div class="panels">
+
+![Share of wood without pieces: a tongue of wood reaches almost to the bottom at 12,003 s](img/changelog/2026-12/long-bed-where-1.svg)
+![Share of wood with pieces: the tongue of wood stays short](img/changelog/2026-12/long-bed-where-2.svg)
+
+*Where the solid is still wood (dark) and where it is already char (light). The wood at the top is a little lighter because it holds 10 % water*
+
+</div>
+
+After 12,003 seconds, the tongue had only just reached the bottom. So this bed was still filling with wood, by about 12 g per 1,000 seconds. It may level off once wood also leaves at the bottom, but the run was too short to show it. The reason itself is read from the program and the pictures ([explanation](https://github.com/trymarz/porousGasificationFoam/issues/498#issuecomment-8144863714)). To prove it, the same box would have to run with a different pace at the bottom.
+
+**The two runs in numbers.** The gas is given without its water and tar, in percent by volume, averaged over the last 50 seconds in every column. The material gap is the largest share of carbon, hydrogen or oxygen that is not accounted for:
+
+| | Without, 4,003 s | Without, 12,003 s | With, 4,000 s |
+|---|---|---|---|
+| CO | 59.8 % | 59.2 % | 54.6 % |
+| H₂ | 21.2 % | 21.3 % | 18.5 % |
+| CO₂ | 13.2 % | 13.7 % | 18.7 % |
+| CH₄ | 5.0 % | 5.1 % | 6.2 % |
+| O₂ | 0.7 % | 0.7 % | 2.1 % |
+| Hottest gas | 1721 K | 1721 K | 1688 K |
+| Hottest wood or char | 1534 K | 1533 K | 1487 K |
+| Wood in the bed | 445 g | 544 g | 479 g |
+| Largest material gap | 0.42 % | 0.41 % | 0.58 % |
 
 **What this shows**
 
 - The program can run a full, burning bed for one to three hours of simulated time without crashing.
 - The bed keeps refilling the space that the fire opens, with and without pieces.
-- The fire can hold a steady temperature, and with pieces the amount of wood settles too.
-- Two different ways of moving the bed lead to a similar fire and a similar gas.
+- In both runs, the fire keeps burning at the inlets and the gas settles. With pieces, the amount of wood settles too.
+- Two different ways of moving the bed lead to a similar fire. The gas is similar but not the same: with pieces, it has 5 percentage points less CO and 5 more CO₂.
 
 **What it does not show yet**
 
 - **That the gas is right.** Neither run was compared with a measurement.
-- **That the bed without pieces settles.** It was still slowly gaining wood at the end.
-- **That all material is accounted for.** Most of the gap without pieces probably comes from the checking tool, which leaves out some gas exchange at the oxygen inlets. A hand estimate brings it below 0.1 % ([#524](https://github.com/trymarz/porousGasificationFoam/issues/524#issuecomment-8145543431)). For the run with pieces, there is no such estimate. Both runs were also made before the fix for lost material ([#560](https://github.com/trymarz/porousGasificationFoam/pull/560)).
+- **That the bed without pieces settles.** It was still gaining wood at the end.
+- **That all heat is accounted for.** A heat balance cannot be made from the saved data: the heat lost through the walls and by radiation was not recorded.
+- **That all material is accounted for.** Much of the gap probably comes from the checking tool. Without pieces, it leaves out some gas exchange at the oxygen inlets, and a hand estimate brings the gap below 0.1 % ([#524](https://github.com/trymarz/porousGasificationFoam/issues/524#issuecomment-8145543431)). With pieces, a 5-second test that counted every step closed to within 0.004 %, but the long run was not checked that way. Both runs were also made before the fix for lost material ([#560](https://github.com/trymarz/porousGasificationFoam/pull/560)).
 - **That a finer grid gives the same result.** That test is still to come ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463)).
 
 The pieces left one surprise. Small, burnt-down leftovers gather at the walls below the oxygen inlets. They hardly change how the bed sinks there, so they do no harm to the result. But the run became about four times slower while the number of pieces grew, and the pile may be the reason. Such leftovers can now be taken out ([see below](#almost-used-up-pieces-are-taken-out)).
