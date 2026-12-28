@@ -51,7 +51,9 @@ for each time step:
         report the mass budget                      # 13
     gas continuity
     PIMPLE loop:
-        momentum, species, energy
+        momentum
+        gas chemistry      # first pass only
+        species, energy
         pressure correctors
     turbulence
     species once more, with the final gas flow
@@ -64,7 +66,7 @@ What each step calls:
 3. **Radiation.** `radiation.H` solves the radiation model and takes the solid's radiative source from it.
 4. **Solid step.** `pyrolysisZone.evolve()` (`volPyrolysis::evolveRegion()`) runs the stages in the order shown. Each stage, with the fields it reads and writes and its checks: [solid-step.md](solid-step.md).
 5. **Gas continuity.** `rhoEqn.H` solves it.
-6. **PIMPLE loop.** It runs `UEqn.H`, `YEqn.H`, `EEqn.H`, then `pEqn.H`, or `pcEqn.H` when `consistent` is on.
+6. **PIMPLE loop.** It runs `UEqn.H`, `YEqn.H`, `EEqn.H`, then `pEqn.H`, or `pcEqn.H` when `consistent` is on. `YEqn.H` solves the gas chemistry in the first pass only and the later passes keep its rates, so all passes solve the same equations and converge ([#564](https://github.com/trymarz/porousGasificationFoam/issues/564)). The split of chemistry and transport stays first order in Δt, however many passes run.
 7. **Turbulence.** `turbulence->correct()` runs when `pimple.turbCorr()` allows it.
 8. **Species at the end of the step.** `speciesTransport.H`, which `YEqn.H` runs in every pass, moves the gas species once more, with the gas flow and density the last pressure solve left. Without it, elements drift whenever that solve still changes the flow (#524).
 
