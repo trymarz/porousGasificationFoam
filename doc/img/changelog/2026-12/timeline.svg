@@ -48,7 +48,7 @@
 <rect x="768.3" y="250.0" width="19.7" height="22.0" fill="#0d6f79" rx="3"/>
 <text x="14" y="306" text-anchor="start" fill="#241815" font-weight="700" font-size="15">Merged changes per day</text>
 <rect x="14.0" y="320.0" width="13.0" height="13.0" fill="#65564f" />
-<text x="34" y="332" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Guides and website (28)</text>
+<text x="34" y="332" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Guides and website (29)</text>
 <rect x="14.0" y="343.0" width="13.0" height="13.0" fill="#8a5a00" />
 <text x="34" y="355" text-anchor="start" fill="#241815" font-weight="400" font-size="14">Bugs in the solver (9)</text>
 <rect x="14.0" y="366.0" width="13.0" height="13.0" fill="#0d6f79" />
@@ -141,12 +141,13 @@
 <rect x="769.8" y="451.5" width="16.7" height="9.0" fill="#65564f" />
 <rect x="769.8" y="441.0" width="16.7" height="9.0" fill="#65564f" />
 <rect x="769.8" y="430.5" width="16.7" height="9.0" fill="#65564f" />
-<rect x="769.8" y="420.0" width="16.7" height="9.0" fill="#0d6f79" />
-<rect x="769.8" y="409.5" width="16.7" height="9.0" fill="#c8321c" />
+<rect x="769.8" y="420.0" width="16.7" height="9.0" fill="#65564f" />
+<rect x="769.8" y="409.5" width="16.7" height="9.0" fill="#0d6f79" />
 <rect x="769.8" y="399.0" width="16.7" height="9.0" fill="#c8321c" />
 <rect x="769.8" y="388.5" width="16.7" height="9.0" fill="#c8321c" />
-<rect x="769.8" y="378.0" width="16.7" height="9.0" fill="#7a3b8f" />
+<rect x="769.8" y="378.0" width="16.7" height="9.0" fill="#c8321c" />
 <rect x="769.8" y="367.5" width="16.7" height="9.0" fill="#7a3b8f" />
+<rect x="769.8" y="357.0" width="16.7" height="9.0" fill="#7a3b8f" />
 <path d="M236 463L791.5 463" fill="none" stroke="#241815" stroke-width="3" />
 <path d="M800.0 463L791.5 468.1L791.5 457.9Z" fill="#241815"/>
 <text x="246" y="483" text-anchor="middle" fill="#241815" font-weight="400" font-size="14">1</text>
