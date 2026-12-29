@@ -260,7 +260,7 @@ The pictures fit this. Without pieces, a tongue of wood grows down the middle un
 
 After 12,003 seconds, the tongue had only just reached the bottom. So this bed was still filling with wood, by about 12 g per 1,000 seconds. It may level off once wood also leaves at the bottom, but the run was too short to show it. The reason itself is read from the program and the pictures ([explanation](https://github.com/trymarz/porousGasificationFoam/issues/498#issuecomment-8144863714)).
 
-**Closing the bottom stopped the growth (29 December).** A new run continues from the end of the long one, with only one change: nothing is drawn out at the bottom any more. In the next 2,800 seconds, the wood stayed between 542 and 544 g. Before, it would have grown by about 30 g ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463#issuecomment-8182404809)). This supports the reason given above. The bed kept the wood it had already gathered, though; it did not go back to less.
+**Closing the bottom almost stopped the growth (29 December).** A new run continues from the end of the long one for 4,000 seconds, with only one change: nothing is drawn out at the bottom any more. The wood now grows by about 1 g per 1,000 seconds, ten times more slowly than before ([results](https://github.com/trymarz/porousGasificationFoam/issues/463#issuecomment-8182454256)). So the reason given above explains most of the growth. Where the small rest comes from is not known. The bed also kept the wood it had already gathered.
 
 ### How much of the gas we put in ourselves
 
@@ -309,7 +309,7 @@ One checking tool reported a very bad number after the run with pieces. The tool
 **What it does not show yet**
 
 - **That the gas is right.** Much of it follows from what we assumed about the wood ([see above](#how-much-of-the-gas-we-put-in-ourselves)).
-- **That the bed without pieces settles.** It was still gaining wood at the end. With the bottom closed, that stopped ([see above](#why-the-bed-without-pieces-kept-gaining-wood)).
+- **That the bed without pieces settles.** It was still gaining wood at the end. With the bottom closed, it still gains a little ([see above](#why-the-bed-without-pieces-kept-gaining-wood)).
 - **That all heat is accounted for.** A heat balance cannot be made from the saved data: the heat lost through the walls and by radiation was not recorded.
 - **That all material is accounted for.** Much of the gap probably comes from the checking tool. Without pieces, it leaves out some gas exchange at the oxygen inlets, and a hand estimate brings the gap below 0.1 % ([#524](https://github.com/trymarz/porousGasificationFoam/issues/524#issuecomment-8145543431)). With pieces, a 5-second test that counted every step closed to within 0.004 %, but the long run was not checked that way. Both runs were also made before the fix for lost material ([#560](https://github.com/trymarz/porousGasificationFoam/pull/560)).
 - **That a finer grid gives the same result.** That test is still to come ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463)).
