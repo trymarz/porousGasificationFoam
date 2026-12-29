@@ -449,6 +449,8 @@ If you run your own cases, note that some settings have new names. The program s
 
 **Tar that breaks down from heat** is being prepared as an option ([#567](https://github.com/trymarz/porousGasificationFoam/issues/567)). Real tar from wood breaks into gas when it gets hot enough. Our tar cannot, because benzene stands in for all of it, and benzene hardly breaks down below about 1500 K. The option adds a second, fresh tar that does. It is not part of the program yet, and two of its numbers still have to be checked in the original paper.
 
+**A round gasifier is planned** ([#569](https://github.com/trymarz/porousGasificationFoam/issues/569)). Our test gasifiers are flat, like a thin slice of a long trench, but real ones are round. In a round one, the same narrow middle squeezes the bed much more. The idea is to calculate one thin wedge of the round shape, like a slice of cake. This is only a plan so far; nothing has been run.
+
 A full gasifier follows when the list of checks before it is done ([#499](https://github.com/trymarz/porousGasificationFoam/issues/499)). The [roadmap](https://github.com/trymarz/porousGasificationFoam/issues/469) keeps the order.
 
 ## All changes
