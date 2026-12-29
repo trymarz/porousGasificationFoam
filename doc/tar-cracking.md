@@ -38,7 +38,7 @@ By mass, fresh tar gives 56.3 % CO, 11.1 % CO₂, 8.8 % CH₄, 1.7 % H₂ and 22
 The composition of fresh tar follows from its products: 54.1 % C, 5.7 % H and 40.3 % O. Its enthalpy is that of the products plus 42 kJ/kg, so the heat of cracking is the same at every temperature. Its molar mass, 162 kg/kmol, is a choice; the rate per second does not depend on it.
 
 !!! warning "The two rate constants are not checked in the original paper"
-    We could not open the full text. Check `A` and `E` there before you publish results that rest on them.
+    We could not open the full text, and found no open source that quotes this pair. [Gerber et al. 2010](https://doi.org/10.1016/j.fuel.2010.03.034) base their rate on Boroson's work too, but give 2.3e4 1/s and 80 kJ/mol. At 1100 K the two agree within 3 %; from 900 to 1500 K Gerber's is between 1.4 and 0.7 times the rate here. Check `A` and `E` before you publish results that rest on them.
 
 **How uncertain the rate is.** Softwood tar was measured to convert by 88 % in 0.12 s at 990 °C ([Morf et al. 2002](https://data.zhenzhi.com/details/1/867975512)). The rate above gives 80 %. The other common one, 4.28e6 1/s with 107.5 kJ/mol (Liden et al. 1988), gives 100 % and is about ten times faster at 1100 K. Run both to see whether your result depends on it.
 
