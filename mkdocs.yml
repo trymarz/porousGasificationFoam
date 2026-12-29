@@ -104,6 +104,7 @@ nav:
       - Set up the chemistry:
           - Choose a heatOfReaction: choose-heat-of-reaction.md
           - Write reversible gas reactions: reversible-gas-reactions.md
+          - Add tar that cracks from heat: tar-cracking.md
       - Run and look at results:
           - Run on a server: containers.md
           - View results in ParaView: paraview.md

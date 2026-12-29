@@ -194,6 +194,10 @@ tutorials/cases/canonical/flameEquilibrium/H2O2NarrowThermo  fast  expectFail  N
 # every pass solved the chemistry again, it ran away to 6000 K.
 tutorials/cases/canonical/flameEquilibrium/COO2TwoPasses     fast  expectLog  ^COO2 twoPasses: PASS
 
+# Fresh wood tar cracking from heat in one sealed adiabatic cell without O2, against
+# checkTarCracking.py's own integration of the step, with C, H and O closed.
+tutorials/cases/canonical/tarCracking                        fast  expectLog  ^tarCracking: PASS
+
 # Prescribed-Us solid-transport suite — Ycharm advection under analytic Us
 # fields (asserts the transported Ycharm and the porosityF recovered from it,
 # max(porosityF) included so an unbounded void fraction fails the tier).
