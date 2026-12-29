@@ -4,7 +4,7 @@ This page is part of the [theory](theory.md): the [notation](theory.md#notation)
 
 ## Mass
 
-A solid reaction may have solid and gas species on both sides: solid and gas reactants turn into solid and gas products. In gasification, for example, char reacts with a gasifying agent such as O₂ or CO₂ to give gases; in pyrolysis, wood gives char and volatiles. Each reaction must conserve mass; this is checked when it is read. The inert gas species must not take part in a solid reaction. Nothing checks this, and its mass would enter gas continuity but not the species equations ([#225](https://github.com/trymarz/porousGasificationFoam/issues/225)).
+A solid reaction may have solid and gas species on both sides. In pyrolysis, wood gives char and volatiles; in gasification, char reacts with a gasifying agent such as O₂ or CO₂ to give gases.
 
 ![One solid reaction in a cell: gas and solid reactants go in, gas and solid products come out; the three rates R_k, S_ρ,i and S_ρ describe the flow](img/solid-reaction-mass.svg)
 
@@ -12,13 +12,15 @@ The solid chemistry reports this per cell as three rates, each in kg per m³ of 
 
 | Rate | Code | Meaning | Drives |
 |---|---|---|---|
-| `R_k` | `RRs(k)` | solid species `k` made (> 0) or consumed (< 0) | solid species |
-| `S_ρ,i` | `RRg(i)` | gas species `i` entering the gas as a product (> 0) or leaving it as a reactant (< 0) | gas species |
-| `S_ρ` | `Srho` | net gas mass gained, `Σᵢ S_ρ,i` | gas continuity |
+| $R_k$ | `RRs(k)` | solid species $k$ made (> 0) or consumed (< 0) | solid species |
+| $S_{\rho,i}$ | `RRg(i)` | gas species $i$ entering the gas as a product (> 0) or leaving it as a reactant (< 0) | gas species |
+| $S_\rho$ | `Srho` | net gas mass gained, $\sum_i S_{\rho,i}$ | gas continuity |
 
-`S_ρ,i` is 0 for gas species that take part in no solid reaction.
+$S_{\rho,i}$ is 0 for gas species that take part in no solid reaction.
 
-All three come from one chemistry ODE per cell, integrated over the time step at the start of the solid step; they are the mean rates over that step. The gas and solid equations use the same values, so both sides see one consistent exchange.
+All three come from one chemistry ODE per cell, integrated over the time step at the start of the solid step; they are the mean rates over that step. The gas and solid equations use the same values, so what one phase loses the other gains.
+
+Each reaction must conserve mass, which is checked when it is read. The inert gas species must not take part in a solid reaction, and nothing checks this: its mass would enter gas continuity but not the species equations ([#225](https://github.com/trymarz/porousGasificationFoam/issues/225)).
 
 <details>
 <summary>Where the rates are defined in detail</summary>
@@ -31,10 +33,26 @@ Inside the step the rates follow the ODE's own state, so a reactant that runs ou
 
 ## Solid reaction rates
 
-Each solid reaction's rate is defined per kg of its solid substrate (Żuk et al. 2022, Eq. 4–5), or of its gas reactants if it has no solid one, and every coefficient is a mass per kg of that substrate (`ODESolidHeterogeneousChemistryModel.H:31`). In `hem = 0.6 CH4 + 0.4 char`, 1 kg of hem gives 0.4 kg of char. So:
+The rate $r$ of a solid reaction is the mass of its solid reactant converted, in kg per m³ of *solid* per second. It follows an Arrhenius law in the solid temperature, times a power of each reactant's mass fraction:
 
-- **A lone solid substrate's coefficient has no effect.** `2 wood = 2 tar` behaves like `wood = tar`. The solver warns about it at start-up when the reaction has no gas reactant (`ODESolid…/ODESolidHeterogeneousChemistryModel.C:315`). To split one solid among competing branches, give each branch its own reaction and put the branch fraction into its `A`.
-- **Gas substrates count per kg of solid too** (Eq. 6). In `char + 1.33 O2 = 2.33 CO`, each kg of char consumed takes 1.33 kg of O₂ and gives 2.33 kg of CO, and `heatOfReaction` is per kg of char.
+$$
+r = A\,e^{-T_a/T_s}\;\rho_s \prod_m x_m^{\,n_m}, \qquad r = 0 \;\text{ for }\; T_s < T_{\mathrm{crit}}
+$$
+
+- $A$, $T_a$, $T_{\mathrm{crit}}$ and the exponents $n_m$ are the numbers given with the reaction in `chemistryProperties` ([solid and chemistry files](case-solid.md#constantchemistryproperties)).
+- $x_m$ is the mass fraction of reactant $m$ in its own phase, solid or gas.
+- A reaction with no solid reactant uses the gas density $\rho_g$ in place of $\rho_s$, and its rate counts the gas reactants converted.
+
+*Source:* `solidReactionRate/solidReactionRate.H:27`, in the folder above `ODESolid…`; paper Eq. 4–5.
+
+The rate per volume of cell is $(1 - \varepsilon)\,r$. Each species then gets its share through its coefficient in the reaction, which PGF reads as kg per kg of solid reactant (of all solid reactants together, if there are several). In `hem = 0.6 CH4 + 0.4 char`, 1 kg of hem gives 0.4 kg of char. Two things follow:
+
+- **Gas reactants count per kg of solid too** (Eq. 6). In `char + 1.33 O2 = 2.33 CO`, each kg of char consumed takes 1.33 kg of O₂ and gives 2.33 kg of CO, and `heatOfReaction` is per kg of char.
+- **A lone solid reactant's coefficient has no effect.** `2 wood = 2 tar` behaves like `wood = tar`. The solver warns about it at start-up when the reaction has no gas reactant (`ODESolidHeterogeneousChemistryModel.C:315`). To split one solid among competing branches, give each branch its own reaction and put the branch fraction into its $A$.
+
+*Source:* `ODESolid…/ODESolidHeterogeneousChemistryModel.H:31`.
+
+With `stoichiometricReactions true` the gas coefficients are molar instead, weighted by each gas's molar mass.
 
 <details>
 <summary>Inputs written before this convention, and the road not taken</summary>
@@ -47,9 +65,17 @@ Each solid reaction's rate is defined per kg of its solid substrate (Żuk et al.
 <details>
 <summary>The diffusion limit, and how it departs from the paper's Eq. 10</summary>
 
-With `diffusionLimitedReactions`, each gas reactant's resistance in Eq. 10, 1/Ω_diff, is multiplied by its mass coefficient (ξ_a/Σ, e.g. 1.33 for O₂ above). At the diffusion limit the reactant consumed then equals what Eq. 9 delivers (`solidReactionRate/solidReactionRate.C:82`, in the folder above `ODESolid…`).
+A gas reactant must first reach the solid surface. With `diffusionLimitedReactions`, the time this takes adds to the time the reaction takes, like two resistances in series:
 
-This departs from the literal Eq. 10, under which the consumption would be ξ_a/Σ times the delivery. Stoichiometric mode does the same with the gas reactant's mass coefficient in that mode, e.g. 16/12 = 1.33 kg of O₂ per kg of char in `char + 0.5 O2 = CO` ([#209](https://github.com/trymarz/porousGasificationFoam/issues/209)).
+$$
+\frac{1}{r} = \frac{1}{r_{\mathrm{kin}}} + \sum_a \frac{\nu_a}{\Omega_a}, \qquad \Omega_a = h_{\mathrm{ST}}\,\rho_g\,x_a
+$$
+
+Here $r_{\mathrm{kin}}$ is the rate above, $\Omega_a$ the most that diffusion can deliver of gas reactant $a$, $h_{\mathrm{ST}}$ the transfer coefficient from [`specieTransferProperties`](case-transport.md#constantspecietransferproperties), and $\nu_a$ the kg of $a$ used per kg of solid, e.g. 1.33 for O₂ above. A gas reactant that is absent stops the reaction.
+
+The factor $\nu_a$ departs from the paper's literal Eq. 10. With it, the gas reactant consumed at the diffusion limit equals what Eq. 9 delivers; without it, the consumption would be $\nu_a$ times the delivery. Stoichiometric mode does the same with the coefficient in that mode, e.g. 16/12 = 1.33 kg of O₂ per kg of char in `char + 0.5 O2 = CO` ([#209](https://github.com/trymarz/porousGasificationFoam/issues/209)).
+
+*Source:* `solidReactionRate/solidReactionRate.C:82`, in the folder above `ODESolid…`.
 
 </details>
 
