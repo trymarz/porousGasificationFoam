@@ -1,0 +1,16 @@
+#!/bin/sh
+# One sealed adiabatic cell of flameEquilibrium/base with fresh wood tar in N2 and
+# steam, no O2, from 1100 K. checkTarCracking.py compares it with its own
+# integration of the cracking step and checks C, H and O.
+cd "${0%/*}" || exit
+b="${PGF_ROOT:-../../../..}/tutorials/cases/canonical/flameEquilibrium/base"
+cp -r "$b/0.orig" "$b/constant" "$b/system" . || exit
+python3 checkTarCracking.py setup || exit
+
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+restore0Dir
+runApplication blockMesh || exit
+runApplication $(getApplication) || exit
+L=log.tarCracking
+python3 checkTarCracking.py check > $L 2>&1 || { cat $L >&2; exit 1; }
+cat $L

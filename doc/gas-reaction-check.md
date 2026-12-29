@@ -93,7 +93,7 @@ This run needed two things:
 
 - **Very hot flames.** H₂ flames end 100 to 550 K too hot with any set of this kind, because the radicals O, H and OH are missing ([reversible gas reactions](reversible-gas-reactions.md#what-the-reverse-global-steps-leave-out)).
 - **Cool starts.** From 1000 K, producer gas burns about ten times and pyrolysis gas about five times too early. A single Arrhenius rate has no delay while radicals build up.
-- **Tar is benzene here.** Real wood tar is a mixture, and the mechanism used for it was made for a diesel surrogate fuel, not for tar and steam. This is the least certain part.
+- **Tar is benzene here.** Real wood tar is a mixture, and the mechanism used for it was made for a diesel surrogate fuel, not for tar and steam. This is the least certain part. Benzene hardly cracks from heat; [fresh wood tar](tar-cracking.md) does, as an option.
 - **Mixing is not tested.** The cells have no flow, so they say nothing about how fast O₂ reaches the fuel.
 
 ## Run it yourself
