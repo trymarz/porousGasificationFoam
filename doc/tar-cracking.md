@@ -61,7 +61,7 @@ These yields are as assumed as the ones they replace. A change of yields moves t
 
 - **Soot and heavier tar.** Morf et al. found soot to be a major product. The gas set has neither, so that carbon ends in CO, CH₄ and benzene.
 - **Cracking on hot char**, which can be faster than cracking in the gas.
-- **Direct burning of fresh tar.** Where O₂ is present, it cracks first and its gases burn.
+- **Direct burning of fresh tar.** Where O₂ is present, it must crack first, and then its gases burn. So a run with fresh tar but without the cracking reaction locks up most of the wood's fuel, and its fire may go out: don't use it as the reference for the effect of cracking.
 
 **Benzene and tar limits.** The [European tar guideline](https://publications.tno.nl/publication/34628252/L1v4K9/c02090.pdf) does not count benzene as tar. Report `tar` (benzene) and `freshTar` separately, and don't compare benzene with published tar limits.
 
