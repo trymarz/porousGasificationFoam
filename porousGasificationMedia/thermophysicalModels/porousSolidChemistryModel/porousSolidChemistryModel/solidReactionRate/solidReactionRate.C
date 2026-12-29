@@ -229,12 +229,13 @@ void Foam::solidReactionRate::rateDerivative
             dx = 0;
             if (supplied)
             {
-                dx = r*r*dKin/(rKin*rKin);
+                // Divide before squaring: the square of a trace is zero.
+                dx = sqr(r/rKin)*dKin;
 
                 if (j >= Ns)
                 {
-                    dx += r*r*st_.agent(j - Ns)*f_.ST[celli]*f_.rhoG[celli]
-                        /sqr(f_.ST[celli]*xj*f_.rhoG[celli]);
+                    const scalar supply = f_.ST[celli]*f_.rhoG[celli];
+                    dx += sqr(r/(supply*xj))*st_.agent(j - Ns)*supply;
                 }
             }
         }
