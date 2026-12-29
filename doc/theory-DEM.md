@@ -20,7 +20,7 @@ Mass, porosity and chemistry stay on the mesh; the DEM bodies only move the soli
 
 ### What the DEM bodies are
 
-The DEM bodies (YADE `Body` objects) are an *analog*, chosen by the user to move the solid in a physically plausible way. They are not the solid that PGF models: that solid lives on the mesh as the mass per cell `Ym`, and porosity follows from it ($1 - \varepsilon = \sum_k \mathrm{Ym}_k/\rho_{s,k}$). None of their mass, shape or size reaches PGF.
+The DEM bodies (YADE `Body` objects) are an *analog*, chosen by the user to move the solid in a physically plausible way. They are not the solid that PGF models: that solid lives on the mesh as the mass per cell `Ym`, and porosity follows from it ($1 - \varepsilon = \sum_k \mathrm{Ym}_k/\rho _{s,k}$). None of their mass, shape or size reaches PGF.
 
 The closer the bodies mimic the real material, the more physical the solid velocity is likely to be, but nothing enforces this. Examples:
 
@@ -108,7 +108,7 @@ Where the scaffold shrinks, its bodies draw together and the bodies above fall i
 
 `apparentVolume` is built to keep rule 4; the rate modes do not promise it, and there the case author answers for it.
 
-**How it is checked.** [`pgf contract`](pgf-reference.md#pgf-help-contract) compares how much volume each side loses over time, in total and by zone, not the volumes themselves. The mesh's volume is its apparent volume, $\sum_k \mathrm{Ym}_k/\rho_{\mathrm{app},k}$ per cell. The two sides count volume on different scales, so a ratio $\chi_0$ = (body volume) / (mesh apparent volume), measured once at the start over the covered region, converts one to the other:
+**How it is checked.** [`pgf contract`](pgf-reference.md#pgf-help-contract) compares how much volume each side loses over time, in total and by zone, not the volumes themselves. The mesh's volume is its apparent volume, $\sum_k \mathrm{Ym}_k/\rho _{\mathrm{app},k}$ per cell. The two sides count volume on different scales, so a ratio $\chi_0$ = (body volume) / (mesh apparent volume), measured once at the start over the covered region, converts one to the other:
 
 $$
 \Delta V_{\mathrm{bodies}} \approx \chi_0 \, \Delta V_{\mathrm{app,mesh}}
@@ -171,7 +171,7 @@ Each model states its formula in its own source, below `porousGasificationMedia/
 <details>
 <summary>Why λ and porosity both take the full chemistry rate</summary>
 
-Porosity is fixed by the solid mass: $1 - \varepsilon = \sum_k \mathrm{Ym}_k/\rho_{s,k}$, so a burnt kilogram moves it by exactly that kilogram. How much the same kilogram changes a body's size is a separate property of the material, and it may differ in size and even in sign. So neither takes a share of the rate; under `exactDifferential`, $\lambda$ gets its own coefficient, `dlambdaOverDYmi` ([#43](https://github.com/trymarz/porousGasificationFoam/pull/43)).
+Porosity is fixed by the solid mass: $1 - \varepsilon = \sum_k \mathrm{Ym}_k/\rho _{s,k}$, so a burnt kilogram moves it by exactly that kilogram. How much the same kilogram changes a body's size is a separate property of the material, and it may differ in size and even in sign. So neither takes a share of the rate; under `exactDifferential`, $\lambda$ gets its own coefficient, `dlambdaOverDYmi` ([#43](https://github.com/trymarz/porousGasificationFoam/pull/43)).
 
 One picture: split a cell into a 10 × 10 grid of solid or gas squares. Porosity counts the gas squares, and $\lambda$ measures the box around the solid ones, which depends on where they sit, not on how many there are.
 

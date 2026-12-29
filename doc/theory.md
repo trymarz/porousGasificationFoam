@@ -50,7 +50,7 @@ Subscript $g$ is the gas and $s$ the solid; $i$ counts gas species and $k$ solid
 
 Three densities describe a porous solid, and they are easy to mix up:
 
-- The *skeletal density* counts the material without its pores. For the mixture, $1/\rho_s = \sum_k \mathrm{Ys}_k/\rho_{s,k}$.
+- The *skeletal density* counts the material without its pores. For the mixture, $1/\rho_s = \sum_k \mathrm{Ys}_k/\rho _{s,k}$.
 - The *apparent density* is a particle's mass over its envelope volume, pores included. It is needed only where particle volume counts: in a case with `limitApparentVolume on` ([solid motion](theory-solid.md#solid-motion)) and under `lambdaMode apparentVolume` ([DEM coupling](theory-DEM.md#body-size-models)).
 - The *bulk density* is the mass of solid per volume of cell, $\rho_s (1 - \varepsilon)$. It is a result, not an input.
 
