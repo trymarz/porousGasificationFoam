@@ -93,24 +93,30 @@ def disc_spots(radius, r0, inside=lambda x, y, gap: True):
 
 def refill_spots(spheres, pool, spots, r0, level, floor):
     """refill() for a 3D bed: (placed {id: (x, y, z)}, short), spares onto the lowest spot first."""
-    import numpy as np
-    at = np.array(spots, dtype=float)
-    tops = np.full(len(at), float(floor))
+    size, grid = 2.0 * r0, {}   # no sphere is larger than r0, so all spots it covers lie in the 9 squares around it
+    for k, (x, y) in enumerate(spots):
+        grid.setdefault((math.floor(x / size), math.floor(y / size)), []).append(k)
+
+    def raise_tops(x, y, reach, top):
+        i, j = math.floor(x / size), math.floor(y / size)
+        for square in ((i + di, j + dj) for di in (-1, 0, 1) for dj in (-1, 0, 1)):
+            for k in grid.get(square, ()):
+                if tops[k] < top and (spots[k][0] - x) ** 2 + (spots[k][1] - y) ** 2 < reach * reach:
+                    tops[k] = top
+
+    tops = [floor] * len(spots)
     for s in spheres:
-        if s.z + s.r > floor:
-            near = (at[:, 0] - s.x) ** 2 + (at[:, 1] - s.y) ** 2 < (s.r + r0) ** 2
-            tops[near] = np.maximum(tops[near], s.z + s.r)
+        raise_tops(s.x, s.y, s.r + r0, s.z + s.r)
     pool, placed = list(pool), {}
     while True:
-        i = int(np.argmin(tops))
+        i = min(range(len(spots)), key=lambda k: (tops[k], k))
         if tops[i] >= level:
             return placed, False
         if not pool:
             return placed, True
-        z = float(tops[i]) + 1.05 * r0
-        placed[pool.pop(0)] = (float(at[i, 0]), float(at[i, 1]), z)
-        near = (at[:, 0] - at[i, 0]) ** 2 + (at[:, 1] - at[i, 1]) ** 2 < (2.0 * r0) ** 2
-        tops[near] = np.maximum(tops[near], z + r0)
+        (x, y), z = spots[i], tops[i] + 1.05 * r0
+        placed[pool.pop(0)] = (x, y, z)
+        raise_tops(x, y, 2.0 * r0, z + r0)
 
 
 def park_spot(k, at, r0):
