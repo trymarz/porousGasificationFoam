@@ -267,6 +267,9 @@ tutorials/cases/prescribedUsCases/packingFillPorousChar   fast  expectLog  \[PAC
 tutorials/cases/prescribedUsCases/packingShrinkMakesRoom  fast  expectLog  \[PACKING\] OK
 # A mesh feed layer that dries (#537): the feed fills it to the cap, not past it.
 tutorials/cases/prescribedUsCases/packingFeedDries        fast  expectLog  \[PACKING\] OK
+# Random Us in a packed box with traces of moisture (#580): every cell keeps both
+# its mass and its room, also when the limiter ends in its fallback.
+tutorials/cases/prescribedUsCases/packedRandomTraces      fast  expectLog  !NOT converged
 # limitApparentVolume off, no rhoApparent: the same column fills until the solid
 # material alone reaches maxSkeletalVolumeFraction, and never past it.
 tutorials/cases/prescribedUsCases/packingSkeletalOnly     fast  expectLog  \[PACKING\] OK
