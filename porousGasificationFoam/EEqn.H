@@ -31,6 +31,13 @@ Description
     such as fvm::Sp(contErr, he) must exclude sum_i Srho_i, or gas
     products arrive at Tg again (#213).
 
+    Solved in every PIMPLE pass and, like the species, once more at the end
+    of the step (gasAtStepEnd) with the phi and rho of the last pressure
+    solve: otherwise the step loses (porosityF*rho)_final*he minus
+    (porosityF*rho)_EEqn*he (#586). That solve keeps the last pass's pressure
+    work, so a uniform he stays as it is; taken anew, the work feeds back into
+    the next pressure solve and the he = e form runs away.
+
     With frozenTemperature no energy equation is solved: gas and solid keep
     their own, separate temperatures.
 \*---------------------------------------------------------------------------*/
@@ -48,12 +55,34 @@ if (solveEnergy)
             pyrolysisZone.gasReactantEnthalpyAtTg()();
         heatTransfer = pyrolysisZone.heatTransfer()();
 
-        Info<< " rho gas min/max = " << gMin(rho) << ", " << gMax(rho) << endl;
-        Info<< " Sh gas min/max = " << gMin(chemistrySh) << ", " << gMax(chemistrySh) << endl;
-        Info<< " porosity min/max = " << gMin(porosityF) << ", " << gMax(porosityF) << endl;
-        Info<< " gasProductEnthalpyAtTs min/max = " << gMin(gasProductEnthalpyAtTs) << ", " << gMax(gasProductEnthalpyAtTs) << endl;
-        Info<< " gasReactantEnthalpyAtTg min/max = " << gMin(gasReactantEnthalpyAtTg) << ", " << gMax(gasReactantEnthalpyAtTg) << endl;
-        Info<< " heatTransfer min/max = " << gMin(heatTransfer) << ", " << gMax(heatTransfer) << endl;
+        if (!gasAtStepEnd)
+        {
+            Info<< " rho gas min/max = " << gMin(rho) << ", " << gMax(rho) << endl;
+            Info<< " Sh gas min/max = " << gMin(chemistrySh) << ", " << gMax(chemistrySh) << endl;
+            Info<< " porosity min/max = " << gMin(porosityF) << ", " << gMax(porosityF) << endl;
+            Info<< " gasProductEnthalpyAtTs min/max = " << gMin(gasProductEnthalpyAtTs) << ", " << gMax(gasProductEnthalpyAtTs) << endl;
+            Info<< " gasReactantEnthalpyAtTg min/max = " << gMin(gasReactantEnthalpyAtTg) << ", " << gMax(gasReactantEnthalpyAtTg) << endl;
+            Info<< " heatTransfer min/max = " << gMin(heatTransfer) << ", " << gMax(heatTransfer) << endl;
+        }
+
+        if (!gasAtStepEnd)
+        {
+            if (he.name() == "e")
+            {
+                pressureWork =
+                    fvc::div
+                    (
+                        fvc::absolute(phi/fvc::interpolate(rho), U),
+                        p,
+                        "div(phiv,p)"
+                    )
+                  + p*fvc::ddt(porosityF);
+            }
+            else
+            {
+                pressureWork = -porosityF*dpdt;
+            }
+        }
 
         fvScalarMatrix EEqn
         (
@@ -61,17 +90,7 @@ if (solveEnergy)
           + fvm::div(phi, he)
           + fvc::ddt(porosityRho, K)
           + fvc::div(phi, K)
-          + (
-                he.name() == "e"
-              ? fvc::div
-                (
-                    fvc::absolute(phi/fvc::interpolate(rho), U),
-                    p,
-                    "div(phiv,p)"
-                )
-              + p*fvc::ddt(porosityF)
-              : -porosityF*dpdt
-            )
+          + pressureWork
           - fvm::laplacian(turbulence->alphaEff(), he) 
          ==
             reaction->Qdot() * porosityF
@@ -83,18 +102,32 @@ if (solveEnergy)
           + radiation->Sh(thermo, he)
         );
 
-        EEqn.relax();
+        if (!gasAtStepEnd)
+        {
+            EEqn.relax();
+        }
 
         fvOptions.constrain(EEqn);
 
-        EEqn.solve();
+        if (gasAtStepEnd)
+        {
+            // Outside the PIMPLE loop solve() would take the looser "h" entry.
+            EEqn.solve(he.select(true));
+        }
+        else
+        {
+            EEqn.solve();
+        }
 
         fvOptions.correct(he);
 
         thermo.correct();
 
-        Info<< " hs min/max = " << gMin(he) << ", " << gMax(he) << endl;
-        Info<< " T gas min/max = " << gMin(T) << ", "
-            << gMax(T) << endl;
+        if (!gasAtStepEnd)
+        {
+            Info<< " hs min/max = " << gMin(he) << ", " << gMax(he) << endl;
+            Info<< " T gas min/max = " << gMin(T) << ", "
+                << gMax(T) << endl;
+        }
     }
 }

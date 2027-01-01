@@ -168,6 +168,12 @@ tutorials/cases/canonical/conservation/gasPressureWork              fast
 # within 1e-8. Before #226 YEqn left porosityF off R(Yi) and both were 2.5.
 tutorials/cases/canonical/conservation/gasReactionPorosity          fast
 
+# pulsedTube: gas whose T and O2 pulse together at the inlet, no reactions, no
+# diffusion, one PIMPLE pass. checkTube.py closes N2, O2 and sensible heat within
+# 1e-4 of what was fed. Without the solve at the end of the step, species (#524) and
+# heat (#586) are moved with the flow from before the last pressure solve.
+tutorials/cases/canonical/conservation/pulsedTube                   fast  expectLog  \[TUBE\] OK
+
 # Radiation checks with no baseline: each Allrun compares against an exact
 # answer and writes '<case>: PASS' to its log.<case>. gasRadiativeEquilibrium is
 # a closed gas box with a = 1 that must hold 1000 K within 1e-2 K (#237; it
