@@ -47,9 +47,9 @@ Two more options did not start at all, and now they do ([#418](https://github.co
 
 *14 to 21 December*
 
-Simulations with separate pieces of wood can take days. You can now stop one and continue it later, with practically the same result ([#432](https://github.com/trymarz/porousGasificationFoam/pull/432), [#481](https://github.com/trymarz/porousGasificationFoam/pull/481)). On a shared computer, a run now stays on the processor cores you give it ([#447](https://github.com/trymarz/porousGasificationFoam/pull/447)).
+Simulations with moving spheres can take days. The spheres stand in for the moving bed; they are not real pieces of wood. On this page and in its pictures, "pieces" means these spheres. You can now stop such a simulation and continue it later, with practically the same result ([#432](https://github.com/trymarz/porousGasificationFoam/pull/432), [#481](https://github.com/trymarz/porousGasificationFoam/pull/481)). On a shared computer, a run now stays on the processor cores you give it ([#447](https://github.com/trymarz/porousGasificationFoam/pull/447)).
 
-One slow step was found and fixed. A small test case now takes 101 instead of 185 seconds; another, which waits for the pieces of wood most of the time, did not get faster ([#527](https://github.com/trymarz/porousGasificationFoam/pull/527)). Results are easier to look at too, with the gas and the pieces side by side ([#455](https://github.com/trymarz/porousGasificationFoam/pull/455)).
+One slow step was found and fixed. A small test case now takes 101 instead of 185 seconds; another, which waits for the spheres most of the time, did not get faster ([#527](https://github.com/trymarz/porousGasificationFoam/pull/527)). Results are easier to look at too, with the gas and the pieces side by side ([#455](https://github.com/trymarz/porousGasificationFoam/pull/455)).
 
 <div class="panels">
 
@@ -137,7 +137,7 @@ The rule that keeps each small box of the grid from overfilling was rewritten to
 
 The chart below shows how well the bed fills its holes. The computer divides the box into small cells, 200 of them below the oxygen inlets. A cell counts as *burnt out* when solid fills 2 % of it or less. A healthy bed has no such cells.
 
-![Burnt-out cells below the oxygen inlets, in three versions of the test box without separate pieces of wood. Lower is better; each dot is a saved moment of the run](img/changelog/2026-12/burnt-out-cells.svg)
+![Burnt-out cells below the oxygen inlets, in three versions of the test box without spheres. Lower is better; each dot is a saved moment of the run](img/changelog/2026-12/burnt-out-cells.svg)
 
 The three lines are three versions of the same test box:
 
@@ -149,7 +149,7 @@ The three lines are three versions of the same test box:
 
 **How far to trust the comparison.** The third run is shorter: its last saved moment is at 753 seconds, when the second version had only just begun to fail. A later run of the finished version lasted 12,003 seconds, and no cell was burnt out at any moment that was checked ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463)). The three runs also started with differently packed beds, with about 144, 263 and 176 g of char below the inlets. So compare how the lines develop, not the exact numbers.
 
-The version with separate pieces of wood works alike. The pieces shrink as they burn, and the ones above follow. Where a spot burns out completely, its piece is taken away ([#495](https://github.com/trymarz/porousGasificationFoam/pull/495)), and spare pieces fill the top ([#491](https://github.com/trymarz/porousGasificationFoam/pull/491)).
+The version with spheres ("pieces") works alike. The pieces shrink as the wood around them burns, and the ones above follow. Where a spot burns out completely, its piece is taken away ([#495](https://github.com/trymarz/porousGasificationFoam/pull/495)), and spare pieces fill the top ([#491](https://github.com/trymarz/porousGasificationFoam/pull/491)).
 
 **Why pieces are parked, not deleted.** A piece that leaves is not deleted, and no new one is created. It is *parked*: moved out of the way, where it touches nothing and takes no part in the run. When the top of the bed sinks, a parked piece returns there at full size.
 
@@ -174,7 +174,7 @@ A new example puts it all together ([#539](https://github.com/trymarz/porousGasi
 
 *22 to 29 December*
 
-Until now, the longest runs with a full bed were short. So we let the test box run twice for much longer, once without and once with separate pieces of wood. Both ended normally. The fire kept burning, and no hole opened below the oxygen inlets at any saved moment.
+Until now, the longest runs with a full bed were short. So we let the test box run twice for much longer, once without and once with spheres. The spheres ("pieces" in the table and the pictures) stand in for the moving bed and are not real pieces of wood. Both ended normally. The fire kept burning, and no hole opened below the oxygen inlets at any saved moment.
 
 ### What was run
 
@@ -240,7 +240,7 @@ The pictures below show the whole box from the front. The small triangles mark t
 
 With pieces, the amount of wood in the bed levelled off. Without them, it was still growing at the end:
 
-![Wood in the bed during the two long runs: with separate pieces it levels off, without them it still grows slowly at the end](img/changelog/2026-12/long-wood.svg)
+![Wood in the bed during the two long runs: with spheres it levels off, without them it still grows slowly at the end](img/changelog/2026-12/long-wood.svg)
 
 The likely reason is what happens at the bottom of the box:
 
@@ -366,7 +366,7 @@ A run with pieces becomes about 1.5 times slower after it is stopped and resumed
 Some changes don't alter any result. They make long runs easier to start, to check and to speed up:
 
 - **One file for the server.** PGF and everything it needs fit into a single file that runs on a shared computer without a separate installation ([#442](https://github.com/trymarz/porousGasificationFoam/pull/442), [#453](https://github.com/trymarz/porousGasificationFoam/pull/453)).
-- **Checks after a run.** One tool tests whether the pieces of wood and the grid still describe the same bed ([#487](https://github.com/trymarz/porousGasificationFoam/pull/487)). Another finds spots where the gas is hotter than burning can make it ([#501](https://github.com/trymarz/porousGasificationFoam/pull/501)). The first tool had two mistakes of its own ([see below](#the-check-was-wrong-not-the-run)).
+- **Checks after a run.** One tool tests whether the spheres and the grid still describe the same bed ([#487](https://github.com/trymarz/porousGasificationFoam/pull/487)). Another finds spots where the gas is hotter than burning can make it ([#501](https://github.com/trymarz/porousGasificationFoam/pull/501)). The first tool had two mistakes of its own ([see below](#the-check-was-wrong-not-the-run)).
 - **A clock for every part of the program.** It shows where the time goes, so we know what to speed up ([#513](https://github.com/trymarz/porousGasificationFoam/pull/513)).
 - **Steadier automatic tests.** Every change is tested before it goes in. They now rarely depend on outside download servers, whose failures used to stop them ([#461](https://github.com/trymarz/porousGasificationFoam/pull/461)).
 
@@ -376,7 +376,7 @@ Some changes don't alter any result. They make long runs easier to start, to che
 
 After the long run with pieces, a checking tool reported a number that looked very bad: 18.8, where 1 would be perfect. The simulation was fine. The tool had two mistakes, and both are now fixed ([#547](https://github.com/trymarz/porousGasificationFoam/issues/547), [#551](https://github.com/trymarz/porousGasificationFoam/pull/551)).
 
-The program describes the same bed twice. Separate pieces show how the wood moves, and a grid of small boxes works out how it burns. When wood burns, the pieces shrink and the boxes lose wood. The tool divides one loss by the other. If both lose the same, the answer is 1.
+The program describes the same bed twice. Spheres, called "pieces" here, show how the wood moves, and a grid of small boxes works out how it burns. When wood burns, the pieces shrink and the boxes lose wood. The tool divides one loss by the other. If both lose the same, the answer is 1.
 
 <div class="panels">
 
@@ -419,7 +419,7 @@ As of 29 December:
 - The fix for missing material has been tested for 5 seconds in a very hot run. The fix for extra rounds ran for 3 seconds in a similar case. Longer runs still have to confirm both ([#560](https://github.com/trymarz/porousGasificationFoam/pull/560), [#565](https://github.com/trymarz/porousGasificationFoam/pull/565)).
 - The gas that heated wood gives off is assumed, not measured, and much of it reaches the outlet unchanged. Runs with other values are under way ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463#issuecomment-8182404809)).
 - Runs with pieces get slower after a resume ([#566](https://github.com/trymarz/porousGasificationFoam/issues/566), [see above](#what-is-still-slow)).
-- In some cases, pieces of wood are taken out and put back without end ([#540](https://github.com/trymarz/porousGasificationFoam/issues/540)). This did not happen in the long run.
+- In some cases, spheres are taken out and put back without end ([#540](https://github.com/trymarz/porousGasificationFoam/issues/540)). This did not happen in the long run.
 - A full bed that is pushed sideways slowly loses material ([#541](https://github.com/trymarz/porousGasificationFoam/issues/541)).
 - A finished run that is started again by mistake can be hard to continue ([#542](https://github.com/trymarz/porousGasificationFoam/issues/542)).
 - If the part that moves the pieces fails right at the start, the run can hang instead of stopping ([#550](https://github.com/trymarz/porousGasificationFoam/issues/550)).

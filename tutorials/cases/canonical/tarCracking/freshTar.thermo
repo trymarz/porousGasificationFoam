@@ -1,0 +1,23 @@
+// Fresh wood tar for constant/thermo.compressibleGas. The enthalpy is that of the
+// products of freshTar.reaction plus 42 kJ/kg, so cracking releases 42 kJ/kg at any T.
+freshTar
+{
+    specie
+    {
+        nMoles          1;
+        molWeight       162.000001;
+    }
+    thermodynamics
+    {
+        Tlow            200;
+        Thigh           6000;
+        Tcommon         1000;
+        highCpCoeffs    ( 22.4189298 0.0251274972 -8.63236648e-06 1.37949172e-09 -8.17570178e-14 -73786.8104 8.04031952 );
+        lowCpCoeffs     ( 20.7111356 0.00901508525 5.09120364e-05 -6.51891742e-08 2.47624001e-11 -72197.8003 22.155598 );
+    }
+    transport
+    {
+        As              1.67212e-06;
+        Ts              170.672;
+    }
+}

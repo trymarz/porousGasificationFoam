@@ -17,7 +17,7 @@ Gas and solid exchange mass and energy. The solid reactions can consume and prod
 The model rests on these assumptions:
 
 - **Two temperatures.** Gas and solid each have their own temperature, $T_g$ and $T_s$, and exchange heat at a finite rate ([Energy](theory-exchange-energy.md)).
-- **Momentum goes one way only.** The solid slows the gas through the Darcy–Forchheimer resistance, but the gas does not push the solid, and gas released by the solid brings no momentum with it.
+- **Momentum goes one way only.** The solid slows the gas through a flow resistance, but the gas does not push the solid, and gas released by the solid brings no momentum with it.
 - **The solid velocity is given, not solved.** No momentum equation gives $U_s$: the case sets it, or DEM supplies it ([Solid motion](theory-solid.md#solid-motion)).
 - **Porosity follows from the solid mass.** It is not transported, but recomputed each step from the mass of solid in the cell ([Porosity](theory-solid.md#porosity)).
 - **Solid regimes.** Where a cell holds very little solid, parts of the solid model are switched off ([Solid regimes](theory-solid.md#solid-regimes)).
@@ -51,7 +51,7 @@ Subscript $g$ is the gas and $s$ the solid; $i$ counts gas species and $k$ solid
 Three densities describe a porous solid, and they are easy to mix up:
 
 - The *skeletal density* counts the material without its pores. For the mixture, $1/\rho_s = \sum_k \mathrm{Ys}_k/\rho _{s,k}$.
-- The *apparent density* is a particle's mass over its envelope volume, pores included. It is needed only where particle volume counts: in a case with `limitApparentVolume on` ([solid motion](theory-solid.md#solid-motion)) and under `lambdaMode apparentVolume` ([DEM coupling](theory-DEM.md#body-size-models)).
+- The *apparent density* is a particle's mass over its envelope volume, pores included. It is needed only where particle volume counts: with `limitApparentVolume on` ([solid motion](theory-solid.md#solid-motion)), under `lambdaMode apparentVolume` ([DEM coupling](theory-DEM.md#body-size-models)) and with `resistanceModel Ergun` ([gas momentum](#gas-momentum)).
 - The *bulk density* is the mass of solid per volume of cell, $\rho_s (1 - \varepsilon)$. It is a result, not an input.
 
 ## Equations
@@ -94,7 +94,8 @@ $$
 
 - $\mu_{\mathrm{eff}}$ is the effective viscosity, laminar plus turbulent; it serves as the diffusion coefficient of every species.
 - $R_{\mathrm{hom},i}$ is a rate per unit *gas* volume, hence the $\varepsilon$. The exchange rates $S_\rho$ and $S_{\rho,i}$ are per unit *total* volume and carry none.
-- The inert species is solved too, with no sources. All fractions are then clipped at 0 and renormalised to sum to 1.
+- The inert species is solved too, with no sources.
+- The run stops if a solve returns a mass fraction far outside 0 to 1, which means that the solve failed (`checkGasSpecieSolve.H`). All fractions are then clipped at 0 and renormalised to sum to 1.
 
 *Source:* `speciesTransport.H:25`; paper Eq. 2a.
 
@@ -106,17 +107,34 @@ $$
 {\color{blue}\frac{\partial(\rho_g U_g)}{\partial t}} + {\color{orange}\nabla\cdot(\varphi_g U_g)} + {\color{green}\nabla\cdot R_{\mathrm{eff}}} = {\color{purple}\rho_g g - \nabla p} - {\color{red}C\cdot U_g}
 $$
 
-Here $\varphi_g$ is the face flux of $\rho_g U_g$, $R_{\mathrm{eff}}$ the viscous and turbulent stress, $p$ the pressure and $g$ gravity. The last term, $C\cdot U_g$, is the *Darcy–Forchheimer resistance* of the solid:
+Here $\varphi_g$ is the face flux of $\rho_g U_g$, $R_{\mathrm{eff}}$ the viscous and turbulent stress, $p$ the pressure and $g$ gravity. The last term, $C\cdot U_g$, is the resistance of the solid. `resistanceModel` in `constant/porosityProperties` picks one of two models for $C$ ([which one to use](case-transport.md#constantporosityproperties-optional)).
+
+**`DarcyForchheimer`** (default) takes a fixed resistance from the case:
 
 $$
 C = \left(\mu + \frac{f\rho_g|U_g|\sqrt{3}}{|D_f|}\right) D_f
 $$
 
 - $D_f$ is the Darcy resistance tensor (`0/Df`), the inverse of the permeability, and $\mu$ the gas dynamic viscosity. This part grows in proportion to the velocity.
-- $f$ is the Forchheimer coefficient (`forchheimerCoeff` in `constant/porosityProperties`). It adds a part that grows with the square of the velocity; its default is 0, which leaves Darcy alone.
+- $f$ is the Forchheimer coefficient (`forchheimerCoeff`). It adds a part that grows with the square of the velocity; its default is 0, which leaves Darcy alone.
 - The resistance acts in every cell with $\varepsilon < 1$, in full even where only a trace of solid is left. That can matter where DEM spreads specks of solid into the gas ([#330](https://github.com/trymarz/porousGasificationFoam/issues/330), open).
 
-*Source:* `UEqn.H:8`, the resistance in `fieldPorosityModel/fieldPorosityModel.H:27`; paper Eq. 2d.
+**`Ergun`** computes the resistance of a bed of pieces, which changes as the bed burns:
+
+$$
+C = A\,\mu\,\frac{(1-\varepsilon_b)^2}{\varepsilon_b^3\,d^2} + B\,\rho_g|U_g|\,\frac{1-\varepsilon_b}{\varepsilon_b^3\,d}
+$$
+
+- $\varepsilon_b$ is the share of the cell that is space *between* the pieces. Unlike $\varepsilon$ it leaves out the pores inside them.
+- $d$ is the size of the pieces; a mixture gets the size with the same surface per volume.
+- The first term is friction along the pieces, the second the losses in the swirls behind them. $A$ and $B$ are coefficients, by default 150 and 1.75.
+- The resistance goes to zero with the solid, without a threshold.
+
+*Source:*
+
+- the equation: `UEqn.H:8`; paper Eq. 2d
+- `DarcyForchheimer`: `fieldPorosityModel/fieldPorosityModel.H:28`
+- `Ergun`: `flowResistanceModels/ErgunResistance/ErgunResistance.H:28`
 
 #### Gas energy
 

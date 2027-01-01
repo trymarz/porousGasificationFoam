@@ -1,0 +1,10 @@
+// Thermal cracking of fresh wood tar, for constant/reactions. Sources, assumptions
+// and the wood yields that go with it: doc/tar-cracking.md. `tar` is benzene.
+CrackingOfFreshTar
+{
+    type     irreversibleArrheniusReaction;
+    reaction "freshTar = 3.257860 CO + 0.408589 CO2 + 0.892662 CH4 + 1.390220 H2 + 0.456252 tar";
+    A        9.55e4;
+    beta     0;
+    Ta       11221.4;
+}

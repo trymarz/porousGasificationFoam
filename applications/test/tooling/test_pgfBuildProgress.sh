@@ -29,7 +29,7 @@ fb "${targets[@]}" >"$TEST_TMP/out" 2>&1
 rc=$?
 check "a prefix build exits 0 (rc=$rc)" [ "$rc" -eq 0 ]
 check "  shows one [n/N] line per target, no separate Building line off a terminal" \
-    bash -c 'grep -q "\[1/3\] fieldPorosityModel done (" "$1" && grep -q "\[3/3\] pyrolysisModels done (" "$1" &&
+    bash -c 'grep -q "\[1/4\] fieldPorosityModel done (" "$1" && grep -q "\[4/4\] pyrolysisModels done (" "$1" &&
         ! grep -q "Building" "$1"' _ "$TEST_TMP/out"
 check "  and labels the prefix it prints last" grep -qx "prefix: ~/pre" "$TEST_TMP/out"
 check "  keeps wmake's output off the terminal" bash -c '! grep -q "a-very-long-compile-line" "$1"' _ "$TEST_TMP/out"
@@ -45,7 +45,7 @@ check "  and shows its log tail and the log path" \
 
 check "  writes no colour codes into a file" bash -c '! grep -q $'"'"'\e'"'"' "$1" "$2"' _ "$TEST_TMP/out" "$TEST_TMP/pre/build.log"
 PGF_COLOR=always fb "${targets[@]}" >"$TEST_TMP/outc" 2>&1
-check "  and colours OK with PGF_COLOR=always" grep -q $'\e\[32mOK  \e\[0m \[1/3\]' "$TEST_TMP/outc"
+check "  and colours OK with PGF_COLOR=always" grep -q $'\e\[32mOK  \e\[0m \[1/4\]' "$TEST_TMP/outc"
 
 # iso ARGS — build.sh --isolated into a store: a second identical build is reused.
 iso() {

@@ -61,6 +61,7 @@ Short recipes for one task each.
 
 - [Choose a `heatOfReaction`](choose-heat-of-reaction.md): sign, basis and value for each solid reaction, with literature values
 - [Write reversible gas reactions](reversible-gas-reactions.md): let equilibrium cap the flame temperature with pure O₂
+- [Add tar that cracks from heat](tar-cracking.md): fresh wood tar as a gas that breaks down in hot zones
 
 ### Run and look at results
 

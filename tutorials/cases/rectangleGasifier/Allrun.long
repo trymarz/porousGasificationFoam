@@ -29,3 +29,4 @@ if [ ! -d 3 ]; then
 fi
 stage "$END" 1e-3 50 100
 python3 checkGas.py 200
+python3 checkEnergy.py

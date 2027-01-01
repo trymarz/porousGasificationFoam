@@ -1,0 +1,22 @@
+#!/bin/sh
+# Make the solve of gas species $1 return the mass fraction $2 in every cell.
+cat > constant/fvOptions <<EOF
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvOptions;
+}
+
+failedSolve
+{
+    type            scalarFixedValueConstraint;
+    active          yes;
+    selectionMode   all;
+    fieldValues
+    {
+        $1          $2;
+    }
+}
+EOF
