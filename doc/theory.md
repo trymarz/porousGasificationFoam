@@ -136,7 +136,7 @@ $$
 \frac{1}{\varepsilon_b}\left[{\color{blue}\frac{\partial(\rho_g U_g)}{\partial t}} + {\color{orange}\nabla\cdot\left(\frac{\varphi_g U_g}{\varepsilon_b}\right)}\right]
 $$
 
-It matters for fast gas, such as a jet into the bed. Where the bed gets tighter the gas speeds up and its pressure falls, and the reverse where it opens.
+It matters for fast gas in a loose bed, such as a jet ([how much](case-transport.md#constantporosityproperties-optional)). Where the bed gets tighter the gas speeds up and its pressure falls, and the reverse where it opens.
 
 *Source:*
 

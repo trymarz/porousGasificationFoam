@@ -106,7 +106,7 @@ This file chooses how the solid resists the gas, and how the gas carries its mom
 `gasInertiaModel` has two models:
 
 - **`superficial`** (default) gives the gas the momentum of its superficial velocity `U`, as if the solid took up no space. It is good enough where the gas is slow or the resistance sets the flow.
-- **`interstitial`** uses the speed between the pieces, `U` divided by the voidage. In a bed with 40 % space the gas moves 2.5 times faster than `U`, so a fast jet carries more momentum and reaches further.
+- **`interstitial`** uses the speed between the pieces, `U` divided by the voidage. In a bed with 40 % space the gas moves 2.5 times faster than `U` and carries more momentum.
 
 ```cpp
 resistanceModel  Ergun;         // or DarcyForchheimer
@@ -148,7 +148,7 @@ What `Ergun` leaves out:
 
 What to know about `interstitial`:
 
-- **Use it with `Ergun` for fast jets.** With `Ergun` alone a jet stops too early, because the gas has too little momentum ([#589](https://github.com/trymarz/porousGasificationFoam/issues/589)).
+- **It matters for fast gas in a loose bed.** A 30 m/s jet of cold nitrogen reached a third deeper into a bed with 70 % space than with `superficial`. In a bed with 40 % space the depth was the same, because the resistance decides there. Both are 2-D runs with `Ergun` and 8 mm pieces ([`jetStudy.py`](../applications/test/regression/tools/jetStudy.py)); they compare the two models, not a model with a measurement.
 - **A nozzle needs a few cells without solid in front of it.** An inlet patch takes the voidage of its cell, so gas that enters directly into a bed already moves at the speed between the pieces.
 - **The gas leaves a bed without loss.** In reality, part of the pressure gained where the space opens is lost in swirls.
 - **Use two or more `nOuterCorrectors` if the pressure swings.** With one pass the energy equation takes `dp/dt` from the step before, so pressure waves fade slowly, or even grow where the voidage jumps and little else slows the gas. The [`canonical/gasInertia`](../tutorials/cases/canonical/gasInertia) test uses three.
