@@ -261,6 +261,12 @@ void SolidFluxLimiter::solidDonorLimit
 
     donorScale = 1.0;
 
+    scalarField solidMass(mesh_.nCells(), Zero);
+    forAll(Ym_, i)
+    {
+        solidMass += Ym_[i].primitiveField();
+    }
+
     forAll(YmAfterChemistry, i)
     {
         accumulateFaceFlux(phiSolid, phiYm[i], fluxScale, sumOut, sumIn);
@@ -273,12 +279,14 @@ void SolidFluxLimiter::solidDonorLimit
                 YmAfterChemistry[i][cellI]*rDeltaT*V[cellI]
               + (credit ? sumIn[cellI] : 0.0);
 
-            // A shortfall within round-off of the budget is no shortfall.
-            if
-            (
-                sumOut[cellI] > 0.0
-             && sumOut[cellI] - canLeave > SMALL*mag(canLeave)
-            )
+            // A shortfall within round-off of the budget, or of the cell's whole
+            // solid mass, is no shortfall: the remains of a used-up specie are
+            // round-off, often negative, and must not hold the rest (#602).
+            const scalar roundOff =
+                SMALL
+               *max(mag(canLeave), solidMass[cellI]*rDeltaT*V[cellI]);
+
+            if (sumOut[cellI] > 0.0 && sumOut[cellI] - canLeave > roundOff)
             {
                 donorScale[cellI] = min
                 (
