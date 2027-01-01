@@ -82,6 +82,7 @@ def setup(case, model, n):
          f"resistanceModel Ergun;\ngasInertiaModel {model};\nErgunCoeffs {{ pieceSize {{ wood 8e-3; }} }}")
     edit(case / "constant/solidThermophysicalProperties", r"rho +1000;",
          f"rho {RHO}; rhoApparent {RHO_APPARENT};")
+    edit(case / "system/fvSolution", r"nOuterCorrectors +1;", "nOuterCorrectors 2;")
     settings = {"endTime": TIMES[-1], "deltaT": 1e-6, "writeInterval": 0.005, "maxCo": 0.3}
     for key, value in settings.items():
         edit(case / "system/controlDict", rf"^{key} [^\n]*;", f"{key} {value};")
