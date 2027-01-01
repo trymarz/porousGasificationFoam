@@ -1,5 +1,9 @@
 flowResistanceModel/flowResistanceModel.C
 DarcyForchheimerResistance/DarcyForchheimerResistance.C
 ErgunResistance/ErgunResistance.C
+bedPieces/bedPieces.C
+gasInertiaModel/gasInertiaModel.C
+superficialInertia/superficialInertia.C
+interstitialInertia/interstitialInertia.C
 
 LIB = $(FOAM_USER_LIBBIN)/libflowResistanceModels

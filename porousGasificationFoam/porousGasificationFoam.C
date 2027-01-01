@@ -40,6 +40,7 @@ Description
 #include "localEulerDdtScheme.H"
 #include "fvcSmooth.H"
 #include "flowResistanceModel.H"
+#include "gasInertiaModel.H"
 #include "porousThermoSolidChemistryModel.H"
 #include "heterogeneousPyrolysisModel.H"
 #include "heterogeneousRadiationModel.H"

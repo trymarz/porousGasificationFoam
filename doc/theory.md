@@ -98,6 +98,7 @@ $$
 - `R_eff` is the viscous and turbulent stress, `p` the pressure and `g` gravity.
 - `C·U_g` is the resistance of the solid, in cells with `ε < 1`. It is on in full even where only a trace of solid is left, which can matter where DEM spreads specks of solid into the gas ([#330](https://github.com/trymarz/porousGasificationFoam/issues/330), open). `μ` is the gas dynamic viscosity, `D_f` the Darcy resistance tensor (`0/Df`), and `f` the Forchheimer coefficient (`forchheimerCoeff` in `constant/porosityProperties`; default 0, so Darcy only).
 - That is the default model, `DarcyForchheimer`. With `resistanceModel Ergun` the resistance follows the space between the pieces and their size instead, and goes to zero with the solid: the equation is in `flowResistanceModels/ErgunResistance/ErgunResistance.H:28`, the choice in the [case reference](case-transport.md#constantporosityproperties-optional).
+- The first two terms are the default, `gasInertiaModel superficial`. They leave out that the gas moves faster between the pieces than `U_g`. `gasInertiaModel interstitial` puts that in: the equation is in `flowResistanceModels/interstitialInertia/interstitialInertia.H:28`.
 
 #### Gas energy
 

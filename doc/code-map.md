@@ -10,7 +10,7 @@ The next pages zoom in on two steps of that order: the [solid step](solid-step.m
 |---|---|---|
 | Gas flow | `thermophysicalProperties`, `turbulenceProperties` | `{rho,U,Y,E,p,pc}Eqn.H` |
 | Gas reactions | `combustionProperties`, `chemistryProperties`, `reactions` | OpenFOAM `CombustionModel`; `thermophysicalModels/gasChemistryModel/` |
-| Flow resistance | `porosityProperties`, `0/Df` | `flowResistanceModels/`, `fieldPorosityModel/` |
+| Flow resistance and gas inertia | `porosityProperties`, `0/Df` | `flowResistanceModels/`, `fieldPorosityModel/` |
 | Solid chemistry | `chemistryProperties`, `reactions`, `solidThermophysicalProperties` | `thermophysicalModels/porousSolidChemistryModel/` |
 | Diffusion limit | `specieTransferProperties` | `thermophysicalModels/solid/specieTransfer/` |
 | Solid transport, porosity | `0/Us`, `pyrolysisProperties`, `system/fvSchemes` | `solidSpeciesTransport/`, `solidFluxLimiter/`, `solidPacking/`, `porosityRecovery/` |

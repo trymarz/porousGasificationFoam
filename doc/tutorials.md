@@ -63,7 +63,7 @@ When you want to understand one piece of the solver, or check that a change to y
 
 | Case | What it shows |
 |---|---|
-| `canonical/*` | One feature each on a tiny mesh: pyrolysis, gasification, radiation, Darcy, Forchheimer and Ergun flow, … |
+| `canonical/*` | One feature each on a tiny mesh: pyrolysis, gasification, radiation, Darcy, Forchheimer and Ergun flow, gas inertia in a bed, … |
 | `solidAdvection/` | A band of char carried across the domain at a set solid velocity |
 | `charOnlyMoveCases/` | Char moving through the domain without reactions: solid inlets, boundary rules, start-up checks |
 | `prescribedUsCases/*` | Char moved by a set solid velocity: converging, diverging, shear, vortices, compaction |

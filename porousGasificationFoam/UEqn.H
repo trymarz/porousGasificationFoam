@@ -5,7 +5,7 @@ MRF.correctBoundaryVelocity(U);
 
 tmp<fvVectorMatrix> tUEqn
 (
-    fvm::ddt(rho, U) + fvm::div(phi, U)
+    gasInertia->inertia(rho, phi, U)
   + MRF.DDt(rho, U)
   + turbulence->divDevRhoReff(U)
  ==
