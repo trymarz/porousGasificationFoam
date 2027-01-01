@@ -45,6 +45,11 @@ tutorials/cases/charOnlyMoveCases/startupChecks/staleDecomposition  fast  expect
 tutorials/cases/charOnlyMoveCases/startupChecks/removedWallEntry  fast  expectFail  0/U: no entry for patch wall
 tutorials/cases/charOnlyMoveCases/startupChecks/omittedEmptyPatch  fast  expectLog  !does not match the root case
 
+# Failed gas species solve (#582): an fvOptions constraint puts one species far
+# outside 0..1, as a broken linear solve does; the run must stop and name it.
+tutorials/cases/charOnlyMoveCases/failedGasSolve/tooLarge       fast  expectFail  The solve of gas species O2 failed at time
+tutorials/cases/charOnlyMoveCases/failedGasSolve/negativeInert  fast  expectFail  The solve of gas species N2 failed at time
+
 tutorials/cases/charOnlyMoveCases/serial_m2    convergence
 tutorials/cases/charOnlyMoveCases/serial_m4    convergence
 
@@ -198,6 +203,11 @@ tutorials/cases/canonical/flameEquilibrium/COO2TwoPasses     fast  expectLog  ^C
 # checkTarCracking.py's own integration of the step, with C, H and O closed.
 tutorials/cases/canonical/tarCracking                        fast  expectLog  ^tarCracking: PASS
 
+# The Ergun resistance (#589) in the forchheimer column: slow, fast, loose and
+# mixed beds against checkErgun.py's own pressure drop, a trace of solid that must
+# not resist (#330), and two wrong inputs that must stop the run.
+tutorials/cases/canonical/ergun                              fast  expectLog  ^ergun: PASS
+
 # Prescribed-Us solid-transport suite — Ycharm advection under analytic Us
 # fields (asserts the transported Ycharm and the porosityF recovered from it,
 # max(porosityF) included so an unbounded void fraction fails the tier).
@@ -267,6 +277,9 @@ tutorials/cases/prescribedUsCases/packingFillPorousChar   fast  expectLog  \[PAC
 tutorials/cases/prescribedUsCases/packingShrinkMakesRoom  fast  expectLog  \[PACKING\] OK
 # A mesh feed layer that dries (#537): the feed fills it to the cap, not past it.
 tutorials/cases/prescribedUsCases/packingFeedDries        fast  expectLog  \[PACKING\] OK
+# Random Us in a packed box with traces of moisture (#580): every cell keeps both
+# its mass and its room, also when the limiter ends in its fallback.
+tutorials/cases/prescribedUsCases/packedRandomTraces      fast  expectLog  !NOT converged
 # limitApparentVolume off, no rhoApparent: the same column fills until the solid
 # material alone reaches maxSkeletalVolumeFraction, and never past it.
 tutorials/cases/prescribedUsCases/packingSkeletalOnly     fast  expectLog  \[PACKING\] OK

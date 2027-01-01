@@ -33,6 +33,7 @@ boundaryField
     {
         // Insulated wall losing heat to the room. Without qr: the absorbed
         // radiation through the gas's own conductivity swung the wall 200-2800 K (#463).
+        // So 0/G must be zeroGradient here (#585).
         type            externalWallHeatFluxTemperature;
         mode            coefficient;
         h               constant 10;

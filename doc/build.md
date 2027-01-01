@@ -148,6 +148,7 @@ pgf build --all --no-DEM                       # everything except DEM
 | fieldPorosityModel | library | — |
 | radiationModels | library | — |
 | thermophysicalModels | 4 libraries | — |
+| flowResistanceModels | library | fieldPorosityModel, thermophysicalModels |
 | pyrolysisModels | library | thermophysicalModels; DEM with `--yade` |
 | porousGasificationFoam | executable | all libraries (DEM with `--yade`) |
 

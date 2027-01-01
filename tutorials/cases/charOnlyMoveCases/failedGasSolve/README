@@ -1,0 +1,7 @@
+Checks that a failed gas species solve stops the run (#582), on copies of
+../solidInlet_ash.
+
+A linear solver breaks down too rarely to test it directly, so setSpecie writes
+a constant/fvOptions that fixes one species at an impossible mass fraction. The
+solve then returns that value. cases.list judges each case on its log
+(expectFail).

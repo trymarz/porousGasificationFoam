@@ -164,21 +164,6 @@ volScalarField divPhiKinEn
 );
 
 
-Info << "Reading field Df\n" << endl;
-
-volTensorField Df
-(
-        IOobject
-        (
-            "Df",
-            runTime.timeName(),
-            mesh,
-            IOobject::MUST_READ,
-            IOobject::AUTO_WRITE
-        ),
-        mesh
-);
-
 Info << "Reading field porosityF\n" << endl;
 
 volScalarField porosityF

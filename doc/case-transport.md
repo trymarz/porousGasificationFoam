@@ -96,15 +96,49 @@ Example: [`solidAdvection`](../tutorials/cases/solidAdvection/constant/specieTra
 
 ## `constant/porosityProperties` (optional)
 
-This file adds the Forchheimer term to the gas momentum sink ([theory → momentum](theory.md#gas)). Without it only the Darcy term `μ·Df·U` applies, and the log says so. The term matters for fast flow through coarse beds; for slow flow in a fine porous medium the Darcy term is usually enough.
+This file chooses how the solid resists the gas ([theory → momentum](theory.md#gas)). There are two models:
 
-The file holds one key, `forchheimerCoeff` (default 0): one value for the whole mesh, unlike the per-cell `Df`.
+- **`DarcyForchheimer`** (default) takes a fixed resistance from the field `0/Df`. It fits a porous block or a fine powder whose structure hardly changes. The quadratic Forchheimer term is one value for the whole mesh, and without this file it is zero.
+- **`Ergun`** computes the resistance of a bed of pieces from their size and the space between them. It fits a fixed-bed gasifier: a bed that burns away lets more gas through, and fine ash lets less through. It does not read `0/Df`.
 
 ```cpp
-forchheimerCoeff 3.21e6;
+resistanceModel  Ergun;      // or DarcyForchheimer
+
+// DarcyForchheimer only
+// forchheimerCoeff 3.21e6;
+
+// Ergun only
+ErgunCoeffs
+{
+    A   150;
+    B   1.75;
+    pieceSize
+    {
+        wood    8e-3;
+        char    8e-3;
+        ash     1e-3;
+    }
+}
 ```
 
-Example: [`biomassPressureDrop/p04`](../tutorials/cases/biomassPressureDrop/p04/constant/porosityProperties). Read by [`fieldPorosityModel/fieldPorosityModel.C`](../porousGasificationMedia/fieldPorosityModel/fieldPorosityModel.C).
+| Key | What it is | Default |
+|---|---|---|
+| `resistanceModel` | Model name | `DarcyForchheimer` |
+| `forchheimerCoeff` | Forchheimer coefficient [1/m] (`DarcyForchheimer`) | 0 |
+| `ErgunCoeffs/A` | Coefficient of the friction term | 150 |
+| `ErgunCoeffs/B` | Coefficient of the term quadratic in speed | 1.75 |
+| `ErgunCoeffs/pieceSize` | Size of the pieces of each solid component [m] | `Ergun` |
+
+`Ergun` also needs `rhoApparent` for every solid component ([solid properties](case-solid.md)), because the space between the pieces is not `porosityF`: that one also counts the pores inside them. Moisture counts as a solid component here too; give it the size of the wood that holds it.
+
+What `Ergun` leaves out:
+
+- **Pieces that shrink as they burn.** Each solid keeps its `pieceSize`. A bed changes its mean size only through its mix of solids.
+- **Gas that pushes pieces away.** A fast jet in a real bed blows a cavity. In PGF the gas does not push the solid, so only a cavity that burns open can form.
+- **Inertia of the gas between the pieces.** The gas momentum equation has no porosity, so by hand calculation a fast jet stops too early with `Ergun` ([#589](https://github.com/trymarz/porousGasificationFoam/issues/589)).
+- **Looser packing at a wall**, which matters in vessels less than about ten pieces wide.
+
+Examples: [`biomassPressureDrop/p10`](../tutorials/cases/biomassPressureDrop/p10/constant/porosityProperties) for `DarcyForchheimer`; [`canonical/ergun`](../tutorials/cases/canonical/ergun) writes its file for `Ergun`. Read by [`flowResistanceModels/`](../porousGasificationMedia/flowResistanceModels/) and [`fieldPorosityModel/`](../porousGasificationMedia/fieldPorosityModel/); the equations are in the banners of `ErgunResistance.H` and `fieldPorosityModel.H`.
 
 ## `constant/radiationProperties`
 
@@ -113,6 +147,15 @@ This file sets up radiation in the gas and the solid ([theory → radiation](the
 Of the two radiating models, `heterogeneousP1` solves the P1 equation for the incident radiation `G`, and `heterogeneousMeanTemp` solves no equation: it sets `G` everywhere from the mean temperature of the boundary.
 
 Both radiating models need a `0/G` field, an absorption-emission model and a scatter model. The [case guide](case-tips.md#radiation-parameters-are-the-hardest-to-source) says how to source the coefficients, and [theory → radiation](theory-exchange-energy.md#radiation) explains what the gas and the solid receive and the role of `E`.
+
+**A wall's `G` and `T` belong together.** `MarshakRadiation` on `G` lets the wall absorb radiation and emit its own at the wall's `T`. That heat must also be in the wall's heat balance, or the wall creates or destroys energy. Two pairs are consistent:
+
+| `0/G` on the wall | `0/T` on the wall | What the wall does |
+|---|---|---|
+| `zeroGradient` | `externalWallHeatFluxTemperature` without `qr`, or `zeroGradient` | Reflects all radiation; gains and loses heat by conduction only |
+| `MarshakRadiation` | `externalWallHeatFluxTemperature` with `qr qr;` and a small `qrRelaxation` | Absorbs and emits; `qr` lags one step, so without the relaxation the wall `T` can swing ([#435](https://github.com/trymarz/porousGasificationFoam/issues/435)) |
+
+A wall held at a fixed `T` stands for an outside heat source or sink, so Marshak is consistent there too. [`rectangleGasifier`](../tutorials/cases/rectangleGasifier/0.orig/G) uses the first pair, and its `checkEnergy.py` shows the radiation each patch takes up ([#585](https://github.com/trymarz/porousGasificationFoam/issues/585)).
 
 ```cpp
 heterogeneousRadiationModel  heterogeneousP1;   // or heterogeneousMeanTemp, none
