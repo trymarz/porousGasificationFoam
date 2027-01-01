@@ -453,12 +453,13 @@ label SolidFluxLimiter::uncreditedFallback
     const label nCells = mesh_.nCells();
     scalarField donorNet(nCells), receiverNet(nCells);
     scalarField donorScale(nCells), receiverScale(nCells);
-    boolList fellBack(nCells, false);
+    boolList donorFellBack(nCells, false);
+    boolList receiverFellBack(nCells, false);
 
-    // A cell whose net budget still fails takes the uncredited bound
-    // (out <= have, in <= room), which no later shrink can break, so each
-    // round adds a new cell: the loop ends within nCells rounds.
-    const label maxRounds = returnReduce(nCells, sumOp<label>()) + 1;
+    // A cell whose net budget still fails takes that budget's uncredited
+    // bound (out <= have or in <= room), which no later shrink can break. Each
+    // round adds a bound, two per cell at most: 2 nCells rounds suffice.
+    const label maxRounds = 2*returnReduce(nCells, sumOp<label>()) + 1;
 
     for (label round = 0; round < maxRounds; ++round)
     {
@@ -487,35 +488,39 @@ label SolidFluxLimiter::uncreditedFallback
 
         forAll(donorScale, cellI)
         {
-            // A cell already on its uncredited bound has nothing left to
-            // shrink: what still fails is beyond the limiter (a cell over
-            // the cap), and the porosity guard judges it.
+            // The two bounds are taken separately: cutting a cell's outflow
+            // can leave its inflow without room. What fails on a bound already
+            // taken is beyond the limiter (a cell over the cap).
             const bool donorFails =
-                !fellBack[cellI] && donorNet[cellI] < 1.0;
+                !donorFellBack[cellI] && donorNet[cellI] < 1.0;
             const bool receiverFails =
-                !fellBack[cellI] && receiverNet[cellI] < 1.0;
+                !receiverFellBack[cellI] && receiverNet[cellI] < 1.0;
 
-            if (!donorFails)
+            if (donorFails)
+            {
+                donorFellBack[cellI] = true;
+            }
+            else
             {
                 donorScale[cellI] = 1.0;
             }
-            if (!receiverFails)
+            if (receiverFails)
+            {
+                receiverFellBack[cellI] = true;
+            }
+            else
             {
                 receiverScale[cellI] = 1.0;
             }
-            if (donorFails || receiverFails)
-            {
-                failing = true;
-                fellBack[cellI] = true;
-            }
+            failing = failing || donorFails || receiverFails;
         }
 
         if (!returnReduce(failing, orOp<bool>()))
         {
             label nFallback = 0;
-            forAll(fellBack, cellI)
+            forAll(donorFellBack, cellI)
             {
-                if (fellBack[cellI])
+                if (donorFellBack[cellI] || receiverFellBack[cellI])
                 {
                     ++nFallback;
                 }

@@ -10,7 +10,7 @@ The next pages zoom in on two steps of that order: the [solid step](solid-step.m
 |---|---|---|
 | Gas flow | `thermophysicalProperties`, `turbulenceProperties` | `{rho,U,Y,E,p,pc}Eqn.H` |
 | Gas reactions | `combustionProperties`, `chemistryProperties`, `reactions` | OpenFOAM `CombustionModel`; `thermophysicalModels/gasChemistryModel/` |
-| Darcy–Forchheimer | `0/Df`, `porosityProperties` | `fieldPorosityModel/` |
+| Flow resistance | `porosityProperties`, `0/Df` | `flowResistanceModels/`, `fieldPorosityModel/` |
 | Solid chemistry | `chemistryProperties`, `reactions`, `solidThermophysicalProperties` | `thermophysicalModels/porousSolidChemistryModel/` |
 | Diffusion limit | `specieTransferProperties` | `thermophysicalModels/solid/specieTransfer/` |
 | Solid transport, porosity | `0/Us`, `pyrolysisProperties`, `system/fvSchemes` | `solidSpeciesTransport/`, `solidFluxLimiter/`, `solidPacking/`, `porosityRecovery/` |
@@ -24,7 +24,7 @@ How to read the table:
 
 - **Paths.** Inputs are in `constant/` unless they start with `0/` or `system/`; their keys are in the [case reference](case-reference.md). The `*Eqn.H` files are in `porousGasificationFoam/`, the model folders under `porousGasificationMedia/`.
 - **Solid-step folders.** The table's folders from `solidSpeciesTransport/` to `demCoupling/` are under `porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/`, where `volPyrolysis.C` runs the solid step.
-- **Optional inputs.** `porosityProperties` (default Darcy only), `0/anisotropyK` (default identity), and `specieTransferProperties`, which is read only when `diffusionLimitedReactions` is on in `chemistryProperties`.
+- **Optional inputs.** `porosityProperties` (default `DarcyForchheimer`, Darcy term only), `0/anisotropyK` (default identity), and `specieTransferProperties`, which is read only when `diffusionLimitedReactions` is on in `chemistryProperties`.
 - **Solid transport.** `pyrolysisProperties` → `pyrolysisCoeffs` holds the limiter and the `emptyFlippedCells` switch. The `div(phiSolid)` entry is in `system/fvSchemes`.
 - **DEM coupling.** Needs a `WITH_YADE` build; see [DEM coupling](theory-DEM.md).
 

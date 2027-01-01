@@ -74,7 +74,7 @@ $$
 
 #### Gas species
 
-They are solved in `speciesTransport.H:25` (paper Eq. 2a). The inert species is solved too, with no sources. All fractions are then clipped at 0 and renormalised to sum to 1.
+They are solved in `speciesTransport.H:25` (paper Eq. 2a). The inert species is solved too, with no sources. The run stops if a solve returns a mass fraction far outside 0 to 1, which means that the solve failed (`checkGasSpecieSolve.H`). All fractions are then clipped at 0 and renormalised to sum to 1.
 
 $$
 {\color{blue}\frac{\partial(\varepsilon\rho_g Y_{g,i})}{\partial t}} + {\color{orange}\nabla\cdot(\varphi_g Y_{g,i})} - {\color{green}\nabla\cdot(\mu_{\mathrm{eff}}\nabla Y_{g,i})} = {\color{purple}\varepsilon R_{\mathrm{hom},i}} + {\color{red}S_{\rho,i}}
@@ -97,6 +97,7 @@ $$
 - `U_g` is the superficial velocity: `φ_g` is the face flux of `ρ_g U_g` (`compressibleCreatePhi.H`), and `rhoEqn.H` pairs it with `∂(ερ_g)/∂t`.
 - `R_eff` is the viscous and turbulent stress, `p` the pressure and `g` gravity.
 - `C·U_g` is the resistance of the solid, in cells with `ε < 1`. It is on in full even where only a trace of solid is left, which can matter where DEM spreads specks of solid into the gas ([#330](https://github.com/trymarz/porousGasificationFoam/issues/330), open). `μ` is the gas dynamic viscosity, `D_f` the Darcy resistance tensor (`0/Df`), and `f` the Forchheimer coefficient (`forchheimerCoeff` in `constant/porosityProperties`; default 0, so Darcy only).
+- That is the default model, `DarcyForchheimer`. With `resistanceModel Ergun` the resistance follows the space between the pieces and their size instead, and goes to zero with the solid: the equation is in `flowResistanceModels/ErgunResistance/ErgunResistance.H:28`, the choice in the [case reference](case-transport.md#constantporosityproperties-optional).
 
 #### Gas energy
 

@@ -39,7 +39,7 @@ Description
 #include "fvOptions.H"
 #include "localEulerDdtScheme.H"
 #include "fvcSmooth.H"
-#include "fieldPorosityModel.H"
+#include "flowResistanceModel.H"
 #include "porousThermoSolidChemistryModel.H"
 #include "heterogeneousPyrolysisModel.H"
 #include "heterogeneousRadiationModel.H"
@@ -52,6 +52,8 @@ Description
     #include "lambdaDotModel.H"
     #include "pgfDemCoupler.H"
 #endif // WITH_YADE 
+
+#include "checkGasSpecieSolve.H"
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -72,8 +74,8 @@ int main(int argc, char *argv[])
     #endif // WITH_YADE
 
     #include "createFieldRefs.H"
-    #include "createPorosity.H"
     #include "createPyrolysisModel.H"
+    #include "createFlowResistance.H"
     #include "readPyrolysisTimeControls.H"
     #include "createHeterogeneousRadiationModel.H"
     #include "readChemistryTimeControls.H"

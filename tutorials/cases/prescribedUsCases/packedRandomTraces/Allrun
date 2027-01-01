@@ -1,0 +1,22 @@
+#!/bin/bash
+cd "${0%/*}" || exit 1
+. "${WM_PROJECT_DIR:?}/bin/tools/RunFunctions"
+# #580: a closed box packed at the cap, with a random Us and round-off traces of
+# moisture. A cell that runs out of moisture must still keep its inflow within its
+# room. One sweep leaves the work to the limiter's fallback; seed 1 stopped in step 1.
+
+root="${PGF_ROOT:-../../../..}"
+base="$root/tutorials/cases/prescribedUsCases/packedPlug"
+cp -r "$base/0.orig" "$base/constant" "$base/system" . || exit 1
+
+sed -i 's|^charCoeffs .*|&\nmoistureCoeffs\n{\n    transport { K 0.6; }\n    thermodynamics { Cp 4180; Hf -15.87e6; }\n    density { rho 1000; rhoApparent 1000; }\n}|; s|^solidComponents ( char );|solidComponents ( char moisture );|' \
+    constant/solidThermophysicalProperties
+sed -i 's|subintegrateHeatTransfer true;|&\n    nSolidFluxLimiterCorrectors 1;|' constant/pyrolysisProperties
+sed 's|Ychar|Ymoisture|g; s|uniform 1;|uniform 0;|g' 0.orig/Ychar > 0.orig/Ymoisture
+sed -i 's|(0 -0.01 0)|(0 0 0)|g; s|zeroGradient;|fixedValue; value uniform (0 0 0);|' 0.orig/Us
+sed -i 's|^endTime .*|endTime         0.01;|; s|^writeInterval .*|writeInterval   0.01;|' system/controlDict
+
+restore0Dir
+python3 writeFields.py 1 || exit 1
+runApplication blockMesh
+runApplication $(getApplication) || { tail -40 log.porousGasificationFoam; exit 1; }
