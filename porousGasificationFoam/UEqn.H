@@ -19,7 +19,7 @@ UEqn.relax();
 tmp<volScalarField> trAU;
 tmp<volTensorField> trTU;
 
-pZones.addResistance(UEqn,Df);
+flowResistance->addResistance(UEqn);
 
 fvOptions.constrain(UEqn);
 

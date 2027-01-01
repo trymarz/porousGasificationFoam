@@ -1,0 +1,23 @@
+#!/bin/sh
+# The Ergun resistance in the column of ../forchheimer: one run per variant of
+# checkErgun.py, which compares each pressure drop with its own calculation and
+# expects the last two variants to stop.
+cd "${0%/*}" || exit
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+solver=$(foamDictionary -entry application -value \
+    "${PGF_ROOT:-../../../..}/tutorials/cases/canonical/forchheimer/system/controlDict") || exit
+L=$PWD/log.ergun
+
+for v in $(python3 checkErgun.py list); do
+    python3 checkErgun.py setup "$v" || exit
+    (
+        cd "$v" || exit
+        restore0Dir
+        runApplication blockMesh || exit
+        runApplication "$solver"
+        true   # the check judges the solver log
+    ) || exit
+done
+
+python3 checkErgun.py check > "$L" 2>&1 || { cat "$L" >&2; exit 1; }
+cat "$L"

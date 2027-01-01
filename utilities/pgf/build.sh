@@ -20,7 +20,7 @@ PGF_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 # CONFIGURATION
 # ============================================================
 
-declare -a LIBRARY_TARGETS=(DEM fieldPorosityModel radiationModels thermophysicalModels pyrolysisModels)
+declare -a LIBRARY_TARGETS=(DEM fieldPorosityModel radiationModels thermophysicalModels flowResistanceModels pyrolysisModels)
 declare -a APP_TARGETS=(porousGasificationFoam)
 declare -a ALL_TARGETS=("${LIBRARY_TARGETS[@]}" "${APP_TARGETS[@]}")
 declare -a ALL_TARGETS_FLAGS=("${ALL_TARGETS[@]/#/--}")
@@ -31,6 +31,7 @@ declare -A BUILD_TARGETS=( # default values
   [fieldPorosityModel]=1
   [radiationModels]=1
   [thermophysicalModels]=1
+  [flowResistanceModels]=1
   [pyrolysisModels]=1
   [porousGasificationFoam]=1
 )
@@ -59,6 +60,7 @@ declare -A TARGET_DIRS=(
   [fieldPorosityModel]="$PGF_ROOT/porousGasificationMedia/fieldPorosityModel"
   [radiationModels]="$PGF_ROOT/porousGasificationMedia/radiationModels"
   [thermophysicalModels]="$PGF_ROOT/porousGasificationMedia/thermophysicalModels"
+  [flowResistanceModels]="$PGF_ROOT/porousGasificationMedia/flowResistanceModels"
   [pyrolysisModels]="$PGF_ROOT/porousGasificationMedia/pyrolysisModels"
   [porousGasificationFoam]="$PGF_ROOT/porousGasificationFoam"
 )
@@ -68,6 +70,7 @@ declare -A BUILD_COMMANDS=(
   [fieldPorosityModel]="wmake -j libso"
   [radiationModels]="wmake -j libso"
   [thermophysicalModels]="./Allwmake"
+  [flowResistanceModels]="wmake -j libso"
   [pyrolysisModels]="wmake -j libso"
   [porousGasificationFoam]="wmake -j"
 )
@@ -77,6 +80,7 @@ declare -A CLEAN_COMMANDS=(
   [fieldPorosityModel]="wclean libso"
   [radiationModels]="wclean libso"
   [thermophysicalModels]="./Allwclean"
+  [flowResistanceModels]="wclean libso"
   [pyrolysisModels]="wclean libso"
   [porousGasificationFoam]="wclean"
 )
@@ -125,11 +129,11 @@ parse_arguments() {
       set_targets APP_TARGETS 1
       ;;
     # Selective flags
-    --DEM | --fieldPorosityModel | --radiationModels | --thermophysicalModels | --pyrolysisModels | --porousGasificationFoam)
+    --DEM | --fieldPorosityModel | --radiationModels | --thermophysicalModels | --flowResistanceModels | --pyrolysisModels | --porousGasificationFoam)
       local t="${1#--}"
       BUILD_TARGETS[$t]=1
       ;;
-    --no-DEM | --no-fieldPorosityModel | --no-radiationModels | --no-thermophysicalModels | --no-pyrolysisModels | --no-porousGasificationFoam)
+    --no-DEM | --no-fieldPorosityModel | --no-radiationModels | --no-thermophysicalModels | --no-flowResistanceModels | --no-pyrolysisModels | --no-porousGasificationFoam)
       local t="${1#--no-}"
       BUILD_TARGETS[$t]=0
       ;;

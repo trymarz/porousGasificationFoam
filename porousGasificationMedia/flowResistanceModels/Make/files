@@ -1,0 +1,5 @@
+flowResistanceModel/flowResistanceModel.C
+DarcyForchheimer/DarcyForchheimer.C
+Ergun/Ergun.C
+
+LIB = $(FOAM_USER_LIBBIN)/libflowResistanceModels

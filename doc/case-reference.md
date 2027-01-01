@@ -11,7 +11,7 @@ A PGF case is a normal OpenFOAM case with a few extra fields and files for the s
 | [`pyrolysisProperties`](case-pyrolysis.md#constantpyrolysisproperties) | always | the solid model: heat, movement, regimes, checks |
 | [`heatTransferProperties`](case-transport.md#constantheattransferproperties) | always | heat exchange between gas and solid |
 | [`specieTransferProperties`](case-transport.md#constantspecietransferproperties) | with `diffusionLimitedReactions` | how fast gas reaches the solid surface |
-| [`porosityProperties`](case-transport.md#constantporosityproperties-optional) | optional | the Forchheimer flow resistance |
+| [`porosityProperties`](case-transport.md#constantporosityproperties-optional) | optional | the flow resistance of the bed |
 | [`radiationProperties`](case-transport.md#constantradiationproperties) | always | radiation in the gas and the solid |
 | [`system/` settings](case-transport.md#system-files-key-settings) | always | the solver settings PGF needs |
 | [`yadeProperties`](case-dem.md#constantyadeproperties) | DEM only | turns the DEM coupling on |
