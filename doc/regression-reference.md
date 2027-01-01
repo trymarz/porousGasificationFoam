@@ -113,6 +113,7 @@ tools/runDEMCase.sh tutorials/cases/MicroTGA-DEM_lambdaDotOff [--timeout S] [--r
 - `tools/regressionLib.sh` holds what both runners must agree on: loading the case list, mapping exit status to outcome, deciding if the suite is green, bounded concurrency, and copying a case into a run root (`reg_stage_case`). `tools/regressionState.py` writes run state as JSON (standard library only).
 - Both runners return the same outcomes as the suite and accept the state flags below.
 - `tools/porousResistanceStudy.py --workdir D` checks the porous resistance against an analytic estimate. It reruns copies of `canonical/darcy` over several `Df` values and inlet velocities, with and without the Forchheimer term. It reports mass closure and the pressure drop next to the isothermal ideal-gas Darcy–Forchheimer estimate. It is not part of the suite; prefix it with `./pgf shell --` to use an isolated build. Its `--expect CASE --df DF --forchheimer F` mode is what the `darcy`, `darcyE` and `forchheimer` Allruns call: it writes the measured over analytic steady pressure drop to `postProcessing/regressionDarcyForchheimer`, which their `system/regressionInvariants` hold at 1.
+- `tools/jetStudy.py run D` measures how far a 30 m/s jet of cold nitrogen reaches into a bed of pieces, for both `gasInertiaModel` choices on three meshes. It reports the depth at which the speed on the axis falls below 10, 5 and 3 m/s. It is a study without an expected value, and not part of the suite; run it inside `./pgf shell`.
 
 ## Machine-readable listing and run state
 

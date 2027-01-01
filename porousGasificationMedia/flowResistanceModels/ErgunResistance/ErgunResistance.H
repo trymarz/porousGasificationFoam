@@ -33,10 +33,8 @@ Description
     The first term is friction along the pieces, the second the losses in the
     swirls behind them. U is the superficial velocity.
 
-    Voidage eps_b is the space between the pieces. Unlike porosityF it leaves
-    out the pores inside them:
-        v_i       = Y_i rhos (1 - porosityF)/rhoApparent_i
-        1 - eps_b = sum_i v_i
+    Voidage eps_b and the volume v_i of the pieces of specie i are those of
+    bedPieces.H; eps_b is not porosityF.
     Size d of a mixture is the one with the same surface per volume:
         (1 - eps_b)/d = sum_i v_i/d_i
     So the resistance goes to zero with the solid, without a threshold.
@@ -67,6 +65,7 @@ SourceFiles
 #define ErgunResistance_H
 
 #include "flowResistanceModel.H"
+#include "bedPieces.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -89,8 +88,8 @@ class ErgunResistance
         //- Coefficient of the swirl term [-]
         const scalar B_;
 
-        //- Volume of the pieces per mass of specie i, 1/rhoApparent_i [m3/kg]
-        scalarList volumePerMass_;
+        //- The pieces of the bed
+        const bedPieces pieces_;
 
         //- Size of the pieces of specie i [m]
         scalarList pieceSize_;
@@ -98,11 +97,8 @@ class ErgunResistance
 
     // Private Member Functions
 
-        //- Read volumePerMass_ and pieceSize_, stopping if any is missing
-        void readPieces(const dictionary& coeffs);
-
-        //- Stop the run: the pieces leave no space for the gas in the cell
-        void refuseFullCell(const label celli, const scalar voidage) const;
+        //- Read pieceSize_, stopping if any is missing
+        void readPieceSize(const dictionary& coeffs);
 
 
 public:

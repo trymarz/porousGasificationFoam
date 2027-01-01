@@ -25,9 +25,11 @@ else
         "phiHbyA",
         (
             fvc::flux(rho*HbyA)
-          + MRF.zeroFilter(fvc::interpolate(rho*rAU)*fvc::ddtCorr(rho, U, phi))
+          + MRF.zeroFilter(fvc::interpolate(rho*rAU)*gasInertia->ddtCorr(rho, U, phi))
         )
     );
+
+    gasInertia->correctFlux(phiHbyA, rho, rAU);
 
     MRF.makeRelative(fvc::interpolate(rho), phiHbyA);
 

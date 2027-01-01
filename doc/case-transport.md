@@ -90,13 +90,21 @@ Example: [`solidAdvection`](../tutorials/cases/solidAdvection/constant/specieTra
 
 ## `constant/porosityProperties` (optional)
 
-This file chooses how the solid resists the gas ([theory → momentum](theory.md#gas)). There are two models:
+This file chooses how the solid resists the gas, and how the gas carries its momentum through the bed ([theory → momentum](theory.md#gas)). The two choices are independent.
+
+`resistanceModel` has two models:
 
 - **`DarcyForchheimer`** (default) takes a fixed resistance from the field `0/Df`. It fits a porous block or a fine powder whose structure hardly changes. The quadratic Forchheimer term is one value for the whole mesh, and without this file it is zero.
 - **`Ergun`** computes the resistance of a bed of pieces from their size and the space between them. It fits a fixed-bed gasifier: a bed that burns away lets more gas through, and fine ash lets less through. It does not read `0/Df`.
 
+`gasInertiaModel` has two models:
+
+- **`superficial`** (default) gives the gas the momentum of its superficial velocity `U`, as if the solid took up no space. It is good enough where the gas is slow or the resistance sets the flow.
+- **`interstitial`** uses the speed between the pieces, `U` divided by the voidage. In a bed with 40 % space the gas moves 2.5 times faster than `U` and carries more momentum.
+
 ```cpp
-resistanceModel  Ergun;      // or DarcyForchheimer
+resistanceModel  Ergun;         // or DarcyForchheimer
+gasInertiaModel  interstitial;  // or superficial
 
 // DarcyForchheimer only
 // forchheimerCoeff 3.21e6;
@@ -117,22 +125,32 @@ ErgunCoeffs
 
 | Key | What it is | Default |
 |---|---|---|
-| `resistanceModel` | Model name | `DarcyForchheimer` |
+| `resistanceModel` | Model of the resistance | `DarcyForchheimer` |
+| `gasInertiaModel` | Model of the inertia | `superficial` |
 | `forchheimerCoeff` | Forchheimer coefficient [1/m] (`DarcyForchheimer`) | 0 |
 | `ErgunCoeffs/A` | Coefficient of the friction term | 150 |
 | `ErgunCoeffs/B` | Coefficient of the term quadratic in speed | 1.75 |
 | `ErgunCoeffs/pieceSize` | Size of the pieces of each solid component [m] | `Ergun` |
 
-`Ergun` also needs `rhoApparent` for every solid component ([solid properties](case-solid.md)), because the space between the pieces is not `porosityF`: that one also counts the pores inside them. Moisture counts as a solid component here too; give it the size of the wood that holds it.
+`Ergun` and `interstitial` also need `rhoApparent` for every solid component ([solid properties](case-solid.md)), because the space between the pieces is not `porosityF`: that one also counts the pores inside them. Moisture counts as a solid component here too; for `Ergun`, give it the size of the wood that holds it.
 
 What `Ergun` leaves out:
 
 - **Pieces that shrink as they burn.** Each solid keeps its `pieceSize`. A bed changes its mean size only through its mix of solids.
 - **Gas that pushes pieces away.** A fast jet in a real bed blows a cavity. In PGF the gas does not push the solid, so only a cavity that burns open can form.
-- **Inertia of the gas between the pieces.** The gas momentum equation has no porosity, so by hand calculation a fast jet stops too early with `Ergun` ([#589](https://github.com/trymarz/porousGasificationFoam/issues/589)).
 - **Looser packing at a wall**, which matters in vessels less than about ten pieces wide.
 
-Examples: [`biomassPressureDrop/p10`](../tutorials/cases/biomassPressureDrop/p10/constant/porosityProperties) for `DarcyForchheimer`; [`canonical/ergun`](../tutorials/cases/canonical/ergun) writes its file for `Ergun`. Read by [`flowResistanceModels/`](../porousGasificationMedia/flowResistanceModels/) and [`fieldPorosityModel/`](../porousGasificationMedia/fieldPorosityModel/); the equations are in the banners of `ErgunResistance.H` and `fieldPorosityModel.H`.
+What to know about `interstitial`:
+
+- **It matters for fast gas in a loose bed.** A 30 m/s jet of cold nitrogen reached a third deeper into a bed with 70 % space than with `superficial`. In a bed with 40 % space the depth was the same, because the resistance decides there. Both are 2-D runs with `Ergun` and 8 mm pieces ([`jetStudy.py`](../applications/test/regression/tools/jetStudy.py)); they compare the two models, not a model with a measurement.
+- **A nozzle needs a few cells without solid in front of it.** An inlet patch takes the voidage of its cell, so gas that enters directly into a bed already moves at the speed between the pieces.
+- **The gas leaves a bed without loss.** In reality, part of the pressure gained where the space opens is lost in swirls.
+- **Use two or more `nOuterCorrectors` if the pressure swings.** With one pass the energy equation takes `dp/dt` from the step before, so pressure waves fade slowly, or even grow where the voidage jumps and little else slows the gas. The [`canonical/gasInertia`](../tutorials/cases/canonical/gasInertia) test uses three.
+- **`maxCo` counts `U`,** not the faster speed between the pieces. Lower it if a fast flow in a dense bed becomes unstable.
+- **The energy equation keeps the kinetic energy of `U`.** The difference is about 2.4 kJ/kg, or 2 to 3 K, at 30 m/s and 40 % space.
+- **No `bounded` scheme for `div(phi,U)`.** It would drop the pressure change where the voidage changes, so the run stops.
+
+Examples: [`biomassPressureDrop/p10`](../tutorials/cases/biomassPressureDrop/p10/constant/porosityProperties) for `DarcyForchheimer`; [`canonical/ergun`](../tutorials/cases/canonical/ergun) writes its file for `Ergun` and [`canonical/gasInertia`](../tutorials/cases/canonical/gasInertia) for `interstitial`. Read by [`flowResistanceModels/`](../porousGasificationMedia/flowResistanceModels/) and [`fieldPorosityModel/`](../porousGasificationMedia/fieldPorosityModel/); the equations are in the banners of `ErgunResistance.H`, `interstitialInertia.H` and `fieldPorosityModel.H`.
 
 ## `constant/radiationProperties`
 

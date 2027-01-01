@@ -37,29 +37,15 @@ namespace Foam
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
-void Foam::ErgunResistance::readPieces(const dictionary& coeffs)
+void Foam::ErgunResistance::readPieceSize(const dictionary& coeffs)
 {
-    const basicSolidMixture& mixture = solidThermo_.composition();
-    const wordList& names = mixture.components();
+    const wordList& names = solidThermo_.composition().components();
     const dictionary& sizes = coeffs.subDict("pieceSize");
 
-    volumePerMass_.setSize(names.size());
     pieceSize_.setSize(names.size());
 
     forAll(names, i)
     {
-        const scalar rhoApparent = mixture.rhoApparent(i);
-
-        if (rhoApparent <= 0)
-        {
-            FatalErrorInFunction
-                << "resistanceModel Ergun needs the space between the pieces,"
-                << " but solid specie " << names[i] << " has no rhoApparent"
-                << " [kg/m3] in constant/solidThermophysicalProperties"
-                << " (density subdictionary)." << exit(FatalError);
-        }
-
-        volumePerMass_[i] = 1.0/rhoApparent;
         pieceSize_[i] = sizes.get<scalar>(names[i]);
 
         if (pieceSize_[i] <= 0)
@@ -69,22 +55,6 @@ void Foam::ErgunResistance::readPieces(const dictionary& coeffs)
                 << pieceSize_[i] << exit(FatalIOError);
         }
     }
-}
-
-
-void Foam::ErgunResistance::refuseFullCell
-(
-    const label celli,
-    const scalar voidage
-) const
-{
-    FatalErrorInFunction
-        << "The pieces leave no space for the gas in cell " << celli << " at "
-        << porosityF_.mesh().C()[celli] << ", t = "
-        << porosityF_.time().timeName() << ": voidage " << voidage << nl
-        << "Check rhoApparent of the solids and porosityF, or cap the packing"
-        << " with solidRegimes/maxApparentVolumeFraction."
-        << exit(FatalError);
 }
 
 
@@ -100,7 +70,7 @@ Foam::ErgunResistance::ErgunResistance
     flowResistanceModel(porosityF, solidThermo),
     A_(dict.subDict("ErgunCoeffs").getOrDefault<scalar>("A", 150)),
     B_(dict.subDict("ErgunCoeffs").getOrDefault<scalar>("B", 1.75)),
-    volumePerMass_(),
+    pieces_(typeName, porosityF, solidThermo),
     pieceSize_()
 {
     const dictionary& coeffs = dict.subDict("ErgunCoeffs");
@@ -112,7 +82,7 @@ Foam::ErgunResistance::ErgunResistance
             << exit(FatalIOError);
     }
 
-    readPieces(coeffs);
+    readPieceSize(coeffs);
 
     Info<< "    A " << A_ << ", B " << B_ << ", piece sizes [m] "
         << pieceSize_ << " of " << solidThermo.composition().components()
@@ -130,31 +100,21 @@ void Foam::ErgunResistance::addResistance(fvVectorMatrix& UEqn)
     const scalarField& rho = mesh.lookupObject<volScalarField>("rho");
     const vectorField& U = UEqn.psi();
 
-    const scalarField& rhos = solidThermo_.rho();
-    const PtrList<volScalarField>& Y = solidThermo_.composition().Y();
-
     scalarField& diag = UEqn.diag();
 
     forAll(diag, celli)
     {
-        const scalar solidMass = rhos[celli]*(1.0 - porosityF_[celli]);
-
         // sum_i v_i and sum_i v_i/d_i of the banner
         scalar pieceVolume = 0;
         scalar volumePerSize = 0;
-        forAll(Y, i)
+        forAll(pieceSize_, i)
         {
-            const scalar v = solidMass*Y[i][celli]*volumePerMass_[i];
+            const scalar v = pieces_.volumeFraction(i, celli);
             pieceVolume += v;
             volumePerSize += v/pieceSize_[i];
         }
 
-        const scalar voidage = 1.0 - pieceVolume;
-
-        if (voidage <= 0)
-        {
-            refuseFullCell(celli, voidage);
-        }
+        const scalar voidage = pieces_.voidage(pieceVolume, celli);
 
         diag[celli] +=
             V[celli]*volumePerSize

@@ -214,6 +214,11 @@ tutorials/cases/canonical/tarCracking                        fast  expectLog  ^t
 # not resist (#330), and two wrong inputs that must stop the run.
 tutorials/cases/canonical/ergun                              fast  expectLog  ^ergun: PASS
 
+# The inertia of the gas between the pieces (#589): the pressure where the voidage
+# jumps and in a flow that speeds up, against checkInertia.py's own calculation,
+# with pEqn.H and with pcEqn.H, and two wrong inputs that must stop the run.
+tutorials/cases/canonical/gasInertia                         fast  expectLog  ^gasInertia: PASS
+
 # Prescribed-Us solid-transport suite — Ycharm advection under analytic Us
 # fields (asserts the transported Ycharm and the porosityF recovered from it,
 # max(porosityF) included so an unbounded void fraction fails the tier).

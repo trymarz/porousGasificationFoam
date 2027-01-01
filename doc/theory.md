@@ -51,7 +51,7 @@ Subscript $g$ is the gas and $s$ the solid; $i$ counts gas species and $k$ solid
 Three densities describe a porous solid, and they are easy to mix up:
 
 - The *skeletal density* counts the material without its pores. For the mixture, $1/\rho_s = \sum_k \mathrm{Ys}_k/\rho _{s,k}$.
-- The *apparent density* is a particle's mass over its envelope volume, pores included. It is needed only where particle volume counts: with `limitApparentVolume on` ([solid motion](theory-solid.md#solid-motion)), under `lambdaMode apparentVolume` ([DEM coupling](theory-DEM.md#body-size-models)) and with `resistanceModel Ergun` ([gas momentum](#gas-momentum)).
+- The *apparent density* is a particle's mass over its envelope volume, pores included. It is needed only where particle volume counts: with `limitApparentVolume on` ([solid motion](theory-solid.md#solid-motion)), under `lambdaMode apparentVolume` ([DEM coupling](theory-DEM.md#body-size-models)) and with `resistanceModel Ergun` or `gasInertiaModel interstitial` ([gas momentum](#gas-momentum)).
 - The *bulk density* is the mass of solid per volume of cell, $\rho_s (1 - \varepsilon)$. It is a result, not an input.
 
 ## Equations
@@ -130,11 +130,20 @@ $$
 - The first term is friction along the pieces, the second the losses in the swirls behind them. $A$ and $B$ are coefficients, by default 150 and 1.75.
 - The resistance goes to zero with the solid, without a threshold.
 
+The first two terms of the equation are the inertia of the gas. They treat it as moving at $U_g$, as if the solid took up no space; that is the default, `gasInertiaModel superficial`. Between the pieces the gas moves faster, at $U_g/\varepsilon_b$. **`interstitial`** puts that in and replaces the two terms by
+
+$$
+\frac{1}{\varepsilon_b}\left[{\color{blue}\frac{\partial(\rho_g U_g)}{\partial t}} + {\color{orange}\nabla\cdot\left(\frac{\varphi_g U_g}{\varepsilon_b}\right)}\right]
+$$
+
+It matters for fast gas in a loose bed, such as a jet ([how much](case-transport.md#constantporosityproperties-optional)). Where the bed gets tighter the gas speeds up and its pressure falls, and the reverse where it opens.
+
 *Source:*
 
 - the equation: `UEqn.H:8`; paper Eq. 2d
 - `DarcyForchheimer`: `fieldPorosityModel/fieldPorosityModel.H:28`
 - `Ergun`: `flowResistanceModels/ErgunResistance/ErgunResistance.H:28`
+- `interstitial`: `flowResistanceModels/interstitialInertia/interstitialInertia.H:28`
 
 #### Gas energy
 
