@@ -11,13 +11,12 @@ porousResistanceStudy.py, fed with Ergun's two coefficients worked out here.
 import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(os.environ.get("PGF_ROOT") or Path(__file__).resolve().parents[4])
-sys.path.insert(0, str(ROOT / "applications/test/regression/tools"))
-import porousResistanceStudy as study  # noqa: E402
-
+STUDY = ROOT / "applications/test/regression/tools/porousResistanceStudy.py"
 BASE = ROOT / "tutorials/cases/canonical/forchheimer"
 A, B, CELLS = 150.0, 1.75, 100
 SOLIDS = {                  # skeletal and apparent density kg/m3, piece size m
@@ -89,14 +88,19 @@ def solver_log(name):
     return next(Path(name).glob("log.porousGasificationFoam")).read_text()
 
 
-def drops(name, voidage, ash, velocity):
+def drops(name, voidage, ash, _velocity):
     """(measured, expected) pressure drop [Pa]; the measured one starts half a cell in."""
     if not re.search(r"^End$", solver_log(name), re.M):
         sys.exit(f"{name}: the solver did not finish")
     surface = sum(v / SOLIDS[s][2] for s, v in pieces(voidage, ash).items())
-    spec = study.StudySpec(name, A * surface**2 / voidage**3, B * surface / voidage**3, velocity)
-    run = study.measure(Path(name), spec)
-    return run.measured_drop, run.expected_drop * (1 - 0.5 / CELLS)
+    done = subprocess.run(
+        [sys.executable, STUDY, "--expect", name,
+         "--df", repr(A * surface**2 / voidage**3), "--forchheimer", repr(B * surface / voidage**3)],
+        capture_output=True, text=True, check=False)
+    if done.returncode:
+        sys.exit(f"{name}: {done.stderr}")
+    row = Path(done.stdout.strip()).read_text().splitlines()[-1].split()
+    return float(row[1]), float(row[2]) * (1 - 0.5 / CELLS)
 
 
 def check():
