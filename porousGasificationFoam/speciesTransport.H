@@ -1,6 +1,6 @@
 // Moves the gas species with the current phi and porosityRho, and the reaction
 // rates of the last reaction->correct(). YEqn.H includes it in the PIMPLE loop;
-// porousGasificationFoam.C once more at the end of the step (speciesAtStepEnd).
+// porousGasificationFoam.C once more at the end of the step (gasAtStepEnd).
 
 tmp<fv::convectionScheme<scalar>> mvConvection
 (
@@ -34,7 +34,7 @@ tmp<fv::convectionScheme<scalar>> mvConvection
               + pyrolysisZone.Srho(i)
             );
 
-            if (!speciesAtStepEnd)
+            if (!gasAtStepEnd)
             {
                 YiEqn.relax();
             }
@@ -60,7 +60,7 @@ tmp<fv::convectionScheme<scalar>> mvConvection
               - fvm::laplacian(turbulence->muEff(), Yi)
             );
 
-            if (!speciesAtStepEnd)
+            if (!gasAtStepEnd)
             {
                 YiEqn.relax();
             }
@@ -84,7 +84,7 @@ tmp<fv::convectionScheme<scalar>> mvConvection
 
         Y[i] = Y[i]/Yt;
 
-        if (speciesAtStepEnd)
+        if (gasAtStepEnd)
         {
             continue;
         }

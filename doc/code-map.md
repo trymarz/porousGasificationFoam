@@ -56,7 +56,7 @@ for each time step:
         species, energy
         pressure correctors
     turbulence
-    species once more, with the final gas flow
+    species and energy once more, with the final gas flow
 ```
 
 What each step calls:
@@ -68,7 +68,7 @@ What each step calls:
 5. **Gas continuity.** `rhoEqn.H` solves it.
 6. **PIMPLE loop.** It runs `UEqn.H`, `YEqn.H`, `EEqn.H`, then `pEqn.H`, or `pcEqn.H` when `consistent` is on. `YEqn.H` solves the gas chemistry in the first pass only and the later passes keep its rates, so all passes solve the same equations and converge ([#564](https://github.com/trymarz/porousGasificationFoam/issues/564)). The split of chemistry and transport stays first order in Δt, however many passes run.
 7. **Turbulence.** `turbulence->correct()` runs when `pimple.turbCorr()` allows it.
-8. **Species at the end of the step.** `speciesTransport.H`, which `YEqn.H` runs in every pass, moves the gas species once more, with the gas flow and density the last pressure solve left. Without it, elements drift whenever that solve still changes the flow (#524).
+8. **Species and energy at the end of the step.** `speciesTransport.H`, which `YEqn.H` runs in every pass, and `EEqn.H` move the gas species and the gas energy once more, with the gas flow and density the last pressure solve left. Without it, elements ([#524](https://github.com/trymarz/porousGasificationFoam/issues/524)) and heat ([#586](https://github.com/trymarz/porousGasificationFoam/issues/586)) drift whenever that solve still changes the flow. The energy keeps the pressure work of the last pass; the banner of `EEqn.H` says why.
 
 ## Gas–solid energy terms
 
