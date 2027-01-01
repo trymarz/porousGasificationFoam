@@ -93,8 +93,4 @@ Such a case reaches PGF only through `$PGF_ROOT`, which `pgf` sets to the checko
 
 Write them as `"${PGF_ROOT:?run this via pgf run}/…"`. The `../../..` fallback the tutorials use only works inside the tree. Keep the PGF commit or tag the case was checked with next to the case, and run against that.
 
-## Tips for preparing new simulations
-
-What most often goes wrong on a first case, from skeletal density to hot spots, has its own page: [tips for new cases](case-tips.md).
-
 [← Back to the table of contents](README.md)
