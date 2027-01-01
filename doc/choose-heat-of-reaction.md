@@ -1,6 +1,6 @@
 # Choose a `heatOfReaction`
 
-This page picks the number to enter for each solid reaction in mode `solidReactionEnergyFromEnthalpy false`; what that number means, and why one constant has limits, is on [heat of reaction](heat-of-reaction.md). Here the steps are practical: check the sign, basis and temperature, then follow the recipe for your kind of reaction.
+This page helps you pick the `heatOfReaction` of each solid reaction, which PGF uses when `solidReactionEnergyFromEnthalpy` is `false`. Find the recipe for your kind of reaction, then check the number before you enter it. What the number means, and why one constant has limits, is on [heat of reaction](heat-of-reaction.md).
 
 In short:
 
@@ -15,8 +15,6 @@ flowchart TD
   Q -->|"moisture → vapour"| C["Drying<br>latent heat, plus sorption heat"]
   A & B & C --> D["Check sign, basis, temperature"]
 ```
-
-The details and the literature values are in folded boxes.
 
 ## Check the number before you enter it
 
@@ -79,7 +77,7 @@ Take the heat from the paper that gives the kinetics, together with its char yie
 <details>
 <summary>Worked example: the <code>macroTGA</code> tutorials</summary>
 
-The `macroTGA` cases use Park's model 3 (Park, Atreya & Baum 2010, Table 9): wood → tar, wood → intermediate solid, and intermediate solid → 0.65 char + 0.35 gas. Park calls the tar step endothermic, gives the intermediate-solid step zero heat, and the char-forming step exothermic, with 110, 0 and 210 kJ/kg, each per kg of the reacting solid. In PGF's sign that is:
+The `macroTGA` cases use Park's model 3 (Park, Atreya & Baum 2010, Table 9): wood → tar, wood → intermediate solid, and intermediate solid → 0.65 char + 0.35 gas. Per kg of the reacting solid, Park gives the tar step 110 kJ/kg, endothermic; the intermediate-solid step zero; and the char-forming step 210 kJ/kg, exothermic. In PGF's sign that is:
 
 ```cpp
 wood  = targas                 (2.0e10  1.78e4 300  1.10e5 1)
@@ -116,7 +114,12 @@ A drying step takes the latent heat of water at the temperature where it dries, 
 | Latent heat at 100 °C | 2.26 MJ/kg | per kg of water evaporated, endothermic |
 | Extra heat of bound water, near dry wood | about 14 kJ/mol, about 0.8 MJ/kg | per kg of water, falls to near zero towards fibre saturation |
 
-The basis depends on how the step is written. With the moisture as its own solid component (`moisture = H2O`), the rate is per kg of water, and the heat is the latent heat. With a wet wood that splits (`wetwood = 0.9 wood + 0.1 H2O`), the rate is per kg of wet wood, and the heat is the latent heat times the water fraction, 0.1. Moisture evaporation as a model of its own: [#115](https://github.com/trymarz/porousGasificationFoam/issues/115).
+The basis depends on how the step is written:
+
+- **Moisture as its own solid component** (`moisture = H2O`): the rate is per kg of water, and the heat is the latent heat.
+- **A wet wood that splits** (`wetwood = 0.9 wood + 0.1 H2O`): the rate is per kg of wet wood, and the heat is the latent heat times the water fraction, 0.1.
+
+Moisture evaporation as a model of its own: [#115](https://github.com/trymarz/porousGasificationFoam/issues/115).
 
 ## Literature values
 
@@ -132,7 +135,17 @@ Each value below was checked against its source. Use it only together with that 
 
 The RAC scheme is published as a PDF on the TU Graz site, "RAC detailed scheme for biomass pyrolysis, version 2017"; its note says each heat is the difference between the net calorific values of reactants and products.
 
-**Not checked, so not given.** The following could not be read in a primary text, and their numbers are left out until someone checks them. Rath et al. 2003, *Fuel* 82:81, [doi:10.1016/S0016-2361(02)00138-2](https://doi.org/10.1016/S0016-2361(02)00138-2), measured the primary pyrolysis heat of beech and spruce by DSC and found it linear in the final char yield (their abstract); the coefficients of that line are not verified. Also not verified: the heats in Di Blasi 2008, *Prog. Energy Combust. Sci.* 34:47, [doi:10.1016/j.pecs.2006.12.001](https://doi.org/10.1016/j.pecs.2006.12.001); Grønli & Melaaen 2000, *Energy Fuels* 14:791, [doi:10.1021/ef990176q](https://doi.org/10.1021/ef990176q); and the Ranzi/CRECK papers before RAC. [#411](https://github.com/trymarz/porousGasificationFoam/issues/411) tracks this.
+<details>
+<summary>Sources not checked yet, so their numbers are left out</summary>
+
+These could not be read in a primary text. [#411](https://github.com/trymarz/porousGasificationFoam/issues/411) tracks the check.
+
+- Rath et al. 2003, *Fuel* 82:81, [doi:10.1016/S0016-2361(02)00138-2](https://doi.org/10.1016/S0016-2361(02)00138-2), measured the primary pyrolysis heat of beech and spruce by DSC and found it linear in the final char yield (their abstract). The coefficients of that line are not verified.
+- Di Blasi 2008, *Prog. Energy Combust. Sci.* 34:47, [doi:10.1016/j.pecs.2006.12.001](https://doi.org/10.1016/j.pecs.2006.12.001).
+- Grønli & Melaaen 2000, *Energy Fuels* 14:791, [doi:10.1021/ef990176q](https://doi.org/10.1021/ef990176q).
+- The Ranzi/CRECK papers before RAC.
+
+</details>
 
 ## Pitfalls
 
@@ -148,7 +161,9 @@ Most wrong values come from one of these.
 <details>
 <summary>The solids' <code>Hf</code> in this mode</summary>
 
-With `solidReactionEnergyFromEnthalpy false` the solids' `Hf` do not enter the energy (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1217-1236`; the same split at `:533-550`), and since [#419](https://github.com/trymarz/porousGasificationFoam/pull/419) they may be left out. A `Hf` you do give should agree with `heatOfReaction` ([tips → consistent `Hf` and `heatOfReaction`](case-tips.md#consistent-hf-and-heatofreaction)); it matters once the case is switched to `true`. The `park2010*` entries of `thermoData/solidThermoData` do not agree: their `Hf` imply that wood → gas absorbs about 1 MJ/kg, ten times the 110 kJ/kg of Park's model 3. They cost nothing in the `macroTGA` cases, which run in mode `false`; do not switch those cases to `true`.
+With `solidReactionEnergyFromEnthalpy false` the solids' `Hf` do not enter the energy (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1217-1236`; the same split at `:533-550`), and since [#419](https://github.com/trymarz/porousGasificationFoam/pull/419) they may be left out. A `Hf` you do give should agree with `heatOfReaction` ([tips → consistent `Hf` and `heatOfReaction`](case-tips.md#consistent-hf-and-heatofreaction)); it matters once the case is switched to `true`.
+
+The `park2010*` entries of `thermoData/solidThermoData` do not agree: their `Hf` imply that wood → gas absorbs about 1 MJ/kg, ten times the 110 kJ/kg of Park's model 3. They cost nothing in the `macroTGA` cases, which run in mode `false`; do not switch those cases to `true`.
 
 </details>
 

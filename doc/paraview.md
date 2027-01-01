@@ -6,7 +6,7 @@
 
 `pgf view` needs a ParaView with Python, and `xvfb` for PNGs without a screen.
 
-- **ParaView with Python.** Use Kitware's binary from the [ParaView download page](https://www.paraview.org/download/): it brings its own Python and VTK, needs no apt packages and no sudo, so it never clashes with the VTK that building YADE needs ([ParaView and YADE's VTK](paraview-vtk.md)). Download `ParaView-<version>-MPI-Linux-Python<x.y>-x86_64.tar.gz` from [paraview.org/download](https://www.paraview.org/download/), then:
+- **ParaView with Python.** Use Kitware's binary from the [ParaView download page](https://www.paraview.org/download/): it brings its own Python and VTK, needs no apt packages and no sudo, so it never clashes with the VTK that building YADE needs ([ParaView and YADE's VTK](paraview-vtk.md)). Download `ParaView-<version>-MPI-Linux-Python<x.y>-x86_64.tar.gz` there, then:
 
   ```bash
   mkdir -p ~/.local/opt && tar -xzf ParaView-*-Linux-*.tar.gz -C ~/.local/opt
@@ -124,7 +124,7 @@ PGF has seven kinds of view:
 | **`porosityThreshold`** | The cells with `porosityF` below `below` (default 0.999), i.e. where solid is left | `below`, `ranges`, `camera` |
 | **`demSpheres`** | The YADE spheres (`spheres/vtk-spheres_<iter>.pvtu`, else `spheres/spheres.pvd`) as glyphs scaled by `radii` (or `radius`), one view per colour field. Fields the spheres do not carry are skipped | `colorBy` (default `["radii", "lambda"]`), `ranges`, `camera` |
 | **`demSprings`** | The springs (`springs/springs.pvd`) coloured by `springType`, over translucent spheres | `ranges`, `camera` |
-| **`overview`** | One tab for a DEM-coupled case: mesh-field panes and the spheres side by side, sharing one camera, with the mesh's longest axis up. Each entry of `fields` is one pane; `"A|B"` shows A on the left half of the mesh and B on the right, which suits a symmetric reactor. The default is `["T|Ts", "porosityF"]`. A 3D mesh is cut by a mid-plane along the long axis unless `slice` says otherwise. `T` and `Ts` share one colour range, so gas and solid compare; `Ts` below it (0 where there is no solid) is grey. The spheres are glyphs scaled by their radius, coloured by the first `colorBy` array they carry (default `lambda`, `velocity`, then the radius) | `fields`, `colorBy`, `slice`, `ranges` |
+| **`overview`** | One tab for a DEM-coupled case: mesh-field panes and the spheres side by side, sharing one camera, with the mesh's longest axis up ([details below](#the-overview-panes)) | `fields`, `colorBy`, `slice`, `ranges` |
 | **`overTime`** | `postProcessing/<function>/*/*.dat` against time, parsed with the regression runner's own `compareScalars.parse_dat` | `groups`, `skip` (default `["residuals"]`) |
 
 Views take these options:
@@ -133,6 +133,13 @@ Views take these options:
 - **`ranges`:** `{"porosityF": [0, 1]}` fixes a colour range; otherwise it fits the data.
 - **`camera`:** `"+x"`, `"-y"`, … the side to look from (`"+z"` puts the camera on +z). The default looks along the slice normal (`+x`, `-y` or `+z`, so the remaining axes point right and up); without a slice it looks along the mesh's thinnest axis, so a 2D case is seen face on.
 - **`groups`:** `{"chart title": ["functionA", "functionB"]}` puts several function objects in one chart; without it each function gets its own chart. With `groups`, functions not listed are not shown, and a group none of whose functions the case writes is left out, so a family can share one list.
+
+### The overview panes
+
+- **Mesh fields.** Each entry of `fields` is one pane; the default is `["T|Ts", "porosityF"]`. `"A|B"` shows A on the left half of the mesh and B on the right, which suits a symmetric reactor.
+- **Spheres.** They are glyphs scaled by their radius, coloured by the first `colorBy` array they carry (default `lambda`, `velocity`, then the radius).
+- **Slice.** A 3D mesh is cut by a mid-plane along the long axis unless `slice` says otherwise.
+- **Colours.** `T` and `Ts` share one colour range, so gas and solid compare. `Ts` below it (0 where there is no solid) is grey.
 
 <details>
 <summary>How sphere frames share the time bar with the mesh</summary>
