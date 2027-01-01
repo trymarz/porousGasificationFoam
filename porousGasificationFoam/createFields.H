@@ -109,6 +109,19 @@ volScalarField dpdt
     dimensionedScalar(p.dimensions()/dimTime, 0)
 );
 
+// Pressure work of EEqn.H, kept from the last PIMPLE pass to the step end.
+volScalarField pressureWork
+(
+    IOobject
+    (
+        "pressureWork",
+        runTime.timeName(),
+        mesh
+    ),
+    mesh,
+    dimensionedScalar(dimEnergy/dimVolume/dimTime, 0)
+);
+
 Info<< "Creating field kinetic energy K\n" << endl;
 volScalarField K("K", 0.5*magSqr(U));
 

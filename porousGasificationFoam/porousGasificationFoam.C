@@ -152,7 +152,7 @@ int main(int argc, char *argv[])
         // stand-in weight before EEqn.H/YEqn.H need it (see EEqn.H banner).
         porosityRho = porosityF * rho;
 
-        bool speciesAtStepEnd = false;
+        bool gasAtStepEnd = false;
 
         while (pimple.loop())
         {
@@ -208,12 +208,16 @@ int main(int argc, char *argv[])
         // rhoEqn's ddt starts from, or YEqn/EEqn break continuity.
         porosityRho = porosityF * rho;
 
-        // The last pEqn changed phi and rho after YEqn moved the species: move
-        // them again with the final pair, or elements drift (#524).
-        speciesAtStepEnd = true;
+        // The last pEqn changed phi and rho after YEqn and EEqn: move species and
+        // energy again with the final pair, or elements (#524) and heat (#586) drift.
+        gasAtStepEnd = true;
         addProfiling(speciesStepEnd, "pgf::speciesAtStepEnd");
         #include "speciesTransport.H"
         endProfiling(speciesStepEnd);
+
+        addProfiling(energyStepEnd, "pgf::energyAtStepEnd");
+        #include "EEqn.H"
+        endProfiling(energyStepEnd);
 
         Info<< "rho max/min : " << max(rho).value()
             << " " << min(rho).value() << endl;
