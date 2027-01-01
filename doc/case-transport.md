@@ -114,6 +114,15 @@ Of the two radiating models, `heterogeneousP1` solves the P1 equation for the in
 
 Both radiating models need a `0/G` field, an absorption-emission model and a scatter model. The [case guide](case-tips.md#radiation-parameters-are-the-hardest-to-source) says how to source the coefficients, and [theory → radiation](theory-exchange-energy.md#radiation) explains what the gas and the solid receive and the role of `E`.
 
+**A wall's `G` and `T` belong together.** `MarshakRadiation` on `G` lets the wall absorb radiation and emit its own at the wall's `T`. That heat must also be in the wall's heat balance, or the wall creates or destroys energy. Two pairs are consistent:
+
+| `0/G` on the wall | `0/T` on the wall | What the wall does |
+|---|---|---|
+| `zeroGradient` | `externalWallHeatFluxTemperature` without `qr`, or `zeroGradient` | Reflects all radiation; gains and loses heat by conduction only |
+| `MarshakRadiation` | `externalWallHeatFluxTemperature` with `qr qr;` and a small `qrRelaxation` | Absorbs and emits; `qr` lags one step, so without the relaxation the wall `T` can swing ([#435](https://github.com/trymarz/porousGasificationFoam/issues/435)) |
+
+A wall held at a fixed `T` stands for an outside heat source or sink, so Marshak is consistent there too. [`rectangleGasifier`](../tutorials/cases/rectangleGasifier/0.orig/G) uses the first pair, and its `checkEnergy.py` shows the radiation each patch takes up ([#585](https://github.com/trymarz/porousGasificationFoam/issues/585)).
+
 ```cpp
 heterogeneousRadiationModel  heterogeneousP1;   // or heterogeneousMeanTemp, none
 

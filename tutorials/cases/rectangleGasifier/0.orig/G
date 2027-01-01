@@ -40,11 +40,9 @@ boundaryField
     }
     wall
     {
-        type            MarshakRadiation;
-        T               T;
-        emissivityMode  lookup;
-        emissivity      uniform 1;
-        value           uniform 0;
+        // Insulated: reflects all radiation. Marshak radiates at the wall's T,
+        // which has no qr in its heat balance (0/T), so heat came from nowhere (#585).
+        type            zeroGradient;
     }
     frontAndBack
     {
