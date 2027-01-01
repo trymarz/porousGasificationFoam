@@ -9,3 +9,4 @@ runApplication blockMesh
 runApplication checkMesh
 runApplication $(getApplication)
 python3 checkGas.py
+python3 checkEnergy.py

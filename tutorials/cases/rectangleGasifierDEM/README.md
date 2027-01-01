@@ -35,3 +35,4 @@ Operating values are provisional, as there.
 `log.coupled` carries the `[bedFeed]` removal and refill lines and the mesh's
 `solid feed:` lines; `log.contract` the contract report; `log.checkGas` the
 C/H/O balance, with the wood fed read from the log.
+`log.checkEnergy` has the energy balance.
