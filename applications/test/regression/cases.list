@@ -198,6 +198,11 @@ tutorials/cases/canonical/flameEquilibrium/COO2TwoPasses     fast  expectLog  ^C
 # checkTarCracking.py's own integration of the step, with C, H and O closed.
 tutorials/cases/canonical/tarCracking                        fast  expectLog  ^tarCracking: PASS
 
+# The Ergun resistance (#589) in the forchheimer column: slow, fast, loose and
+# mixed beds against checkErgun.py's own pressure drop, a trace of solid that must
+# not resist (#330), and two wrong inputs that must stop the run.
+tutorials/cases/canonical/ergun                              fast  expectLog  ^ergun: PASS
+
 # Prescribed-Us solid-transport suite — Ycharm advection under analytic Us
 # fields (asserts the transported Ycharm and the porosityF recovered from it,
 # max(porosityF) included so an unbounded void fraction fails the tier).

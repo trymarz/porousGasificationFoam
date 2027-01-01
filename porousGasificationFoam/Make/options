@@ -22,7 +22,7 @@ EXE_INC = \
     -I../porousGasificationMedia/thermophysicalModels/solid/lnInclude \
     -I../porousGasificationMedia/thermophysicalModels/porousSolidChemistryModel/lnInclude \
     -I../porousGasificationMedia/radiationModels/lnInclude \
-    -I../porousGasificationMedia/fieldPorosityModel/lnInclude \
+    -I../porousGasificationMedia/flowResistanceModels/lnInclude \
     $(PFLAGS) $(PINC)
 
 EXE_LIBS = \
@@ -39,6 +39,7 @@ EXE_LIBS = \
     -L$(FOAM_USER_LIBBIN) \
     -lHGSradiationModels \
     -lHGSheterogeneousPyrolysisModels \
+    -lflowResistanceModels \
     -lfieldPorosityModel \
     -lporousSolidChemistryModel \
     -lgasChemistryModel \
