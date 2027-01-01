@@ -98,6 +98,7 @@ Two function objects of OpenFOAM's `utilityFunctionObjects` complete the picture
 | Negative temperatures | time step too large, or aggressive reaction parameters | reduce `deltaT`, `maxCo`, `maxDi` or `initialChemicalTimeStep` |
 | Porosity above 1 or below 0 | solid moves too far in one step | reduce `deltaT`, or adjust `solidRegimes/connectedAboveSolidFraction` |
 | Gas mass fractions do not sum to 1 | `0/Ydefault` missing, or a gas species without a `0/` file | add the missing files |
+| The run stops with `The solve of gas species … failed` | the linear solver of `Yi` broke down, which `PBiCG` can do, or the time step is too large | set `PBiCGStab` for `Yi` in `system/fvSolution`, or reduce `deltaT` ([#582](https://github.com/trymarz/porousGasificationFoam/issues/582)) |
 | Slow pressure convergence | tight PIMPLE settings | increase `nCorrectors`, or relax the `p` tolerance |
 
 [← Back to the table of contents](README.md)

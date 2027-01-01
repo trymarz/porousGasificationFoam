@@ -74,7 +74,7 @@ $$
 
 #### Gas species
 
-They are solved in `speciesTransport.H:25` (paper Eq. 2a). The inert species is solved too, with no sources. All fractions are then clipped at 0 and renormalised to sum to 1.
+They are solved in `speciesTransport.H:25` (paper Eq. 2a). The inert species is solved too, with no sources. The run stops if a solve returns a mass fraction far outside 0 to 1, which means that the solve failed (`checkGasSpecieSolve.H`). All fractions are then clipped at 0 and renormalised to sum to 1.
 
 $$
 {\color{blue}\frac{\partial(\varepsilon\rho_g Y_{g,i})}{\partial t}} + {\color{orange}\nabla\cdot(\varphi_g Y_{g,i})} - {\color{green}\nabla\cdot(\mu_{\mathrm{eff}}\nabla Y_{g,i})} = {\color{purple}\varepsilon R_{\mathrm{hom},i}} + {\color{red}S_{\rho,i}}
