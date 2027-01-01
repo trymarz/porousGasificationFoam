@@ -19,6 +19,9 @@ Usage in a coupled Yade script, after the spheres and fluidCoupling exist:
                            blockedDOFs="yXZ")
     O.engines = [...] + [feed.runner()]
 
+A 3D bed gives `spots`, the (x, y) places a spare can drop onto (disc_spots() for
+a round shaft or a sector of one), instead of xRange, and leaves blockedDOFs empty.
+
 Each rank sends the coupled spheres it owns and the flagged ones among them;
 every rank takes the same decision from the gathered lists and moves only its
 own bodies. mpy reallocates a moved body to the subdomain it now lies in.
@@ -31,12 +34,12 @@ _FEED = None
 
 
 class Sphere:
-    """What the decisions need of one body: id, centre x and z, radius."""
+    """What the decisions need of one body: id, centre x, z and (3D beds) y, radius."""
 
-    __slots__ = ("id", "x", "z", "r")
+    __slots__ = ("id", "x", "y", "z", "r")
 
-    def __init__(self, id, x, z, r):
-        self.id, self.x, self.z, self.r = id, x, z, r
+    def __init__(self, id, x, z, r, y=0.0):
+        self.id, self.x, self.y, self.z, self.r = id, x, y, z, r
 
 
 def columns(xRange, r0):
@@ -74,6 +77,48 @@ def refill(spheres, pool, xRange, r0, level, floor):
                 tops[k] = max(tops[k], z + r0)
 
 
+def disc_spots(radius, r0, inside=lambda x, y, gap: True):
+    """(x, y) places one sphere apart on a disc about the z axis, clear of its wall.
+    inside(x, y, gap): whether a place is at least gap from the cut planes of a sector."""
+    gap, step = 1.01 * r0, 2.02 * r0
+    rise = step * math.sqrt(3.0) / 2.0
+    n, spots = int(radius / rise) + 1, []
+    for j in range(-n, n + 1):
+        for i in range(-n - 1, n + 2):
+            x, y = (i + 0.5 * (j % 2)) * step + gap, j * rise + gap   # the first place touches two planes x = 0, y = 0
+            if math.hypot(x, y) <= radius - gap and inside(x, y, gap):
+                spots.append((x, y))
+    return spots
+
+
+def refill_spots(spheres, pool, spots, r0, level, floor):
+    """refill() for a 3D bed: (placed {id: (x, y, z)}, short), spares onto the lowest spot first."""
+    size, grid = 2.0 * r0, {}   # no sphere is larger than r0, so all spots it covers lie in the 9 squares around it
+    for k, (x, y) in enumerate(spots):
+        grid.setdefault((math.floor(x / size), math.floor(y / size)), []).append(k)
+
+    def raise_tops(x, y, reach, top):
+        i, j = math.floor(x / size), math.floor(y / size)
+        for square in ((i + di, j + dj) for di in (-1, 0, 1) for dj in (-1, 0, 1)):
+            for k in grid.get(square, ()):
+                if tops[k] < top and (spots[k][0] - x) ** 2 + (spots[k][1] - y) ** 2 < reach * reach:
+                    tops[k] = top
+
+    tops = [floor] * len(spots)
+    for s in spheres:
+        raise_tops(s.x, s.y, s.r + r0, s.z + s.r)
+    pool, placed = list(pool), {}
+    while True:
+        i = min(range(len(spots)), key=lambda k: (tops[k], k))
+        if tops[i] >= level:
+            return placed, False
+        if not pool:
+            return placed, True
+        (x, y), z = spots[i], tops[i] + 1.05 * r0
+        placed[pool.pop(0)] = (x, y, z)
+        raise_tops(x, y, 2.0 * r0, z + r0)
+
+
 def park_spot(k, at, r0):
     """Spot k of the parking block, growing in +x and -z from `at`. Yade makes no contact
     between two bodies whose bounds already overlapped while parked, so spots are 4 r0 apart."""
@@ -83,14 +128,18 @@ def park_spot(k, at, r0):
 class BedFeed:
     """Every period: park the flagged and the too small spheres, then refill low columns from the pool."""
 
-    def __init__(self, ids, spares, r0, xRange, level, period, floor=0.0,
-                 flagged=None, setRadius=None, parkAt=None, blockedDOFs="", parkBelow=0.0):
+    def __init__(self, ids, spares, r0, xRange=None, level=None, period=None, floor=0.0,
+                 flagged=None, setRadius=None, parkAt=None, blockedDOFs="", parkBelow=0.0, spots=None):
+        if level is None or period is None or (xRange is None) == (spots is None):
+            raise ValueError("bedFeed: give level, period and one of xRange (a bed one sphere thick) or spots (3D)")
         if not 0.0 <= parkBelow < 1.0:
             raise ValueError(f"bedFeed: parkBelow {parkBelow} is not in [0, 1)")
         flagged = flagged or mesh_says_remove
         self.active = list(ids)
         self.pool = list(spares)
-        self.r0, self.xRange, self.level, self.period, self.floor = r0, tuple(xRange), level, period, floor
+        self.r0, self.level, self.period, self.floor = r0, level, period, floor
+        self.xRange = None if xRange is None else tuple(xRange)
+        self.spots = None if spots is None else list(spots)
         self.flagged = flagged            # flagged(body) -> bool; default: the mesh's flag
         self.setRadius = setRadius        # setRadius(body, r); default: body.shape.radius = r
         self.parkAt = parkAt              # first parking spot, in the bed plane; default: the first spare's
@@ -101,13 +150,16 @@ class BedFeed:
         self.refilled = 0
 
     def step(self, spheres, flaggedIds):
-        """(parked ids, placed {id: (x, z)}): the decision every rank takes alike."""
+        """(parked ids, placed {id: (x, z)}, or (x, y, z) in 3D): the decision every rank takes alike."""
         small = {s.id for s in spheres if s.r < self.parkBelow * self.r0}
         gone = sorted(set(flaggedIds) & {s.id for s in spheres} | small)
         keep = [s for s in spheres if s.id not in set(gone)]
         self.active = [i for i in self.active if i not in set(gone)]
         self.pool += gone
-        placed, short = refill(keep, self.pool, self.xRange, self.r0, self.level, self.floor)
+        if self.spots is None:
+            placed, short = refill(keep, self.pool, self.xRange, self.r0, self.level, self.floor)
+        else:
+            placed, short = refill_spots(keep, self.pool, self.spots, self.r0, self.level, self.floor)
         if short:
             raise RuntimeError(f"pool of spare spheres empty with a column below the level "
                                f"{self.level:.4g} m: declare more spares")
@@ -151,7 +203,7 @@ class BedFeed:
             b = O.bodies[i] if i < len(O.bodies) else None
             if b is None or (parallel and b.subdomain != mp.rank):
                 continue
-            mine.append((i, b.state.pos[0], b.state.pos[2], b.shape.radius))
+            mine.append((i, b.state.pos[0], b.state.pos[2], b.shape.radius, b.state.pos[1]))
             if self.flagged(b):
                 flags.append(i)
         parts = mp.comm.allgather((mine, flags)) if parallel else [(mine, flags)]
@@ -166,9 +218,9 @@ class BedFeed:
                 self._park(O.bodies[i], i)
             if coupling:
                 coupling.eraseId(i)
-        for i, (x, z) in placed.items():
+        for i, at in placed.items():
             if _owned(O.bodies[i], parallel, mp.rank):
-                self._place(O.bodies[i], x, z)
+                self._place(O.bodies[i], at[0], at[-1], at[1] if len(at) == 3 else None)
             if coupling:
                 coupling.insertBodyId(i)
         if gone or placed:
@@ -184,9 +236,9 @@ class BedFeed:
         b.state.pos = V(*park_spot(self.spot[i], self.parkAt, self.r0))
         b.dynamic, b.mask = False, 0
 
-    def _place(self, b, x, z):
+    def _place(self, b, x, z, y=None):
         V = type(b.state.pos)
-        b.state.pos = V(x, self.parkAt[1], z)
+        b.state.pos = V(x, self.parkAt[1] if y is None else y, z)
         b.state.vel, b.state.angVel = V(0, 0, 0), V(0, 0, 0)
         b.state.lambda_ = 1.0
         if hasattr(b.state, "action"):   # yade-pgf with #493: a fresh body is kept
