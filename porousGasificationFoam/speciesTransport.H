@@ -45,9 +45,8 @@ tmp<fv::convectionScheme<scalar>> mvConvection
 
             fvOptions.correct(Yi);
 
+            checkGasSpecieSolve(Yi);
             Yi.max(0.0);
-            if (gMax(Yi) > 2.0)
-                Info << "warning: mass fraction exceeded 2" << endl;
             Yt += Yi;
         }
         else
@@ -72,6 +71,7 @@ tmp<fv::convectionScheme<scalar>> mvConvection
 
             fvOptions.correct(Yi);
 
+            checkGasSpecieSolve(Yi);
             Yi.max(0.0);
             Yt += Yi;
         }

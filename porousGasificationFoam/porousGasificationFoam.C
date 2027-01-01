@@ -53,6 +53,8 @@ Description
     #include "pgfDemCoupler.H"
 #endif // WITH_YADE 
 
+#include "checkGasSpecieSolve.H"
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 int main(int argc, char *argv[])
