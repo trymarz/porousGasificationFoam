@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """How far a jet reaches into a bed, per gas inertia model and mesh (#589).
 
-  jetStudy.py run OUTDIR [--jobs N]   set up and run all cases, then report
-  jetStudy.py report OUTDIR           report runs that are already there
+  jetStudy.py run OUTDIR [--voidage V] [--jobs N]   run all cases, then report
+  jetStudy.py report OUTDIR                         report runs already there
 
 A study, not a registered case: 2-D, cold N2, no chemistry, the Ergun
 resistance. A nozzle of 2 mm half width blows 30 m/s through 10 mm of free gas
-into a bed of 8 mm pieces, 50 mm deep, with voidage 0.4. Run it inside
+into a bed of 8 mm pieces, 50 mm deep, with voidage V (default 0.4). The
+outlet carries 1.5 m/s on average, so the axis never falls far below that. Run it inside
 `pgf shell`; the cases are copies of canonical/forchheimer.
 """
 import argparse
@@ -19,7 +20,8 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[4] / "tutorials/cases/canonical/forchheimer"
 LENGTH, HEIGHT, GAP, NOZZLE = 60, 40, 10, 2     # mm
-SPEED, VOIDAGE = 30, 0.4
+SPEED = 30
+LIMITS = (10, 5, 3)      # m/s
 RHO, RHO_APPARENT = 1500, 650
 CELLS_PER_MM = (0.5, 1, 2)
 MODELS = ("superficial", "interstitial")
@@ -60,14 +62,14 @@ def cases(out):
     return [(Path(out) / f"{model}_{n:g}", model, n) for model in MODELS for n in CELLS_PER_MM]
 
 
-def setup(case, model, n):
+def setup(case, model, n, voidage):
     for d in ("0.orig", "constant", "system"):
         shutil.copytree(BASE / d, case / d)
     (case / "0.orig/Df").unlink()
     nx, ny, nozzle = int(LENGTH * n), int(HEIGHT * n), int(NOZZLE * n)
     edit(case / "system/blockMeshDict", r"^vertices.*", MESH % (nx, nozzle, nx, ny - nozzle))
 
-    share = [(1e-8 if (i + 0.5) / n < GAP else 1 - VOIDAGE) for i in range(nx)]
+    share = [(1e-8 if (i + 0.5) / n < GAP else 1 - voidage) for i in range(nx)]
     values = "\n".join(f"{1 - s * RHO_APPARENT / RHO:.12g}" for _ in range(ny) for s in share)
     for field in (case / "0.orig").iterdir():
         wall = "fixedValue; value uniform (0 0 0)" if field.name == "U" else "zeroGradient"
@@ -107,7 +109,8 @@ def reach(speeds, limit, n):
 
 
 def report(out):
-    print("case  time  max axis speed  depth [mm] where the axis speed falls below 10, 3, 1 m/s")
+    print("case  time  max axis speed  depth [mm] where the axis speed falls below",
+          ", ".join(map(str, LIMITS)), "m/s")
     for case, _, n in cases(out):
         log = case / "log.porousGasificationFoam"
         if not log.exists() or not re.search(r"^End$", log.read_text(), re.M):
@@ -116,7 +119,7 @@ def report(out):
         for time in TIMES:
             rows = re.findall(r"^\(([-\d.e+]+) [-\d.e+]+ [-\d.e+]+\)$", (case / time / "U").read_text(), re.M)
             axis = [float(x) for x in rows[:int(LENGTH * n)]]
-            print(case.name, time, f"{max(axis):.1f}", *(reach(axis, limit, n) for limit in (10, 3, 1)))
+            print(case.name, time, f"{max(axis):.1f}", *(reach(axis, limit, n) for limit in LIMITS))
 
 
 if __name__ == "__main__":
@@ -124,10 +127,11 @@ if __name__ == "__main__":
     parser.add_argument("action", choices=("run", "report"))
     parser.add_argument("outdir")
     parser.add_argument("--jobs", type=int, default=2, help="cases side by side (default 2)")
+    parser.add_argument("--voidage", type=float, default=0.4)
     args = parser.parse_args()
     if args.action == "run":
         for spec in cases(args.outdir):
-            setup(*spec)
+            setup(*spec, args.voidage)
         with ThreadPoolExecutor(args.jobs) as pool:
             list(pool.map(run, [case for case, _, _ in cases(args.outdir)]))
     report(args.outdir)
