@@ -14,6 +14,8 @@ gas changes the pressure. v = U/voidage is the speed between the pieces.
 
 Each runs with the pressure equation of pEqn.H and, as "...Consistent", with
 that of pcEqn.H; "...Graded" has cells of different length.
+Three PIMPLE passes: with one, the energy equation takes dp/dt from the step
+before, and the sound waves of the start hardly fade in a gas without friction.
 """
 import math
 import os
@@ -77,6 +79,7 @@ def setup(name):
              f"rho {RHO}; rhoApparent {RHO_APPARENT};")
     if name == "bounded":
         edit(case / "system/fvSchemes", r"div\(phi,U\) .*;", "div(phi,U) bounded Gauss upwind;")
+    edit(case / "system/fvSolution", r"nOuterCorrectors +1;", "nOuterCorrectors 3;")
     if name.endswith("Consistent"):
         edit(case / "system/fvSolution", r"^ +momentumPredictor yes;",
              "    momentumPredictor yes;\n    consistent yes;")

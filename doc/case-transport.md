@@ -151,6 +151,7 @@ What to know about `interstitial`:
 - **Use it with `Ergun` for fast jets.** With `Ergun` alone a jet stops too early, because the gas has too little momentum ([#589](https://github.com/trymarz/porousGasificationFoam/issues/589)).
 - **A nozzle needs a few cells without solid in front of it.** An inlet patch takes the voidage of its cell, so gas that enters directly into a bed already moves at the speed between the pieces.
 - **The gas leaves a bed without loss.** In reality, part of the pressure gained where the space opens is lost in swirls.
+- **Use two or more `nOuterCorrectors` if the pressure swings.** With one pass the energy equation takes `dp/dt` from the step before, so pressure waves fade slowly, or even grow where the voidage jumps and little else slows the gas. The [`canonical/gasInertia`](../tutorials/cases/canonical/gasInertia) test uses three.
 - **`maxCo` counts `U`,** not the faster speed between the pieces. Lower it if a fast flow in a dense bed becomes unstable.
 - **The energy equation keeps the kinetic energy of `U`.** The difference is about 2.4 kJ/kg, or 2 to 3 K, at 30 m/s and 40 % space.
 - **No `bounded` scheme for `div(phi,U)`.** It would drop the pressure change where the voidage changes, so the run stops.

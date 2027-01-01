@@ -89,17 +89,18 @@ Foam::tmp<Foam::surfaceVectorField> Foam::interstitialInertia::jumpFlux
 
     // With r = 1/eps_b, half the jump of r^2 from owner to neighbour. The
     // owner has r_P(r_f - r_P) of it and is due the share 1 - weights.
-    surfaceScalarField jump
+    const surfaceScalarField jump
     (
         0.5*fv::uncorrectedSnGrad<scalar>(mesh_).snGrad(sqrR)
        /mesh_.nonOrthDeltaCoeffs()
     );
-    // Turning the face swaps the sign of jump and of 0.5 - weights below
-    jump.oriented().setOriented(false);
+    // Turning the face swaps the sign of both factors, so not of the product
+    surfaceScalarField unevenShare((0.5 - mesh_.weights())*jump);
+    unevenShare.oriented().setOriented(false);
 
     return
         (
-            (0.5 - mesh_.weights())*jump
+            unevenShare
           + rVoidagef(sqrR) - sqr(rVoidagef(rVoidage))
         )
        *2.0*dynamicPressure*mesh_.Sf();
