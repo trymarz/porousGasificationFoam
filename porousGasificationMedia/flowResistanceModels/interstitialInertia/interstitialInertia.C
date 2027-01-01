@@ -27,6 +27,7 @@ License
 #include "fvm.H"
 #include "fvc.H"
 #include "midPoint.H"
+#include "uncorrectedSnGrad.H"
 #include "zeroGradientFvPatchFields.H"
 #include "addToRunTimeSelectionTable.H"
 
@@ -78,6 +79,31 @@ Foam::interstitialInertia::rVoidagef(const volScalarField& rVoidage) const
 }
 
 
+Foam::tmp<Foam::surfaceVectorField> Foam::interstitialInertia::jumpFlux
+(
+    const volScalarField& rVoidage,
+    const surfaceScalarField& dynamicPressure
+) const
+{
+    const volScalarField sqrR("sqrRVoidage", sqr(rVoidage));
+
+    // With r = 1/eps_b, half the jump of r^2 from owner to neighbour. The
+    // owner has r_P(r_f - r_P) of it and is due the share 1 - weights.
+    const surfaceScalarField jump
+    (
+        0.5*fv::uncorrectedSnGrad<scalar>(mesh_).snGrad(sqrR)
+       /mesh_.nonOrthDeltaCoeffs()
+    );
+
+    return
+        (
+            (0.5 - mesh_.weights())*jump
+          + rVoidagef(sqrR) - sqr(rVoidagef(rVoidage))
+        )
+       *2.0*dynamicPressure*mesh_.Sf();
+}
+
+
 // * * * * * * * * * * * * *   Constructors   * * * * * * * * * * * * * //
 
 Foam::interstitialInertia::interstitialInertia
@@ -87,7 +113,8 @@ Foam::interstitialInertia::interstitialInertia
 )
 :
     mesh_(porosityF.mesh()),
-    pieces_(typeName, porosityF, solidThermo)
+    pieces_(typeName, porosityF, solidThermo),
+    jumpGradient_()
 {
     const word scheme(mesh_.divScheme("div(phi,U)"));
 
@@ -114,9 +141,20 @@ Foam::tmp<Foam::fvVectorMatrix> Foam::interstitialInertia::inertia
     const tmp<volScalarField> trVoidage(rVoidage());
     const volScalarField& rEps = trVoidage();
 
+    // rho U_n^2/2 of the superficial velocity
+    const surfaceScalarField dynamicPressure
+    (
+        0.5*sqr(phi/mesh_.magSf())/fvc::interpolate(rho)
+    );
+
+    jumpGradient_ =
+       -dynamicPressure
+       *fv::uncorrectedSnGrad<scalar>(mesh_).snGrad(sqr(rEps)());
+
     return
         rEps.internalField()
-       *(fvm::ddt(rho, U) + fvm::div(phi*rVoidagef(rEps), U, "div(phi,U)"));
+       *(fvm::ddt(rho, U) + fvm::div(phi*rVoidagef(rEps), U, "div(phi,U)"))
+      + fvc::div(jumpFlux(rEps, dynamicPressure));
 }
 
 
@@ -128,6 +166,36 @@ Foam::tmp<Foam::surfaceScalarField> Foam::interstitialInertia::ddtCorr
 )
 {
     return rVoidagef(rVoidage())*fvc::ddtCorr(rho, U, phi);
+}
+
+
+void Foam::interstitialInertia::correctFlux
+(
+    surfaceScalarField& phiHbyA,
+    const volScalarField& rho,
+    const volScalarField& rAU
+) const
+{
+    const volScalarField rhorAU(rho*rAU);
+    const surfaceScalarField jumpForce(jumpGradient_()*mesh_.magSf());
+
+    // The cells hold the jump as their share of it; put it back on the face
+    surfaceScalarField correction
+    (
+        fvc::interpolate(rhorAU)*jumpForce
+      - fvc::flux(rhorAU*fvc::reconstruct(jumpForce))
+    );
+
+    // A patch has no jump, and its flux belongs to the boundary condition
+    forAll(correction.boundaryFieldRef(), patchi)
+    {
+        if (!mesh_.boundary()[patchi].coupled())
+        {
+            correction.boundaryFieldRef()[patchi] = scalar(0);
+        }
+    }
+
+    phiHbyA += correction;
 }
 
 // ************************************************************************* //

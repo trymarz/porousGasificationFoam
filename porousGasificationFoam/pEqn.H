@@ -28,6 +28,8 @@ else
         )
     );
 
+    gasInertia->correctFlux(phiHbyA, rho, rAU);
+
     MRF.makeRelative(fvc::interpolate(rho), phiHbyA);
 
     // Update the pressure BCs to ensure flux consistency

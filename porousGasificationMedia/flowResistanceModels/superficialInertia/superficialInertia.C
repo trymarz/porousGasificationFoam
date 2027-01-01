@@ -70,4 +70,13 @@ Foam::tmp<Foam::surfaceScalarField> Foam::superficialInertia::ddtCorr
     return fvc::ddtCorr(rho, U, phi);
 }
 
+
+void Foam::superficialInertia::correctFlux
+(
+    surfaceScalarField&,
+    const volScalarField&,
+    const volScalarField&
+) const
+{}
+
 // ************************************************************************* //

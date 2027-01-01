@@ -29,6 +29,8 @@ else
         )
     );
 
+    gasInertia->correctFlux(phiHbyA, rho, rAU);
+
     MRF.makeRelative(fvc::interpolate(rho), phiHbyA);
 
     phiHbyA += fvc::interpolate(rho*(rAtU - rAU))*fvc::snGrad(p)*mesh.magSf();

@@ -13,7 +13,7 @@ gas changes the pressure. v = U/voidage is the speed between the pieces.
   ramp   one voidage, inlet speed rising evenly: dp/dx = -rho/voidage dU/dt.
 
 Each runs with the pressure equation of pEqn.H and, as "...Consistent", with
-that of pcEqn.H.
+that of pcEqn.H; "...Graded" has cells of different length.
 """
 import math
 import os
@@ -31,7 +31,8 @@ EMPTY = 1 - 1e-8
 ZONES = {"step": (EMPTY, 0.4, 0.7), "ramp": (0.4, 0.4, 0.4)}
 STEP_SPEED, RAMP_START, RAMP = 10.0, 1.0, 100.0     # m/s, m/s, m/s2
 END = 0.05
-RUNS = {"step": "step", "stepConsistent": "step", "ramp": "ramp", "rampConsistent": "ramp"}
+RUNS = {"step": "step", "stepConsistent": "step", "stepGraded": "step",
+        "ramp": "ramp", "rampConsistent": "ramp"}
 STOPS = {"noDensity": "has no rhoApparent", "bounded": "does not work with a bounded scheme"}
 TOLERANCE = 0.01
 
@@ -80,6 +81,8 @@ def setup(name):
         edit(case / "system/fvSolution", r"^ +momentumPredictor yes;",
              "    momentumPredictor yes;\n    consistent yes;")
     edit(case / "system/blockMeshDict", r"\(25 1 1\)", f"({CELLS} 1 1)")
+    if name.endswith("Graded"):     # the last cell 4 times as long as the first
+        edit(case / "system/blockMeshDict", r"simpleGrading \(1 1 1\)", "simpleGrading (4 1 1)")
     edit(case / "system/controlDict", r"^endTime .*;", f"endTime {END};")
     edit(case / "system/controlDict", r"^deltaT .*;", "deltaT 1e-5;")
 

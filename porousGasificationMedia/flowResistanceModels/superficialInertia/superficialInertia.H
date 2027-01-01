@@ -94,6 +94,15 @@ public:
             const volVectorField& U,
             const surfaceScalarField& phi
         );
+
+        //- Correct the flux without the pressure, phiHbyA of pEqn.H and
+        //  pcEqn.H, for the part of inertia() that acts on faces
+        virtual void correctFlux
+        (
+            surfaceScalarField& phiHbyA,
+            const volScalarField& rho,
+            const volScalarField& rAU
+        ) const;
 };
 
 

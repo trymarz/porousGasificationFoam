@@ -35,10 +35,14 @@ Description
     pressure gradient stays as it is. Equal to superficial where there is no
     solid. Works with every resistanceModel.
 
-    1/eps_b on a face is the mean of its two cells. At a jump of eps_b the
-    pressure then changes by Bernoulli's rho (U/eps_b)^2/2 on any mesh, without
-    the swirl loss of a sudden opening. A boundary patch has the voidage of
-    its cell. A bounded scheme for div(phi,U) would drop the jump: it stops
+    Where eps_b jumps, the pressure jumps with it, by the change of
+    rho (U/eps_b)^2/2 (Bernoulli; no swirl loss where the bed opens):
+        g_f = -rho U_n^2/2 snGrad(1/eps_b^2)
+    That jump lies on the face. jumpFlux shares it between the two cells as
+    fvc::grad(p) does, and correctFlux puts g_f itself into the face flux.
+    Without both, U and p zigzag from cell to cell.
+
+    A boundary patch has the voidage of its cell. A bounded scheme for div(phi,U) would drop the jump: it stops
     the run.
 
 
@@ -74,6 +78,9 @@ class interstitialInertia
         //- The pieces of the bed
         const bedPieces pieces_;
 
+        //- g_f of the last inertia() [Pa/m]
+        tmp<surfaceScalarField> jumpGradient_;
+
 
     // Private Member Functions
 
@@ -82,6 +89,14 @@ class interstitialInertia
 
         //- 1/eps_b of the faces, the mean of the two cells
         tmp<surfaceScalarField> rVoidagef(const volScalarField& rVoidage) const;
+
+        //- Normal momentum moved over a face [N], so that the two cells share
+        //  its pressure jump in the ratio of their widths
+        tmp<surfaceVectorField> jumpFlux
+        (
+            const volScalarField& rVoidage,
+            const surfaceScalarField& dynamicPressure
+        ) const;
 
 
 public:
@@ -122,6 +137,15 @@ public:
             const volVectorField& U,
             const surfaceScalarField& phi
         );
+
+        //- Correct the flux without the pressure, phiHbyA of pEqn.H and
+        //  pcEqn.H, for the part of inertia() that acts on faces
+        virtual void correctFlux
+        (
+            surfaceScalarField& phiHbyA,
+            const volScalarField& rho,
+            const volScalarField& rAU
+        ) const;
 };
 
 
