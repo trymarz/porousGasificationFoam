@@ -116,6 +116,8 @@ The docs are read mainly on the documentation site, <https://trymarz.github.io/p
 
 Site-only features, such as note boxes (`!!! note`) and content tabs, are allowed where they help a reader. GitHub shows them as plain text, so keep them few.
 
+**Symbols in text.** Write a physical symbol as math in running text too (`$T_s$`), so it looks the same as in the equations. Names of fields, keys and files stay in code (`Ts`).
+
 **Folded detail.** A `<details>` box, which both views fold, keeps the narrative short without dropping a fact. Use one to clarify a term, to show why a choice was made, naming the issue or PR that settled it and the source file, so the choice can be traced and checked later, or to hold issue and PR links that would clutter the text. A box is not a store for history, and a key fact stays in the main text even when it is complicated.
 
 **Previewing the site.** Install Zensical in a Python virtual environment, stage the pages and serve the site from the checkout:
