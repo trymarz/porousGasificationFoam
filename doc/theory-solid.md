@@ -20,7 +20,7 @@ $$
 
 where $S_f$ is the face area vector. The solid flux limiter chooses $L_f$ so that no cell gives more solid than it holds or takes more than it has room for, on its net budget of inflow and outflow. This keeps the solid mass non-negative.
 
-*Source:* `volPyrolysis/solidFluxLimiter/solidFluxLimiter.H:27`; [solid step, stage 5](solid-step.md#5-limitsolidflux).
+*Source:* `volPyrolysis/solidFluxLimiter/solidFluxLimiter.H:27`; [solid step, stage 5](solid-step.md#5-limit-the-solid-flux).
 
 ### When a cell is full
 

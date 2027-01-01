@@ -1,101 +1,144 @@
 # Solid step
 
-This page follows what `volPyrolysis::evolveRegion()` does in one time step, stage by stage, in the order the code runs them. It is step 4 of the [per-time-step flow](code-map.md#per-time-step-flow).
+In each time step the solver updates the solid once: its reactions, its motion, its temperature and the porosity it leaves. This page follows that update stage by stage, in the order the code runs it. Read it to find which stage changes a field, or which one stopped your run.
 
-The source is `porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/volPyrolysis.C`; each module lives in a subdirectory next to it.
+The physics behind the stages is in [The solid](theory-solid.md). The whole update is step 4 of the [per-time-step flow](code-map.md#per-time-step-flow). In the code it is `volPyrolysis::evolveRegion()`, in `porousGasificationMedia/pyrolysisModels/pyrolysisModel/volPyrolysis/volPyrolysis.C`; each module lives in a subdirectory next to that file.
 
 ## Overview
-
-The solid step runs in five groups of stages:
-
-1. **Rates and exchange** (stages 1–4): from the state at the start of the step, the solid chemistry computes its reaction rates, and the solid and gas exchange heat.
-2. **Solid flux** (stage 5): the solid flux is limited so that no cell gives more solid than it holds or takes more than it has room for.
-3. **Species, then energy** (stages 6–8): the solid masses are solved, then the solid temperature; the cells are sorted into solid regimes, and the DEM coupling gets its temperature term.
-4. **Porosity and bed** (stages 9–12): the porosity follows from the new solid mass, flipped cells may be emptied (`emptyFlippedCells`), a feed layer may be topped up (`solidFeed`), and the result is checked.
-5. **Reports** (stage 13): the mass budget of the step.
 
 ```mermaid
 flowchart LR
   A["1–4 Rates and exchange<br>chemistry, heat with gas"] --> B["5 Solid flux<br>limiter"] --> C["6–8 Species, then energy<br>Ym, T_s, regimes"] --> D["9–12 Porosity and bed<br>ε, bed motion, feed"] --> E["13 Report<br>mass budget"]
 ```
 
+1. **Rates and exchange** (stages 1–4). From the state at the start of the step, the chemistry computes its reaction rates, and the solid and gas exchange heat.
+2. **Solid flux** (stages 4a–5). The flux is limited so that no cell gives more solid than it holds or takes more than it has room for.
+3. **Species, then energy** (stages 6–8). The solid masses are solved first, then the solid temperature. The cells are sorted into solid regimes, and the DEM coupling gets its temperature term.
+4. **Porosity and bed** (stages 9–12). The porosity follows from the new solid mass. Flipped cells may be emptied (`emptyFlippedCells`), a feed layer may be topped up (`solidFeed`), and the result is checked.
+5. **Report** (stage 13). The log gets the mass budget of the step.
+
 Each stage reads what the stages above it left, so the order sets the results.
 
-For each stage the list below gives what it reads, what it writes and what it checks, as each module's header lists them. The word after the stage's name (model, equation, …) is its kind; [kinds and ownership](#kinds-and-ownership) explains them. Every check that aborts the run can be turned off with `failOnInvalidSolidState` (on by default).
+## How to read a stage
+
+Each stage below says what it is for, then lists:
+
+- **Reads** and **Writes**: the fields it uses and changes, from the "Field access" list in each module's header.
+- **Checks**: what can stop the run or warn. No such line means the stage checks nothing. `failOnInvalidSolidState off` turns off the aborts on an impossible mass, temperature or porosity (it is on by default; `volPyrolysis/solidDiagnostics/solidDiagnostics.C`). The boundary check of stage 5 (set by `solidBoundaryPolicy`), the packing check `guardPacking()` and the `Ts` convergence check of stage 10a do not follow this switch.
+
+The fields that appear most often:
+
+| Field | Meaning |
+|---|---|
+| `Ym` | solid mass per cell volume, one field per specie |
+| `Ys` | solid mass fractions |
+| `Ts`, `solidH` | solid temperature and enthalpy |
+| `porosity` | gas volume fraction |
+| `Us`, `phiSolid` | solid velocity, and the limited solid flux through the faces |
+| `RRs`, `RRg`, `RRpor` | the chemistry's sources of solid mass, gas mass and porosity |
+| `solidPresent`, `solidRegime` | masks: where there is solid, and which regime it is in |
+| `connectedAtStepStart` | the *gate*: where solid was connected when the step started |
+
+volPyrolysis owns `Ym`, `Ys`, `solidH`, `Ts` and `porosity`. `SolidState` owns the two masks and the gate, together called the *SolidState masks*. A stage's *kind* says what it may write; [kinds of stages](#kinds-of-stages) lists them.
 
 ## The stages
 
 ### Rates and exchange, from the step-start state
 
-#### 1. `markReactingCells()`
+#### 1. Mark the cells that react
 
-Kind: volPyrolysis, setting up the chemistry model.
+*Code:* `markReactingCells()`. *Kind:* volPyrolysis, setting up the chemistry model.
 
-- Reads: the gate `connectedAtStepStart`.
-- Writes: the chemistry's per-cell reacting flag. Only cells that are active and connected at step start react, so the solid energy equation books every reaction heat.
-- Checks: none.
+Only cells that are active and were connected at the start of the step may react. This way the solid energy equation books every reaction heat.
 
-#### 2. `updateTransferCoefficients()`
+- **Reads:** the gate `connectedAtStepStart`.
+- **Writes:** the chemistry's per-cell reacting flag.
 
-Kind: model (`GasSolidHeatExchange`, specie transfer).
+#### 2. Update the transfer coefficients
 
-- Reads: for `GasSolidHeatExchange`, `Ts`, `rho`, `porosity`, `porosityF0` and the gas thermo; the specie transfer model (`ST()`) does not list what it reads.
-- Writes: the heat transfer coefficient (owned by `GasSolidHeatExchange`, skipped under `frozenTemperature`) and volPyrolysis's `specieTransferCoeff`.
-- Checks: none.
+*Code:* `updateTransferCoefficients()`. *Kind:* model (`GasSolidHeatExchange`, specie transfer).
 
-#### 3. `solveChemistry()`
+This stage computes how fast heat and reacting gas pass between gas and solid.
 
-Kind: model (solid chemistry).
+- **Reads:** `Ts`, `rho`, `porosity`, `porosityF0` and the gas thermo, for the heat transfer. The specie transfer model (`ST()`) does not list what it reads.
+- **Writes:** the heat transfer coefficient (owned by `GasSolidHeatExchange`, skipped under `frozenTemperature`) and volPyrolysis's `specieTransferCoeff`.
 
-- Reads: the chemistry model's own inputs; its header does not list them.
-- Writes: the chemistry's sources `RRs` and `RRg`, and volPyrolysis's `chemistrySh` and chemistry time step. `RRpor` is not stored: the chemistry computes it from `RRs` whenever a stage asks for it.
-- Checks: none.
+#### 3. Solve the solid chemistry
 
-#### 4. `exchangeHeatWithGas()`
+*Code:* `solveChemistry()`. *Kind:* model (solid chemistry).
 
-Kind: model (`GasSolidHeatExchange`).
+The chemistry computes how much of each solid and gas specie the reactions make or use in this step, and their heat.
 
-- Reads: `Ts`, `rho`, `porosity`, `porosityF0`, the gas `T` and `hs_i`, the gate, and this step's `Srho_i`, the same per-species sources that `rhoEqn.H` and `YEqn.H` read.
-- Writes: only what it owns: `gasProductEnthalpyAtTs`, `gasReactantEnthalpyAtTg`, `heatUpGasReactantsToTs`, and the gas-solid heat transfer (unless in `frozenTemperature` or inactive).
-- Checks: none.
+- **Reads:** the chemistry model's own inputs; its header does not list them.
+- **Writes:** the chemistry's sources `RRs` and `RRg`, and volPyrolysis's `chemistrySh` (reaction heat) and chemistry time step. `RRpor` is not stored: the chemistry computes it from `RRs` whenever a stage asks for it.
+
+#### 4. Exchange heat with the gas
+
+*Code:* `exchangeHeatWithGas()`. *Kind:* model (`GasSolidHeatExchange`).
+
+This stage computes the heat that passes between solid and gas: by convection, and with the gas that the reactions make or use. It reads the same per-species sources `Srho_i` as `rhoEqn.H` and `YEqn.H`, so the energy crosses with exactly the mass that crosses.
+
+- **Reads:** `Ts`, `rho`, `porosity`, `porosityF0`, the gas `T` and `hs_i`, the gate, and this step's `Srho_i`.
+- **Writes:** only what it owns: `gasProductEnthalpyAtTs`, `gasReactantEnthalpyAtTg`, `heatUpGasReactantsToTs`, and the gas–solid heat transfer (unless in `frozenTemperature` or inactive).
 
 ### Solid flux
 
-#### 4a. `ColumnSolidVelocity::update()`
+Before these two stages, `SolidSpeciesTransport::massAfterChemistry()` builds `Ym*_i = Ym_i + Δt·RRs_i`, the mass the faces carry in stages 5 and 6. Chemistry acts first, so a specie it uses up has no outflow and cannot hold the rest of its cell ([#505](https://github.com/trymarz/porousGasificationFoam/issues/505)). The run aborts where chemistry alone takes more of a specie than the cell holds.
 
-Kind: model. Does nothing unless `pyrolysisCoeffs` has a [`columnSolidVelocity`](case-pyrolysis.md#columnsolidvelocity-a-bed-that-follows-the-solid-left) subdictionary.
+#### 4a. Set the velocity of a sinking bed
 
-- Reads: `Ym`, and the `solidRegimes` cap it packs to `packingTargetFractionOfCap` of: with `limitApparentVolume on`, `maxApparentVolumeFraction`, this step's `RRs` and each specie's `1/rhoApparent`; with `off`, `maxSkeletalVolumeFraction`, `rho`, `Ts` and the chemistry's `RRpor`.
-- Writes: `Us`, and the face flux stage 5 starts from instead of `Us`'s.
-- Checks: none per step; the column layout at start-up.
+*Code:* `ColumnSolidVelocity::update()`. *Kind:* model.
 
-#### 5. `limitSolidFlux()`
+The bed sinks as its solid is used up, so `Us` follows from what this step's chemistry removes. The stage does nothing unless `pyrolysisCoeffs` has a [`columnSolidVelocity`](case-pyrolysis.md#columnsolidvelocity-a-bed-that-follows-the-solid-left) subdictionary.
 
-Kind: model (`SolidFluxLimiter`).
+- **Reads:** `Ym`, and the `solidRegimes` cap, of which it packs cells to the fraction `packingTargetFractionOfCap`. With `limitApparentVolume on`, that means `maxApparentVolumeFraction`, this step's `RRs` and each specie's `1/rhoApparent`; with `off`, `maxSkeletalVolumeFraction`, `rho`, `Ts` and the chemistry's `RRpor`.
+- **Writes:** `Us`, and the face flux stage 5 starts from instead of the one from `Us`.
+- **Checks:** none per step; the column layout is checked at start-up.
 
-- Before it: **`SolidSpeciesTransport::massAfterChemistry()`** builds `Ym*_i = Ym_i + Δt·RRs_i`, the mass the faces carry in this stage and the next: chemistry acts first, so a specie it uses up has no outflow and cannot hold the rest of its cell ([#505](https://github.com/trymarz/porousGasificationFoam/issues/505)). It aborts where chemistry alone takes more of a specie than the cell holds.
-- Judges each cell on its net budget: every sweep credits solid crossing back (out − in ≤ what the cell holds, per specie; in − out ≤ its room) and shrinks only the faces of cells that fail. Cells that still fail after the sweeps take the uncredited bound (out ≤ held, in ≤ room) once; the log reports them as `cells on the uncredited fallback = N` ([#509](https://github.com/trymarz/porousGasificationFoam/issues/509)). Source: `SolidFluxLimiter::uncreditedFallback`, `volPyrolysis/solidFluxLimiter/solidFluxLimiter.C`.
-- Reads: `Us`, `Ym` (cell values, for the room), `Ym*`, `rho`, `Ts`, the chemistry's `RRpor`, the SolidState thresholds.
-- Writes: nothing itself; `limit()` returns the flux, which volPyrolysis stores in `phiSolid`. Before that, when limiting is on, volPyrolysis refreshes the `Ym` patches, since the bed motion and `updateSolidState()` of the last step changed what they depend on.
-- Checks, right after: **`SolidDiagnostics::checkSolidCrossing()`** (diagnostics) on the limited flux, before any solid field moves. It applies `solidBoundaryPolicy` (by default `error`: the run stops) to solid entering an inheriting patch, solid entering declaring faces whose `Yi` sum to zero, and solid crossing a wall-type patch ([case fields → solid boundary conditions](case-fields.md#solid-boundary-conditions)). Solid crossing a `mapped` patch stops the run whatever the policy: the limiter sees no cell behind it.
+#### 5. Limit the solid flux
+
+*Code:* `limitSolidFlux()`. *Kind:* model (`SolidFluxLimiter`).
+
+The limiter settles how much solid each face may carry, before any solid moves. It judges each cell on its net budget, where solid crossing back counts in the cell's favour:
+
+- out − in ≤ what the cell holds, per specie;
+- in − out ≤ the room the cell has.
+
+Each sweep shrinks only the faces of cells that fail. Cells that still fail after the sweeps take a stricter bound once, without that credit: out ≤ held, in ≤ room. The log reports them as `cells on the uncredited fallback = N` ([#509](https://github.com/trymarz/porousGasificationFoam/issues/509)). Source: `SolidFluxLimiter::uncreditedFallback`, `volPyrolysis/solidFluxLimiter/solidFluxLimiter.C`.
+
+- **Reads:** `Us`, `Ym` (cell values, for the room), `Ym*`, `rho`, `Ts`, the chemistry's `RRpor`, the SolidState thresholds.
+- **Writes:** `phiSolid`, which volPyrolysis stores from the flux `limit()` returns. Before that, when limiting is on, volPyrolysis refreshes the `Ym` patches, since the bed motion and `updateSolidState()` of the last step changed what they depend on.
+- **Checks:** `SolidDiagnostics::checkSolidCrossing()` on the limited flux, right after; see below.
+
+**Solid crossing a boundary.** The check applies `solidBoundaryPolicy` (by default `error`: the run stops) in three cases ([case fields → solid boundary conditions](case-fields.md#solid-boundary-conditions)):
+
+- solid enters an inheriting patch;
+- solid enters declaring faces whose `Yi` sum to zero;
+- solid crosses a wall-type patch.
+
+Solid crossing a `mapped` patch stops the run whatever the policy: the limiter sees no cell behind it.
 
 ### Species, then energy
 
-#### 6. `SolidSpeciesTransport::solve()`
+#### 6. Solve the solid species
 
-Kind: equation.
+*Code:* `SolidSpeciesTransport::solve()`. *Kind:* equation.
 
-- Reads: `phiSolid`, the chemistry's `RRs`, `Ym*` from stage 5 on the faces; `Us` and `porosity` only for the abort report.
-- Writes: `Ym` (solved, clipped, then its patches corrected), `Ys` from `Ym`, and the per-specie mass fluxes `phiYm` of `Ym*` for the energy step. Through `DemCoupling` it resets `lambdaDot` and adds the chemistry term, with `Ym_i` taken before it is solved.
-- Checks, per specie after its solve: **`checkSpecieMass()`** aborts on an impossible `Ym_i`; then negative mass is clipped to 0 and booked in `clippedMass`.
+This stage moves each solid specie with the limited flux and adds what the chemistry made or used.
 
-#### 7. `SolidEnergy::solve(phiYm)`
+- **Reads:** `phiSolid`, the chemistry's `RRs`, and `Ym*` on the faces; `Us` and `porosity` only for the abort report.
+- **Writes:** `Ym` (solved, clipped, then its patches corrected), `Ys` from `Ym`, and the per-specie mass fluxes `phiYm` of `Ym*` for the energy step. Through `DemCoupling` it resets `lambdaDot` and adds the chemistry term, with `Ym_i` taken before it is solved.
+- **Checks**, per specie after its solve: `checkSpecieMass()` aborts on an impossible `Ym_i`. Any negative mass left is then clipped to 0 and booked in `clippedMass`.
 
-Kind: equation.
+#### 7. Solve the solid energy
 
-- Reads: `Ym`, `rho`, `K`, the `phiYm` from stage 6, the radiation, reaction and exchange sources, the gas `T`, the SolidState masks and gate; `Us` and `porosity` only for the abort report.
-- Writes: `Ts` (the unknown), the solid thermo through `solidThermo.correct()` (which sets the `rho` read by stages 7a and 9), and its own `radiationSh`. Under `frozenTemperature` it sets only `radiationSh`, and stage 7b does nothing.
-- Checks: **`abortOnInvalidTs`** after the enthalpy balance, on cells holding more than trace mass.
+*Code:* `SolidEnergy::solve(phiYm)`. *Kind:* equation.
+
+This stage solves the enthalpy balance for the solid temperature, on the mass stage 6 left and with the fluxes that moved it.
+
+- **Reads:** `Ym`, `rho`, `K`, the `phiYm` from stage 6, the radiation, reaction and exchange sources, the gas `T`, the SolidState masks and gate; `Us` and `porosity` only for the abort report.
+- **Writes:** `Ts` (the unknown), the solid thermo through `solidThermo.correct()` (which sets the `rho` read by stages 7a and 9), and its own `radiationSh`. Under `frozenTemperature` it sets only `radiationSh`, and stage 7b does nothing.
+- **Checks:** `abortOnInvalidTs` after the enthalpy balance, on cells holding more than trace mass.
 
 <details>
 <summary>How stage 7 discretises storage, advection and conduction</summary>
@@ -108,49 +151,55 @@ Discretisation ([theory](theory-solid.md#solid-energy)):
 
 </details>
 
-#### 7a. `classifyPostStep()`
+#### 7a. Sort the cells into regimes
 
-Kind: state update (`SolidState::classify()`).
+*Code:* `classifyPostStep()`. *Kind:* state update (`SolidState::classify()`).
 
-- Reads: `Ym`, `rho` from stage 7, the porosity they give (the expression stage 9 writes), and `solidPresent` as the step started.
-- Writes: `solidRegime` and the gate `connectedAtStepStart` for the next step, together. This is the step's one classification; both regime rules read it.
-- Checks: none.
+This is the step's one classification of the cells by how much solid they hold. Both temperature rules of stage 7b read it.
 
-#### 7b. `SolidEnergy::finishStep()`
+- **Reads:** `Ym`, `rho` from stage 7, the porosity they give (the expression stage 9 writes), and `solidPresent` as the step started.
+- **Writes:** `solidRegime`, and the gate `connectedAtStepStart` for the next step, together.
 
-Kind: equation.
+#### 7b. Set the temperature where little solid is left
 
-- Reads: the classification from stage 7a, the gas `T`.
-- Writes: `Ts`: the gas `T` where the cell holds trace solid or became empty during this step, and, with `dispersedSolidTemperature gas`, where it holds no connected solid; then `solidH` from `Ts` on the mass that remains.
-- Checks: **`abortOnInvalidTs`** after the regime rules, on all cells.
+*Code:* `SolidEnergy::finishStep()`. *Kind:* equation.
 
-#### 8. `DemCoupling::addTemperatureTerm()`, `finishStep()`
+A cell with almost no solid takes the gas temperature instead of the solved one. That holds where the cell has only trace solid or became empty during this step, and, with `dispersedSolidTemperature gas`, where it holds no connected solid.
 
-Kind: model (DEM `λ̇`). No-ops unless built with Yade and DEM is active.
+- **Reads:** the classification from stage 7a, the gas `T`.
+- **Writes:** `Ts` in those cells, then `solidH` from `Ts` on the mass that remains.
+- **Checks:** `abortOnInvalidTs` after the regime rules, on all cells.
 
-- Reads: this step's `Ts`.
-- Writes: only `lambdaDot`, which it owns through the registry: the temperature term, then its boundary values once every term is in.
-- Checks: none.
+#### 8. Add the DEM temperature term
+
+*Code:* `DemCoupling::addTemperatureTerm()`, `finishStep()`. *Kind:* model (DEM `λ̇`).
+
+The size change sent to the DEM bodies gets its part from this step's change of `Ts`. Both functions do nothing unless PGF is built with YADE and DEM is active.
+
+- **Reads:** this step's `Ts`.
+- **Writes:** only `lambdaDot`, which it owns through the registry: the temperature term, then its boundary values once every term is in.
 
 ### Porosity and bed
 
-#### 9. `PorosityRecovery::updatePorosity()`
+#### 9. Get the porosity from the solid mass
 
-Kind: state update.
+*Code:* `PorosityRecovery::updatePorosity()`. *Kind:* state update.
 
-- Reads: `Ym`, `rho` (from stage 7), and the chemistry's `RRpor` at this step's `Ts`.
-- Writes: `porosity` on the internal field, from `1 − porosity = Σᵢ Ymᵢ/ρᵢ` (a fixedValue patch keeps its value); and its own porosity source from `RRpor`, which is reported and never applied.
-- Checks: **`guardPorosity()`** aborts if any cell's solid fraction leaves `[0, maxSkeletalVolumeFraction]`; **`SolidPacking::guardPacking()`** aborts if `alphaApparent = Σᵢ Ymᵢ/rhoApparentᵢ` is above `maxApparentVolumeFraction`, when `limitApparentVolume` is on (again after the bed motion and the feed).
+The porosity is not solved for: it is what the solid leaves free, `1 − porosity = Σᵢ Ymᵢ/ρᵢ`.
 
-#### 10. `moveBed()`
+- **Reads:** `Ym`, `rho` (from stage 7), and the chemistry's `RRpor` at this step's `Ts`.
+- **Writes:** `porosity` on the internal field (a fixedValue patch keeps its value), and its own porosity source from `RRpor`, which is reported and never applied.
+- **Checks:** `guardPorosity()` aborts if any cell's solid fraction leaves `[0, maxSkeletalVolumeFraction]`. With `limitApparentVolume` on, `SolidPacking::guardPacking()` aborts if `alphaApparent = Σᵢ Ymᵢ/rhoApparentᵢ` is above `maxApparentVolumeFraction`; it runs again in stage 11.
 
-Kind: constraint.
+#### 10. Empty the flipped cells
 
-- Reads: `Ym`, `porosity`, `Us`, `phiSolid`, and the gradient of last step's `solidPresent`, to find the flip cells (`PorosityRecovery::findFlipCells()`).
-- Writes: then `SolidState::refreshSolidPresent()`, and, with `emptyFlippedCells`, `PorosityRecovery::emptyCells()` writes `Ym`, `Ys`, `solidH`, `Ts` and `porosity` of the flipped cells; the mass is destroyed and booked in `flippedMass`. Without it, nothing.
+*Code:* `moveBed()`. *Kind:* constraint.
 
-  Last, `solidPresent` is refreshed again for the checks.
-- Checks: the "solid flip guard" line in the log; the checks follow as stage 11.
+The stage looks for *flip cells*: cells left with only dispersed or trace solid, as the box below defines them. With `emptyFlippedCells` on, it takes that solid out of the model; otherwise the cells are only counted in the log.
+
+- **Reads:** `Ym`, `porosity`, `Us`, `phiSolid`, and the gradient of last step's `solidPresent`.
+- **Writes:** `solidPresent`, refreshed after the search and again at the end, for the checks. With `emptyFlippedCells` also `Ym`, `Ys`, `solidH`, `Ts` and `porosity` of the flipped cells; the destroyed mass is booked in `flippedMass`.
+- **Checks:** the "solid flip guard" line in the log; the others follow in stage 11.
 
 <details>
 <summary>Which cells flip, and what emptying does with them</summary>
@@ -165,45 +214,48 @@ This is the behaviour the code has today; whether each piece behaves well is sti
 
 </details>
 
-#### 10a. `SolidFeed::feed()`
+#### 10a. Top up the feed layer
 
-Kind: constraint. Does nothing unless `pyrolysisCoeffs` has a [`solidFeed`](case-pyrolysis.md#solidfeed-hold-the-bed-at-a-level) subdictionary.
+*Code:* `SolidFeed::feed()`. *Kind:* constraint.
 
-- Reads: `porosity` from stage 9 or 10, `Ym`, `maxApparentVolumeFraction` (when `limitApparentVolume` is on), the solid thermo.
-- Writes: in each cell of the feed layer whose solid fraction is below the feed's, `Ym` (topped up to the feed's solid fraction or the apparent cap, whichever comes first), `solidH` (plus the fed enthalpy) and `Ts` (from the new enthalpy); then `Ys`, the solid thermo (`correct()`) and `porosity`. Books the fed mass and enthalpy.
-- Checks: **`firstInvalidPorosity()`** on the porosity it wrote; `Ts` that does not converge stops the run.
+Fresh solid is added to each cell of the feed layer whose solid fraction is below the feed's, up to the feed's solid fraction or the apparent cap, whichever comes first. The stage does nothing unless `pyrolysisCoeffs` has a [`solidFeed`](case-pyrolysis.md#solidfeed-hold-the-bed-at-a-level) subdictionary.
 
-#### 11. `checkPorosity()`
+- **Reads:** `porosity` from stage 9 or 10, `Ym`, `maxApparentVolumeFraction` (when `limitApparentVolume` is on), the solid thermo.
+- **Writes**, in the cells it feeds: `Ym`, `solidH` (plus the fed enthalpy) and `Ts` (from the new enthalpy); then `Ys`, the solid thermo (`correct()`) and `porosity`. It books the fed mass and enthalpy.
+- **Checks:** `firstInvalidPorosity()` on the porosity it wrote; a `Ts` that does not converge stops the run.
 
-Kind: diagnostics.
+#### 11. Check the porosity again
 
-- Reads: `porosity`, `Ym`, `rho`, `solidPresent`.
-- Writes: nothing.
-- Checks: **`guardPorosity()`** again, after the bed motion; **`SolidDiagnostics::checkConsistency()`** prints the worst cell violating `1 − porosity = Σᵢ Ymᵢ/ρᵢ` and warns past tolerance.
+*Code:* `checkPorosity()`. *Kind:* diagnostics.
 
-#### 12. `updateSolidState()`
+Stages 10 and 10a may have changed cells, so the result is checked once more.
 
-Kind: state update.
+- **Reads:** `porosity`, `Ym`, `rho`, `solidPresent`.
+- **Checks:** `guardPorosity()` and `guardPacking()` again, as in stage 9. `SolidDiagnostics::checkConsistency()` prints the worst cell violating `1 − porosity = Σᵢ Ymᵢ/ρᵢ` and warns past tolerance.
 
-- Reads: `porosity`, `Ym`, `rho`, `solidPresent`.
-- Writes: the `porosity` patches; if stage 10 or 10a rewrote any cell, `solidRegime` and the gate again, from what the motion left (the `Ts` rules are not re-applied); the `solidPresent` and gate patches; `cellOnBedBorder` (`PorosityRecovery::markBedBorderCells()`).
-- Checks: none.
+#### 12. Update the masks for the next step
 
-### Reports
+*Code:* `updateSolidState()`. *Kind:* state update.
 
-#### 13. `reportStep()`
+The last update brings the patches, the masks and the bed border in line with the final solid.
 
-Kind: diagnostics.
+- **Reads:** `porosity`, `Ym`, `rho`, `solidPresent`.
+- **Writes:** the `porosity` patches, the `solidPresent` and gate patches, and `cellOnBedBorder` (`PorosityRecovery::markBedBorderCells()`). If stage 10 or 10a rewrote any cell, also `solidRegime` and the gate, from what the motion left; the `Ts` rules are not applied again.
 
-- Reads: `clippedMass`, `flippedMass`, the fed mass, `chemistrySh`, `Ys`.
-- Writes: only the run totals.
-- Checks: none; it prints the mass budget (transported solid mass against the booked losses), the range of each derived mass fraction, and `volPyrolysis::info()`.
+### Report
 
-## Kinds and ownership
+#### 13. Report the mass budget
 
-volPyrolysis owns the solid fields: `Ym` (solid mass per cell volume, one per specie), `Ys` (mass fractions), `solidH`, `Ts` and `porosity`. "SolidState masks" are `solidPresent`, `solidRegime` and the gate `connectedAtStepStart`, all owned by `SolidState`.
+*Code:* `reportStep()`. *Kind:* diagnostics.
 
-The reads and writes come from the "Field access" list in each module's header; the kinds come from the table in [#239](https://github.com/trymarz/porousGasificationFoam/issues/239):
+The log gets the transported solid mass against the booked losses, the range of each derived mass fraction, and `volPyrolysis::info()`.
+
+- **Reads:** `clippedMass`, `flippedMass`, the fed mass, `chemistrySh`, `Ys`.
+- **Writes:** only the run totals.
+
+## Kinds of stages
+
+The kind of a stage says which fields it may write. The kinds come from the table in [#239](https://github.com/trymarz/porousGasificationFoam/issues/239):
 
 | Kind | Access |
 |---|---|
