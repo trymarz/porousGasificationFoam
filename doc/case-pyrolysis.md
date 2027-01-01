@@ -62,7 +62,7 @@ pyrolysisCoeffs
 | `subintegrateHeatTransfer` | Exact heat relaxation over Δt | `false` |
 | `frozenTemperature` | Solve no energy equation | `false` |
 | `advectSolidFields` | Move the solid; `false`: chemistry only | `true` |
-| `nSolidFluxLimiterCorrectors` | Limiter sweeps; 0 turns it off ([solid step](solid-step.md#5-limitsolidflux)) | 3 |
+| `nSolidFluxLimiterCorrectors` | Limiter sweeps; 0 turns it off ([solid step](solid-step.md#5-limit-the-solid-flux)) | 3 |
 | `emptyFlippedCells` | Empty a flipped cell, destroying its solid | `false` |
 | `poroProtectSolidInflowFluxTolerance` | Solid inflow [kg/m³/s] above which a cell is not emptied | 1e-12 |
 | `dispersedAboveSolidFraction` | Trace below, dispersed above | 1e-8 |
