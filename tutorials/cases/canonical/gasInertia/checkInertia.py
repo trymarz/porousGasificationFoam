@@ -35,6 +35,7 @@ STEP_SPEED, RAMP_START, RAMP = 10.0, 1.0, 100.0     # m/s, m/s, m/s2
 END = 0.05
 RUNS = {"step": "step", "stepConsistent": "step", "stepGraded": "step",
         "ramp": "ramp", "rampConsistent": "ramp"}
+LONGER = {"stepGraded": 0.1}        # its short cells take short steps: waves fade later
 STOPS = {"noDensity": "has no rhoApparent", "bounded": "does not work with a bounded scheme"}
 TOLERANCE = 0.01
 
@@ -86,7 +87,7 @@ def setup(name):
     edit(case / "system/blockMeshDict", r"\(25 1 1\)", f"({CELLS} 1 1)")
     if name.endswith("Graded"):     # the last cell 4 times as long as the first
         edit(case / "system/blockMeshDict", r"simpleGrading \(1 1 1\)", "simpleGrading (4 1 1)")
-    edit(case / "system/controlDict", r"^endTime .*;", f"endTime {END};")
+    edit(case / "system/controlDict", r"^endTime .*;", f"endTime {LONGER.get(name, END)};")
     edit(case / "system/controlDict", r"^deltaT .*;", "deltaT 1e-5;")
 
 
@@ -98,7 +99,7 @@ def pressures(name):
     """Pressure [Pa] in the middle of each of the three zones at the end"""
     if not re.search(r"^End$", solver_log(name), re.M):
         sys.exit(f"{name}: the solver did not finish")
-    text = (Path(name) / f"{END:g}" / "p").read_text()
+    text = (Path(name) / f"{LONGER.get(name, END):g}" / "p").read_text()
     cells = [float(x) for x in
              re.search(r"internalField +nonuniform List<scalar>\s*\d+\s*\(([^)]*)\)", text).group(1).split()]
     if len(cells) != CELLS:
