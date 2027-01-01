@@ -24,7 +24,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "flowResistanceModel.H"
-#include "DarcyForchheimer.H"
+#include "DarcyForchheimerResistance.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -73,7 +73,7 @@ Foam::autoPtr<Foam::flowResistanceModel> Foam::flowResistanceModel::New
 
     const word modelType
     (
-        dict.getOrDefault<word>("resistanceModel", DarcyForchheimer::typeName)
+        dict.getOrDefault<word>("resistanceModel", DarcyForchheimerResistance::typeName)
     );
 
     Info<< "Selecting flow resistance model " << modelType << endl;

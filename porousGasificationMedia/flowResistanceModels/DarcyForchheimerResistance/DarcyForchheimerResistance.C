@@ -23,18 +23,18 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "DarcyForchheimer.H"
+#include "DarcyForchheimerResistance.H"
 #include "addToRunTimeSelectionTable.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
 {
-    defineTypeNameAndDebug(DarcyForchheimer, 0);
+    defineTypeNameAndDebug(DarcyForchheimerResistance, 0);
     addToRunTimeSelectionTable
     (
         flowResistanceModel,
-        DarcyForchheimer,
+        DarcyForchheimerResistance,
         dictionary
     );
 }
@@ -42,7 +42,7 @@ namespace Foam
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::DarcyForchheimer::DarcyForchheimer
+Foam::DarcyForchheimerResistance::DarcyForchheimerResistance
 (
     const dictionary&,
     volScalarField& porosityF,
@@ -68,7 +68,7 @@ Foam::DarcyForchheimer::DarcyForchheimer
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-void Foam::DarcyForchheimer::addResistance(fvVectorMatrix& UEqn)
+void Foam::DarcyForchheimerResistance::addResistance(fvVectorMatrix& UEqn)
 {
     resistance_.addResistance(UEqn, Df_);
 }

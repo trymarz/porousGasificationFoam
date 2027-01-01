@@ -23,21 +23,21 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "Ergun.H"
+#include "ErgunResistance.H"
 #include "addToRunTimeSelectionTable.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
 {
-    defineTypeNameAndDebug(Ergun, 0);
-    addToRunTimeSelectionTable(flowResistanceModel, Ergun, dictionary);
+    defineTypeNameAndDebug(ErgunResistance, 0);
+    addToRunTimeSelectionTable(flowResistanceModel, ErgunResistance, dictionary);
 }
 
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
-void Foam::Ergun::readPieces(const dictionary& coeffs)
+void Foam::ErgunResistance::readPieces(const dictionary& coeffs)
 {
     const basicSolidMixture& mixture = solidThermo_.composition();
     const wordList& names = mixture.components();
@@ -72,7 +72,7 @@ void Foam::Ergun::readPieces(const dictionary& coeffs)
 }
 
 
-void Foam::Ergun::refuseFullCell
+void Foam::ErgunResistance::refuseFullCell
 (
     const label celli,
     const scalar voidage
@@ -90,7 +90,7 @@ void Foam::Ergun::refuseFullCell
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::Ergun::Ergun
+Foam::ErgunResistance::ErgunResistance
 (
     const dictionary& dict,
     volScalarField& porosityF,
@@ -122,7 +122,7 @@ Foam::Ergun::Ergun
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-void Foam::Ergun::addResistance(fvVectorMatrix& UEqn)
+void Foam::ErgunResistance::addResistance(fvVectorMatrix& UEqn)
 {
     const fvMesh& mesh = porosityF_.mesh();
     const scalarField& V = mesh.V();

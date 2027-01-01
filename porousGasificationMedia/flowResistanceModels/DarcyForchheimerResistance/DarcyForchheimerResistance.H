@@ -22,7 +22,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::DarcyForchheimer
+    Foam::DarcyForchheimerResistance
 
 Description
     The resistance of a porous medium that does not change: the tensor field
@@ -31,12 +31,12 @@ Description
 
 
 SourceFiles
-    DarcyForchheimer.C
+    DarcyForchheimerResistance.C
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef DarcyForchheimer_H
-#define DarcyForchheimer_H
+#ifndef DarcyForchheimerResistance_H
+#define DarcyForchheimerResistance_H
 
 #include "flowResistanceModel.H"
 #include "fieldPorosityModel.H"
@@ -47,10 +47,10 @@ namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-                      Class DarcyForchheimer Declaration
+                      Class DarcyForchheimerResistance Declaration
 \*---------------------------------------------------------------------------*/
 
-class DarcyForchheimer
+class DarcyForchheimerResistance
 :
     public flowResistanceModel
 {
@@ -72,7 +72,7 @@ public:
     // Constructors
 
         //- Construct from porosityProperties and the solid's state
-        DarcyForchheimer
+        DarcyForchheimerResistance
         (
             const dictionary& dict,
             volScalarField& porosityF,
@@ -81,7 +81,7 @@ public:
 
 
     //- Destructor
-    virtual ~DarcyForchheimer() = default;
+    virtual ~DarcyForchheimerResistance() = default;
 
 
     // Member Functions

@@ -22,7 +22,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::Ergun
+    Foam::ErgunResistance
 
 Description
     The resistance of a bed of pieces, which follows the bed as it burns:
@@ -59,12 +59,12 @@ Description
 
 
 SourceFiles
-    Ergun.C
+    ErgunResistance.C
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef Ergun_H
-#define Ergun_H
+#ifndef ErgunResistance_H
+#define ErgunResistance_H
 
 #include "flowResistanceModel.H"
 
@@ -74,10 +74,10 @@ namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-                           Class Ergun Declaration
+                           Class ErgunResistance Declaration
 \*---------------------------------------------------------------------------*/
 
-class Ergun
+class ErgunResistance
 :
     public flowResistanceModel
 {
@@ -114,7 +114,7 @@ public:
     // Constructors
 
         //- Construct from porosityProperties and the solid's state
-        Ergun
+        ErgunResistance
         (
             const dictionary& dict,
             volScalarField& porosityF,
@@ -123,7 +123,7 @@ public:
 
 
     //- Destructor
-    virtual ~Ergun() = default;
+    virtual ~ErgunResistance() = default;
 
 
     // Member Functions

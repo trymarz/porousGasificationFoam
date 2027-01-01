@@ -138,7 +138,7 @@ What `Ergun` leaves out:
 - **Inertia of the gas between the pieces.** The gas momentum equation has no porosity, so by hand calculation a fast jet stops too early with `Ergun` ([#589](https://github.com/trymarz/porousGasificationFoam/issues/589)).
 - **Looser packing at a wall**, which matters in vessels less than about ten pieces wide.
 
-Examples: [`biomassPressureDrop/p10`](../tutorials/cases/biomassPressureDrop/p10/constant/porosityProperties) for `DarcyForchheimer`; [`canonical/ergun`](../tutorials/cases/canonical/ergun) writes its file for `Ergun`. Read by [`flowResistanceModels/`](../porousGasificationMedia/flowResistanceModels/) and [`fieldPorosityModel/`](../porousGasificationMedia/fieldPorosityModel/); the equations are in the banners of `Ergun.H` and `fieldPorosityModel.H`.
+Examples: [`biomassPressureDrop/p10`](../tutorials/cases/biomassPressureDrop/p10/constant/porosityProperties) for `DarcyForchheimer`; [`canonical/ergun`](../tutorials/cases/canonical/ergun) writes its file for `Ergun`. Read by [`flowResistanceModels/`](../porousGasificationMedia/flowResistanceModels/) and [`fieldPorosityModel/`](../porousGasificationMedia/fieldPorosityModel/); the equations are in the banners of `ErgunResistance.H` and `fieldPorosityModel.H`.
 
 ## `constant/radiationProperties`
 
