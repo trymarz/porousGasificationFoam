@@ -31,6 +31,18 @@ worn = bed[:4] + [S(4, 0.0, 3 * r, 0.19 * r), S(5, 0.008, 3 * r, 0.21 * r)]
 for share in (0.0, 0.2):
     k = bf.BedFeed(range(6), [10, 11], r, X, 0.008, 0.1, parkBelow=share)
     print("worn", share, k.step(worn, [3])[0], sorted(k.pool))
+quarter = bf.disc_spots(0.05, r, lambda x, y, gap: x >= gap and y >= gap)
+clear = min(min(x, y, 0.05 - (x * x + y * y) ** 0.5) for x, y in quarter) >= r
+apart = min((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 for i, a in enumerate(quarter) for b in quarter[:i]) ** 0.5 >= 2 * r
+print("disc", len(quarter), clear, apart)
+floor3 = [S(i, x, r, r, y) for i, (x, y) in enumerate(quarter)]
+f3 = bf.BedFeed(range(len(quarter)), range(100, 200), r, level=2 * r, period=0.1, spots=quarter)
+gone, placed = f3.step(floor3[1:], [2])
+print("3D", gone, sorted(p[:2] for p in placed.values()) == sorted([quarter[0], quarter[2]]), f3.step(floor3, [])[1])
+try:
+    bf.BedFeed([], [], r, level=0.1, period=0.1); print("no error")
+except ValueError:
+    print("needs xRange or spots")
 at = (0.0, 0.0, -1.0)
 spots = [bf.park_spot(k, at, r) for k in range(120)]
 gap = min(max(abs(a[0] - b[0]), abs(a[2] - b[2])) for i, a in enumerate(spots) for b in spots[:i])
@@ -65,6 +77,9 @@ check "parkBelow 0.2 also parks the sphere at 0.19 r0, not the one at 0.21" \
     grep -qx "worn 0.2 \[3, 4\] \[3, 4, 10, 11\]" <<<"$out"
 check "an empty pool with a low column stops, by name" \
     grep -qx "pool pool of spare spheres empty with a column below the level 0.03 m" <<<"$out"
+check "places on a quarter disc clear the wall and both cut planes, one sphere apart" grep -qx "disc [1-9][0-9]* True True" <<<"$out"
+check "a 3D bed: the empty spot and the parked sphere's spot get a spare, a full bed none" grep -qx "3D \[2\] True {}" <<<"$out"
+check "a feed with neither xRange nor spots is refused" grep -qx "needs xRange or spots" <<<"$out"
 check "parked bodies lie apart, none above the parking point" grep -qx "spots True True" <<<"$out"
 check "removed spheres are parked at rest, each in its own spot" grep -qx "parked False 0 True True" <<<"$out"
 check "a refilled sphere keeps the bed's blocked DOFs, in the bed plane" \

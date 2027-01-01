@@ -33,7 +33,7 @@ import pickle
 import shutil
 import sys
 
-from yade import mpy as mp
+from yade import mpy as mp, utils
 from yade.wrapper import PgfCoupling, PyRunner  # O: a Yade builtin, as in mpy
 
 import foamTime
@@ -176,6 +176,7 @@ class DemState:
             _abort(f"rank {mp.rank} loaded iter {O.iter}, time {self.time():g}; expected iter {it}, time {self.startTime:g}")
         self._resplit()
         self._newCoupling(state["coupled"])
+        self._spreadContacts()
         self.startIter = O.iter
         mp.mprint(f"demState: resumed at time {self.time():g}, iter {O.iter}, from {d}")
         return state["script"]
@@ -204,4 +205,35 @@ class DemState:
         O.engines = engines
         O.splittedEngines = O.engines
 
+    def _spreadContacts(self):
+        """Mix the list of pairs once, right after the first collider run, for the threads to share it evenly."""
+        engines = [e for e in O.engines if e.label != "demStateContacts"]  # an earlier resume's
+        k = next(k for k, e in enumerate(engines) if e.__class__.__name__ == "InsertionSortCollider")
+        engines.insert(k + 1, PyRunner(command="sys.modules['demState']._DEM.mixContacts()", iterPeriod=1,
+                                       nDo=1, initRun=True, label="demStateContacts"))
+        O.engines = engines
+        O.splittedEngines = O.engines
 
+    def mixContacts(self):
+        # A save holds only the touching contacts, so they load to the front of the list, and the thread that
+        # gets the first piece does most of the work. YADE makes each pair anew; forces are copied as values.
+        pairs = O.interactions.all()
+        near = [(i.id1, i.id2) for i in pairs if not i.isReal]
+        real = [(i.id1, i.id2, i.geom.dict(), i.phys.dict(), i.iterMadeReal) for i in pairs if i.isReal]
+        n, r = len(pairs), 0
+        del pairs
+        O.interactions.clear()
+        for k in range(n):
+            if r * n >= len(real) * (k + 1):
+                utils.createInteraction(*near[k - r], virtualI=True)
+                continue
+            id1, id2, geom, phys, made = real[r]
+            r += 1
+            i = utils.createInteraction(id1, id2)
+            if (i.id1, i.id2) != (id1, id2):
+                _abort(f"rank {mp.rank}: contact {id1}-{id2} came back as {i.id1}-{i.id2}")
+            i.geom.updateAttrs(geom)
+            i.phys.updateAttrs(phys)
+            i.iterMadeReal = made
+        if r != len(real) or len(O.interactions) != n:
+            _abort(f"rank {mp.rank}: {r} of {len(real)} contacts and {len(O.interactions)} of {n} pairs came back")

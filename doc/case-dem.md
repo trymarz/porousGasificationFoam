@@ -128,6 +128,7 @@ A moving bed loses spheres at the bottom and needs new ones at the top. [`DEM_co
 - A sphere leaves when the mesh flags it (its cell stopped being connected) and is parked out of the mesh, in a spot of its own: not dynamic, colliding with nothing, out of the coupling.
 - With `parkBelow`, a sphere also leaves once its radius is below that share of the fresh one, so nearly used-up spheres do not pile up and slow YADE down ([#557](https://github.com/trymarz/porousGasificationFoam/issues/557)). The mesh keeps their solid. Off by default. Have it on from the start: switched on late, it parks the whole pile at once and cold solid drops into the hot zone.
 - Every period, columns whose top lies below the fill level take parked spares at full size (λ = 1), lowest column first. Give `BedFeed` the `blockedDOFs` of the bed's spheres, or a one-layer bed buckles out of its plane. An empty pool while a column is still low stops the run.
+- A bed one sphere thick is refilled by columns (`xRange`). A 3D bed gives `spots` instead, the places seen from above where a sphere can drop; `disc_spots()` lays them out for a round shaft or a sector of one.
 - It writes `bedFeed.log`, which [`pgf contract`](pgf-reference.md#pgf-help-contract) reads to count refills as feed.
 
 Its docstring gives the call to put in a Yade script. Example: [`rectangleGasifierDEM`](../tutorials/cases/rectangleGasifierDEM/README.md).
