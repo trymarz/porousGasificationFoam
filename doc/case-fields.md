@@ -51,17 +51,16 @@ The solid's boundary conditions decide where solid may enter or leave the domain
 | none fixed | not fixed | inherits everything; a wall or an outlet |
 | some fixed, or all fixed without `Ts` | | rejected at start-up |
 
-Solid may enter only through a declaring patch whose fixed `Yi` sum to more than zero.
+**Where solid may enter.** Only through a declaring patch whose fixed `Yi` sum to more than zero. Anything else would make up solid that is not there:
 
-Anything else would make up solid that is not there: solid entering an inheriting patch would copy the face cell's mass and enthalpy in, and solid entering faces whose fixed `Yi` sum to zero would bring enthalpy without mass.
+- through an inheriting patch, it would copy the face cell's mass and enthalpy in;
+- through faces whose fixed `Yi` sum to zero, it would bring enthalpy without mass.
 
-Fixed `Yi` may still sum to zero while no solid enters, e.g. an inlet fed later.
+**What the fixed `Yi` may sum to.** To 1, or to zero while no solid enters, e.g. at an inlet fed later. With any other sum the run warns and normalises them.
 
-If they sum to neither zero nor 1, the run warns and normalises them. A wall the solid does not cross needs no fixed `Yi`: use `zeroGradient`.
+**Walls.** Solid must neither enter nor leave through a patch of mesh type `wall` (in `blockMeshDict`): give it `Us` `slip` or `fixedValue (0 0 0)`. A wall the solid does not cross needs no fixed `Yi`: use `zeroGradient`. Declare inlets and outlets as `type patch`.
 
-Inside the domain, solid can also be added by a feed layer that holds the bed at a level ([`solidFeed`](case-pyrolysis.md#solidfeed-hold-the-bed-at-a-level)); a bed fed that way needs no declaring patch.
-
-Solid must neither enter nor leave through a patch of mesh type `wall` (in `blockMeshDict`): give it `Us` `slip` or `fixedValue (0 0 0)`. Declare inlets and outlets as `type patch`.
+**Feeding inside the domain.** Solid can also be added by a feed layer that holds the bed at a level ([`solidFeed`](case-pyrolysis.md#solidfeed-hold-the-bed-at-a-level)); a bed fed that way needs no declaring patch.
 
 When solid does cross a patch it should not, `solidBoundaryPolicy` in [`pyrolysisProperties`](case-pyrolysis.md#constantpyrolysisproperties) decides what happens. The log lists the declaring, inheriting and wall patches at start-up.
 
