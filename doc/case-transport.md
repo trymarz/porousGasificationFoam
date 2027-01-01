@@ -215,7 +215,7 @@ A PGF case uses the usual OpenFOAM `system/` files. These settings matter most:
 solvers
 {
     Ts    { solver PCG; preconditioner DIC; tolerance 1e-10; } // tight, for stability
-    Ys    { solver PBiCG; preconditioner DILU; }              // solid species transport
+    Ys    { solver PBiCGStab; preconditioner DILU; }           // solid species transport
 }
 
 PIMPLE

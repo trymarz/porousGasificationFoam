@@ -45,7 +45,7 @@ solvers
     }
     "(U|h|Yi|Ys|porosity|Ym)"
     {
-        solver          PBiCG;
+        solver          PBiCGStab;
         preconditioner  DILU;
         tolerance       1e-06;
         relTol          5e-2;
@@ -53,7 +53,7 @@ solvers
     
     "(U|h|Yi|Ys|porosity)Final"
     {
-        solver          PBiCG;
+        solver          PBiCGStab;
         preconditioner  DILU;
         tolerance       1e-06;
         relTol          0;
