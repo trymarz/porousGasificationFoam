@@ -73,7 +73,9 @@ Each solid's formation enthalpy may be fixed only once; fixed twice with differe
     with $H_{f,\mathrm{CO_2}}$ = −8.94 MJ/kg and $H_{f,\mathrm{H_2O(l)}}$ = −15.87 MJ/kg. $Y_C$ and $Y_H$ are the mass fractions of carbon and hydrogen, on the same basis as the HHV: both dry, or both as received, with the moisture counted as H₂O(l). Ash, if any, adds $Y_\mathrm{ash} H_{f,\mathrm{ash}}$.
 
     To check: graphite (HHV 32.76 MJ/kg) gives 0, as it should. Dry wood with $Y_C$ = 0.50, $Y_H$ = 0.06 and HHV = 20 MJ/kg gives about −4.9 MJ/kg.
+
 3. **Char with ash.** Build a solid that holds ash from the same ash `Hf` it releases: per kg, $H_{f,\mathrm{char}} = (1 - x) H_{f,\mathrm{C}} + x H_{f,\mathrm{ash}}$, with $x$ the ash fraction.
+
 4. **With `solidReactionEnergyFromEnthalpy false`**, each `heatOfReaction` fixes its solid's `Hf` once more ([reaction energy → fixed twice](theory-reaction-energy-rule.md#one-rule-each-chemical-energy-is-booked-once)). Two reactions of the same solid, or a reaction and the solid's `Hf`, can then imply different values. Choose one and derive the others from it.
 
     To check, compare `heatOfReaction` with the products' `Hf` minus the reactants' at 298.15 K (ν in kg per kg of substrate), plus the Kirchhoff shift to $T_s$. That shift is not small ([theory → reaction heat](theory-exchange-energy.md#reaction-heat)).

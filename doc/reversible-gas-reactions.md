@@ -114,7 +114,7 @@ One sealed cell in PGF, 8 mixtures from 4 start temperatures (32 runs per set), 
 
 On the first run the cells with the ready set ended 0.000 K (CO) and 0.014 K (H₂) from the equilibrium.
 
-**Where the reference comes from.** [`applications/test/regression/tools/flameEquilibriumReference.py`](../applications/test/regression/tools/flameEquilibriumReference.py) (run it with `uv run`) builds the gas in Cantera from the case's own JANAF coefficients and writes the end states to `reference.json`. `flameCell.py` checks each run against it without Cantera.
+**Where the reference comes from.** [`flameEquilibriumReference.py`](../applications/test/regression/tools/flameEquilibriumReference.py) (run it with `uv run`) builds the gas in Cantera from the case's own JANAF coefficients and writes the end states to `reference.json`. `flameCell.py` checks each run against it without Cantera.
 
 ## Which tutorials keep an irreversible step
 
