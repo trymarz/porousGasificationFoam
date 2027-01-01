@@ -28,8 +28,12 @@ Every `heatOfReaction` must pass five checks. [Heat of reaction → what the num
 4. **States.** Every reactant and product at the solid temperature `T_s`, water as vapour (lower heating value, LHV). Leave out the warming of gas reactants from `T_g` to `T_s`; PGF adds it separately.
 5. **Temperature.** Take the value near the temperature where the reaction runs in *your* case, not at 298 K and not at an experiment's heating rate far from yours.
 
-??? note "Inputs written for the rule before #201"
-    Older inputs in mass-based mode carry `heatOfReaction·Σ`, with Σ the sum of the reactant coefficients. Convert them as [tips → reaction inputs from before #201](case-tips.md#reaction-inputs-from-before-201) says before comparing them with a literature value.
+<details>
+<summary>Inputs written for the rule before #201</summary>
+
+Older inputs in mass-based mode carry `heatOfReaction·Σ`, with Σ the sum of the reactant coefficients. Convert them as [tips → reaction inputs from before #201](case-tips.md#reaction-inputs-from-before-201) says before comparing them with a literature value.
+
+</details>
 
 ## Char and gas reactions
 
@@ -48,11 +52,19 @@ Compute the heat from tabulated enthalpies at the reaction's temperature, then s
 
 For example, a char of 85 % carbon and 15 % inert ash, gasified by CO₂, gets 0.85 × 14.21 = 12.08 MJ/kg, so `heatOfReaction` = `1.208e7`.
 
-??? note "How the table was computed"
-    From the NASA-polynomial fits in OpenFOAM's `etc/thermoData/thermoData` (v2606): `C<GR>`, `O2`, `CO`, `CO2`, `H2`, `H2O`, the same data PGF's gas thermo uses. Each heat is Σν h(T) of the products minus that of the reactants at 1000 K, divided by 12.011 g/mol of carbon. The same reactions in kJ/mol at 298 K and 1000 K: [heat of reaction → temperature dependence](heat-of-reaction.md#temperature-dependence).
+<details>
+<summary>How the table was computed</summary>
 
-??? note "When the char is more than carbon and ash"
-    A char that still holds hydrogen and oxygen releases them too, and a heat per kg of carbon misses that part. Then derive the heat from formation enthalpies instead: the char's `Hf` from its heating value and ultimate analysis ([tips → consistent `Hf` and `heatOfReaction`](case-tips.md#consistent-hf-and-heatofreaction)), carried to the reaction temperature.
+From the NASA-polynomial fits in OpenFOAM's `etc/thermoData/thermoData` (v2606): `C<GR>`, `O2`, `CO`, `CO2`, `H2`, `H2O`, the same data PGF's gas thermo uses. Each heat is Σν h(T) of the products minus that of the reactants at 1000 K, divided by 12.011 g/mol of carbon. The same reactions in kJ/mol at 298 K and 1000 K: [heat of reaction → temperature dependence](heat-of-reaction.md#temperature-dependence).
+
+</details>
+
+<details>
+<summary>When the char is more than carbon and ash</summary>
+
+A char that still holds hydrogen and oxygen releases them too, and a heat per kg of carbon misses that part. Then derive the heat from formation enthalpies instead: the char's `Hf` from its heating value and ultimate analysis ([tips → consistent `Hf` and `heatOfReaction`](case-tips.md#consistent-hf-and-heatofreaction)), carried to the reaction temperature.
+
+</details>
 
 ## Pyrolysis steps
 
@@ -64,27 +76,35 @@ Take the heat from the paper that gives the kinetics, together with its char yie
 4. **Temperature.** A heat fitted to an experiment belongs to that experiment's heating rate. If your case heats much faster or slower, the reaction runs at another temperature; estimate the shift as `Δc_p × ΔT` (below) and decide whether it matters.
 5. **Not from heating values.** Wood, char and volatiles each hold tens of MJ/kg, known to a few percent, while the heat of pyrolysis is a few hundred kJ/kg. The difference of heating values does not give it, not even its sign.
 
-??? note "Worked example: the `macroTGA` tutorials"
-    The `macroTGA` cases use Park's model 3 (Park, Atreya & Baum 2010, Table 9): wood → tar, wood → intermediate solid, and intermediate solid → 0.65 char + 0.35 gas. Park calls the tar step endothermic, gives the intermediate-solid step zero heat, and the char-forming step exothermic, with 110, 0 and 210 kJ/kg, each per kg of the reacting solid. In PGF's sign that is:
+<details>
+<summary>Worked example: the <code>macroTGA</code> tutorials</summary>
 
-    ```cpp
-    wood  = targas                 (2.0e10  1.78e4 300  1.10e5 1)
-    wood  = char1                  (2.51e7  1.4e4  300  0e5    1)
-    char1 = 0.65 char + 0.35 gas   (1.38e10 1.9e4  300 -2.1e5  1)
-    ```
+The `macroTGA` cases use Park's model 3 (Park, Atreya & Baum 2010, Table 9): wood → tar, wood → intermediate solid, and intermediate solid → 0.65 char + 0.35 gas. Park calls the tar step endothermic, gives the intermediate-solid step zero heat, and the char-forming step exothermic, with 110, 0 and 210 kJ/kg, each per kg of the reacting solid. In PGF's sign that is:
 
-    The PGF paper's validation uses the same values ([Żuk et al. 2022](https://doi.org/10.1016/j.cpc.2022.108407), Table 5). Park fitted them, with the kinetics, to the centre temperatures of 25.4 mm dry maple spheres in a furnace at 638–879 K; they are not DSC measurements. Park's proposed model (Table 10) has other heats; they belong to its other steps and do not fit model 3.
+```cpp
+wood  = targas                 (2.0e10  1.78e4 300  1.10e5 1)
+wood  = char1                  (2.51e7  1.4e4  300  0e5    1)
+char1 = 0.65 char + 0.35 gas   (1.38e10 1.9e4  300 -2.1e5  1)
+```
 
-??? note "How far the reaction temperature moves with heating rate"
-    Integrating the `macroTGA` scheme at a constant heating rate gives where each step runs: the peak-rate temperature, the rate-weighted mean temperature, and the 10–90 % conversion window.
+The PGF paper's validation uses the same values ([Żuk et al. 2022](https://doi.org/10.1016/j.cpc.2022.108407), Table 5). Park fitted them, with the kinetics, to the centre temperatures of 25.4 mm dry maple spheres in a furnace at 638–879 K; they are not DSC measurements. Park's proposed model (Table 10) has other heats; they belong to its other steps and do not fit model 3.
 
-    | Heating rate | wood → targas | wood → char1 | char1 → char + gas |
-    |---|---|---|---|
-    | 0.1 K/s | peak 602 K, mean 594 K (562–621) | 597 K, 586 K (551–617) | 660 K, 653 K (622–680) |
-    | 1 K/s | 653 K, 643 K (607–675) | 648 K, 635 K (594–671) | 713 K, 706 K (672–737) |
-    | 10 K/s | 712 K, 701 K (658–738) | 706 K, 691 K (643–733) | 776 K, 768 K (729–804) |
+</details>
 
-    Each tenfold heating rate moves a step by about 55 K. The wood → targas step, with the cases' `c_p` (wood 1800, gas about 1100 J/kg/K), has `Δc_p ≈ −0.70 kJ/kg/K`, so a value taken at a heating rate ten times off is wrong by about 0.70 × 55 ≈ 38 kJ/kg: 35 % of its 110 kJ/kg. Take the constant near the mean temperature at your case's heating rate; within one reaction the error then largely cancels ([heat of reaction → which temperature](heat-of-reaction.md#which-temperature-a-constant-belongs-to)).
+<details>
+<summary>How far the reaction temperature moves with heating rate</summary>
+
+Integrating the `macroTGA` scheme at a constant heating rate gives where each step runs: the peak-rate temperature, the rate-weighted mean temperature, and the 10–90 % conversion window.
+
+| Heating rate | wood → targas | wood → char1 | char1 → char + gas |
+|---|---|---|---|
+| 0.1 K/s | peak 602 K, mean 594 K (562–621) | 597 K, 586 K (551–617) | 660 K, 653 K (622–680) |
+| 1 K/s | 653 K, 643 K (607–675) | 648 K, 635 K (594–671) | 713 K, 706 K (672–737) |
+| 10 K/s | 712 K, 701 K (658–738) | 706 K, 691 K (643–733) | 776 K, 768 K (729–804) |
+
+Each tenfold heating rate moves a step by about 55 K. The wood → targas step, with the cases' `c_p` (wood 1800, gas about 1100 J/kg/K), has `Δc_p ≈ −0.70 kJ/kg/K`, so a value taken at a heating rate ten times off is wrong by about 0.70 × 55 ≈ 38 kJ/kg: 35 % of its 110 kJ/kg. Take the constant near the mean temperature at your case's heating rate; within one reaction the error then largely cancels ([heat of reaction → which temperature](heat-of-reaction.md#which-temperature-a-constant-belongs-to)).
+
+</details>
 
 ## Drying
 
@@ -125,8 +145,12 @@ Most wrong values come from one of these.
 - **Gas-reactant warming counted twice.** Give the heat with the gas reactants already at `T_s` ([heat of reaction → gas reactants](heat-of-reaction.md#what-the-number-means)).
 - **A 298 K value for pyrolysis.** Its Kirchhoff shift to the reaction temperature can exceed the heat itself ([heat of reaction → temperature dependence](heat-of-reaction.md#temperature-dependence)).
 
-??? note "The solids' `Hf` in this mode"
-    With `solidReactionEnergyFromEnthalpy false` the solids' `Hf` do not enter the energy (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1217-1236`; the same split at `:533-550`), and since [#419](https://github.com/trymarz/porousGasificationFoam/pull/419) they may be left out. A `Hf` you do give should agree with `heatOfReaction` ([tips → consistent `Hf` and `heatOfReaction`](case-tips.md#consistent-hf-and-heatofreaction)); it matters once the case is switched to `true`. The `park2010*` entries of `thermoData/solidThermoData` do not agree: their `Hf` imply that wood → gas absorbs about 1 MJ/kg, ten times the 110 kJ/kg of Park's model 3. They cost nothing in the `macroTGA` cases, which run in mode `false`; do not switch those cases to `true`.
+<details>
+<summary>The solids' <code>Hf</code> in this mode</summary>
+
+With `solidReactionEnergyFromEnthalpy false` the solids' `Hf` do not enter the energy (`solidTemperatureIncrement`, `ODESolidHeterogeneousChemistryModel.C:1217-1236`; the same split at `:533-550`), and since [#419](https://github.com/trymarz/porousGasificationFoam/pull/419) they may be left out. A `Hf` you do give should agree with `heatOfReaction` ([tips → consistent `Hf` and `heatOfReaction`](case-tips.md#consistent-hf-and-heatofreaction)); it matters once the case is switched to `true`. The `park2010*` entries of `thermoData/solidThermoData` do not agree: their `Hf` imply that wood → gas absorbs about 1 MJ/kg, ten times the 110 kJ/kg of Park's model 3. They cost nothing in the `macroTGA` cases, which run in mode `false`; do not switch those cases to `true`.
+
+</details>
 
 Where the heat goes once it is booked: [theory → reaction heat](theory-exchange-energy.md#reaction-heat).
 
