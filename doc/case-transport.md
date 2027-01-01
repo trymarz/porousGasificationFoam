@@ -18,7 +18,7 @@ The file picks one of three models:
 - **`cylinderCONV`** treats the solid as parallel cylinders.
 - **`pipeCONV`** treats the pores as parallel pipes.
 
-The other two models compute both from the geometry: they take `h` from a Nusselt number and `SAV` from the porosity, so they need only the starting radius.
+`cylinderCONV` and `pipeCONV` compute both from the geometry: they take `h` from a Nusselt number and `SAV` from the porosity, so they need only the starting radius.
 
 ```cpp
 heatTransferModel   constCONV;   // or cylinderCONV, pipeCONV
@@ -57,15 +57,9 @@ The models mirror those for heat:
 - **`cylinderST`** treats the solid as parallel cylinders.
 - **`pipeST`** treats the pores as parallel pipes.
 
-`cylinderST` and `pipeST` both compute the coefficient per cell from the porosity, so they need only the starting radius.
+`cylinderST` and `pipeST` both compute the coefficient per cell from the porosity, so they need only the starting radius. They take `h` from a Sherwood number, the mass-transfer twin of the Nusselt number the heat models use. The correlations are in the source comments.
 
-They take `h` from a Sherwood number, the mass-transfer twin of the Nusselt number the heat models use.
-
-PGF has no species diffusivity, so the gas diffusivity is taken as `thermo:alpha/rho`, the thermal diffusivity: this assumes a Lewis number of 1.
-
-That is roughly right for O₂, CO, CO₂ and H₂O in nitrogen; H₂ diffuses about three times faster, so for it the model underestimates the transfer.
-
-The correlations are in the source comments.
+**A Lewis number of 1.** PGF has no species diffusivity, so these two models take the thermal diffusivity, `thermo:alpha/rho`, in its place. That is roughly right for O₂, CO, CO₂ and H₂O in nitrogen. H₂ diffuses about three times faster, so for it the model underestimates the transfer.
 
 ```cpp
 specieTransferModel constST;   // or cylinderST, pipeST
@@ -144,9 +138,12 @@ Examples: [`biomassPressureDrop/p10`](../tutorials/cases/biomassPressureDrop/p10
 
 This file sets up radiation in the gas and the solid ([theory → radiation](theory-exchange-energy.md#radiation)). Every case needs it, and most tutorials set `none`, which turns radiation off and reads no other key.
 
-Of the two radiating models, `heterogeneousP1` solves the P1 equation for the incident radiation `G`, and `heterogeneousMeanTemp` solves no equation: it sets `G` everywhere from the mean temperature of the boundary.
+There are two radiating models:
 
-Both radiating models need a `0/G` field, an absorption-emission model and a scatter model. The [case guide](case-tips.md#radiation-parameters-are-the-hardest-to-source) says how to source the coefficients, and [theory → radiation](theory-exchange-energy.md#radiation) explains what the gas and the solid receive and the role of `E`.
+- **`heterogeneousP1`** solves the P1 equation for the incident radiation `G`.
+- **`heterogeneousMeanTemp`** solves no equation: it sets `G` everywhere from the mean temperature of the boundary.
+
+Both radiating models need a `0/G` field, an absorption-emission model and a scatter model. The [tips](case-tips.md#radiation-parameters-are-the-hardest-to-source) say how to source the coefficients, and [theory → radiation](theory-exchange-energy.md#radiation) explains what the gas and the solid receive and the role of `E`.
 
 **A wall's `G` and `T` belong together.** `MarshakRadiation` on `G` lets the wall absorb radiation and emit its own at the wall's `T`. That heat must also be in the wall's heat balance, or the wall creates or destroys energy. Two pairs are consistent:
 

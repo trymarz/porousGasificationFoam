@@ -12,9 +12,19 @@ Each section has the same parts:
 
 This file lists the solid components and the properties of each pure material. Every case needs it. Each name in `solidComponents` gets a `<name>Coeffs` dictionary here and a `Y<name>` field in `0/`.
 
-`thermoType` picks how Cp and the conductivity K depend on temperature. `constHeterogeneous` keeps both constant; it is the simplest, and enough for most cases. `expoHeterogeneous` makes both a power of temperature, `Cp = C0·(T/Tref)^n0` and `K = K0·(T/Tref)^n0`, each with its own `n0` and `Tref`. `linearHeterogeneous` keeps Cp constant and makes `K = K0 + A·T`.
+`thermoType` picks how the heat capacity $c_p$ and the conductivity $K$ depend on temperature:
 
-`rho` and `rhoApparent` are different densities ([theory → notation](theory.md#notation)), and mixing them up is a common error ([why it matters](case-tips.md#solid-thermophysical-properties-skeletal-density-not-bulk)). `rhoApparent` is used only by DEM cases with `lambdaMode apparentVolume`, which need it for every component.
+| Model | $c_p$ | $K$ |
+|---|---|---|
+| `constHeterogeneous`: the simplest, enough for most cases | constant | constant |
+| `expoHeterogeneous`: each with its own `n0` and `Tref` | `C0·(T/Tref)^n0` | `K0·(T/Tref)^n0` |
+| `linearHeterogeneous` | constant | `K0 + A·T` |
+
+`rho` and `rhoApparent` are different densities ([theory → notation](theory.md#notation)), and mixing them up is a common error ([why it matters](case-tips.md#solid-thermophysical-properties-skeletal-density-not-bulk)). Every component needs `rhoApparent` when the case uses one of these:
+
+- `limitApparentVolume on` in [`pyrolysisProperties`](case-pyrolysis.md#constantpyrolysisproperties);
+- `lambdaMode apparentVolume` in a DEM case ([`lambdaDict`](case-dem.md#constantlambdadict));
+- `resistanceModel Ergun` ([`porosityProperties`](case-transport.md#constantporosityproperties-optional)).
 
 ```cpp
 thermoType solidMixtureThermo<constHeterogeneous>;   // or expoHeterogeneous, linearHeterogeneous
@@ -59,7 +69,7 @@ In the table, `const`, `expo` and `linear` stand for the three models.
 | `Tref` | Reference temperature [K] | `expo` |
 | `A` | Conductivity slope [W/m/K²] | `linear` |
 | `rho` | Skeletal density [kg/m³] | required |
-| `rhoApparent` | Density of one particle with its pores [kg/m³] | 0; required if the solid moves or under `apparentVolume` |
+| `rhoApparent` | Density of one particle with its pores [kg/m³] | 0; required in the three cases above |
 | `kappa` | Radiation absorption | 0 |
 | `sigmaS` | Radiation scattering | 0 |
 | `emissivity` | Emissivity | 0 |
@@ -70,13 +80,13 @@ Example: [`canonical/pyrolysis`](../tutorials/cases/canonical/pyrolysis/constant
 
 This file sets the solid chemistry: the gas species the solid exchanges, the solid reactions, and how they are solved. Every case needs it. With `chemistry off` the solid does not react.
 
-Rates are per kg of solid substrate, and every coefficient is a mass per kg of solid substrate. [Theory → solid reaction rates](theory-exchange.md#solid-reaction-rates) explains what that means for a coefficient on a lone solid, for gas substrates and under `diffusionLimitedReactions`, which also needs [`specieTransferProperties`](case-transport.md#constantspecietransferproperties).
+**Rates and coefficients.** Rates are per kg of solid substrate, and every coefficient is a mass per kg of solid substrate. [Theory → solid reaction rates](theory-exchange.md#solid-reaction-rates) explains what that means for a coefficient on a lone solid, for gas substrates and under `diffusionLimitedReactions`, which also needs [`specieTransferProperties`](case-transport.md#constantspecietransferproperties).
 
-The reaction heat comes either from the components' `Hf` or from each reaction's `heatOfReaction`, as `solidReactionEnergyFromEnthalpy` picks ([theory → reaction heat](theory-exchange-energy.md#reaction-heat)). The tutorials mostly set `false`, and [choose a `heatOfReaction`](choose-heat-of-reaction.md) says which value to give. `solidChemistryTimeStepControl` lets the solid chemistry shorten the time step when `adjustTimeStep` is on; step 1 of the [code map](code-map.md#per-time-step-flow) says what the cap does.
+**Reaction heat.** It comes either from the components' `Hf` or from each reaction's `heatOfReaction`, as `solidReactionEnergyFromEnthalpy` picks ([theory → reaction heat](theory-exchange-energy.md#reaction-heat)). The tutorials mostly set `false`, and [choose a `heatOfReaction`](choose-heat-of-reaction.md) says which value to give.
 
-Gas reactions are separate from all of this. They go through OpenFOAM's `CombustionModel`, set up by `chemistryType`, `odeCoeffs`, the gas `reactions` and, where a case has one, `constant/combustionProperties`.
+**Time step.** `solidChemistryTimeStepControl` lets the solid chemistry shorten the time step when `adjustTimeStep` is on; step 1 of the [code map](code-map.md#per-time-step-flow) says what the cap does.
 
-Their keys are OpenFOAM's, as in its `reactingFoam` tutorials, plus one PGF choice: `method fullJacobian;` in `chemistryType`, for fast reversible reactions.
+**Gas reactions** are separate from all of this. They go through OpenFOAM's `CombustionModel`, set up by `chemistryType`, `odeCoeffs`, the gas `reactions` and, where a case has one, `constant/combustionProperties`. Their keys are OpenFOAM's, as in its `reactingFoam` tutorials, plus one PGF choice: `method fullJacobian;` in `chemistryType`, for fast reversible reactions.
 
 To let equilibrium cap the flame temperature, make the oxidation and shift steps reversible: [write reversible gas reactions](reversible-gas-reactions.md).
 
@@ -130,7 +140,17 @@ The three entries of `solidChemistryType` are required and have only one valid v
 | `species` | Gas species the solid exchanges | required |
 | `solidReactions` | The reactions | required |
 
-Each reaction takes three lines: its type, its equation, and its parameters in brackets, `(A Ta Tcrit heatOfReaction n1 n2 …)`. The type is `irreversibleSolidArrheniusHeterogeneousReaction`, `irreversibleSolidTemperatureArrheniusHeterogeneousReaction`, `irreversibleSolidModArrHeterogeneousReaction` or `irreversibleSolidConstHeterogeneousReaction`. Each name in the equation must be in `solidComponents` or `species`.
+### Writing a solid reaction
+
+Each reaction takes three lines:
+
+1. **Its type**, one of
+    - `irreversibleSolidArrheniusHeterogeneousReaction`
+    - `irreversibleSolidTemperatureArrheniusHeterogeneousReaction`
+    - `irreversibleSolidModArrHeterogeneousReaction`
+    - `irreversibleSolidConstHeterogeneousReaction`
+2. **Its equation.** Each name in it must be in `solidComponents` or `species`.
+3. **Its parameters** in brackets, `(A Ta Tcrit heatOfReaction n1 n2 …)`.
 
 | Parameter | What it is | Unit |
 |---|---|---|
@@ -151,7 +171,6 @@ Each reaction takes three lines: its type, its equation, and its parameters in b
 
 Example: [`canonical/pyrolysis`](../tutorials/cases/canonical/pyrolysis/constant/chemistryProperties), which takes `species` from an included [`constant/reactions`](../tutorials/cases/canonical/pyrolysis/constant/reactions). Read by [`thermophysicalModels/porousSolidChemistryModel/`](../porousGasificationMedia/thermophysicalModels/porousSolidChemistryModel/); the reactions by [`thermophysicalModels/solid/reaction/`](../porousGasificationMedia/thermophysicalModels/solid/reaction/), the time-step key by [`readChemistryTimeControls.H`](../porousGasificationFoam/readChemistryTimeControls.H).
 
-## `constant/pyrolysisProperties`
+The next file, `constant/pyrolysisProperties`, has [its own page](case-pyrolysis.md).
 
-The file that turns the solid model on and sets its heat exchange, movement and checks has a page of its own: [the solid model file](case-pyrolysis.md).
-
+[← Back to the case reference](case-reference.md) · [table of contents](README.md)

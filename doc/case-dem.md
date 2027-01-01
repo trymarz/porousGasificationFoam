@@ -35,8 +35,8 @@ This file sets what PGF sends back to YADE about each body's size, and how the D
 `lambdaMode` picks one of three models, and its keys are read only under that mode:
 
 - `constant` sends a fixed `lambdaDot` everywhere.
-- `exactDifferential` sends `lambdaDot` from how fast `Ts` and each solid specie's mass change. With both coefficients at their `0.0` default it sends `lambdaDot = 0`, so there is no separate "off" mode. The comment above the class in `DEM/lambdaDotModels/exactDifferentialLambdaDot/exactDifferentialLambdaDot.H` gives the equations, and the [case guide](case-tips.md#starting-values-for-exactdifferential) helps you choose a value.
-- `apparentVolume` sends the factor `r` that YADE multiplies λ by once per exchange (1 = no change). It needs `rhoApparent` for every solid specie, and counts the volume of every solid specie, none left out.
+- `exactDifferential` sends `lambdaDot` from how fast `Ts` and each solid specie's mass change. With both coefficients at their `0.0` default it sends `lambdaDot = 0`, so there is no separate "off" mode. The comment above the class in `DEM/lambdaDotModels/exactDifferentialLambdaDot/exactDifferentialLambdaDot.H` gives the equations, and [tips → starting values](case-tips.md#starting-values-for-exactdifferential) helps you choose a value.
+- `apparentVolume` sends the factor $r$ that YADE multiplies $\lambda$ by once per exchange (1 = no change). It needs `rhoApparent` for every solid specie, and counts the volume of every solid specie, none left out.
 
 `exchangeEvery` sets how many solver steps pass between two exchanges, in every mode ([when to raise it](dem-exchange.md#exchanging-less-often)).
 
@@ -70,7 +70,28 @@ minVolumeRatio  1e-6;
 | `minSolidVolume` | Below this old solid volume, `r = 1` | 1e-6 |
 | `minVolumeRatio` | Floor on `1 + dV/V_old`; must be > 0 | 1e-6 |
 
-YADE gives a velocity and a size only in cells that hold bodies. Two interpolation solves fill the solid cells between them, so `Us` and `lambda` are continuous over the solid. `laplaceSetValues` pins the cells with bodies and the cells outside the solid to their values; `laplaceAnchored` ties them there with the anchor coefficients instead. Each solve takes its linear-solver controls from the `Us` or `lambda` entry under `solvers` in `system/fvSolution`. Without that entry it uses `smoothSolver`/`symGaussSeidel`, `tolerance 1e-6`, `relTol 0.01`; the DEM tutorials have a `Us` entry but no `lambda` entry.
+### Removing bodies
+
+PGF can ask the DEM to remove bodies in cells whose solid is no longer connected ([#493](https://github.com/trymarz/porousGasificationFoam/issues/493); [why](theory-DEM.md#removing-bodies-whose-solid-has-failed)).
+
+```cpp
+removeDisconnected          false;
+removeAfterExchanges        3;      // required when removeDisconnected is on
+```
+
+| Key | What it does | Default |
+|---|---|---|
+| `removeDisconnected` | Send *remove* for bodies whose cell has been not connected for `removeAfterExchanges` exchanges; writes `disconnectedExchanges` and `demAction` | `false` |
+| `removeAfterExchanges` | Hold, in exchanges (≥ 1); required with `removeDisconnected` | — |
+
+### Smoothing the DEM data onto the mesh
+
+YADE gives a velocity and a size only in cells that hold bodies. Two interpolation solves fill the solid cells between them, so `Us` and `lambda` are continuous over the solid. Two strategies hold the known values:
+
+- `laplaceSetValues` pins the cells with bodies and the cells outside the solid to their values;
+- `laplaceAnchored` ties them there with the anchor coefficients instead.
+
+Each solve takes its linear-solver controls from the `Us` or `lambda` entry under `solvers` in `system/fvSolution`. Without that entry it uses `smoothSolver`/`symGaussSeidel`, `tolerance 1e-6`, `relTol 0.01`; the DEM tutorials have a `Us` entry but no `lambda` entry.
 
 <details>
 <summary>The smoothing keys</summary>
@@ -92,10 +113,6 @@ nLaplaceSetValuesLambdaCorrectors 0;
 demLambdaAnchorCoeff        1e6;
 backgroundLambdaAnchorCoeff 1e-12;
 nLambdaInterpolationCorrectors 1;
-
-// ask the DEM to remove bodies in cells no longer connected (#493)
-removeDisconnected          false;
-removeAfterExchanges        3;      // required when removeDisconnected is on
 ```
 
 | Key | What it does | Default |
@@ -114,8 +131,6 @@ removeAfterExchanges        3;      // required when removeDisconnected is on
 | `demLambdaAnchorCoeff` | As above, for `lambda` | 1e6 |
 | `backgroundLambdaAnchorCoeff` | As above, for `lambda` | 1e-12 |
 | `nLambdaInterpolationCorrectors` | As above, for `lambda` | 1 |
-| `removeDisconnected` | Send *remove* for bodies whose cell has been not connected for `removeAfterExchanges` exchanges; writes `disconnectedExchanges` and `demAction` | `false` |
-| `removeAfterExchanges` | Hold, in exchanges (≥ 1); required with `removeDisconnected` | — |
 
 </details>
 
@@ -125,11 +140,17 @@ Example: [`MicroTGA-DEM_lambdaDotApparentVolume`](../tutorials/cases/MicroTGA-DE
 
 A moving bed loses spheres at the bottom and needs new ones at the top. [`DEM_common/bedFeed.py`](../tutorials/cases/DEM_common/bedFeed.py) does both on the DEM side ([theory-DEM → The mesh and its scaffold](theory-DEM.md#the-mesh-and-its-scaffold), rule 5):
 
-- A sphere leaves when the mesh flags it (its cell stopped being connected) and is parked out of the mesh, in a spot of its own: not dynamic, colliding with nothing, out of the coupling.
-- With `parkBelow`, a sphere also leaves once its radius is below that share of the fresh one, so nearly used-up spheres do not pile up and slow YADE down ([#557](https://github.com/trymarz/porousGasificationFoam/issues/557)). The mesh keeps their solid. Off by default. Have it on from the start: switched on late, it parks the whole pile at once and cold solid drops into the hot zone.
-- Every period, columns whose top lies below the fill level take parked spares at full size (λ = 1), lowest column first. Give `BedFeed` the `blockedDOFs` of the bed's spheres, or a one-layer bed buckles out of its plane. An empty pool while a column is still low stops the run.
+**Spheres leave** in one of two ways:
+
+- *The mesh flags them*, because their cell stopped being connected. Such a sphere is parked out of the mesh, in a spot of its own: not dynamic, colliding with nothing, out of the coupling.
+- *They got too small*, with `parkBelow` set: their radius is below that share of the fresh one. So nearly used-up spheres do not pile up and slow YADE down ([#557](https://github.com/trymarz/porousGasificationFoam/issues/557)). The mesh keeps their solid. It is off by default. Have it on from the start: switched on late, it parks the whole pile at once and cold solid drops into the hot zone.
+
+**Spheres come back** every period. Columns whose top lies below the fill level take parked spares at full size ($\lambda$ = 1), lowest column first. An empty pool while a column is still low stops the run.
+
+- Give `BedFeed` the `blockedDOFs` of the bed's spheres, or a one-layer bed buckles out of its plane.
 - A bed one sphere thick is refilled by columns (`xRange`). A 3D bed gives `spots` instead, the places seen from above where a sphere can drop; `disc_spots()` lays them out for a round shaft or a sector of one.
-- It writes `bedFeed.log`, which [`pgf contract`](pgf-reference.md#pgf-help-contract) reads to count refills as feed.
+
+It writes `bedFeed.log`, which [`pgf contract`](pgf-reference.md#pgf-help-contract) reads to count refills as feed.
 
 Its docstring gives the call to put in a Yade script. Example: [`rectangleGasifierDEM`](../tutorials/cases/rectangleGasifierDEM/README.md).
 
