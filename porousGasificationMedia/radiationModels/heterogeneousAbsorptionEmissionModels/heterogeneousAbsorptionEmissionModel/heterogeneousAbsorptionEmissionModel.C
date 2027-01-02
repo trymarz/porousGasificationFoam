@@ -58,13 +58,6 @@ Foam::radiationModels::heterogeneousAbsorptionEmissionModel::~heterogeneousAbsor
 
 
 Foam::tmp<Foam::volScalarField>
-Foam::radiationModels::heterogeneousAbsorptionEmissionModel::as(const label bandI) const
-{
-    return asCont(bandI);
-}
-
-
-Foam::tmp<Foam::volScalarField>
 Foam::radiationModels::heterogeneousAbsorptionEmissionModel::asCont(const label bandI) const
 {
     return volScalarField::New
@@ -73,13 +66,6 @@ Foam::radiationModels::heterogeneousAbsorptionEmissionModel::asCont(const label 
         mesh_,
         dimensionedScalar(dimless/dimLength, 0)
     );
-}
-
-
-Foam::tmp<Foam::volScalarField>
-Foam::radiationModels::heterogeneousAbsorptionEmissionModel::borderAs(const label bandI) const
-{
-    return borderAsCont(bandI);
 }
 
 
@@ -95,58 +81,10 @@ Foam::radiationModels::heterogeneousAbsorptionEmissionModel::borderAsCont(const 
 }
 
 
-Foam::tmp<Foam::volScalarField>
-Foam::radiationModels::heterogeneousAbsorptionEmissionModel::es(const label bandI) const
-{
-    return esCont(bandI);
-}
-
-
-Foam::tmp<Foam::volScalarField>
-Foam::radiationModels::heterogeneousAbsorptionEmissionModel::esCont(const label bandI) const
-{
-    return volScalarField::New
-    (
-        "esCont",
-        mesh_,
-        dimensionedScalar(dimless/dimLength, 0)
-    );
-}
-
-
-Foam::tmp<Foam::volScalarField>
-Foam::radiationModels::heterogeneousAbsorptionEmissionModel::borderEs(const label bandI) const
-{
-    return borderEsCont(bandI);
-}
-
-
-Foam::tmp<Foam::volScalarField>
-Foam::radiationModels::heterogeneousAbsorptionEmissionModel::borderEsCont(const label bandI) const
-{
-    return volScalarField::New
-    (
-        "borderEsCont",
-        mesh_,
-        dimensionedScalar(dimless/dimLength, 0)
-    );
-}
-
 Foam::dimensionedScalar
 Foam::radiationModels::heterogeneousAbsorptionEmissionModel::borderL(const label bandI) const
 {
     return  dimensionedScalar("borderL", dimLength, 0.0);
 }
-
-Foam::tmp<Foam::volScalarField>
-Foam::radiationModels::heterogeneousAbsorptionEmissionModel::addIntensity
-(
-    const label rayI,
-    const volScalarField& ILambda
-) const
-{
-    return ILambda;
-}
-
 
 // ************************************************************************* //

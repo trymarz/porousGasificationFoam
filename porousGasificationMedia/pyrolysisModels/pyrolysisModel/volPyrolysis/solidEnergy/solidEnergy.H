@@ -126,9 +126,6 @@ class SolidEnergy
 
         const volVectorField& Us_;
 
-        //- The limited solid volumetric face flux [m3/s]
-        const surfaceScalarField& phiSolid_;
-
         //- Radiative source from the radiation model, ungated
         const volScalarField& radiation_;
 

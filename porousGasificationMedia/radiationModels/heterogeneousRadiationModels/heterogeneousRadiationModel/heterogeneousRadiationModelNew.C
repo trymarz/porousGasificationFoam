@@ -31,50 +31,6 @@ License
 Foam::autoPtr<Foam::heterogeneousRadiationModel>
 Foam::heterogeneousRadiationModel::New
 (
-    const volScalarField& T
-)
-{
-    // get model name, but do not register the dictionary
-    const word modelType
-    (
-        IOdictionary
-        (
-            IOobject
-            (
-                "radiationProperties",
-                T.time().constant(),
-                T.mesh(),
-                IOobject::MUST_READ,
-                IOobject::NO_WRITE,
-                false
-            )
-        ).lookup("heterogeneousRadiationModel")
-    );
-
-    Info<< "Selecting heterogeneousRadiationModel " << modelType << endl;
-
-    auto cstrIter =
-        TConstructorTablePtr_->find(modelType);
-
-    if (cstrIter == TConstructorTablePtr_->end())
-    {
-        FatalErrorIn
-        (
-            "heterogeneousRadiationModel::New(const volScalarField&)"
-        )   << "Unknown heterogeneousRadiationModel type "
-            << modelType << nl << nl
-            << "Valid heterogeneousRadiationModel types are:" << nl
-            << TConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
-    }
-
-    return autoPtr<heterogeneousRadiationModel>(cstrIter()(T));
-}
-
-
-Foam::autoPtr<Foam::heterogeneousRadiationModel>
-Foam::heterogeneousRadiationModel::New
-(
     const volScalarField& T,
     const volScalarField& porosityF,
     const volScalarField& cellOnBedBorder,

@@ -105,17 +105,6 @@ public:
         (
             autoPtr,
             heterogeneousRadiationModel,
-            T,
-            (
-                const volScalarField& T
-            ),
-            (T)
-        );
-
-        declareRunTimeSelectionTable
-        (
-            autoPtr,
-            heterogeneousRadiationModel,
             porosity,
             ( 
                 const volScalarField& T,
@@ -132,11 +121,8 @@ public:
         //- Null constructor
         heterogeneousRadiationModel(const volScalarField& T);
 
-        //- Construct from components
-        heterogeneousRadiationModel(const word& type, const volScalarField& T);
-
         //- Construct from components, radiating the solid at its own Ts
-        //  rather than at the gas temperature the two-argument form binds.
+        //  rather than at the gas temperature the one-argument form binds.
         heterogeneousRadiationModel
         (
             const word& type,
@@ -145,9 +131,6 @@ public:
         );
 
     // Selectors
-
-        //- Return a reference to the selected radiation model
-        static autoPtr<heterogeneousRadiationModel> New(const volScalarField& T);
 
         //- Return a reference to the selected radiation model
         static autoPtr<heterogeneousRadiationModel> New

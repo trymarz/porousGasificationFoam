@@ -280,9 +280,6 @@ protected:
         //- Read control parameters
         bool read();
 
-        //- Read control parameters from dict
-        bool read(const dictionary& dict);
-
 public:
 
     //- Runtime type information
@@ -311,20 +308,8 @@ public:
 
             //- Fields
 
-                //- Return density [kg/m3]
-                inline virtual volScalarField& rhoConst() const;
-
                 //- Return const temperature [K]
                 inline virtual const volScalarField& T() const;
-
-                //- Return specific heat capacity [J/kg/K]
-                inline virtual const tmp<volScalarField> Cp() const;
-
-                //- Return the region absorptivity [1/m]
-                inline virtual const volScalarField& kappa() const;
-
-                //- Return the region thermal conductivity [W/m/K]
-                inline virtual const volScalarField& K() const;
 
                 //- Return list of cells in surface layer inside solid
                 inline virtual const volScalarField& surf() const;
@@ -335,9 +320,6 @@ public:
         // Parametrs from main region
 
             // Solution parameters
-
-                //- Return the number of non-orthogonal correctors
-                inline label nNonOrthCorr() const;
 
                 //- Return max diffusivity allowed in the solid
                 inline virtual scalar maxDiff() const;

@@ -104,9 +104,6 @@ public:
         //- Return the const mass-fraction field for a specie given by name
         inline const volScalarField& Y(const word& specieName) const;
 
-        //- Does the mixture include this specie?
-        inline bool contains(const word& specieName) const;
-
         //- True where every Y_i is fixedValue on patch patchi
         bool prescribesComposition(label patchi) const;
 
@@ -130,15 +127,6 @@ public:
 
         //- Emissivity coefficient
         virtual scalar emissivity(scalar T, label celli) const = 0;
-
-        //- Formation enthalpy
-        virtual scalar hf(scalar T, label celli) const = 0;
-
-        //- Sensible enthalpy
-        virtual scalar hs(scalar T, label celli) const = 0;
-
-        //- Total enthalpy
-        virtual scalar h(scalar T, label celli) const = 0;
 
         //- Specific heat capacity
         virtual scalar Cp(scalar T, label celli) const = 0;

@@ -63,59 +63,6 @@ void Foam::HGSSolidMixtureThermo<MixtureType>::calculate()
 template<class MixtureType>
 Foam::HGSSolidMixtureThermo<MixtureType>::HGSSolidMixtureThermo
 (
-    const fvMesh& mesh
-)
-:
-    HGSSolidThermo(mesh),
-    MixtureType(*this, mesh),
-    K_
-    (
-        IOobject
-        (
-            "K",
-            mesh.time().timeName(),
-            mesh,
-            IOobject::NO_READ,
-            IOobject::AUTO_WRITE
-        ),
-        mesh,
-        dimEnergy/dimTime/(dimLength*dimTemperature)
-    )
-{
-    calculate();
-}
-
-
-template<class MixtureType>
-Foam::HGSSolidMixtureThermo<MixtureType>::HGSSolidMixtureThermo
-(
-    const fvMesh& mesh,
-    const dictionary& dict
-)
-:
-    HGSSolidThermo(mesh, dict),
-    MixtureType(*this, mesh),
-    K_
-    (
-        IOobject
-        (
-            "K",
-            mesh.time().timeName(),
-            mesh,
-            IOobject::NO_READ,
-            IOobject::AUTO_WRITE
-        ),
-        mesh,
-        dimEnergy/dimTime/(dimLength*dimTemperature)
-    )
-{
-    calculate();
-}
-
-
-template<class MixtureType>
-Foam::HGSSolidMixtureThermo<MixtureType>::HGSSolidMixtureThermo
-(
     const fvMesh& mesh,
     const dictionary& dict,
     const PtrList<volScalarField>& gasPhaseGases
@@ -243,78 +190,6 @@ Foam::HGSSolidMixtureThermo<MixtureType>::specieCp(const label i) const
 
 
 template<class MixtureType>
-Foam::tmp<Foam::volScalarField>
-Foam::HGSSolidMixtureThermo<MixtureType>::hs() const
-{
-    tmp<volScalarField> ths
-    (
-        new volScalarField
-        (
-            IOobject
-            (
-                "Hs",
-                mesh_.time().timeName(),
-                mesh_,
-                IOobject::NO_READ,
-                IOobject::NO_WRITE
-            ),
-            mesh_,
-            dimEnergy/(dimMass*dimTemperature)
-        )
-    );
-    volScalarField& hs = ths.ref();
-
-    forAll(T_.internalField(), celli)
-    {
-        hs[celli] = MixtureType::hs(T_[celli], celli);
-    }
-
-    forAll(hs.boundaryField(), patchI)
-    {
-        hs.boundaryFieldRef()[patchI] == this->hs(patchI)();
-    }
-
-    return ths;
-}
-
-
-template<class MixtureType>
-Foam::tmp<Foam::volScalarField>
-Foam::HGSSolidMixtureThermo<MixtureType>::Hf() const
-{
-    tmp<volScalarField> thF
-    (
-        new volScalarField
-        (
-            IOobject
-            (
-                "hF",
-                mesh_.time().timeName(),
-                mesh_,
-                IOobject::NO_READ,
-                IOobject::NO_WRITE
-            ),
-            mesh_,
-            dimEnergy/(dimMass*dimTemperature)
-        )
-    );
-    volScalarField& hf = thF.ref();
-
-    forAll(T_.internalField(), celli)
-    {
-        hf[celli] = MixtureType::hf(T_[celli], celli);
-    }
-
-    forAll(hf.boundaryField(), patchI)
-    {
-        hf.boundaryFieldRef()[patchI] == this->Hf(patchI)();
-    }
-
-    return thF;
-}
-
-
-template<class MixtureType>
 Foam::tmp<Foam::scalarField> Foam::HGSSolidMixtureThermo<MixtureType>::rho
 (
     const label patchI
@@ -335,32 +210,12 @@ Foam::tmp<Foam::scalarField> Foam::HGSSolidMixtureThermo<MixtureType>::Cp
 
 
 template<class MixtureType>
-Foam::tmp<Foam::scalarField> Foam::HGSSolidMixtureThermo<MixtureType>::hs
-(
-    const label patchI
-) const
-{
-    return MixtureType::hs(T_.boundaryField()[patchI], patchI);
-}
-
-
-template<class MixtureType>
 Foam::tmp<Foam::scalarField> Foam::HGSSolidMixtureThermo<MixtureType>::K
 (
     const label patchI
 ) const
 {
     return MixtureType::K(T_.boundaryField()[patchI], patchI);
-}
-
-
-template<class MixtureType>
-Foam::tmp<Foam::scalarField> Foam::HGSSolidMixtureThermo<MixtureType>::Hf
-(
-    const label patchI
-) const
-{
-    return MixtureType::hf(T_.boundaryField()[patchI], patchI);
 }
 
 

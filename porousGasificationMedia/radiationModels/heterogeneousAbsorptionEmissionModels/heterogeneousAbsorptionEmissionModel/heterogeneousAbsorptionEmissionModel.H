@@ -107,43 +107,15 @@ public:
 
             // Absorption coefficient
 
-                //- Absorption coefficient (net)
-                virtual tmp<volScalarField> as(const label bandI = 0) const;
-
                 //- Absorption coefficient for continuous phase
                 virtual tmp<volScalarField> asCont(const label bandI = 0) const;
-
-                //- Absorption coefficient (net)
-                virtual tmp<volScalarField> borderAs(const label bandI = 0) const;
 
                 //- Absorption coefficient for continuous phase
                 virtual tmp<volScalarField> borderAsCont(const label bandI = 0) const;
 
 
-            // Emission coefficient
-
-                //- emission coefficient (net)
-                virtual tmp<volScalarField> es(const label bandi = 0) const;
-
-                //- emission coefficient (net)
-                virtual tmp<volScalarField> esCont(const label bandi = 0) const;
-
-                //- emission coefficient (net)
-                virtual tmp<volScalarField> borderEs(const label bandi = 0) const;
-
-                //- emission coefficient (net)
-                virtual tmp<volScalarField> borderEsCont(const label bandi = 0) const;
-
-
             // Border thickness layer
             virtual dimensionedScalar borderL(const label bandI = 0) const;
-
-            //- Add radiative intensity for ray i
-            virtual tmp<volScalarField> addIntensity
-            (
-                const label rayI,
-                const volScalarField& ILambda
-            ) const;
 };
 
 

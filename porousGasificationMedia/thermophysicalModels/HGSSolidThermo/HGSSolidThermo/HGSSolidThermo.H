@@ -102,24 +102,6 @@ public:
     (
         autoPtr,
         HGSSolidThermo,
-        mesh,
-        (const fvMesh& mesh),
-        (mesh)
-    );
-    
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        HGSSolidThermo,
-        dictionary,
-        (const fvMesh& mesh, const dictionary& dict),
-        (mesh, dict)
-    );
-    
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        HGSSolidThermo,
         gasPhase,
         (
             const fvMesh& mesh,
@@ -131,32 +113,14 @@ public:
 
     // Constructors
 
-        //- Construct from mesh 
-        HGSSolidThermo(const fvMesh&);
-
-        //- Construct from mesh and dictionary and phase name
+        //- Construct from mesh and dictionary
         HGSSolidThermo(const fvMesh&, const dictionary&);
-        
-        //- Construct from mesh, dictionary and phase name
-        HGSSolidThermo
-        (
-            const fvMesh& mesh,
-            const dictionary& dict,
-            const PtrList<volScalarField>& gasPhaseGases
-        );
 
     // Selectors
-    
-        //- Return a pointer to a new basicHGSSolidThermo created from
-        //  the solidThermophysicalProperties dictionary
-        static autoPtr<HGSSolidThermo> New(const fvMesh&);
 
-        //- Return a pointer to a new basicHGSSolidThermo created from
-        //  local dictionary
-        static autoPtr<HGSSolidThermo> New(const fvMesh&, const dictionary&);
-        
+        //- Return the thermo named by thermoType in the dictionary
         static autoPtr<HGSSolidThermo> New
-        (            
+        (
             const fvMesh& mesh,
             const dictionary& dict,
             const PtrList<volScalarField>& gasPhaseGases
@@ -172,10 +136,10 @@ public:
         virtual void correct() = 0;
               
         //- Return the composition of the solid mixture
-        virtual basicSolidMixture& composition();
+        virtual basicSolidMixture& composition() = 0;
 
         //- Return the composition of the solid mixture
-        virtual const basicSolidMixture& composition() const;
+        virtual const basicSolidMixture& composition() const = 0;
 
 
         // Access to thermodynamic state variables
@@ -187,10 +151,7 @@ public:
             const volScalarField& rho() const;
 
             //- Thermal conductivity [W/m/K]
-            virtual const volScalarField& K() const;
-
-            //- Thermal conductivity [W/m/K]
-            virtual const volSymmTensorField& directionalK() const;
+            virtual const volScalarField& K() const = 0;
 
             //- Absorption coefficient [1/m]
             const volScalarField& kappa() const;
@@ -219,12 +180,6 @@ public:
             //- Specific heat capacity of solid specie i [J/kg/K]
             virtual tmp<volScalarField> specieCp(const label i) const = 0;
 
-            //- Sensible enthalpy [J/kg]
-            virtual tmp<volScalarField> hs() const;
-
-           //- Heat of formation [J/kg]
-            virtual tmp<volScalarField> Hf() const = 0;
-
 
         // Per patch calculation
 
@@ -234,17 +189,8 @@ public:
             //- Specific heat capacity [J/kg/K)]
             virtual tmp<scalarField> Cp(const label patchI) const = 0;
 
-            //- Sensible enthalpy [J/kg]
-            virtual tmp<scalarField> hs(const label patchI) const;
-
             //- Thermal conductivity [W//m/K]
-            virtual tmp<scalarField> K(const label patchI) const;
-
-            //- Thermal conductivity [W//m/K]
-            virtual tmp<symmTensorField> directionalK(const label) const;
-
-            //- Heat of formation [J/kg]
-            virtual tmp<scalarField> Hf(const label patchI) const = 0;
+            virtual tmp<scalarField> K(const label patchI) const = 0;
 
             //- Scatter coefficient [1/m]
             virtual tmp<scalarField> sigmaS(const label) const = 0;

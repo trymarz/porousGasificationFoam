@@ -67,10 +67,4 @@ inline const Foam::volScalarField& Foam::basicSolidMixture::Y
 }
 
 
-inline bool Foam::basicSolidMixture::contains(const word& specieName) const
-{
-    return components_.found(specieName);
-}
-
-
 // ************************************************************************* //

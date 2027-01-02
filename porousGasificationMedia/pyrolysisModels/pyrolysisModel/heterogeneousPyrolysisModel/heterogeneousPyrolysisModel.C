@@ -36,7 +36,6 @@ namespace heterogeneousPyrolysisModels
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 defineTypeNameAndDebug(heterogeneousPyrolysisModel, 0);
-defineRunTimeSelectionTable(heterogeneousPyrolysisModel, mesh);
 defineRunTimeSelectionTable(heterogeneousPyrolysisModel, radiation);
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
@@ -52,51 +51,12 @@ bool heterogeneousPyrolysisModel::read()
         return true;
 }
 
-bool heterogeneousPyrolysisModel::read(const dictionary& dict)
-{
-        readPyrolysisControls();
-        return true;
-}
-
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 heterogeneousPyrolysisModel::heterogeneousPyrolysisModel
 (
     const word& modelType,
     const fvMesh& mesh
-)
-:
-    IOdictionary
-    (
-        IOobject
-        (
-            "pyrolysisProperties",
-            mesh.time().constant(),
-            mesh,
-            IOobject::MUST_READ,
-            IOobject::NO_WRITE
-        )
-    ),
-    mesh_(mesh),
-    time_(mesh.time()),
-    active_(lookup("active")),
-    infoOutput_(true),
-    coeffs_(subOrEmptyDict("pyrolysisCoeffs"))
-{
-    if (active_)
-    {
-        read();
-    }
-}
-
-heterogeneousPyrolysisModel::heterogeneousPyrolysisModel
-(
-    const word& modelType,
-    const fvMesh& mesh,
-    HGSSolidThermo& solidThermo,
-    psiReactionThermo& gasThermo,
-    volScalarField& porosity,
-    volScalarField& radiation
 )
 :
     IOdictionary
@@ -167,68 +127,6 @@ Switch heterogeneousPyrolysisModel::frozenTemperature() const
     return false;
 }
 
-Foam::tmp<Foam::volScalarField> heterogeneousPyrolysisModel::Srho() const
-{
-    notImplemented
-    (
-        "tmp<DimensionedField<scalar, volMesh> > heterogeneousPyrolysisModel::Srho() const"
-    )
-
-    return nullptr;
-}
-
-
-Foam::tmp<Foam::volScalarField> heterogeneousPyrolysisModel::Srho(const label) const
-{
-    notImplemented
-    (
-        "tmp<DimensionedField<scalar, volMesh> > heterogeneousPyrolysisModel::Srho"
-        "(const label) const"
-    )
-
-    return nullptr;
-}
-
-
-Foam::tmp<Foam::volScalarField> heterogeneousPyrolysisModel::heatTransfer() const
-{
-    notImplemented
-    (
-        "tmp<DimensionedField<scalar, volMesh> > heterogeneousPyrolysisModel::heatTransfer() const"
-    )
-
-    return nullptr;
-}
-
-Foam::tmp<Foam::volScalarField> heterogeneousPyrolysisModel::gasProductEnthalpyAtTs() const
-{
-    notImplemented
-    (
-        "tmp<volScalarField> heterogeneousPyrolysisModel::gasProductEnthalpyAtTs() const"
-    )
-
-    return nullptr;
-}
-
-Foam::tmp<Foam::volScalarField> heterogeneousPyrolysisModel::gasReactantEnthalpyAtTg() const
-{
-    notImplemented
-    (
-        "tmp<volScalarField> heterogeneousPyrolysisModel::gasReactantEnthalpyAtTg() const"
-    )
-
-    return nullptr;
-}
-
-Foam::tmp<Foam::volScalarField> heterogeneousPyrolysisModel::solidChemistrySh() const
-{
-    notImplemented
-    (
-        "tmp<DimensionedField<scalar, volMesh> > heterogeneousPyrolysisModel::solidChemistrySh() const"
-    )
-
-    return nullptr;
-}
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace heterogeneousPyrolysisModels

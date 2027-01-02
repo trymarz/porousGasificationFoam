@@ -69,7 +69,6 @@ SolidEnergy::SolidEnergy
     solidH_(solid.solidH),
     porosity_(solid.porosity),
     Us_(solid.Us),
-    phiSolid_(solid.phiSolid),
     radiation_(radiation),
     chemistrySh_(chemistrySh),
     solidState_(solid.state),

@@ -35,7 +35,6 @@ License
 namespace Foam
 {
     defineTypeNameAndDebug(heterogeneousRadiationModel, 0);
-    defineRunTimeSelectionTable(heterogeneousRadiationModel, T);
     defineRunTimeSelectionTable(heterogeneousRadiationModel, porosity);
 }
 
@@ -65,20 +64,6 @@ void Foam::heterogeneousRadiationModel::initialise()
 Foam::heterogeneousRadiationModel::heterogeneousRadiationModel(const volScalarField& T)
 :
     radiationModel(type(), T),
-    Ts_(T),
-    heterogeneousAbsorptionEmission_(nullptr)
-{
-    initialise();
-}
-
-
-Foam::heterogeneousRadiationModel::heterogeneousRadiationModel
-(
-    const word& type,
-    const volScalarField& T
-)
-:
-    radiationModel(type, T),
     Ts_(T),
     heterogeneousAbsorptionEmission_(nullptr)
 {

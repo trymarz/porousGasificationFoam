@@ -177,54 +177,6 @@ Foam::scalar Foam::multiComponentSolidMixture<ThermoSolidType>::rhoOf
 
 template<class ThermoSolidType>
 template<class Composition>
-Foam::scalar Foam::multiComponentSolidMixture<ThermoSolidType>::hfOf
-(
-    const Composition& Y
-) const
-{
-    scalar tmp = 0.0;
-    forAll(solidData_, i)
-    {
-        tmp += solidData_[i].hf() * Y[i];
-    }
-    return tmp;
-}
-
-
-template<class ThermoSolidType>
-template<class Composition>
-Foam::scalar Foam::multiComponentSolidMixture<ThermoSolidType>::hsOf
-(
-    scalar T, const Composition& Y
-) const
-{
-    scalar tmp = 0.0;
-    forAll(solidData_, i)
-    {
-        tmp += solidData_[i].hs(T)*Y[i];
-    }
-    return tmp;
-}
-
-
-template<class ThermoSolidType>
-template<class Composition>
-Foam::scalar Foam::multiComponentSolidMixture<ThermoSolidType>::hOf
-(
-    scalar T, const Composition& Y
-) const
-{
-    scalar tmp = 0.0;
-    forAll(solidData_, i)
-    {
-        tmp += solidData_[i].h(T)*Y[i];
-    }
-    return tmp;
-}
-
-
-template<class ThermoSolidType>
-template<class Composition>
 Foam::scalar Foam::multiComponentSolidMixture<ThermoSolidType>::kappaOf
 (
     scalar T, const Composition& Y
@@ -310,36 +262,6 @@ Foam::scalar Foam::multiComponentSolidMixture<ThermoSolidType>::rho
 ) const
 {
     return rhoOf(T, cellY(Y_, celli));
-}
-
-
-template<class ThermoSolidType>
-Foam::scalar Foam::multiComponentSolidMixture<ThermoSolidType>::hf
-(
-    scalar, label celli
-) const
-{
-    return hfOf(cellY(Y_, celli));
-}
-
-
-template<class ThermoSolidType>
-Foam::scalar Foam::multiComponentSolidMixture<ThermoSolidType>::hs
-(
-    scalar T, label celli
-) const
-{
-    return hsOf(T, cellY(Y_, celli));
-}
-
-
-template<class ThermoSolidType>
-Foam::scalar Foam::multiComponentSolidMixture<ThermoSolidType>::h
-(
-    scalar T, label celli
-) const
-{
-    return hOf(T, cellY(Y_, celli));
 }
 
 
@@ -469,38 +391,6 @@ Foam::multiComponentSolidMixture<ThermoSolidType>::emissivity
         Tp,
         patchi,
         [this](scalar T, const auto& Y) { return emissivityOf(T, Y); }
-    );
-}
-
-
-template<class ThermoSolidType>
-Foam::tmp<Foam::scalarField>
-Foam::multiComponentSolidMixture<ThermoSolidType>::hf
-(
-    const scalarField& Tp, label patchi
-) const
-{
-    return patchProperty
-    (
-        Tp,
-        patchi,
-        [this](scalar, const auto& Y) { return hfOf(Y); }
-    );
-}
-
-
-template<class ThermoSolidType>
-Foam::tmp<Foam::scalarField>
-Foam::multiComponentSolidMixture<ThermoSolidType>::hs
-(
-    const scalarField& Tp, label patchi
-) const
-{
-    return patchProperty
-    (
-        Tp,
-        patchi,
-        [this](scalar T, const auto& Y) { return hsOf(T, Y); }
     );
 }
 
