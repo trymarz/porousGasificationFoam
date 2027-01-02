@@ -209,6 +209,11 @@ tutorials/cases/canonical/flameEquilibrium/COO2TwoPasses     fast  expectLog  ^C
 # checkTarCracking.py's own integration of the step, with C, H and O closed.
 tutorials/cases/canonical/tarCracking                        fast  expectLog  ^tarCracking: PASS
 
+# Ten samples of wood-chip char at a fixed temperature in CO2 or steam (#613): with
+# char rates measured on powder (Barrio 2002) and the chip's own outer area, the time
+# to half conversion stays within a factor 3 of the measured one (Tagutchou 2008).
+tutorials/cases/canonical/charSample                         fast  expectLog  ^charSample: PASS
+
 # The Ergun resistance (#589) in the forchheimer column: slow, fast, loose and
 # mixed beds against checkErgun.py's own pressure drop, a trace of solid that must
 # not resist (#330), and two wrong inputs that must stop the run.

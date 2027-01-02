@@ -1,0 +1,19 @@
+#!/bin/sh
+# Char of wood chips kept at one temperature in CO2 or steam, in one sealed cell
+# per sample. charSample.py compares the time to half conversion with measurements.
+cd "${0%/*}" || exit
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+L=$PWD/log.charSample
+
+for s in $(python3 charSample.py list); do
+    python3 charSample.py setup "$s" || exit
+    (
+        cd "$s" || exit
+        restore0Dir
+        runApplication blockMesh || exit
+        runApplication $(getApplication) || exit
+    ) || exit
+done
+
+python3 charSample.py check > "$L" 2>&1 || { cat "$L" >&2; exit 1; }
+cat "$L"
