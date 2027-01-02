@@ -136,9 +136,8 @@ reg_event() {
 # exist, which are runnable, and what running one means stay with each driver.
 #
 # The pool is <jobs> worker subshells pulling from one list of case indices. A
-# worker claims a case with `mkdir <case-state>/.claim`, which either creates the
-# directory or fails, so exactly one worker can win each case on any POSIX
-# filesystem — no lock file, no lock daemon, no second scheduler to keep in step.
+# worker claims a case by creating <case-state>/.claim with reg_claim, which only
+# one worker can do — no lock daemon, no second scheduler to keep in step.
 # Each worker records its case's elapsed time and then its exit status; the
 # status file is written last, so its presence means the case really finished.
 # The caller reads those files back in its own order after every worker has been
@@ -149,6 +148,12 @@ reg_event() {
 # every case and its children exactly as it does for a sequential run. Nothing
 # here signals by process name, and nothing here terminates anything: a case's
 # own runner owns any timeout it needs, and scopes it to its own process group.
+
+# reg_claim <file> — create <file>; fails if it exists, so one caller wins. The shell's
+#   own exclusive create: mkdir(1) can succeed for two callers in uutils 0.10.0 (#597).
+reg_claim() {
+    ( set -C; : > "$1" ) 2>/dev/null
+}
 
 # reg_run_pool <jobs> <cases-root> <ids-var> <indices-var> <run-fn>
 #   <ids-var>     name of an array of case ids, indexed as the driver indexes them
@@ -166,16 +171,16 @@ reg_run_pool() {
         (
             for w_idx in "${_todo[@]}"; do
                 w_cs="$_root/${_ids[$w_idx]}"
-                mkdir "$w_cs/.claim" 2>/dev/null || continue
+                reg_claim "$w_cs/.claim" || continue
                 w_t0=$(date +%s)
                 "$_runfn" "$w_idx"
                 w_rc=$?
                 w_secs=$(( $(date +%s) - w_t0 ))
                 printf '%s\n' "$w_secs" > "$w_cs/secs"
                 printf '%s\n' "$w_rc"   > "$w_cs/rc"
-                # The n of [n/N]: the first free slot dir, claimed as atomically as a case.
+                # The n of [n/N]: the first free slot file, claimed as atomically as a case.
                 w_n=1
-                until mkdir "$_root/.done/$w_n" 2>/dev/null; do w_n=$(( w_n + 1 )); done
+                until reg_claim "$_root/.done/$w_n"; do w_n=$(( w_n + 1 )); done
                 reg_row "$w_rc" "$w_n" "$_total" "${w_secs}s" "${_ids[$w_idx]}"
             done
         ) &
