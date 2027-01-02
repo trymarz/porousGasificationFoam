@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 220" width="394" height="220" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" role="img"><title>Heat taken by the walls</title>
+<rect x=".75" y=".75" width="392.5" height="218.5" rx="6" fill="#fff" stroke="#cdbfb8" stroke-width="1.5"/>
+<text x="14" y="25" fill="#241815" font-weight="700" font-size="16">Heat taken by the walls</text>
+<text x="14" y="64" fill="#241815" font-size="15">Before: 153 W</text>
+<rect x="14" y="74" width="360.0" height="26" fill="#a99c96"/>
+<text x="14" y="132" fill="#241815" font-size="15">Now: 0 W</text>
+<text x="14" y="200" fill="#6b5650" font-size="14">radiation only, test box after 203 s</text>
+</svg>

@@ -1,8 +1,10 @@
 # December 2026
 
-This page tells in plain words what changed in PGF from 1 to 29 December 2026. Read it to follow the work without reading code; every number links to the change or issue behind it.
+This page tells in plain words what changed in PGF in December 2026. Read it to follow the work without reading code; every number links to the change or issue behind it.
 
 In short, the fire in the example cases became more realistic, and the bed of wood now sinks and refills instead of burning into holes. Two long runs have since shown that it stays full and alight. They also showed that such runs are too slow, so the work now goes into speed.
+
+The gas, temperature and tar values from the gasifier runs on this page are provisional. Three faults found since in how the char reacts affect them, and the runs have to be repeated once these are fixed ([see below](#these-values-are-provisional)). What was merged in the new year is on the page for [January 2027](changelog-2027-01.md).
 
 ![Eight topics of the month and the number of merged changes per day, on one time line](img/changelog/2026-12/timeline.svg)
 
@@ -63,7 +65,7 @@ One slow step was found and fixed. A small test case now takes 101 instead of 18
 
 ## The fire behaves more like a real one
 
-*17 and 28 December*
+*17 to 29 December*
 
 In the example cases, gas burned far too slowly and often ended much too hot. That matters because the heat of the fire drives everything else in a gasifier.
 
@@ -96,6 +98,16 @@ Now all rounds use the same burning rates. In that test, 1, 2, 3 and 8 rounds gi
 In one very hot run with pure oxygen, small amounts of material went missing while others appeared from nowhere. In each time step, the gases were moved with a flow that was slightly out of date. Now they are moved once more with the final flow of the step ([#560](https://github.com/trymarz/porousGasificationFoam/pull/560), [#524](https://github.com/trymarz/porousGasificationFoam/issues/524)).
 
 In a 5-second repeat of that run, at most 0.02 % of the carbon, hydrogen or oxygen is unaccounted for. Before, it was up to 0.24 %. The extra work made that run about 8 % slower.
+
+### Tar can now break down from heat, as an option
+
+*29 December*
+
+Real tar from wood breaks into gas when it gets hot enough. Our tar cannot, because benzene stands in for all of it, and benzene hardly breaks down below about 1500 K.
+
+You can now add a second, fresh tar that does ([#568](https://github.com/trymarz/porousGasificationFoam/pull/568), [#567](https://github.com/trymarz/porousGasificationFoam/issues/567)). It comes as ready pieces for the input files, with a guide: [add tar that cracks from heat](tar-cracking.md). No example case uses it unless you add it.
+
+In a small test that starts at 1100 K, 91 % of the fresh tar breaks down in half a second. That agrees with a separate calculation, so the program solves the reaction correctly. It does not show that the speed is right for real wood: two of its numbers could not be checked in the original paper yet.
 
 ## A simple test box revealed hidden errors
 
@@ -175,6 +187,20 @@ A new example puts it all together ([#539](https://github.com/trymarz/porousGasi
 *22 to 29 December*
 
 Until now, the longest runs with a full bed were short. So we let the test box run twice for much longer, once without and once with spheres. The spheres ("pieces" in the table and the pictures) stand in for the moving bed and are not real pieces of wood. Both ended normally. The fire kept burning, and no hole opened below the oxygen inlets at any saved moment.
+
+### These values are provisional
+
+*Added on 2 January 2027*
+
+After these runs, three faults were found in how the char reacts in this example. None is fixed yet, and how much each one changes the results has not been tested in a run:
+
+- **Char reacts too fast with CO₂ and steam.** The speeds in the example are far above those measured for wood char. The gas then probably has too much CO and too little CO₂ and water ([#607](https://github.com/trymarz/porousGasificationFoam/issues/607)).
+- **Oxygen is counted twice.** Char burns to CO and to CO₂. Each of the two reactions gets the whole supply of oxygen, when they should share it ([#606](https://github.com/trymarz/porousGasificationFoam/issues/606)).
+- **One setting is easy to get wrong.** It says how much char surface the gas can reach. The guide does not say clearly what it is measured against, and the example probably has the wrong value ([#604](https://github.com/trymarz/porousGasificationFoam/issues/604)).
+
+The walls of the box also took up heat radiation that they should have sent back. That is [fixed now](changelog-2027-01.md#the-walls-no-longer-swallow-heat), but both long runs still had it.
+
+So treat every gas, temperature and tar value from a gasifier run on this page as provisional. How fast the bed burns depends on the same reactions. The [fire chart](#the-fire-behaves-more-like-a-real-one) is not affected, because the sealed box holds no char.
 
 ### What was run
 
@@ -280,6 +306,8 @@ Six more runs without pieces changed one number at a time:
 **Where the oxygen enters matters more.** Oxygen blown in from below did not burn where the char at the bottom had cooled down, and 10 % or more of the outlet gas was unused oxygen. In this box, it has to enter where the bed is already hot.
 
 ### The two runs in numbers
+
+These values are [provisional](#these-values-are-provisional).
 
 The gas is given without its water and tar, in percent by volume, averaged over the last 50 seconds in every column. The material gap is the largest share of carbon, hydrogen or oxygen that is not accounted for:
 
@@ -414,7 +442,7 @@ Measuring by area makes half-burnt pieces look less burnt than they are, so volu
 
 ## What is still open
 
-As of 29 December:
+As of 29 December; the page for [January 2027](changelog-2027-01.md#what-is-still-open) has the newer list:
 
 - The fix for missing material has been tested for 5 seconds in a very hot run. The fix for extra rounds ran for 3 seconds in a similar case. Longer runs still have to confirm both ([#560](https://github.com/trymarz/porousGasificationFoam/pull/560), [#565](https://github.com/trymarz/porousGasificationFoam/pull/565)).
 - The gas that heated wood gives off is assumed, not measured, and much of it reaches the outlet unchanged. Runs with other values are under way ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463#issuecomment-8182404809)).
@@ -447,8 +475,6 @@ If you run your own cases, note that some settings have new names. The program s
 
 **Then come more tests in the simple box**, with different amounts of gas from the wood and with finer cells ([#463](https://github.com/trymarz/porousGasificationFoam/issues/463)), and a check of the new fire in a long run ([#467](https://github.com/trymarz/porousGasificationFoam/issues/467)).
 
-**Tar that breaks down from heat** is being prepared as an option ([#567](https://github.com/trymarz/porousGasificationFoam/issues/567)). Real tar from wood breaks into gas when it gets hot enough. Our tar cannot, because benzene stands in for all of it, and benzene hardly breaks down below about 1500 K. The option adds a second, fresh tar that does. It is not part of the program yet, and two of its numbers still have to be checked in the original paper.
-
 **A round gasifier is planned** ([#569](https://github.com/trymarz/porousGasificationFoam/issues/569)). Our test gasifiers are flat, like a thin slice of a long trench, but real ones are round. In a round one, the same narrow middle squeezes the bed much more. The idea is to calculate one thin wedge of the round shape, like a slice of cake. This is only a plan so far; nothing has been run.
 
 A full gasifier follows when the list of checks before it is done ([#499](https://github.com/trymarz/porousGasificationFoam/issues/499)). The [roadmap](https://github.com/trymarz/porousGasificationFoam/issues/469) keeps the order.
@@ -456,7 +482,7 @@ A full gasifier follows when the list of checks before it is done ([#499](https:
 ## All changes
 
 <details>
-<summary>All 91 changes, with their issues and commits</summary>
+<summary>All 94 changes, with their issues and commits</summary>
 
 **Guides and website**
 
@@ -489,6 +515,8 @@ A full gasifier follows when the list of checks before it is done ([#499](https:
 - [#553](https://github.com/trymarz/porousGasificationFoam/pull/553) docs: explain the coupling check fix in the changelog. Related: [#543](https://github.com/trymarz/porousGasificationFoam/issues/543), [#547](https://github.com/trymarz/porousGasificationFoam/issues/547), [#551](https://github.com/trymarz/porousGasificationFoam/pull/551). Commit [`aa8888c`](https://github.com/trymarz/porousGasificationFoam/commit/aa8888c8b1e28ebbecb966e459014e6b5c760456).
 - [#561](https://github.com/trymarz/porousGasificationFoam/pull/561) docs: complete the December changelog and update stale DEM pages. Related: [#543](https://github.com/trymarz/porousGasificationFoam/issues/543). Commit [`478576c`](https://github.com/trymarz/porousGasificationFoam/commit/478576ced53836e2783b349ca8e915b7f8f105b2).
 - [#563](https://github.com/trymarz/porousGasificationFoam/pull/563) docs: explain the charts of the December changelog, add latest changes. Related: [#543](https://github.com/trymarz/porousGasificationFoam/issues/543). Commit [`6974cfc`](https://github.com/trymarz/porousGasificationFoam/commit/6974cfc6ba6ffa56c9c1e49bfceab8419a98ccf1).
+- [#570](https://github.com/trymarz/porousGasificationFoam/pull/570) docs: add the results of 29 December to the changelog. Related: [#463](https://github.com/trymarz/porousGasificationFoam/issues/463), [#543](https://github.com/trymarz/porousGasificationFoam/issues/543), [#555](https://github.com/trymarz/porousGasificationFoam/issues/555), [#563](https://github.com/trymarz/porousGasificationFoam/pull/563), [#567](https://github.com/trymarz/porousGasificationFoam/issues/567), [#569](https://github.com/trymarz/porousGasificationFoam/issues/569). Commit [`cf6fd4e`](https://github.com/trymarz/porousGasificationFoam/commit/cf6fd4eb670021f1dab0d34d3864bd6ab6a3030d).
+- [#577](https://github.com/trymarz/porousGasificationFoam/pull/577) docs(changelog): say that the DEM spheres are not pieces of wood. Commit [`fb37971`](https://github.com/trymarz/porousGasificationFoam/commit/fb37971f16ff92515da5c334df3b66b4bc6886ba).
 
 **Bugs in the solver**
 
@@ -540,6 +568,7 @@ A full gasifier follows when the list of checks before it is done ([#499](https:
 - [#552](https://github.com/trymarz/porousGasificationFoam/pull/552) test(regression): renew serial_m2 and serial_m4 baselines after #492. Related: [#492](https://github.com/trymarz/porousGasificationFoam/pull/492). Commit [`35377e6`](https://github.com/trymarz/porousGasificationFoam/commit/35377e69c11cc7f8739c9ba0f67273ac7f4b317d).
 - [#560](https://github.com/trymarz/porousGasificationFoam/pull/560) fix(YEqn): move the gas species again with the final flow of the step. Solves [#524](https://github.com/trymarz/porousGasificationFoam/issues/524). Commit [`e57801e`](https://github.com/trymarz/porousGasificationFoam/commit/e57801eddfec364c20b52019ea760ec48c1df7c4).
 - [#565](https://github.com/trymarz/porousGasificationFoam/pull/565) fix(YEqn): use the same reaction rates in every PIMPLE outer pass. Solves [#564](https://github.com/trymarz/porousGasificationFoam/issues/564). Related: [#488](https://github.com/trymarz/porousGasificationFoam/issues/488), [#524](https://github.com/trymarz/porousGasificationFoam/issues/524). Commit [`28ab36c`](https://github.com/trymarz/porousGasificationFoam/commit/28ab36cb79188020adfe0ef02cad07c21db147a1).
+- [#568](https://github.com/trymarz/porousGasificationFoam/pull/568) feat(tutorials): add optional wood tar that cracks from heat. Related: [#567](https://github.com/trymarz/porousGasificationFoam/issues/567). Commit [`0ffeca8`](https://github.com/trymarz/porousGasificationFoam/commit/0ffeca8c28770b7bf865565c212aca8bbc033530).
 
 **The moving bed**
 
