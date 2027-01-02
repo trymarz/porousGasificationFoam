@@ -124,21 +124,4 @@ inline Foam::scalar Foam::exponentialSolidThermo<rhoType>::h
 }
 
 
-template<class rhoType>
-inline Foam::scalar Foam::exponentialSolidThermo<rhoType>::hs
-(
-    const scalar T
-) const
-{
-    return h(T) - Hf_;
-}
-
-
-template<class rhoType>
-inline Foam::scalar Foam::exponentialSolidThermo<rhoType>::hf() const
-{
-    return Hf_;
-}
-
-
 // ************************************************************************* //

@@ -120,12 +120,6 @@ public:
         //- Enthalpy [J/kmol]
         inline scalar h(const scalar T) const;
 
-        //- Sensible enthalpy [J/kg]
-        inline scalar hs(const scalar T) const;
-
-        //- Formation enthalpy [J/kg]
-        inline scalar hf() const;
-
         //- Whether Hf was given in the dictionary
         bool hasHf() const { return hasHf_; }
 

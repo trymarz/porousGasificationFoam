@@ -76,12 +76,6 @@ public:
 
     // Constructors
 
-        //- Construct from mesh
-        HGSSolidMixtureThermo(const fvMesh&);
-
-        //- Construct from mesh and dictionary
-        HGSSolidMixtureThermo(const fvMesh&, const dictionary&);
-
         //- Construct from mesh and dictionary
         HGSSolidMixtureThermo(const fvMesh&, const dictionary&, const PtrList<volScalarField>& gasPhaseGases);
 
@@ -121,12 +115,6 @@ public:
                 //- Specific heat capacity of solid specie i [J/(kg.K)]
                 virtual tmp<volScalarField> specieCp(const label i) const;
 
-                //- Heat of formation [J/kg]
-                virtual tmp<volScalarField> Hf() const;
-
-                //- Sensible enthalpy [J/(kg.K)]
-                virtual tmp<volScalarField> hs() const;
-
 
         // Patches variables
 
@@ -137,14 +125,8 @@ public:
             //- Specific heat capacity [J/(kg.K)]
             virtual tmp<scalarField> Cp(const label patchI) const;
 
-            //- Sensible enthalpy [J/(kg.K)]
-            virtual tmp<scalarField> hs(const label patchI) const;
-
             //- Thermal conductivity [W/(m.K)]
             virtual tmp<scalarField> K(const label patchI) const;
-
-            //- Heat of formation [J/kg]
-            virtual tmp<scalarField> Hf(const label patchI) const;
 
             //- Scatter coefficient [1/m]
             virtual tmp<scalarField> sigmaS(const label patchI) const;

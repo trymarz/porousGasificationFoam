@@ -135,12 +135,6 @@ class multiComponentSolidMixture
         template<class Composition>
         scalar emissivityOf(scalar T, const Composition& Y) const;
         template<class Composition>
-        scalar hfOf(const Composition& Y) const;
-        template<class Composition>
-        scalar hsOf(scalar T, const Composition& Y) const;
-        template<class Composition>
-        scalar hOf(scalar T, const Composition& Y) const;
-        template<class Composition>
         scalar CpOf(scalar T, const Composition& Y) const;
 
 
@@ -177,7 +171,6 @@ public:
 
             //- Apparent (envelope) density [kg/m^3] of specie i, 0 if not given
             virtual scalar rhoApparent(const label i) const;
-            //virtual scalar rhoT(scalar T, label celli);
 
             //- Absorption coefficient
             virtual scalar kappa(scalar T, label celli) const;
@@ -190,15 +183,6 @@ public:
 
             //- Emissivity coefficient
             virtual scalar emissivity(scalar T, label celli) const;
-
-            //- Formation enthalpy
-            virtual scalar hf(scalar T, label celli) const;
-
-            //- Sensible enthalpy
-            virtual scalar hs(scalar T, label celli) const;
-
-            //- Total enthalpy
-            virtual scalar h(scalar T, label celli) const;
 
             //- Specific heat capacity
             virtual scalar Cp(scalar T, label celli) const;
@@ -228,8 +212,6 @@ public:
                 const scalarField& Tp,
                 label patchi
             ) const;
-            tmp<scalarField> hf(const scalarField& Tp, label patchi) const;
-            tmp<scalarField> hs(const scalarField& Tp, label patchi) const;
             tmp<scalarField> Cp(const scalarField& Tp, label patchi) const;
 };
 

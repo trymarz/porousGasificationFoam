@@ -100,9 +100,6 @@ protected:
         //- Read control parameters
         virtual bool read();
 
-        //- Read control parameters from dictionary
-        virtual bool read(const dictionary& dict);
-
 private:
 
     // Private Member Functions
@@ -120,18 +117,6 @@ public:
 
     //- Runtime type information
     TypeName("heterogeneousPyrolysisModel");
-
-        declareRunTimeSelectionTable
-        (
-             autoPtr,
-             heterogeneousPyrolysisModel,
-             mesh,
-             (
-                const word& modelType,
-                const fvMesh& mesh
-             ),
-             (modelType, mesh)
-        );
 
         declareRunTimeSelectionTable
         (
@@ -157,29 +142,10 @@ public:
             const word& modelType,
             const fvMesh& mesh
         );
-       
-        //- Construct from type name, mesh, gas species list and radiation
-        heterogeneousPyrolysisModel
-        (
-            const word& modelType,
-            const fvMesh& mesh,
-            HGSSolidThermo& solidThermo,
-            psiReactionThermo& gasThermo,
-            volScalarField& porosity,
-            volScalarField& radiation
-        );
 
     // Selectors
 
         //- Return a reference to the selected pyrolysis model
-        static autoPtr<heterogeneousPyrolysisModel> New
-        (
-          const fvMesh& mesh,
-          HGSSolidThermo& solidThermo,
-          psiReactionThermo& gasThermo,
-          volScalarField& porosity
-        );
-        
         static autoPtr<heterogeneousPyrolysisModel> New
         (
           const fvMesh& mesh,
@@ -198,20 +164,8 @@ public:
 
             // Fields
 
-                //- Return density [kg/m3]
-                virtual volScalarField& rhoConst() const = 0;
-
                 //- Return const temperature [K]
                 virtual const volScalarField& T() const = 0;
-
-                //- Return specific heat capacity [J/kg/K]
-                virtual const tmp<volScalarField> Cp() const = 0;
-
-                //- Return the region absorptivity [1/m]
-                virtual const volScalarField& kappa() const = 0;
-
-                //- Return the region thermal conductivity [W/m/k]
-                virtual const volScalarField& K() const = 0;
 
                 //- Return list of cells in surface layer inside solid
                 virtual const volScalarField& surf() const = 0;
@@ -258,7 +212,7 @@ public:
         // Source fields
 
             //- Return total mass source - Eulerian phase only
-            virtual Foam::tmp<Foam::volScalarField> Srho() const;
+            virtual Foam::tmp<Foam::volScalarField> Srho() const = 0;
 
             //- Return mass source for specie i - Eulerian phase only
             virtual Foam::tmp<Foam::volScalarField> Srho
@@ -267,16 +221,16 @@ public:
             ) const = 0;
 
             //- Return enthalpy source - Eulerian phase only
-            virtual Foam::tmp<Foam::volScalarField> heatTransfer() const;
+            virtual Foam::tmp<Foam::volScalarField> heatTransfer() const = 0;
 
             //- Gaseous products' enthalpy entering the gas at Ts [W/m3]
-            virtual Foam::tmp<Foam::volScalarField> gasProductEnthalpyAtTs() const;
+            virtual Foam::tmp<Foam::volScalarField> gasProductEnthalpyAtTs() const = 0;
 
             //- Gaseous reactants' enthalpy leaving the gas at Tg [W/m3]
-            virtual Foam::tmp<Foam::volScalarField> gasReactantEnthalpyAtTg() const;
+            virtual Foam::tmp<Foam::volScalarField> gasReactantEnthalpyAtTg() const = 0;
 
             //- Heat released by the solid reactions [J/s/m3]
-            virtual Foam::tmp<Foam::volScalarField> solidChemistrySh() const;
+            virtual Foam::tmp<Foam::volScalarField> solidChemistrySh() const = 0;
 
 };
 

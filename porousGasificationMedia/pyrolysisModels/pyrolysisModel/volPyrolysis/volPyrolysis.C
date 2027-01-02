@@ -85,19 +85,6 @@ bool volPyrolysis::read()
     }
 }
 
-bool volPyrolysis::read(const dictionary& dict)
-{
-    if (heterogeneousPyrolysisModel::read(dict))
-    {
-        readControls();
-        return true;
-    }
-    else
-    {
-        return false;
-    }
-}
-
 void volPyrolysis::limitSolidFlux
 (
     const PtrList<volScalarField>& YmAfterChemistry
@@ -573,12 +560,12 @@ scalar volPyrolysis::solidRegionDiffNo() const
         surfaceScalarField KrhoCpbyDelta
         (
             mesh_.surfaceInterpolation::deltaCoeffs()
-          * fvc::interpolate(K())
+          * fvc::interpolate(solidThermo_.K())
         );
 
         surfaceScalarField Cprho
         (
-            fvc::interpolate(Cp()*rho_)
+            fvc::interpolate(solidThermo_.Cp()*rho_)
         );
 
         NumCprho = max(Cprho.ref()).value();
