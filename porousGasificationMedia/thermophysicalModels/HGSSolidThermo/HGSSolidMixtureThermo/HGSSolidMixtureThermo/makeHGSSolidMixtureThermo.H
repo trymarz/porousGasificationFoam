@@ -34,52 +34,6 @@ InClass
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-#define makeSolidMixtureThermo(CThermo,MixtureThermo,Mixture,Transport,Radiation,Thermo,Rho)\
-                                                                              \
-typedef MixtureThermo<Mixture<Transport<Radiation<Thermo<Rho> > > > >         \
-    MixtureThermo##Mixture##Transport##Radiation##Thermo##Rho;                \
-                                                                              \
-defineTemplateTypeNameAndDebugWithName                                        \
-(                                                                             \
-    MixtureThermo##Mixture##Transport##Radiation##Thermo##Rho,                \
-    #MixtureThermo                                                            \
-    "<"#Mixture"<"#Transport"<"#Radiation"<"#Thermo"<"#Rho">>>>>",            \
-    0                                                                         \
-);                                                                            \
-                                                                              \
-addToRunTimeSelectionTable                                                    \
-(                                                                             \
-    CThermo,                                                                  \
-    MixtureThermo##Mixture##Transport##Radiation##Thermo##Rho,                \
-    mesh                                                                      \
-);                                                                            \
-                                                                              \
-
-
-
-#define makeSolidHeterogeneousMixtureThermo(CThermo,MixtureThermo,Mixture,Transport,Radiation,Thermo,Rho)\
-                                                                              \
-typedef MixtureThermo<Mixture<Transport<Radiation<Thermo<Rho> > > > >         \
-    MixtureThermo##Mixture##Transport##Radiation##Thermo##Rho;                \
-                                                                              \
-defineTemplateTypeNameAndDebugWithName                                        \
-(                                                                             \
-    MixtureThermo##Mixture##Transport##Radiation##Thermo##Rho,                \
-    #MixtureThermo                                                            \
-    "<"#Mixture"<"#Transport"<"#Radiation"<"#Thermo"<"#Rho">>>>>",            \
-    0                                                                         \
-);                                                                            \
-                                                                              \
-addToRunTimeSelectionTable                                                    \
-(                                                                             \
-    CThermo,                                                                  \
-    MixtureThermo##Mixture##Transport##Radiation##Thermo##Rho,                \
-    gasPhase                                                                  \
-);                                                                            \
-                                                                              \
-
-
-
 #define makeSolidHeterogeneousMixtureThermoName(CThermo,MixtureThermo,Mixture,Transport,Radiation,Thermo,Rho,name)\
                                                                               \
 typedef MixtureThermo<Mixture<Transport<Radiation<Thermo<Rho> > > > >         \

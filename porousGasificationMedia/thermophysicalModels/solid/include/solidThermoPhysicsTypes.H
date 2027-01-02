@@ -35,11 +35,8 @@ Description
 #include "constRho.H"
 
 #include "constSolidThermo.H"
-#include "exponentialSolidThermo.H"
 
 #include "constSolidTransport.H"
-#include "exponentialSolidTransport.H"
-#include "linearSolidTransport.H"
 
 #include "constSolidRad.H"
 
@@ -58,30 +55,6 @@ namespace Foam
             >
         >
         constSolidThermoPhysics;
-
-    typedef constSolidTransport
-        <
-            constSolidRad
-            <
-                exponentialSolidThermo
-                <
-                    constRho
-                >
-            >
-        >
-        expoSolidThermoPhysics;
-
-    typedef linearSolidTransport
-        <
-            constSolidRad
-            <
-                constSolidThermo
-                <
-                    constRho
-                >
-            >
-        >
-        linearSolidThermoPhysics;
 }
 
 
