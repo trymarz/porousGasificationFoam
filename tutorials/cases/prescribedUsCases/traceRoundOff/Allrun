@@ -1,0 +1,26 @@
+#!/bin/bash
+cd "${0%/*}" || exit 1
+. "${WM_PROJECT_DIR:?}/bin/tools/RunFunctions"
+# #602: a column of char moves down with the remains of used-up moisture, in rows
+# of -1e-20 and 1e-30 as chemistry leaves them; chemistry is off and the feed holds
+# 1e-6. Remains that small are round-off of the char: no face may be limited.
+
+root="${PGF_ROOT:-../../../..}"
+base="$root/tutorials/cases/prescribedUsCases/packedPlug"
+cp -r "$base/0.orig" "$base/constant" "$base/system" . || exit 1
+
+sed -i 's|^charCoeffs .*|&\nmoistureCoeffs\n{\n    transport { K 0.6; }\n    thermodynamics { Cp 4180; Hf -15.87e6; }\n    density { rho 1000; rhoApparent 1e5; }\n}|; s|^solidComponents ( char );|solidComponents ( char moisture );|' \
+    constant/solidThermophysicalProperties
+
+# Solid fraction 0.4, well below the cap, so room never limits.
+sed -i 's|porosityF  0.3|porosityF  0.6|; s|porosityF0 0.3|porosityF0 0.6|' system/setFieldsDict
+sed -i 's|uniform 0.3;|uniform 0.6;|' 0.orig/porosityF
+sed 's|Ychar|Ymoisture|g; s|uniform 1;|uniform 1e-6;|g' 0.orig/Ychar > 0.orig/Ymoisture
+rows=$(awk 'BEGIN { for (c = 0; c < 20; c++) for (r = 0; r < 20; r++) print (r == 19) ? 1e-6 : (r % 2) ? -1e-20 : 1e-30 }')
+sed -i "s|^internalField .*|internalField   nonuniform List<scalar> 400 ( $(echo $rows) );|" 0.orig/Ymoisture
+sed -i 's|^endTime .*|endTime         0.01;|; s|^writeInterval .*|writeInterval   0.01;|' system/controlDict
+
+restore0Dir
+runApplication blockMesh
+runApplication setFields
+runApplication $(getApplication) || { tail -40 log.porousGasificationFoam; exit 1; }
