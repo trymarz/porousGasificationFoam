@@ -36,3 +36,22 @@ Operating values are provisional, as there.
 `solid feed:` lines; `log.contract` the contract report; `log.checkGas` the
 C/H/O balance, with the wood fed read from the log.
 `log.checkEnergy` has the energy balance.
+
+After the run, `Allrun` runs these three checks. If one of them stops with an
+error, the others still run, and `Allrun` names it and exits 1. Before #593 it
+exited 0, so a script that starts this case may now see a failure it did not
+see before. The run itself is complete then: fix the cause and repeat only the
+checks, inside `pgf shell --yade`:
+
+    "$PGF_ROOT/pgf" contract --measure area --log log.coupled .
+    python3 checkGas.py --log log.coupled 0.1
+    python3 checkEnergy.py --log log.coupled
+
+The checks report numbers and set no limits. Exit 0 means that they ran, not
+that the contract holds or the balances close: read the three logs. The gas
+and energy balances need two written times; with fewer they are left out, and
+that is not an error.
+
+`pgf contract` needs `uv` and the Python environment of `utilities/py_utils`.
+A PGF image holds both for its own checkout only
+([Run on a server](../../../doc/containers.md#running-on-a-server)).
