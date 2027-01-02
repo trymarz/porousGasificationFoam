@@ -62,8 +62,19 @@ rm -f coupled.ok
     | awk -f filterLog.awk >> log.coupled
 [ -f coupled.ok ] || { tail -30 log.coupled; exit 1; }
 
-# 5. Checks: the contract (rules 3 and 4) and the gas and solid balances.
+# 5. Checks: the contract (rules 3 and 4) and the gas and solid balances. All of
+# them run; one that ends with an error makes Allrun exit 1. They report numbers
+# and set no limits, so read the logs: exit 0 does not mean the numbers are good.
+failed=
+runCheck() {     # runCheck NAME COMMAND...: output and errors to log.NAME, then shown
+    name=$1; shift
+    status=0
+    "$@" > "log.$name" 2>&1 || status=$?
+    cat "log.$name"
+    [ "$status" -eq 0 ] || failed="$failed $name (exit $status, log.$name)"
+}
 [ ! -d processor1 ] || reconstructPar -newTimes > log.reconstructPar   # one rank writes to the case folder
-"${PGF_ROOT:-../../..}/pgf" contract --measure area --log log.coupled . | tee log.contract
-python3 checkGas.py --log log.coupled 0.1 | tee log.checkGas
-python3 checkEnergy.py --log log.coupled | tee log.checkEnergy
+runCheck contract "${PGF_ROOT:-../../..}/pgf" contract --measure area --log log.coupled .
+runCheck checkGas python3 checkGas.py --log log.coupled 0.1
+runCheck checkEnergy python3 checkEnergy.py --log log.coupled
+[ -z "$failed" ] || { echo "Allrun: the run finished, but these checks failed:$failed" >&2; exit 1; }
