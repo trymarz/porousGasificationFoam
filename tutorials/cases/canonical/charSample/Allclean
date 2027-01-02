@@ -1,0 +1,3 @@
+#!/bin/sh
+cd "${0%/*}" || exit
+rm -rf CO2_* H2O_* log.charSample __pycache__
