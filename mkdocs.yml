@@ -129,6 +129,7 @@ nav:
       - dev-workflow.md
       - dev-tools.md
   - Changelog:
+      - changelog-2027-01.md
       - changelog-2026-12.md
       - changelog-2026-11.md
       - changelog-2026-10.md

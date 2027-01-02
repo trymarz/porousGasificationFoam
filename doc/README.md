@@ -103,6 +103,7 @@ Changing PGF safely.
 
 What changed, in plain words, one page per month.
 
+- [January 2027](changelog-2027-01.md): less heat goes missing, and the gas can feel the bed it flows through
 - [December 2026](changelog-2026-12.md): a more realistic fire, a bed of wood that stays full, and what comes next
 - [November 2026](changelog-2026-11.md): reactions put right, one command for everything, a newer OpenFOAM
 - [October 2026](changelog-2026-10.md): no gas or heat gets lost, and the solid model is split into parts
