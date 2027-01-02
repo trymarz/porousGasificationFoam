@@ -1,7 +1,5 @@
 rhoType/const/constRho.C
-rhoType/heterogeneousConst/heterogeneousConstRho.C
 
-reaction/Reactions/solidReaction/solidReaction.C
 reaction/Reactions/solidHeterogeneousReaction/solidHeterogeneousReaction.C
 reaction/heterogeneousReactions/makeSolidHeterogeneousReactionThermoReactions.C
 

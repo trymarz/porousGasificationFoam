@@ -5,6 +5,4 @@ porousSolidChemistryModel/porousThermoSolidChemistryModel/porousThermoSolidChemi
 
 solidChemistrySolver/solidChemistrySolver/solidChemistrySolvers.C
 
-/*functionObjects/specieReactionRates/specieReactionRates.C*/
-
 LIB = $(FOAM_USER_LIBBIN)/libporousSolidChemistryModel
