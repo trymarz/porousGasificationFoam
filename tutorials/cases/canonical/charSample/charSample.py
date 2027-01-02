@@ -5,8 +5,8 @@
   charSample.py setup NAME    copy flameEquilibrium/base and set up one sample
   charSample.py check         time to 50 % conversion, PGF against the measurement
 
-The rates come from one source (powder of birch char), the conversion times from
-another (chips of pine char), so nothing here is fitted to what it is checked on.
+The rates are rectangleGasifier's (powder of birch char), the conversion times come
+from another source (chips of pine char), so nothing here is fitted to what it is checked on.
 PGF has no diffusion inside the piece and no slowing by CO or H2.
 """
 import os
@@ -14,14 +14,6 @@ import re
 import shutil
 import sys
 from pathlib import Path
-
-# Barrio 2002, NTNU thesis, birch char powder: CO2 3.1e6 1/s/bar^0.38, 215 kJ/mol
-# (750-950 C); steam 2.62e8 1/s/bar^0.57, 237 kJ/mol (750-900 C). A is for mass
-# fractions at 1 bar and a mean molar mass of 24: A = k0 (24/W)^n.
-# The heat is 0: the chemistry step would cool so little char away from its fixed T.
-REACTIONS = dict(
-    CO2="char + 3.66406 CO2 = 4.66406 CO\n    (2.46e6 25859 300 0 1 0.38)",
-    H2O="char + 1.49988 H2O = 2.33203 CO + 0.16785 H2\n    (3.09e8 28505 300 0 1 0.57)")
 
 # Tagutchou 2008, Perpignan thesis, chips 5.5 x 5.5 x 10.5 mm of 402.5 kg/m3, in N2:
 # gas, C, mole fraction, s to 50 % conversion read from Figs 37-40 (within about 5 %).
@@ -61,8 +53,13 @@ def setup(name):
     for field, value in start.items():
         edit(case / "0.orig" / field, (r"internalField[^;]*;", f"internalField   uniform {value};"))
 
+    # The heat is 0: the chemistry step would cool so little char away from its fixed T.
+    rates = (root / "tutorials/cases/rectangleGasifier/constant/chemistryProperties").read_text()
+    reaction, A, Ta, Tcrit, orders = re.search(
+        rf"(char \+ \S+ {gas} =[^(]*)\((\S+) (\S+) (\S+) \S+ ([^)]*)\)", rates).groups()
     edit(case / "constant/chemistryProperties",
-         (r"char \+.*?\(.*?\)", REACTIONS[gas]), (r"// Tcrit.*?$", "// charSample.py"))
+         (r"char \+.*?\(.*?\)", f"{reaction}({A} {Ta} {Tcrit} 0 {orders})"),
+         (r"// Tcrit.*?$", "// charSample.py"))
     edit(case / "constant/specieTransferProperties", (r"h +0.01;", "h   0.1;"),
          (r"SAV +100;", f"SAV {SAV};"))
     edit(case / "constant/pyrolysisProperties",

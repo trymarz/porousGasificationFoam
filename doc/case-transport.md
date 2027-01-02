@@ -14,7 +14,7 @@ This file sets how fast heat passes between the gas and the solid: the volumetri
 
 The file picks one of three models:
 
-- **`constCONV`** takes `h_v = h · SAV` from two given constants: `h` per area of solid surface, and `SAV`, that area per volume. Every tutorial that has this file uses it.
+- **`constCONV`** takes `h_v = h · SAV` from two given constants: `h` per area of solid surface, and `SAV`, that area per m³ of cell. Every tutorial that has this file uses it.
 - **`cylinderCONV`** treats the solid as parallel cylinders.
 - **`pipeCONV`** treats the pores as parallel pipes.
 
@@ -41,7 +41,7 @@ Parameters
 |---|---|---|
 | `heatTransferModel` | Model name | required |
 | `h` | Heat transfer coefficient [W/m²/K] | `constCONV` |
-| `SAV` | Solid surface area per volume [1/m] | `constCONV` |
+| `SAV` | Solid surface area per m³ of cell [1/m] | `constCONV` |
 | `cylinderRadius` | Starting cylinder radius [m] | `cylinderCONV` |
 | `pipeRadius` | Starting pipe radius [m] | `pipeCONV` |
 
@@ -60,6 +60,12 @@ The models mirror those for heat:
 `cylinderST` and `pipeST` both compute the coefficient per cell from the porosity, so they need only the starting radius. They take `h` from a Sherwood number, the mass-transfer twin of the Nusselt number the heat models use. The correlations are in the source comments.
 
 **A Lewis number of 1.** PGF has no species diffusivity, so these two models take the thermal diffusivity, `thermo:alpha/rho`, in its place. That is roughly right for O₂, CO, CO₂ and H₂O in nitrogen. H₂ diffuses about three times faster, so for it the model underestimates the transfer.
+
+**`SAV` of `constST` is per m³ of solid**, the `1 - porosityF` of the cell, which leaves out the pores inside the pieces. For pieces of size `d`, use the outer area:
+
+`SAV = 6/d · rho/rhoApparent`
+
+Take both densities of the solid that reacts, from [`solidThermophysicalProperties`](case-solid.md#constantsolidthermophysicalproperties). For char pieces of 8 mm with `rho 1050` and `rhoApparent 229` this gives 3439 1/m. The area per m³ of bed is several times smaller; if you enter that one, too little gas reaches the char.
 
 ```cpp
 specieTransferModel constST;   // or cylinderST, pipeST
@@ -82,11 +88,11 @@ Parameters
 |---|---|---|
 | `specieTransferModel` | Model name | required |
 | `h` | Mass transfer coefficient [m/s] | `constST` |
-| `SAV` | Solid surface area per volume [1/m] | `constST` |
+| `SAV` | Solid surface area per m³ of solid [1/m], not of cell | `constST` |
 | `cylinderRadius` | Starting cylinder radius [m] | `cylinderST` |
 | `pipeRadius` | Starting pipe radius [m] | `pipeST` |
 
-Example: [`solidAdvection`](../tutorials/cases/solidAdvection/constant/specieTransferProperties) uses `constST` with `diffusionLimitedReactions true`; no tutorial uses `cylinderST` or `pipeST`. Read by [`thermophysicalModels/solid/specieTransfer/`](../porousGasificationMedia/thermophysicalModels/solid/specieTransfer/).
+Example: [`rectangleGasifier`](../tutorials/cases/rectangleGasifier/constant/specieTransferProperties) uses `constST` with `diffusionLimitedReactions true`; no tutorial uses `cylinderST` or `pipeST`. Read by [`thermophysicalModels/solid/specieTransfer/`](../porousGasificationMedia/thermophysicalModels/solid/specieTransfer/).
 
 ## `constant/porosityProperties` (optional)
 
