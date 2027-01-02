@@ -71,7 +71,7 @@ $$
 \frac{1}{r} = \frac{1}{r_{\mathrm{kin}}} + \sum_a \frac{\nu_a}{\Omega_a}, \qquad \Omega_a = h_{\mathrm{ST}}\,\rho_g\,x_a
 $$
 
-Here $r_{\mathrm{kin}}$ is the rate above, $\Omega_a$ the most that diffusion can deliver of gas reactant $a$, $h_{\mathrm{ST}}$ the transfer coefficient from [`specieTransferProperties`](case-transport.md#constantspecietransferproperties), and $\nu_a$ the kg of $a$ used per kg of solid, e.g. 1.33 for O₂ above. A gas reactant that is absent stops the reaction.
+Here $r_{\mathrm{kin}}$ is the rate above, $\Omega_a$ the most that diffusion can deliver of gas reactant $a$, $h_{\mathrm{ST}}$ the transfer coefficient per m³ of solid from [`specieTransferProperties`](case-transport.md#constantspecietransferproperties), and $\nu_a$ the kg of $a$ used per kg of solid, e.g. 1.33 for O₂ above. A gas reactant that is absent stops the reaction.
 
 The factor $\nu_a$ departs from the paper's literal Eq. 10. With it, the gas reactant consumed at the diffusion limit equals what Eq. 9 delivers; without it, the consumption would be $\nu_a$ times the delivery. Stoichiometric mode does the same with the coefficient in that mode, e.g. 16/12 = 1.33 kg of O₂ per kg of char in `char + 0.5 O2 = CO` ([#209](https://github.com/trymarz/porousGasificationFoam/issues/209)).
 

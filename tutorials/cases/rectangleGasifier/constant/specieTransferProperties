@@ -20,7 +20,8 @@ specieTransferModel constST;
 Parameters
 {
     h       0.1;    // [m/s], Wakao-Funazkri for 8 mm pellets at Re_p 5-13
-    SAV     468;    // specific surface area [m^-1]; standard PGF starting value
+    // 8 mm pieces, per m3 of solid char: 6/d * rho/rhoApparent = 750 * 1050/229 (#604)
+    SAV     3439;   // [m^-1]
 }
 
 // ************************************************************************* //
